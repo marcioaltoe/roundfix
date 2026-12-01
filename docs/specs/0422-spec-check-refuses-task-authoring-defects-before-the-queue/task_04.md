@@ -35,8 +35,6 @@ This Task delivers `_techspec.md` → Build Order 4. The Legatus account of 2026
 
 ## Context
 
-- instruction: `docs/adr/0455-deliver-start-refuses-a-spec-the-strict-spec-check-refuses.md`
-- instruction: `docs/adr/0456-a-task-proves-its-selected-tests-keeps-its-path-list-open-and-names-its-measured-build.md`
 - interface: `.agents/skills/write-tasks/SKILL.md`
 - interface: `skills/write-tasks/SKILL.md`
 - interface: `skills/testdata/owned-skill-versions.json`
@@ -47,7 +45,7 @@ This Task delivers `_techspec.md` → Build Order 4. The Legatus account of 2026
 
 ## Verification
 
-- `for f in .agents/skills/write-tasks/SKILL.md skills/write-tasks/SKILL.md; do for code in SC-VERIFY-SELECTOR-UNPROVEN SC-REQUIREMENT-PATHS-EXCLUSIVE SC-MEASUREMENT-BUILD-UNNAMED ADR-0455 ADR-0456; do grep -qF -- "$code" "$f" || { printf 'missing %s in %s\n' "$code" "$f" >&2; exit 1; }; done; done; grep -qx '## Selectors, path lists and measured builds' skills/write-tasks/SKILL.md && go test -count=1 -timeout 20m ./skills` — expected: exit 0, both copies hold the section with the three codes and the two ADRs, and the skill contracts pass.
+- `grep -qF -- SC-VERIFY-SELECTOR-UNPROVEN .agents/skills/write-tasks/SKILL.md && grep -qF -- SC-REQUIREMENT-PATHS-EXCLUSIVE .agents/skills/write-tasks/SKILL.md && grep -qF -- SC-MEASUREMENT-BUILD-UNNAMED .agents/skills/write-tasks/SKILL.md && grep -qF -- ADR-0455 .agents/skills/write-tasks/SKILL.md && grep -qF -- ADR-0456 .agents/skills/write-tasks/SKILL.md && cmp -s .agents/skills/write-tasks/SKILL.md skills/write-tasks/SKILL.md && grep -qx '## Selectors, path lists and measured builds' skills/write-tasks/SKILL.md && go test -count=1 -timeout 20m ./skills` — expected: exit 0, both copies hold the section with the three codes and the two ADRs, and the skill contracts pass.
 
 ## References
 
