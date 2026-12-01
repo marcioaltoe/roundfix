@@ -1,8 +1,8 @@
 ---
 type: fix
-status: open
+status: promoted
 created: 2026-11-20
-spec: null
+spec: 0422-spec-check-refuses-task-authoring-defects-before-the-queue
 reason: null
 ---
 
@@ -38,7 +38,7 @@ Recorded by the operator, Cycle BG, from the 0414 delivery log and the probe out
 
 ## Addendum, 2026-11-24
 
-The Quaestor project (message `01a1fa32-305f-7be2-9c17-bc200f117002`, 2026-11-20, inferred) also suggests that `spec check` report "Pre-work Verification vacuous" when it already runs with `--run-verification`, the same gap seen from a second repository. Its main finding, a code span in an expectation sub-bullet read as a command, is [its own entry](2026-11-24-the-verification-extractor-reads-code-spans-in-an-expected-sub-bullet-as-a-command.md).
+The Quaestor project (message `01a1fa32-305f-7be2-9c17-bc200f117002`, 2026-11-20, inferred) also suggests that `spec check` report "Pre-work Verification vacuous" when it already runs with `--run-verification`, the same gap seen from a second repository. Its main finding, a code span in an expectation sub-bullet read as a command, is [its own entry](../../../backlog/2026-11-24-the-verification-extractor-reads-code-spans-in-an-expected-sub-bullet-as-a-command.md).
 
 ## Addendum, 2026-12-01
 

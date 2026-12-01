@@ -17,7 +17,10 @@ Both codes already exist in `roundfix spec check` (`internal/speccheck/citations
 ## Expected
 
 - After a park for Spec consistency, `deliver retry`, or an explicit mode of it, brings in the Spec fix that is already on main. Otherwise, `deliver status` says that the item branch is behind that fix and names the command that brings it in.
-- A Spec that would park with `SC-TRANSCRIPT-UNGATED` or `SC-COVERAGE-UNTASKED` is refused by `roundfix spec check` or by `deliver start` before it enters the queue.
+
+## Scope
+
+The refusal of such a Spec before it enters the queue belongs to Spec `0422-spec-check-refuses-task-authoring-defects-before-the-queue` (the maintainer's decision `01a2338e-397d`, 2026-12-01). This entry keeps only the retry.
 
 ## Source
 
