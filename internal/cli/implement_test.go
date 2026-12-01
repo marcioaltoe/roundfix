@@ -781,6 +781,18 @@ func setImplementFixtureAuthorizationOperations(t *testing.T, repoDir string, op
 	t.Helper()
 	path := filepath.Join(repoDir, "docs", "specs", implementTestSlug, "_authorization.md")
 	mustWrite(t, path, implementFixtureAuthorization(implementTestSlug, operations...))
+	// Delivery fixtures must declare their consumers before start runs the strict check.
+	for _, operation := range operations {
+		if operation != "merge" {
+			continue
+		}
+		taskPath := filepath.Join(repoDir, "docs", "specs", implementTestSlug, "task_01.md")
+		content := mustRead(t, taskPath)
+		if !strings.Contains(content, "## Consumers") {
+			mustWrite(t, taskPath, content+"\n## Consumers\n\nNone. This fixture changes no shared contract.\n")
+			gitImplement(t, repoDir, "add", taskPath)
+		}
+	}
 	gitImplement(t, repoDir, "add", filepath.ToSlash(filepath.Join("docs", "specs", implementTestSlug, "_authorization.md")))
 	gitImplement(t, repoDir, "commit", "-m", "change fixture operation authority")
 }

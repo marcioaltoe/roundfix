@@ -448,6 +448,39 @@ func runDeliverStart(ctx context.Context, args []string, stdout, stderr io.Write
 		)
 	}
 
+	namedSlugs := make(map[string]bool, len(options.Slugs))
+	for _, slug := range options.Slugs {
+		namedSlugs[slug] = true
+	}
+	var specRefusals []string
+	var firstRefusingSlug string
+	for _, graph := range graphs {
+		waitsForNamedSpec := false
+		for _, required := range graph.Requires {
+			if namedSlugs[required] {
+				waitsForNamedSpec = true
+				break
+			}
+		}
+		if waitsForNamedSpec {
+			continue
+		}
+		slug := graph.Spec.Slug
+		findings, err := strictSpecFindings(specsRoot.Path, loaded.GitRoot, slug)
+		if err != nil {
+			return printDeliverFailure("start", err, stderr)
+		}
+		if codes := findingCodes(findings); len(codes) > 0 {
+			if firstRefusingSlug == "" {
+				firstRefusingSlug = slug
+			}
+			specRefusals = append(specRefusals, slug+": "+strings.Join(codes, ", "))
+		}
+	}
+	if len(specRefusals) > 0 {
+		return printDeliverFailure("start", fmt.Errorf("Delivery Queue contains Specs that spec check refuses:\n  %s\nRun 'roundfix spec check %s --strict' to see each finding", strings.Join(specRefusals, "\n  "), firstRefusingSlug), stderr)
+	}
+
 	var readinessRefusals []string
 	for _, result := range commandDependenciesForContext(ctx).deliveryReadiness(ctx, loaded) {
 		if result.Status != CheckStatusFailed {

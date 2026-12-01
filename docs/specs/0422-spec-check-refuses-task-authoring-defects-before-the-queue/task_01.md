@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0422-spec-check-refuses-task-authoring-defects-before-the-queue
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -85,3 +85,35 @@ This Task is shaped by Delegated Decision of 2026-12-01: Where does the queue re
 - `_authorization.md` → Limits
 - [`references/sources.md`](references/sources.md), sections 2 and 3 (reported by legatus, 2026-12-01)
 - ADR-0182, ADR-0265
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-error-handling, golang-testing, testing-boss, agentic-cli-design, tech-writer, evidence-gate, no-workarounds, systematic-debugging, domain-modeling.
+
+- Added the strict check after delivery authorization and before readiness. Each independent named Spec uses the unchanged `strictSpecFindings`; refusals aggregate sorted codes in command order and point to the first refusing slug. Specs requiring another named Spec keep Delivery Revalidation. The refusal returns before opening the Run Database or launching the owner.
+- Added all three required parallel CLI tests using disposable homes and repositories. The refusal test compares stdout, the entire stderr transcript and exit `2`, proves readiness and owner launch are not reached, and checks both database absence and absence of a persisted queue. The accepted and dependent fixtures assert the queue's items.
+- Existing delivery fixtures needed only a Consumers declaration. Added it to the shared `setImplementFixtureAuthorizationOperations` helper in `internal/cli/implement_test.go` when granting delivery's merge operation; existing assertions are unchanged. This is the fixture correction required by Requirement 3, shared by readiness, limits, retention, branch-continuation and archive-resume tests.
+- Added accepted, knowledge-marked ADR-0455, the Legatus context, dependent-Spec exception and rejected all-Specs alternative. Its export path occurs once in sorted order; inspection confirmed its local ADR links resolve.
+- Replaced only the requested sentence in the guide and canonical reference. Inspection compared both documents with their original bytes after that exact replacement and confirmed each mirror matches its canonical source.
+- Ran the required sequence in order: `make skills-sync`; `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`; `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`. All exited zero. Repeated the sequence after the final wrapping edit. The recorder produced versions 0.1.289 then 0.1.290; both final SKILL.md copies carry 0.1.290 and the generated record retains both revisions. No generated output was hand-edited.
+
+Focused evidence:
+
+- `go test ./internal/cli -run '^TestDeliver' -count=1 -timeout 8m` (via `rtk proxy`): exit 0 on the final tree, including all three new tests and existing delivery tests. Raw final output: `/tmp/0422-deliver-focused-final.log`.
+- A Go overlay replaced only `deliver.go` with its original HEAD bytes outside the repository. Running the refusal test against that overlay exited 1 at `readiness reached`, demonstrating that the regression catches the original missing check. Raw output: `/tmp/0422-red-probe.log`.
+- `go test -tags docscontract ./internal/docscontract -run '^(TestTheSkillCoverageMapIsCurrent|TestThisRepositoryExportsNoProcessPath|TestGlossaryPhrasesAreDefinedTerms)$' -count=1` (via `rtk proxy`): exit 0.
+- `make baseline-digests`: exit 0, `changed: false`; no final derived Baseline changes. An earlier delivery run overlapped its temporary rewrites and hit the suite guard; the final passing delivery run occurred after regeneration ended, with no concurrent mutation.
+- `git diff --check`: exit 0. Artifact inspection confirmed accepted/knowledge metadata, one export entry, resolving ADR links, matching skill mirrors, and unchanged documentation bytes outside the requested sentence.
+
+The pre-existing Daemon-owned `status: in_progress` remains unchanged. No Task Graph manifest, other Task file, Delivery Revalidation or other command implementation was edited. Declared Verification and repository settlement checks were not run; the Daemon owns them. No commit, push or Pull Request was made.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/cli/implement_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261201T233608Z_0e328f8b10293e9d`
+- Source commit: `a857c060554b2996e61612d82be8d47e2028f0c6`

@@ -150,8 +150,10 @@ A start requires every named Spec's committed authorization to grant
 `implement`, `commit`, `push`, `pull_request`, and `merge`. If any Spec lacks
 one of those operations, `deliver start` exits `2`, names every refused Spec
 and its reasons, points to `roundfix deliver plan`, and records no queue. A
-strict Spec-check finding appears in the plan but does not refuse start; the
-queue revalidates that Spec against its own starting main.
+Spec the strict check refuses makes `deliver start` exit `2`, naming each
+refusing Spec with its finding codes and creating no queue. A Spec requiring
+an earlier Spec of the same command keeps the revalidation against its own
+starting main.
 
 After checking delivery authorization, `deliver start` checks the `gh` and
 `remote` readiness lines before opening the Run Database. Any `failed` finding
