@@ -67,6 +67,13 @@ The Legatus fixes it names, on legatus `main`:
 
 - PR #11 (`7f81fe2`): the QA Task names each Surface Transcript.
 - PR #13 (`e7964fc`): two `go test -run` Verifications of `task_02.md` and `task_04.md` made to fail without their tests.
+
+  The two `task_04.md` lines, before and after:
+
+  ```text
+  -- `go test -count=1 -run 'TestPairTranscript' ./cmd/legatus/` — expected: ok.
+  +- `f="$(mktemp)"; go test -count=1 -run '^(TestPairTranscript)$' -v ./cmd/legatus/ > "$f" 2>&1 || { cat "$f"; exit 1; }; for t in TestPairTranscript; do grep -q -- "--- PASS: $t " "$f" || { echo "missing test: $t"; exit 1; }; done` — expected: ok.
+  ```
 - PR #14 (`09f53ba`): Requirement 13 of `task_03.md`, before and after:
 
 ```text

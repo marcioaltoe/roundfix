@@ -15,15 +15,15 @@ The four stops reported by legatus have two causes. `deliver start` never runs t
 - Identifier strategy: not applicable — no identifier is minted. New finding codes join the `SC-` family as constants, and the ADRs take 0455 and 0456. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call is added. Source: `docs/agents/cli.md`, `docs/agents/agent-instructions.md`.
 - Active ADR obligations: applicable — ADR-0093, ADR-0148 with ADR-0406, ADR-0182, ADR-0200 and ADR-0265 bind the design, as `## ADR Alternatives` relates. Source: `docs/agents/domain.md`.
-- Tooling authority: applicable — three Governed Paths change: the stage table, the corpus golden and its pinned copy. The maintainer has not yet decided on them; the request goes through the Praetor, and the record is `_authorization.md`, `status: proposed`, which authorizes nothing until approved. Source: `docs/agents/agent-instructions.md`; Spec-contained authorization record: `docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/_authorization.md`; bounded files: `internal/speccheck/coherence.go`, `internal/docscontract/testdata/corpus-golden.json`, `internal/spec/archive_layout_characterization_test.go`.
+- Tooling authority: applicable — three Governed Paths change: the stage table, the corpus golden and its pinned copy. express maintainer authorization: the maintainer's decision of 2026-12-01, "Sim, com os 3 caminhos (Recomendado)" (ai-memory message `01a233a9-af48-7ea2-93df-f6bf76111c40`). Source: `docs/agents/agent-instructions.md`; Spec-contained authorization record: `docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/_authorization.md`; bounded files: `internal/speccheck/coherence.go`, `internal/docscontract/testdata/corpus-golden.json`, `internal/spec/archive_layout_characterization_test.go`.
 
 ## System Architecture
 
 Everything extends two existing modules.
 
-- **Queue entry** (`internal/cli/deliver.go`, `runDeliverStart`). After the authorization refusals and before the readiness checks, it calls `strictSpecFindings` (`internal/cli/deliver_plan.go`), the function `deliver plan` and `Revalidate` already use, for each slug. Any finding refuses the command with the slugs and their codes. The queue is not created, so nothing is written.
+- **Queue entry** (`internal/cli/deliver.go`, `runDeliverStart`). After the authorization refusals and before the readiness checks, it calls `strictSpecFindings` (`internal/cli/deliver_plan.go`), the function `deliver plan` and `Revalidate` already use, for each slug whose `requires` names no other slug of the same command. A Spec that waits on an earlier Spec of the same queue keeps the Delivery Revalidation against its own starting main, because its findings may depend on files that earlier Spec adds. Any finding refuses the command with the slugs and their codes. The queue is not created, so nothing is written.
 - **Spec Consistency Check** (`internal/speccheck`). Three detectors join the per-Task loop in `detectTaskCoverageAndContextReferences` (`citations.go`), after the existing `VacuousVerificationCommands` and `ContradictoryRequirements` calls, and so inherit its skip of completed Tasks:
-  - `UnprovenTestSelectors(task)` in `verification.go`: a `go test` command with `-run`, or a `cargo test` command with a name filter, whose pipeline does not end in a `grep` for the pass line of each selected name. Gap, code `SC-VERIFY-SELECTOR-UNPROVEN`.
+  - `UnprovenTestSelectors(task)` in `verification.go`: a `go test` command with `-run`, or a `cargo test` command with a name filter, that does not also hold a `grep` for the runner's pass line: the literal `--- PASS` for Go, `... ok` for Cargo. The check reads the whole command, so a loop that greps each name from a captured output counts as proof. Gap, code `SC-VERIFY-SELECTOR-UNPROVEN`.
   - `VacuousVerificationCommands(task)` widened in `verification.go`: a command whose every `&&` part is either `test -z "$(gofmt -l …)"` or `go vet …` is vacuous. Error, existing code `SC-VERIFY-VACUOUS-COMMAND`.
   - `ExclusivePathRequirements(task, repoRoot)` in a new file `requirement_paths.go`: a `## Requirements` line that states MUST together with a closing word (`only`, `só`, `somente`, `apenas`) and two or more backticked paths. It is reported when another backticked path cited in the same Task's Context, Requirements or References does not exist under `repoRoot` and is neither in the list nor under a listed directory. Error, code `SC-REQUIREMENT-PATHS-EXCLUSIVE`.
   - `UnnamedMeasuredBuild(task)` in the same new file: a Requirement that pairs a memory or time word with a number and a unit (`KB`, `MB`, `MiB`, `GB`, `ms`, `s`) and does not name a build (`-race`, `race detector`, `binary`, `binário`, `build`). Gap, code `SC-MEASUREMENT-BUILD-UNNAMED`.
@@ -57,7 +57,7 @@ None. No record, store or configuration key changes.
 
 ### API Contracts
 
-1. API Contract: `roundfix deliver start <slug>...` refuses with exit `2` and the preflight failure block when the strict check finds anything in any named Spec. The reason names each refusing Spec on its own line with its finding codes, sorted and comma-separated, and ends with the `spec check` command to run. On a refusal, no queue, Run, worktree or branch is created. Without findings, the command behaves as today.
+1. API Contract: `roundfix deliver start <slug>...` refuses with exit `2` and the preflight failure block when the strict check finds anything in a named Spec that requires no other named Spec. The reason names each refusing Spec on its own line with its finding codes, sorted and comma-separated, and ends with the `spec check` command to run. On a refusal, no queue, Run, worktree or branch is created. Without findings, the command behaves as today.
 2. API Contract: `roundfix spec check` keeps its report format and exit codes. The new codes appear as ordinary findings. `SC-VERIFY-SELECTOR-UNPROVEN` and `SC-MEASUREMENT-BUILD-UNNAMED` are gaps, which `--strict` promotes; `SC-REQUIREMENT-PATHS-EXCLUSIVE` and the widened `SC-VERIFY-VACUOUS-COMMAND` are errors.
 
 ### Surface Transcripts
@@ -127,7 +127,7 @@ None outside the repository. The detectors read the Spec files and stat paths un
 
 ## Build Order
 
-1. `deliver start` runs the strict check and refuses with Surface Transcript 1; ADR-0455; the CLI guide page of `deliver start` and the Roundfix skill's delivery reference name the refusal.
+1. `deliver start` runs the strict check and refuses with Surface Transcript 1; ADR-0455; the command guide page `deliver` and the Roundfix skill's `deliver` reference replace the sentence that says a strict finding does not refuse start.
 2. `UnprovenTestSelectors` and the widened `VacuousVerificationCommands`, with their stage-table rows and corpus-golden entries (depends on: 1, because both steps' Verifications run `spec check` on fixtures and step 1's refusal must already show in the queue path the QA reproduces).
 3. `ExclusivePathRequirements` and `UnnamedMeasuredBuild`, their stage-table rows and corpus-golden entries, ADR-0456 and the glossary (depends on: 2, because both change `coherence.go` and the corpus golden).
 4. The `write-tasks` skill states how to write a selector proof, a path list and a measured build, with its owned-skill version raise (depends on: 3, so the skill names codes that exist).
@@ -143,11 +143,11 @@ None outside the repository. The detectors read the Spec files and stat paths un
 ## Glossary
 
 - adds: **Measured Build**
-- changes: **Vacuous Verification**
 
 ## Decisions
 
 - Delegated Decision of 2026-12-01: Where does the queue refuse a Spec the strict check refuses?
+- Delegated Decision of 2026-12-01: Does `deliver start` refuse a Spec that requires an earlier Spec of the same queue?
 - Delegated Decision of 2026-12-01: What severity does a test selector without a match proof carry?
 - Delegated Decision of 2026-12-01: What proves that a selected test ran?
 - Delegated Decision of 2026-12-01: How does the check tell a closed path list from a Task's new files?

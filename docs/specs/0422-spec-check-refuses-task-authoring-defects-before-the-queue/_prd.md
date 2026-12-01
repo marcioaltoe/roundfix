@@ -32,7 +32,7 @@ The Spec adopts two Backlog Entries: [the empty Verification and contradictory r
 - Identifier strategy: not applicable — no identifier is minted. The Spec adds finding codes in the existing `SC-` family and takes ADR numbers 0455 and 0456. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call is added; the checks read the Spec's files and the repository tree. Source: `docs/agents/cli.md`, `docs/agents/agent-instructions.md`.
 - Active ADR obligations: applicable — ADR-0093 (consistency is checked by citation, never by inference), ADR-0148 and its amendment ADR-0406 (one Verification prober), ADR-0200 (the advisory judge never gates), ADR-0265 (every active Spec is held to what it claims) and ADR-0182 (a Task settles on the facts its gate checks) bind the design; `_techspec.md` → ADR Alternatives relates each. Source: `docs/agents/domain.md`.
-- Tooling authority: applicable — the work changes three Governed Paths, the checker's stage table, the corpus golden and its pinned copy, and needs express maintainer authorization with bounded files before decomposition delivers. The authorization record is `_authorization.md`, `status: proposed` until the maintainer's decision; bounded files: `internal/speccheck/coherence.go`, `internal/docscontract/testdata/corpus-golden.json`, `internal/spec/archive_layout_characterization_test.go`. Source: `docs/agents/agent-instructions.md`, `docs/agents/spec-routing.md`.
+- Tooling authority: applicable — the work changes three Governed Paths, the checker's stage table, the corpus golden and its pinned copy, express maintainer authorization: the maintainer's decision of 2026-12-01, "Sim, com os 3 caminhos (Recomendado)" (ai-memory message `01a233a9-af48-7ea2-93df-f6bf76111c40`), quoted in `_authorization.md`, which grants `implement`, `commit`, `push`, `pull_request` and `merge` and no release; bounded files: `internal/speccheck/coherence.go`, `internal/docscontract/testdata/corpus-golden.json`, `internal/spec/archive_layout_characterization_test.go`. Source: `docs/agents/agent-instructions.md`, `docs/agents/spec-routing.md`.
 
 ## Goals
 
@@ -44,7 +44,7 @@ The Spec adopts two Backlog Entries: [the empty Verification and contradictory r
 
 ## Core Features
 
-1. `roundfix deliver start` runs, for each Spec it would queue, the same strict check `deliver plan` already runs, and refuses the whole command, naming each Spec and its finding codes, before it creates the queue.
+1. `roundfix deliver start` runs, for each Spec it would queue that requires no other Spec of the same command, the same strict check `deliver plan` already runs, and refuses the whole command, naming each Spec and its finding codes, before it creates the queue. A Spec that requires an earlier Spec of the same command keeps today's revalidation.
 2. `spec check` reports a Verification command that selects tests by name with `go test -run` or a `cargo test` filter and does not prove that a selected test ran.
 3. `spec check` reports as vacuous a Verification command made only of a formatter listing tested for empty output and `go vet`, the class of the 2026-11-20 entry.
 4. `spec check` reports a Requirement that limits the Task to a closed list of paths while the same Task cites a path that does not exist in the tree and lies outside that list.
@@ -81,6 +81,7 @@ None. Every criterion is proved with temporary repositories and the committed re
 ## Decisions
 
 - 2026-12-01: Open a Spec for `spec check` to refuse the Task authoring defects that stopped Legatus Spec 0001? — "Roundfix: checagem pega erro de redação" (ai-memory message `01a2338e-397d-7a82-ab04-2f7683f7d969`, from the Praetor, 18:41 BRT; verbatim in `references/sources.md` section 1).
+- 2026-12-01: May the Spec be delivered by the Delivery Queue, changing the three Governed Paths of the checker? — "Sim, com os 3 caminhos (Recomendado)" (ai-memory message `01a233a9-af48-7ea2-93df-f6bf76111c40`, from the Praetor, 19:11 BRT; verbatim in `_authorization.md`).
 
 Autonomous route: no person present; decisions taken from the maintainer's decision of 2026-12-01, the Legatus account, the Praetor's retry report and the code of `spec check` and `deliver start` on `24d2e7ae`.
 
@@ -97,6 +98,13 @@ The Delegated Decisions below are the questions no source settles. None adds a g
   - question: Where does the queue refuse a Spec the strict check refuses?
   - options: in `deliver start`, before the queue is created; only at the first revalidation, as today; in both
   - adopted: in `deliver start`, before the queue is created — the revalidation already parks such an item, so the refusal moves earlier without a new rule, and the operator sees it while still at the command
+  - under: Project Config
+  - answer: none yet
+
+- delegated: 2026-12-01, techspec
+  - question: Does `deliver start` refuse a Spec that requires an earlier Spec of the same queue?
+  - options: no, such a Spec keeps the revalidation against its own starting main; yes, every named Spec
+  - adopted: no, such a Spec keeps the revalidation against its own starting main — its findings can depend on files the earlier Spec adds, which is why the command guide sends strict findings to the revalidation today, and the Legatus stops were all on a Spec that required nothing
   - under: Project Config
   - answer: none yet
 
