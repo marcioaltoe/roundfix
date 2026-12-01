@@ -14,7 +14,99 @@ The four stops reported by legatus have two causes. `deliver start` never runs t
 
 - Identifier strategy: not applicable — no identifier is minted. New finding codes join the `SC-` family as constants, and the ADRs take 0455 and 0456. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call is added. Source: `docs/agents/cli.md`, `docs/agents/agent-instructions.md`.
-- Active ADR obligations: applicable — ADR-0093, ADR-0148, ADR-0182, ADR-0265, ADR-0315, ADR-0280 and ADR-0342 bind the design; this Spec writes ADR-0455 and ADR-0456; the others listed under `## ADR Alternatives
+- Active ADR obligations: applicable — ADR-0093, ADR-0148, ADR-0182, ADR-0265, ADR-0315, ADR-0280, ADR-0442 and ADR-0342 bind the design; this Spec writes ADR-0455 and ADR-0456; the others listed under ADR Alternatives do not apply. Source: `docs/agents/domain.md`.
+- Tooling authority: applicable — three Governed Paths change: the stage table, the corpus golden and its pinned copy. express maintainer authorization: the maintainer's decision of 2026-12-01, "Sim, com os 3 caminhos (Recomendado)" (ai-memory message `01a233a9-af48-7ea2-93df-f6bf76111c40`). Source: `docs/agents/agent-instructions.md`; Spec-contained authorization record: `docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/_authorization.md`; bounded files: `internal/speccheck/coherence.go`, `internal/docscontract/testdata/corpus-golden.json`, `internal/spec/archive_layout_characterization_test.go`.
+
+## System Architecture
+
+Everything extends two existing modules.
+
+- **Queue entry** (`internal/cli/deliver.go`, `runDeliverStart`). After the authorization refusals and before the readiness checks, it calls `strictSpecFindings` (`internal/cli/deliver_plan.go`), the function `deliver plan` and `Revalidate` already use, for each slug whose `requires` names no other slug of the same command. A Spec that waits on an earlier Spec of the same queue keeps the Delivery Revalidation against its own starting main, because its findings may depend on files that earlier Spec adds. Any finding refuses the command with the slugs and their codes. The queue is not created, so nothing is written.
+- **Spec Consistency Check** (`internal/speccheck`). Three detectors join the per-Task loop in `detectTaskCoverageAndContextReferences` (`citations.go`), after the existing `VacuousVerificationCommands` and `ContradictoryRequirements` calls, and so inherit its skip of completed Tasks:
+  - `UnprovenTestSelectors(task)` in `verification.go`: a `go test` command with `-run`, or a `cargo test` command with a name filter, that does not also hold a `grep` for the runner's pass line: the literal `--- PASS` for Go, `... ok` for Cargo. The check reads the whole command, so a loop that greps each name from a captured output counts as proof. Gap, code `SC-VERIFY-SELECTOR-UNPROVEN`.
+  - `VacuousVerificationCommands(task)` widened in `verification.go`: a command whose every `&&` part is either `test -z "$(gofmt -l …)"` or `go vet …` is vacuous. Error, existing code `SC-VERIFY-VACUOUS-COMMAND`.
+  - `ExclusivePathRequirements(task, repoRoot)` in a new file `requirement_paths.go`: a `## Requirements` line that states MUST together with a closing word (`only`, `só`, `somente`, `apenas`) and two or more backticked paths. It is reported when another backticked path cited in the same Task's Context, Requirements or References does not exist under `repoRoot` and is neither in the list nor under a listed directory. Error, code `SC-REQUIREMENT-PATHS-EXCLUSIVE`.
+  - `UnnamedMeasuredBuild(task)` in the same new file: a Requirement that pairs a memory or time word with a number and a unit (`KB`, `MB`, `MiB`, `GB`, `ms`, `s`) and does not name a build (`-race`, `race detector`, `binary`, `binário`, `build`). Gap, code `SC-MEASUREMENT-BUILD-UNNAMED`.
+- The stage table `stagedDetectors` (`coherence.go`) lists the three new codes as `StageTasks`, so `--stage techspec` reports them skipped, not clean.
+
+The Daemon's settlement check and the revalidation call `speccheck.Check`, so they gain the detectors with no change.
+
+## Implementation Design
+
+### Interfaces
+
+```go
+// internal/speccheck/verification.go
+const CodeVerifySelectorUnproven = "SC-VERIFY-SELECTOR-UNPROVEN"
+func UnprovenTestSelectors(task spec.Task) []string // commands, in order
+
+// internal/speccheck/requirement_paths.go
+const CodeRequirementPathsExclusive = "SC-REQUIREMENT-PATHS-EXCLUSIVE"
+const CodeMeasurementBuildUnnamed  = "SC-MEASUREMENT-BUILD-UNNAMED"
+func ExclusivePathRequirements(task spec.Task, content []byte, repoRoot string) []Finding
+func UnnamedMeasuredBuild(task spec.Task, path string) []Finding
+
+// internal/cli/deliver.go, inside runDeliverStart
+// for each slug: findings, err := strictSpecFindings(specsRoot.Path, loaded.GitRoot, slug)
+// refusal: "Delivery Queue contains Specs that spec check refuses:\n  <slug>: <codes>\n..."
+```
+
+### Data Models
+
+None. No record, store or configuration key changes.
+
+### API Contracts
+
+1. API Contract: `roundfix deliver start <slug>...` refuses with exit `2` and the preflight failure block when the strict check finds anything in a named Spec that requires no other named Spec. The reason names each refusing Spec on its own line with its finding codes, sorted and comma-separated, and ends with the `spec check` command to run. On a refusal, no queue, Run, worktree or branch is created. Without findings, the command behaves as today.
+2. API Contract: `roundfix spec check` keeps its report format and exit codes. The new codes appear as ordinary findings. `SC-VERIFY-SELECTOR-UNPROVEN` and `SC-MEASUREMENT-BUILD-UNNAMED` are gaps, which `--strict` promotes; `SC-REQUIREMENT-PATHS-EXCLUSIVE` and the widened `SC-VERIFY-VACUOUS-COMMAND` are errors.
+
+### Surface Transcripts
+
+1. Surface Transcript: `deliver start` refuses a Spec the strict check refuses. The command run the Task copies from is the existing refusal of `deliver start` for a missing Spec, measured on `24d2e7ae`; the reason lines follow the existing authorization refusal of the same command.
+
+   ```transcript
+   $ roundfix deliver start <slug>
+   stdout:
+   stderr:
+   Preflight failed
+
+   Reason:
+     Delivery Queue contains Specs that spec check refuses:
+     <slug>: SC-TRANSCRIPT-UNGATED
+   Run 'roundfix spec check <slug> --strict' to see each finding
+
+   No side effects:
+     Roundfix did not create a Run, fetch Review Source issues, start an Agent, commit, or push.
+
+   Usage:
+     Run 'roundfix deliver start --help' for usage.
+   exit: 2
+   ```
+
+## Coverage Map
+
+- Goal 1, Core Feature 1, Success Metric 1, Surface Transcript 1 → queue entry in `runDeliverStart`, `strictSpecFindings`.
+- Goal 2, Core Feature 2, Success Metric 2 → `UnprovenTestSelectors`.
+- Goal 2, Core Feature 3, Success Metric 3 → `VacuousVerificationCommands`.
+- Goal 3, Core Feature 4, Success Metric 4 → `ExclusivePathRequirements`.
+- Goal 4, Core Feature 5, Success Metric 5 → `UnnamedMeasuredBuild`.
+- Goal 5, Core Feature 6, Success Metric 6 → the `write-tasks` skill, the glossary, ADR-0455, ADR-0456, the stage table and the corpus golden.
+- Success Metric 7 → the fixtures of each detector's test, copied from `references/sources.md` section 2, and the QA gate.
+
+Deviations from the PRD:
+
+- Non-Goal "a Task with no Verification command": the adopted entry of 2026-12-01 asked for a finding. The Task keeps refusing at load with `Task "<id>" has no Verification commands`, in `spec check` and in `deliver start` (`internal/spec/errors.go`, `MissingVerificationError`). The Legatus stop that the decision calls an empty Verification was a selector that matched nothing, covered by Core Feature 2 (delegated decision of 2026-12-01).
+- Core Feature 3: the adopted entry of 2026-11-20 expected the authoring probe and the Daemon to agree on that command. The cause was never measured. The Legatus account explains it as a difference of graph position: the probe runs on HEAD, and the Daemon runs after the earlier Tasks. This Spec makes the command's class refused by text, which holds in both places, and does not change either probe (PRD Non-Goals).
+
+## Absence Evidence
+
+1. The `deliver start` strict check — command: `grep -n "strictSpecFindings" internal/cli/*.go`; result: called in `deliver_plan.go` and `deliver_revalidate.go` only, never in `deliver.go`.
+2. `SC-VERIFY-SELECTOR-UNPROVEN` and `UnprovenTestSelectors` — command: `grep -rn "SELECTOR\|no tests to run\|--- PASS" internal/speccheck --include=*.go`; result: no detector reads a test selector or its pass line.
+3. `SC-REQUIREMENT-PATHS-EXCLUSIVE` and `ExclusivePathRequirements` — command: `grep -rni "only\b\|exclusive" internal/speccheck/coherence.go`; result: `ContradictoryRequirements` pairs MUST with MUST NOT only, and no detector reads a closed path list.
+4. `SC-MEASUREMENT-BUILD-UNNAMED` and `UnnamedMeasuredBuild` — command: `grep -rni "race\|measure\|MiB" internal/speccheck --include=*.go`; result: only comments, no detector.
+5. `requirement_paths.go` — command: `ls internal/speccheck/requirement_paths.go`; result: no such file.
+
+## ADR Alternatives
 
 - ADR-0093: every new detector reads citations, Requirement text and the tree's paths, never infers intent. The exclusive-path rule tests the existence of a cited path, which is a citation fact, rather than judging the verbs around it.
 - ADR-0148: the one prober stays as it is. The new Verification detectors are static and judge each command, the Daemon's unit, as `VacuousVerificationCommands` already does.
@@ -22,6 +114,7 @@ The four stops reported by legatus have two causes. `deliver start` never runs t
 - ADR-0265: the corpus golden lists each new code at 0, and every active Spec stays free of errors.
 - ADR-0315: the same kind of rule, a test selector refused at authoring by reading the command; the new selector rule reads Go and Cargo where ADR-0315 reads pytest, and neither executes the command.
 - ADR-0280: task_01 changes a guide page and records its own surface fingerprint in the same Task.
+- ADR-0442: the seven Delegated Decisions of the PRD were adopted under the project's Authoring Question Preference, as it allows, and none is reserved.
 - ADR-0342: unchanged; every Task of this Spec settles on the repository Verification.
 - ADR-0455: written by task_01; it records the refusal in `deliver start` and rejects refusing every named Spec.
 - ADR-0456: written by task_03; it records the three authoring rules and rejects asking the advisory judge.
