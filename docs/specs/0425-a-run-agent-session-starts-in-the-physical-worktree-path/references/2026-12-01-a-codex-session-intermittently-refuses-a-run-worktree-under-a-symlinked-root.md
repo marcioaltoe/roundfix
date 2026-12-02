@@ -1,8 +1,8 @@
 ---
 type: fix
-status: open
+status: promoted
 created: 2026-12-01
-spec: null
+spec: 0425-a-run-agent-session-starts-in-the-physical-worktree-path
 reason: null
 ---
 
