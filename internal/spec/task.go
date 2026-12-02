@@ -474,7 +474,7 @@ func parseVerificationCommands(body []byte) []string {
 			inSection = strings.TrimSpace(strings.TrimPrefix(trimmed, "## ")) == "Verification"
 			continue
 		}
-		if !inSection || !strings.HasPrefix(trimmed, "- ") {
+		if !inSection || !strings.HasPrefix(line, "- ") {
 			continue
 		}
 		if command, ok := firstBacktickSpan(trimmed); ok && command != "" {

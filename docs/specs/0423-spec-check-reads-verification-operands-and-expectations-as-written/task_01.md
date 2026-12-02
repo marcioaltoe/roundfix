@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0423-spec-check-reads-verification-operands-and-expectations-as-written
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -61,3 +61,23 @@ This Task delivers `_techspec.md` → Build Order 1. It answers the finding of 2
 - `_authorization.md` → Limits
 - [`references/sources.md`](references/sources.md), section 2 (reported by quaestor, 2026-11-20)
 - ADR-0148, ADR-0226
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-error-handling, golang-testing, testing-boss, no-workarounds, systematic-debugging, evidence-gate, tech-writer.
+
+Implemented the two shared-reader changes and the three requested parallel regression tests. The only pre-existing changed path was this Task file, with its Daemon-owned `in_progress` status; its existing content and checkboxes are preserved.
+
+- Acceptance criterion 1: `repositoryFileExact` now matches `syscall.ENAMETOOLONG` alongside `os.ErrNotExist` after both symlink resolution and stat, returning no path, not found and no error. Other error branches are unchanged. `TestALongVerificationOperandIsNotAPath` exercises a quoted 256-byte grep operand through `TaskVerificationFiles`; `TestSpecCheckReportsFindingsForALongVerificationOperand` exercises the same operand through `speccheck.Check` on a temporary Spec and asserts the returned slug and nonempty findings.
+- Acceptance criterion 2: command eligibility now checks the original line's first-column `- ` prefix. The regression table embeds the reported Quaestor expectation shape, checks a bullet without a code span, and checks two commands in order. Heading and section handling are unchanged.
+- Acceptance criterion 3: existing tests and their assertions were not modified. Focused compatibility checks passed for existing-file operands, collision discovery, independent Verification declarations, and negative-control parsing. `parseNegativeControlDeclarations` is unchanged. Broader compatibility and active-Spec validation remain for the Daemon and QA gate; no broad pass is claimed here.
+
+Focused checks:
+
+- Before the reader changes, `go test -count=1 -run 'Test(VerificationCommandsComeOnly|ALongVerificationOperand|SpecCheckReportsFindingsForALong)' ./internal/spec ./internal/speccheck` exited 1: the expectation yielded both `<command>` and `chave`, and both long-operand tests returned `file name too long`.
+- After the reader changes, `go test -count=1 -run 'Test(VerificationCommandsComeOnly|ALongVerificationOperand|SpecCheckReportsFindingsForALong|TaskVerificationFilesReadsExistingOperands|CollisionsFindsTheMeasuredShape|ReloadTaskDerivesOnlyQAVerification)' ./internal/spec ./internal/speccheck` exited 0 for both packages.
+- `go test -count=1 -v -run 'Test(TaskParsesIndependentVerification|NegativeControlSectionParsesInOrder|NegativeControlAbsentSectionParsesEmpty|NegativeControlParsingPreservesVerificationCommands|TaskVerificationFilesReadsExistingOperands|CollisionsFindsTheMeasuredShape)$' ./internal/spec` exited 0, with every selected test passing by name.
+- Ran `gofmt` on the four changed Go files. Reviewed the reader diff: two error predicates, the syscall import, and one bullet predicate changed.
+
+Declared Verification commands and repository gates were not run. No guide, skill, glossary, ADR, Task Graph manifest, or other Task file was changed. No commit, push, or pull request was made. No follow-up implementation was identified in this slice.
