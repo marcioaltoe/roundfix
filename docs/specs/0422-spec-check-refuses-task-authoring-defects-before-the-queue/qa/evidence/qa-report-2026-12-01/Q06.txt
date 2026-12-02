@@ -1,0 +1,24 @@
+$ ./bin/roundfix spec check 0422-spec-check-refuses-task-authoring-defects-before-the-queue --strict
+stdout:
+Spec 0422-spec-check-refuses-task-authoring-defects-before-the-queue
+No findings. Authored Verification commands were not executed.
+Skipped:
+  SC-FINDING-LIFECYCLE: missing docs/findings Finding
+  SC-ROLLUP-MEMBER: missing docs/findings rollup
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  vocabulary documentation detector: missing docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/_techspec.md Vocabulary Contract
+  SC-REF-UNRESOLVED: missing docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/references/_index.md
+stderr:
+exit: 0
+
+Glossary declaration:
+
+
+- adds: **Measured Build**
+
+Definition:
+
+The build on which a Task measures its resource ceiling, such as the product binary or a test binary built with the race detector; the Task names it beside the ceiling ([ADR-0456](docs/adr/0456-a-task-proves-its-selected-tests-keeps-its-path-list-open-and-names-its-measured-build.md)).
+_Avoid_: Unspecified measurement target, interchangeable test and product builds
+
+The sole added term is defined and links ADR-0456. Strict check reports no glossary finding. No term changes or retirements declared.

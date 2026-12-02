@@ -1,0 +1,5 @@
+Built ./bin/roundfix qa-report accept: exit 0; no stdout or stderr.
+Eight contiguous Results rows; seven pass, one blocked (environment: no open Pull Request).
+All report evidence links resolve and are not ignored; all evidence files are text.
+Auditor fields preserved, no pending rows, and no evidence_snapshots field written.
+Git diff --check: exit 0.

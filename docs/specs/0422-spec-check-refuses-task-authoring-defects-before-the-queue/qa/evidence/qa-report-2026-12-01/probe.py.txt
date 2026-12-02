@@ -1,0 +1,78 @@
+from pathlib import Path
+import os, subprocess, tempfile, json, re, shutil
+ROOT=Path.cwd(); SPEC=ROOT/'docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue'; E=SPEC/'qa/evidence/qa-report-2026-12-01'; REPORT=SPEC/'qa/qa-report-2026-12-01.md'; B=ROOT/'bin/roundfix'
+cache={k:subprocess.check_output(['go','env',k],text=True).strip() for k in ['GOMODCACHE','GOCACHE']}
+TMP=Path(tempfile.mkdtemp(prefix='roundfix-0422-qa-')); home=TMP/'home'; home.mkdir(); repo=TMP/'repo'; repo.mkdir()
+env=os.environ.copy(); env.update(cache); env.update(HOME=str(home),GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null'); env.pop('ROUNDFIX_HOME',None)
+logs=[]
+def call(args,cwd=repo):
+ p=subprocess.run([str(a) for a in args],cwd=cwd,env=env,text=True,capture_output=True,timeout=120)
+ logs.append('$ '+ ' '.join(str(a) for a in args)+'\nstdout:\n'+p.stdout+'stderr:\n'+p.stderr+'exit: '+str(p.returncode)+'\n'); return p
+
+def write(path,text):
+ p=repo/path; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(text)
+
+def settle(row,status,detail):
+ (E/(row+'.txt')).write_text('\n'.join(logs)+'\n'+detail+'\n'); logs.clear()
+ t=REPORT.read_text().replace('| '+row+' | pending |','| '+row+' | '+status+' |'); REPORT.write_text(t); print(row,status,detail,flush=True)
+
+constraints='''## Project Constraints
+
+- Identifier strategy: not applicable — no identifier. Source: `docs/agents/domain.md`.
+- Authentication and HTTP: not applicable — no transport. Source: `docs/agents/agent-instructions.md`.
+- Active ADR obligations: not applicable — no ADR. Source: `docs/agents/domain.md`.
+- Tooling authority: not applicable — no tooling. Source: `docs/agents/agent-instructions.md`.
+'''
+base='docs/specs/widget/'
+def task(command='test -f result.txt',requirement='1. MUST create the result.',context=''):
+ requirement += '\n2. MUST implement Surface Transcript 1.'
+ return '---\nstatus: pending\ntype: backend\ncomplexity: low\n---\n# Work\n\n## Requirements\n\n'+requirement+'\n\n## Context\n\n'+context+'\n\n## Verification\n\n- `'+command+'`\n\n## Consumers\n\nNone. No shared contract changes.\n\n## References\n\n- `_techspec.md` → Surface Transcript 1\n'
+def check(strict=True):
+ return call([B,'spec','check','widget']+(['--strict'] if strict else []))
+def detected(p,code): return code in p.stdout+p.stderr
+try:
+ call(['git','init','--initial-branch=main']);
+ for name in ['agent-instructions','domain']: write('docs/agents/'+name+'.md','# Fixture guide\n')
+ write(base+'_prd.md','---\nstatus: active\n---\n# Fixture\n\n'+constraints+'\n## Success Metrics\n\nNone. Operational fixture.\n')
+ write(base+'_tasks.md','---\nschema: spec-tasks/v1\nqa: qa\ngraph:\n  nodes:\n    - id: task_01\n      file: task_01.md\n      needs: []\n    - id: qa\n      file: qa.md\n      needs: [task_01]\n---\n')
+ write(base+'_authorization.md','---\nstatus: approved\ngranted: 2026-12-01\naction: run the fixture Spec\nconsuming: widget\npaths:\n  - docs/agents/domain.md\noperations: [implement, commit, push, pull_request, merge]\n---\n# Fixture authority\n')
+ tech='# TechSpec\n\n'+constraints+'\n## API Contracts\n\nNone. Only a transcript.\n\n## Absence Evidence\n\nNone. No absence claim.\n\n## Coverage Map\n\nDeviations from the PRD: None.\n\n## Surface Transcripts\n\n1. Surface Transcript: fixture output\n\n```transcript\n$ roundfix example\nstdout:\nhello\nstderr:\nexit: 0\n```\n'
+ write(base+'_techspec.md',tech)
+ write(base+'task_01.md',task(requirement='1. MUST implement Surface Transcript 1.')+'\n## References\n\n- `_techspec.md` → Surface Transcript 1\n')
+ qa='---\nstatus: pending\ntype: qa\n---\n# QA\n\n## Requirements\n\n1. MUST reproduce the command output.\n\n## Verification\n\n- `test -f result.txt`\n'
+ write(base+'qa.md',qa)
+ # Use the canonical derived QA verification block, substituting only the fixture slug.
+ canonical=(SPEC/'task_05.md').read_text().split('## Verification\n',1)[1].split('## References',1)[0]
+ canonical=canonical.split(' — expected:',1)[0].strip()
+ canonical=canonical.replace('0422-spec-check-refuses-task-authoring-defects-before-the-queue','widget')
+ qa=qa.split('## Verification',1)[0]+'## Verification\n\n'+canonical+'\n'
+ write(base+'qa.md',qa)
+ call(['git','add','.']); call(['git','-c','user.name=QA Fixture','-c','user.email=qa@example.invalid','-c','commit.gpgsign=false','commit','-m','seed disposable QA fixture'])
+ # Exact transcript, independent strict check and repeated refusal.
+ p=call([B,'deliver','start','widget'])
+ expected="Preflight failed\n\nReason:\n  Delivery Queue contains Specs that spec check refuses:\n  widget: SC-TRANSCRIPT-UNGATED\nRun 'roundfix spec check widget --strict' to see each finding\n\nNo side effects:\n  Roundfix did not create a Run, fetch Review Source issues, start an Agent, commit, or push.\n\nUsage:\n  Run 'roundfix deliver start --help' for usage.\n"
+ q=check(); r=call([B,'deliver','start','widget']); dbs=list(home.rglob('*.db'))
+ ok=p.returncode==2 and p.stdout=='' and p.stderr==expected and r.stderr==expected and detected(q,'SC-TRANSCRIPT-UNGATED') and not dbs
+ settle('Q01','pass' if ok else 'fail','Exact stdout/stderr/exit transcript matched: '+str(ok)+'; repeated refusal stable; no database paths: '+str(not dbs))
+ # Gate the transcript; every defective text comes from the committed Legatus source.
+ write(base+'qa.md',qa.replace('the command output','Surface Transcript 1'))
+ source=(SPEC/'references/sources.md').read_text()
+ before=re.search(r'^  -- `(.*)` — expected: ok\.$',source,re.M).group(1)
+ after=re.search(r'^  \+- `(.*)` — expected: ok\.$',source,re.M).group(1)
+ pathbefore=re.search(r'^-13\.(.*)$',source,re.M).group(1)
+ pathafter='\n'.join(line[1:] for line in source.splitlines() if line.startswith('+13.') or line.startswith('+    '))
+ checks=[]
+ for label,cmd,want in [('Legatus PR13 before',before,True),('Legatus PR13 after',after,False),('Go selector before',"go test ./internal/x -run '^TestY$'",True),('Go selector after',"go test -v ./internal/x -run '^TestY$' | grep -- '--- PASS: TestY'",False),('Cargo before','cargo test selected_test',True),('Cargo after',"cargo test selected_test | grep 'test selected_test ... ok'",False)]:
+  write(base+'task_01.md',task(cmd)); p=check(); checks.append((label,detected(p,'SC-VERIFY-SELECTOR-UNPROVEN')==want and (want or p.returncode==0)))
+ for f in ['go.mod','go.sum','cmd/legatus/install.go','cmd/legatus/main.go']: write(f,'fixture\n')
+ for label,req,want in [('Legatus PR14 before','13.'+pathbefore,True),('Legatus PR14 after',pathafter,False)]:
+  write(base+'task_01.md',task(requirement=req,context='- creates: `internal/firebird/reader.go`')); p=check(); checks.append((label,detected(p,'SC-REQUIREMENT-PATHS-EXCLUSIVE')==want and (want or p.returncode==0)))
+ # Sources quote 70 MB vs 26 MB and require naming product or race build; no literal Requirement survives there.
+ for label,req,want in [('memory ceiling','1. MUST keep agent memory under 26 MB.',True),('product build','1. MUST keep agent memory under 26 MB on the product binary.',False),('race build','1. MUST keep agent memory under 26 MB with -race.',False)]:
+  write(base+'task_01.md',task(requirement=req)); p=check(); checks.append((label,detected(p,'SC-MEASUREMENT-BUILD-UNNAMED')==want and (want or p.returncode==0)))
+ settle('Q02','pass' if all(v for _,v in checks) else 'fail','Legatus source: references/sources.md section 2, PR11 7f81fe2, PR13 e7964fc, PR14 09f53ba. Selector and path texts extracted verbatim. Memory ceiling reconstructed from the quoted 26 MB measurement; no original ceiling Requirement is quoted. Results: '+repr(checks))
+ entry=(SPEC/'references/2026-11-20-spec-check-called-honest-a-verification-the-daemon-refused-as-vacuous.md').read_text(); command=re.search(r'^test -z .*$',entry,re.M).group(0)
+ write(base+'task_01.md',task(command)); p=check(False); q=check(False)
+ settle('Q03','pass' if detected(p,'SC-VERIFY-VACUOUS-COMMAND') and detected(q,'SC-VERIFY-VACUOUS-COMMAND') else 'fail','Exact adopted 2026-11-20 command; repeated non-probing check confirms vacuous diagnostic. Authored command never executed.')
+finally:
+ shutil.rmtree(TMP)

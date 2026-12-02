@@ -1,7 +1,7 @@
 ---
 task: task_05
 spec: 0422-spec-check-refuses-task-authoring-defects-before-the-queue
-status: pending
+status: completed
 type: qa
 complexity: high
 ---

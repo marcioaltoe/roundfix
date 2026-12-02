@@ -1,0 +1,119 @@
+$ git diff --name-only 24d2e7ae..e9e995493a19a0a45fff9b2495d06c192f29727f
+stdout:
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/deliver.md
+.agents/skills/roundfix/references/spec.md
+.agents/skills/write-tasks/SKILL.md
+.secondbrain-export
+CONTEXT.md
+docs/adr/0455-deliver-start-refuses-a-spec-the-strict-spec-check-refuses.md
+docs/adr/0456-a-task-proves-its-selected-tests-keeps-its-path-list-open-and-names-its-measured-build.md
+docs/backlog/2026-11-24-the-verification-extractor-reads-code-spans-in-an-expected-sub-bullet-as-a-command.md
+docs/backlog/2026-12-01-deliver-retry-after-a-spec-consistency-park-keeps-the-item-branch-behind-the-fix-on-main.md
+docs/references/behavior-surfaces.json
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/_authorization.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/_prd.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/_tasks.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/_techspec.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/references/2026-11-20-spec-check-called-honest-a-verification-the-daemon-refused-as-vacuous.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/references/2026-12-01-spec-check-passed-a-task-graph-with-an-empty-verification-and-contradictory-requirements.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/references/sources.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/task_01.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/task_02.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/task_03.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/task_04.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/task_05.md
+docs/user-guide/commands/deliver.md
+internal/cli/deliver.go
+internal/cli/deliver_start_spec_check_test.go
+internal/cli/implement_test.go
+internal/docscontract/corpus_test.go
+internal/docscontract/testdata/corpus-golden.json
+internal/spec/archive_layout_characterization_test.go
+internal/speccheck/citations.go
+internal/speccheck/coherence.go
+internal/speccheck/requirement_paths.go
+internal/speccheck/requirement_paths_test.go
+internal/speccheck/verification.go
+internal/speccheck/verification_selector_test.go
+skills/roundfix/SKILL.md
+skills/roundfix/references/deliver.md
+skills/roundfix/references/spec.md
+skills/testdata/owned-skill-versions.json
+skills/write-tasks/SKILL.md
+stderr:
+exit: 0
+$ git diff-tree --no-commit-id --name-only -r 00af6a9f5fc178f3ab59fa9ff433b9ae66b0c7e4
+stdout:
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/deliver.md
+.secondbrain-export
+docs/adr/0455-deliver-start-refuses-a-spec-the-strict-spec-check-refuses.md
+docs/references/behavior-surfaces.json
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/task_01.md
+docs/user-guide/commands/deliver.md
+internal/cli/deliver.go
+internal/cli/deliver_start_spec_check_test.go
+internal/cli/implement_test.go
+skills/roundfix/SKILL.md
+skills/roundfix/references/deliver.md
+skills/testdata/owned-skill-versions.json
+stderr:
+exit: 0
+$ git diff-tree --no-commit-id --name-only -r 424a9f822cce49cb23e79cb277a4db5ab0d3c80f
+stdout:
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/spec.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/task_02.md
+internal/docscontract/corpus_test.go
+internal/docscontract/testdata/corpus-golden.json
+internal/spec/archive_layout_characterization_test.go
+internal/speccheck/citations.go
+internal/speccheck/coherence.go
+internal/speccheck/verification.go
+internal/speccheck/verification_selector_test.go
+skills/roundfix/SKILL.md
+skills/roundfix/references/spec.md
+skills/testdata/owned-skill-versions.json
+stderr:
+exit: 0
+$ git diff-tree --no-commit-id --name-only -r 0b3757a02ce7d8eadea95263daad0fe22784a974
+stdout:
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/spec.md
+.secondbrain-export
+CONTEXT.md
+docs/adr/0456-a-task-proves-its-selected-tests-keeps-its-path-list-open-and-names-its-measured-build.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/task_03.md
+internal/docscontract/corpus_test.go
+internal/docscontract/testdata/corpus-golden.json
+internal/spec/archive_layout_characterization_test.go
+internal/speccheck/citations.go
+internal/speccheck/coherence.go
+internal/speccheck/requirement_paths.go
+internal/speccheck/requirement_paths_test.go
+skills/roundfix/SKILL.md
+skills/roundfix/references/spec.md
+skills/testdata/owned-skill-versions.json
+stderr:
+exit: 0
+$ git diff-tree --no-commit-id --name-only -r e9e995493a19a0a45fff9b2495d06c192f29727f
+stdout:
+.agents/skills/write-tasks/SKILL.md
+docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/task_04.md
+skills/testdata/owned-skill-versions.json
+skills/write-tasks/SKILL.md
+stderr:
+exit: 0
+
+Operative authorization: nine paths (the QA Task says three, but the later skill grant expands the three to nine).
+Changed Governed Paths: ['.agents/skills/roundfix/SKILL.md', '.agents/skills/roundfix/references/deliver.md', '.agents/skills/roundfix/references/spec.md', '.agents/skills/write-tasks/SKILL.md', 'internal/docscontract/testdata/corpus-golden.json', 'internal/spec/archive_layout_characterization_test.go', 'internal/speccheck/coherence.go', 'skills/roundfix/SKILL.md', 'skills/write-tasks/SKILL.md']
+Allowed: ['internal/speccheck/coherence.go', 'internal/docscontract/testdata/corpus-golden.json', 'internal/spec/archive_layout_characterization_test.go', '.agents/skills/roundfix/SKILL.md', 'skills/roundfix/SKILL.md', '.agents/skills/roundfix/references/deliver.md', '.agents/skills/roundfix/references/spec.md', '.agents/skills/write-tasks/SKILL.md', 'skills/write-tasks/SKILL.md']
+Forbidden changes: []
+Mechanical authorization audit already lists all four Task commits, each granted at 749e2b390ae01b1ee7a198e26d4674bd98c5e9f2. No uncovered Task commit.
+$ git status --short
+stdout:
+?? docs/specs/0422-spec-check-refuses-task-authoring-defects-before-the-queue/qa/
+stderr:
+exit: 0
+

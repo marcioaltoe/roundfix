@@ -1,0 +1,352 @@
+$ /Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0422-spec-check-refuses-task-authoring-defects-before-the-queue-aed4002f812fcd29-d9c2bc99-2d3a4c79/run_20261202T004516Z_8e37d2ed538c2a2d/bin/roundfix spec check widget --strict
+stdout:
+Spec widget
+[error] SC-VERIFY-SELECTOR-UNPROVEN: docs/specs/widget/task_01.md declares a filtered test without pass-line proof: go test -count=1 -run 'TestPairTranscript' ./cmd/legatus/
+  at docs/specs/widget/task_01.md:19
+  fix: Capture verbose test output and check each selected name: f="$(mktemp)"; go test -run '^(TestName)$' -v ./package > "$f" 2>&1 || { cat "$f"; exit 1; }; for t in TestName; do grep -q -- "--- PASS: $t " "$f" || { echo "missing test: $t"; exit 1; }; done. For Cargo, grep for 'test some_name ... ok'.
+Skipped:
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/modules/autonomous-work.json
+  SC-HISTORY-RETAINED: missing recorded guide.docs-layout region does not carry A retirement deletes the file
+  SC-FINDING-LIFECYCLE: missing docs/findings
+  SC-ROLLUP-MEMBER: missing docs/findings
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  SC-BACKLOG-UNMOVED: missing docs/backlog
+  SC-DECISIONS-UNRECORDED: missing a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md
+  vocabulary documentation detector: missing docs/specs/widget/_techspec.md Vocabulary Contract
+  SC-SKILLS-MALFORMED: missing docs/references/skill-coverage.json
+  SC-SKILLS-UNTASKED: missing docs/references/skill-coverage.json
+  SC-SURFACE-RECORD-UNTASKED: missing docs/references/behavior-surfaces.json
+  SC-SKILL-VERSION-UNTASKED: missing skills/testdata/owned-skill-versions.json
+  SC-GLOSSARY-UNDECLARED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-UNPLANNED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-MISSING: missing CONTEXT.md or GLOSSARY.md
+  SC-ADR-UNLISTED: missing docs/adr
+  SC-ADR-RELATED: missing docs/adr
+  SC-CITATION-UNSUPPORTED: missing docs/adr
+  SC-TRANSCRIPT-UNDECLARED: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-RECEIPT-MISSING: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-REF-UNRESOLVED: missing docs/specs/widget/references/_index.md
+stderr:
+exit: 1
+
+$ /Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0422-spec-check-refuses-task-authoring-defects-before-the-queue-aed4002f812fcd29-d9c2bc99-2d3a4c79/run_20261202T004516Z_8e37d2ed538c2a2d/bin/roundfix spec check widget --strict
+stdout:
+Spec widget
+No findings. Authored Verification commands were not executed.
+Skipped:
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/modules/autonomous-work.json
+  SC-HISTORY-RETAINED: missing recorded guide.docs-layout region does not carry A retirement deletes the file
+  SC-FINDING-LIFECYCLE: missing docs/findings
+  SC-ROLLUP-MEMBER: missing docs/findings
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  SC-BACKLOG-UNMOVED: missing docs/backlog
+  SC-DECISIONS-UNRECORDED: missing a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md
+  vocabulary documentation detector: missing docs/specs/widget/_techspec.md Vocabulary Contract
+  SC-SKILLS-MALFORMED: missing docs/references/skill-coverage.json
+  SC-SKILLS-UNTASKED: missing docs/references/skill-coverage.json
+  SC-SURFACE-RECORD-UNTASKED: missing docs/references/behavior-surfaces.json
+  SC-SKILL-VERSION-UNTASKED: missing skills/testdata/owned-skill-versions.json
+  SC-GLOSSARY-UNDECLARED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-UNPLANNED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-MISSING: missing CONTEXT.md or GLOSSARY.md
+  SC-ADR-UNLISTED: missing docs/adr
+  SC-ADR-RELATED: missing docs/adr
+  SC-CITATION-UNSUPPORTED: missing docs/adr
+  SC-TRANSCRIPT-UNDECLARED: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-RECEIPT-MISSING: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-REF-UNRESOLVED: missing docs/specs/widget/references/_index.md
+stderr:
+exit: 0
+
+$ /Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0422-spec-check-refuses-task-authoring-defects-before-the-queue-aed4002f812fcd29-d9c2bc99-2d3a4c79/run_20261202T004516Z_8e37d2ed538c2a2d/bin/roundfix spec check widget --strict
+stdout:
+Spec widget
+[error] SC-VERIFY-SELECTOR-UNPROVEN: docs/specs/widget/task_01.md declares a filtered test without pass-line proof: go test ./internal/x -run '^TestY$'
+  at docs/specs/widget/task_01.md:19
+  fix: Capture verbose test output and check each selected name: f="$(mktemp)"; go test -run '^(TestName)$' -v ./package > "$f" 2>&1 || { cat "$f"; exit 1; }; for t in TestName; do grep -q -- "--- PASS: $t " "$f" || { echo "missing test: $t"; exit 1; }; done. For Cargo, grep for 'test some_name ... ok'.
+Skipped:
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/modules/autonomous-work.json
+  SC-HISTORY-RETAINED: missing recorded guide.docs-layout region does not carry A retirement deletes the file
+  SC-FINDING-LIFECYCLE: missing docs/findings
+  SC-ROLLUP-MEMBER: missing docs/findings
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  SC-BACKLOG-UNMOVED: missing docs/backlog
+  SC-DECISIONS-UNRECORDED: missing a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md
+  vocabulary documentation detector: missing docs/specs/widget/_techspec.md Vocabulary Contract
+  SC-SKILLS-MALFORMED: missing docs/references/skill-coverage.json
+  SC-SKILLS-UNTASKED: missing docs/references/skill-coverage.json
+  SC-SURFACE-RECORD-UNTASKED: missing docs/references/behavior-surfaces.json
+  SC-SKILL-VERSION-UNTASKED: missing skills/testdata/owned-skill-versions.json
+  SC-GLOSSARY-UNDECLARED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-UNPLANNED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-MISSING: missing CONTEXT.md or GLOSSARY.md
+  SC-ADR-UNLISTED: missing docs/adr
+  SC-ADR-RELATED: missing docs/adr
+  SC-CITATION-UNSUPPORTED: missing docs/adr
+  SC-TRANSCRIPT-UNDECLARED: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-RECEIPT-MISSING: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-REF-UNRESOLVED: missing docs/specs/widget/references/_index.md
+stderr:
+exit: 1
+
+$ /Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0422-spec-check-refuses-task-authoring-defects-before-the-queue-aed4002f812fcd29-d9c2bc99-2d3a4c79/run_20261202T004516Z_8e37d2ed538c2a2d/bin/roundfix spec check widget --strict
+stdout:
+Spec widget
+No findings. Authored Verification commands were not executed.
+Skipped:
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/modules/autonomous-work.json
+  SC-HISTORY-RETAINED: missing recorded guide.docs-layout region does not carry A retirement deletes the file
+  SC-FINDING-LIFECYCLE: missing docs/findings
+  SC-ROLLUP-MEMBER: missing docs/findings
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  SC-BACKLOG-UNMOVED: missing docs/backlog
+  SC-DECISIONS-UNRECORDED: missing a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md
+  vocabulary documentation detector: missing docs/specs/widget/_techspec.md Vocabulary Contract
+  SC-SKILLS-MALFORMED: missing docs/references/skill-coverage.json
+  SC-SKILLS-UNTASKED: missing docs/references/skill-coverage.json
+  SC-SURFACE-RECORD-UNTASKED: missing docs/references/behavior-surfaces.json
+  SC-SKILL-VERSION-UNTASKED: missing skills/testdata/owned-skill-versions.json
+  SC-GLOSSARY-UNDECLARED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-UNPLANNED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-MISSING: missing CONTEXT.md or GLOSSARY.md
+  SC-ADR-UNLISTED: missing docs/adr
+  SC-ADR-RELATED: missing docs/adr
+  SC-CITATION-UNSUPPORTED: missing docs/adr
+  SC-TRANSCRIPT-UNDECLARED: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-RECEIPT-MISSING: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-REF-UNRESOLVED: missing docs/specs/widget/references/_index.md
+stderr:
+exit: 0
+
+$ /Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0422-spec-check-refuses-task-authoring-defects-before-the-queue-aed4002f812fcd29-d9c2bc99-2d3a4c79/run_20261202T004516Z_8e37d2ed538c2a2d/bin/roundfix spec check widget --strict
+stdout:
+Spec widget
+[error] SC-VERIFY-SELECTOR-UNPROVEN: docs/specs/widget/task_01.md declares a filtered test without pass-line proof: cargo test selected_test
+  at docs/specs/widget/task_01.md:19
+  fix: Capture verbose test output and check each selected name: f="$(mktemp)"; go test -run '^(TestName)$' -v ./package > "$f" 2>&1 || { cat "$f"; exit 1; }; for t in TestName; do grep -q -- "--- PASS: $t " "$f" || { echo "missing test: $t"; exit 1; }; done. For Cargo, grep for 'test some_name ... ok'.
+Skipped:
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/modules/autonomous-work.json
+  SC-HISTORY-RETAINED: missing recorded guide.docs-layout region does not carry A retirement deletes the file
+  SC-FINDING-LIFECYCLE: missing docs/findings
+  SC-ROLLUP-MEMBER: missing docs/findings
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  SC-BACKLOG-UNMOVED: missing docs/backlog
+  SC-DECISIONS-UNRECORDED: missing a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md
+  vocabulary documentation detector: missing docs/specs/widget/_techspec.md Vocabulary Contract
+  SC-SKILLS-MALFORMED: missing docs/references/skill-coverage.json
+  SC-SKILLS-UNTASKED: missing docs/references/skill-coverage.json
+  SC-SURFACE-RECORD-UNTASKED: missing docs/references/behavior-surfaces.json
+  SC-SKILL-VERSION-UNTASKED: missing skills/testdata/owned-skill-versions.json
+  SC-GLOSSARY-UNDECLARED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-UNPLANNED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-MISSING: missing CONTEXT.md or GLOSSARY.md
+  SC-ADR-UNLISTED: missing docs/adr
+  SC-ADR-RELATED: missing docs/adr
+  SC-CITATION-UNSUPPORTED: missing docs/adr
+  SC-TRANSCRIPT-UNDECLARED: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-RECEIPT-MISSING: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-REF-UNRESOLVED: missing docs/specs/widget/references/_index.md
+stderr:
+exit: 1
+
+$ /Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0422-spec-check-refuses-task-authoring-defects-before-the-queue-aed4002f812fcd29-d9c2bc99-2d3a4c79/run_20261202T004516Z_8e37d2ed538c2a2d/bin/roundfix spec check widget --strict
+stdout:
+Spec widget
+No findings. Authored Verification commands were not executed.
+Skipped:
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/modules/autonomous-work.json
+  SC-HISTORY-RETAINED: missing recorded guide.docs-layout region does not carry A retirement deletes the file
+  SC-FINDING-LIFECYCLE: missing docs/findings
+  SC-ROLLUP-MEMBER: missing docs/findings
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  SC-BACKLOG-UNMOVED: missing docs/backlog
+  SC-DECISIONS-UNRECORDED: missing a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md
+  vocabulary documentation detector: missing docs/specs/widget/_techspec.md Vocabulary Contract
+  SC-SKILLS-MALFORMED: missing docs/references/skill-coverage.json
+  SC-SKILLS-UNTASKED: missing docs/references/skill-coverage.json
+  SC-SURFACE-RECORD-UNTASKED: missing docs/references/behavior-surfaces.json
+  SC-SKILL-VERSION-UNTASKED: missing skills/testdata/owned-skill-versions.json
+  SC-GLOSSARY-UNDECLARED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-UNPLANNED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-MISSING: missing CONTEXT.md or GLOSSARY.md
+  SC-ADR-UNLISTED: missing docs/adr
+  SC-ADR-RELATED: missing docs/adr
+  SC-CITATION-UNSUPPORTED: missing docs/adr
+  SC-TRANSCRIPT-UNDECLARED: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-RECEIPT-MISSING: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-REF-UNRESOLVED: missing docs/specs/widget/references/_index.md
+stderr:
+exit: 0
+
+$ /Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0422-spec-check-refuses-task-authoring-defects-before-the-queue-aed4002f812fcd29-d9c2bc99-2d3a4c79/run_20261202T004516Z_8e37d2ed538c2a2d/bin/roundfix spec check widget --strict
+stdout:
+Spec widget
+[error] SC-REQUIREMENT-PATHS-EXCLUSIVE: docs/specs/widget/task_01.md closes its path list but cites missing path internal/firebird/reader.go outside that list
+  at docs/specs/widget/task_01.md:10
+  fix: Include the new paths or their directories in this Requirement, or leave the path list open to the new files declared in Context.
+Skipped:
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/modules/autonomous-work.json
+  SC-HISTORY-RETAINED: missing recorded guide.docs-layout region does not carry A retirement deletes the file
+  SC-FINDING-LIFECYCLE: missing docs/findings
+  SC-ROLLUP-MEMBER: missing docs/findings
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  SC-BACKLOG-UNMOVED: missing docs/backlog
+  SC-DECISIONS-UNRECORDED: missing a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md
+  vocabulary documentation detector: missing docs/specs/widget/_techspec.md Vocabulary Contract
+  SC-SKILLS-MALFORMED: missing docs/references/skill-coverage.json
+  SC-SKILLS-UNTASKED: missing docs/references/skill-coverage.json
+  SC-SURFACE-RECORD-UNTASKED: missing docs/references/behavior-surfaces.json
+  SC-SKILL-VERSION-UNTASKED: missing skills/testdata/owned-skill-versions.json
+  SC-GLOSSARY-UNDECLARED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-UNPLANNED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-MISSING: missing CONTEXT.md or GLOSSARY.md
+  SC-ADR-UNLISTED: missing docs/adr
+  SC-ADR-RELATED: missing docs/adr
+  SC-CITATION-UNSUPPORTED: missing docs/adr
+  SC-TRANSCRIPT-UNDECLARED: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-RECEIPT-MISSING: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-REF-UNRESOLVED: missing docs/specs/widget/references/_index.md
+stderr:
+exit: 1
+
+$ /Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0422-spec-check-refuses-task-authoring-defects-before-the-queue-aed4002f812fcd29-d9c2bc99-2d3a4c79/run_20261202T004516Z_8e37d2ed538c2a2d/bin/roundfix spec check widget --strict
+stdout:
+Spec widget
+No findings. Authored Verification commands were not executed.
+Skipped:
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/modules/autonomous-work.json
+  SC-HISTORY-RETAINED: missing recorded guide.docs-layout region does not carry A retirement deletes the file
+  SC-FINDING-LIFECYCLE: missing docs/findings
+  SC-ROLLUP-MEMBER: missing docs/findings
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  SC-BACKLOG-UNMOVED: missing docs/backlog
+  SC-DECISIONS-UNRECORDED: missing a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md
+  vocabulary documentation detector: missing docs/specs/widget/_techspec.md Vocabulary Contract
+  SC-SKILLS-MALFORMED: missing docs/references/skill-coverage.json
+  SC-SKILLS-UNTASKED: missing docs/references/skill-coverage.json
+  SC-SURFACE-RECORD-UNTASKED: missing docs/references/behavior-surfaces.json
+  SC-SKILL-VERSION-UNTASKED: missing skills/testdata/owned-skill-versions.json
+  SC-GLOSSARY-UNDECLARED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-UNPLANNED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-MISSING: missing CONTEXT.md or GLOSSARY.md
+  SC-ADR-UNLISTED: missing docs/adr
+  SC-ADR-RELATED: missing docs/adr
+  SC-CITATION-UNSUPPORTED: missing docs/adr
+  SC-TRANSCRIPT-UNDECLARED: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-RECEIPT-MISSING: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-REF-UNRESOLVED: missing docs/specs/widget/references/_index.md
+stderr:
+exit: 0
+
+$ /Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0422-spec-check-refuses-task-authoring-defects-before-the-queue-aed4002f812fcd29-d9c2bc99-2d3a4c79/run_20261202T004516Z_8e37d2ed538c2a2d/bin/roundfix spec check widget --strict
+stdout:
+Spec widget
+[error] SC-MEASUREMENT-BUILD-UNNAMED: docs/specs/widget/task_01.md declares a resource ceiling without naming its measured build
+  at docs/specs/widget/task_01.md:10
+  fix: Name the Measured Build beside the ceiling: the product binary, a build command such as make, or the test binary with -race / race detector, following the Task authoring rule.
+Skipped:
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/modules/autonomous-work.json
+  SC-HISTORY-RETAINED: missing recorded guide.docs-layout region does not carry A retirement deletes the file
+  SC-FINDING-LIFECYCLE: missing docs/findings
+  SC-ROLLUP-MEMBER: missing docs/findings
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  SC-BACKLOG-UNMOVED: missing docs/backlog
+  SC-DECISIONS-UNRECORDED: missing a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md
+  vocabulary documentation detector: missing docs/specs/widget/_techspec.md Vocabulary Contract
+  SC-SKILLS-MALFORMED: missing docs/references/skill-coverage.json
+  SC-SKILLS-UNTASKED: missing docs/references/skill-coverage.json
+  SC-SURFACE-RECORD-UNTASKED: missing docs/references/behavior-surfaces.json
+  SC-SKILL-VERSION-UNTASKED: missing skills/testdata/owned-skill-versions.json
+  SC-GLOSSARY-UNDECLARED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-UNPLANNED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-MISSING: missing CONTEXT.md or GLOSSARY.md
+  SC-ADR-UNLISTED: missing docs/adr
+  SC-ADR-RELATED: missing docs/adr
+  SC-CITATION-UNSUPPORTED: missing docs/adr
+  SC-TRANSCRIPT-UNDECLARED: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-RECEIPT-MISSING: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-REF-UNRESOLVED: missing docs/specs/widget/references/_index.md
+stderr:
+exit: 1
+
+$ /Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0422-spec-check-refuses-task-authoring-defects-before-the-queue-aed4002f812fcd29-d9c2bc99-2d3a4c79/run_20261202T004516Z_8e37d2ed538c2a2d/bin/roundfix spec check widget --strict
+stdout:
+Spec widget
+No findings. Authored Verification commands were not executed.
+Skipped:
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/modules/autonomous-work.json
+  SC-HISTORY-RETAINED: missing recorded guide.docs-layout region does not carry A retirement deletes the file
+  SC-FINDING-LIFECYCLE: missing docs/findings
+  SC-ROLLUP-MEMBER: missing docs/findings
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  SC-BACKLOG-UNMOVED: missing docs/backlog
+  SC-DECISIONS-UNRECORDED: missing a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md
+  vocabulary documentation detector: missing docs/specs/widget/_techspec.md Vocabulary Contract
+  SC-SKILLS-MALFORMED: missing docs/references/skill-coverage.json
+  SC-SKILLS-UNTASKED: missing docs/references/skill-coverage.json
+  SC-SURFACE-RECORD-UNTASKED: missing docs/references/behavior-surfaces.json
+  SC-SKILL-VERSION-UNTASKED: missing skills/testdata/owned-skill-versions.json
+  SC-GLOSSARY-UNDECLARED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-UNPLANNED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-MISSING: missing CONTEXT.md or GLOSSARY.md
+  SC-ADR-UNLISTED: missing docs/adr
+  SC-ADR-RELATED: missing docs/adr
+  SC-CITATION-UNSUPPORTED: missing docs/adr
+  SC-TRANSCRIPT-UNDECLARED: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-RECEIPT-MISSING: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-REF-UNRESOLVED: missing docs/specs/widget/references/_index.md
+stderr:
+exit: 0
+
+$ /Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0422-spec-check-refuses-task-authoring-defects-before-the-queue-aed4002f812fcd29-d9c2bc99-2d3a4c79/run_20261202T004516Z_8e37d2ed538c2a2d/bin/roundfix spec check widget --strict
+stdout:
+Spec widget
+No findings. Authored Verification commands were not executed.
+Skipped:
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing docs/agents/autonomous-work.md
+  SC-LOOP-ORDER-DIVERGENT: missing internal/baseline/assets/modules/autonomous-work.json
+  SC-HISTORY-RETAINED: missing recorded guide.docs-layout region does not carry A retirement deletes the file
+  SC-FINDING-LIFECYCLE: missing docs/findings
+  SC-ROLLUP-MEMBER: missing docs/findings
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  SC-BACKLOG-UNMOVED: missing docs/backlog
+  SC-DECISIONS-UNRECORDED: missing a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md
+  vocabulary documentation detector: missing docs/specs/widget/_techspec.md Vocabulary Contract
+  SC-SKILLS-MALFORMED: missing docs/references/skill-coverage.json
+  SC-SKILLS-UNTASKED: missing docs/references/skill-coverage.json
+  SC-SURFACE-RECORD-UNTASKED: missing docs/references/behavior-surfaces.json
+  SC-SKILL-VERSION-UNTASKED: missing skills/testdata/owned-skill-versions.json
+  SC-GLOSSARY-UNDECLARED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-UNPLANNED: missing CONTEXT.md or GLOSSARY.md
+  SC-GLOSSARY-MISSING: missing CONTEXT.md or GLOSSARY.md
+  SC-ADR-UNLISTED: missing docs/adr
+  SC-ADR-RELATED: missing docs/adr
+  SC-CITATION-UNSUPPORTED: missing docs/adr
+  SC-TRANSCRIPT-UNDECLARED: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-RECEIPT-MISSING: missing .agents/skills/write-techspec/references/concrete-contracts.md
+  SC-REF-UNRESOLVED: missing docs/specs/widget/references/_index.md
+stderr:
+exit: 0
+
+Legatus source: references/sources.md section 2, PR11 7f81fe2, PR13 e7964fc, PR14 09f53ba. Selector and path texts extracted verbatim. Memory ceiling reconstructed from the quoted 26 MB measurement; no original ceiling Requirement is quoted. Results: [('Legatus PR13 before', True), ('Legatus PR13 after', True), ('Go selector before', True), ('Go selector after', True), ('Cargo before', True), ('Cargo after', True), ('Legatus PR14 before', True), ('Legatus PR14 after', True), ('memory ceiling', True), ('product build', True), ('race build', True)]
