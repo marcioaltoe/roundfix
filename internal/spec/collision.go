@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"syscall"
 )
 
 // TaskTouchSet is the repository files one Task is known to touch and where
@@ -249,7 +250,7 @@ func repositoryFileExact(repoRoot, candidate string) (string, bool, error) {
 	}
 
 	resolved, err := filepath.EvalSymlinks(path)
-	if errors.Is(err, os.ErrNotExist) {
+	if errors.Is(err, os.ErrNotExist) || errors.Is(err, syscall.ENAMETOOLONG) {
 		return "", false, nil
 	}
 	if err != nil {
@@ -260,7 +261,7 @@ func repositoryFileExact(repoRoot, candidate string) (string, bool, error) {
 		return "", false, nil
 	}
 	info, err := os.Stat(resolved)
-	if errors.Is(err, os.ErrNotExist) {
+	if errors.Is(err, os.ErrNotExist) || errors.Is(err, syscall.ENAMETOOLONG) {
 		return "", false, nil
 	}
 	if err != nil {
