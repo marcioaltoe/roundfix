@@ -18,7 +18,7 @@ The Spec adopts two Backlog Entries: [the operand longer than 255 bytes](referen
 
 - Identifier strategy: not applicable — no identifier is minted. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call is added. Source: `docs/agents/cli.md`, `docs/agents/agent-instructions.md`.
-- Active ADR obligations: applicable — ADR-0148 (one Verification prober) and ADR-0226 (a command the shell cannot parse is never honest) bind the design, as `_techspec.md` → ADR Alternatives relates. No ADR is written: the maintainer's decision keeps ADRs behind a decision request, and neither fix changes a recorded decision. Source: `docs/agents/domain.md`.
+- Active ADR obligations: applicable — ADR-0148 (one Verification prober) and ADR-0226 (a command the shell cannot parse is never honest) bind the design; ADR-0315 and ADR-0406 are listed only to record that they do not apply, as `_techspec.md` → ADR Alternatives relates. No ADR is written: the maintainer's decision keeps ADRs behind a decision request, and neither fix changes a recorded decision. Source: `docs/agents/domain.md`.
 - Tooling authority: applicable — no protected tooling mutation proposed or authorized. Spec-contained authorization record: `docs/specs/0423-spec-check-reads-verification-operands-and-expectations-as-written/_authorization.md`, which grants `implement`, `commit`, `push`, `pull_request` and `merge`; bounded files: none. Source: `docs/agents/agent-instructions.md`.
 
 ## Goals

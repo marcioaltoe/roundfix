@@ -14,7 +14,7 @@ Both defects sit in `internal/spec`, which every reader of a Task's Verification
 
 - Identifier strategy: not applicable — no identifier is minted. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call is added. Source: `docs/agents/cli.md`.
-- Active ADR obligations: applicable — ADR-0148 and ADR-0226 bind the design; ADR Alternatives relates each. Source: `docs/agents/domain.md`.
+- Active ADR obligations: applicable — ADR-0148 and ADR-0226 bind the design; ADR-0315 and ADR-0406 do not apply; ADR Alternatives relates each. Source: `docs/agents/domain.md`.
 - Tooling authority: applicable — no protected tooling mutation proposed or authorized. Source: `docs/agents/agent-instructions.md`; Spec-contained authorization record: `docs/specs/0423-spec-check-reads-verification-operands-and-expectations-as-written/_authorization.md`; bounded files: none.
 
 ## System Architecture
@@ -56,6 +56,8 @@ None. No component is new; both changes edit existing functions.
 
 - ADR-0148: the one prober keeps its unit and its code; it reads fewer commands only because an expectation is no longer one.
 - ADR-0226: unchanged; a command the shell cannot parse is still never honest, and an expectation is no longer offered to the shell.
+- ADR-0315: not applicable — no test selector rule changes.
+- ADR-0406: not applicable — the probe's checkout preparation does not change.
 
 ## Integration Points
 
