@@ -41,6 +41,10 @@ _Avoid_: Task verification, selected package run, full contract run
 The decision that fixes each gate's machine, measured number and verification shape after its measurement window, and permits a rise or a change of shape only by the maintainer's decision on a Measured Dossier ([ADR-0453](docs/adr/0453-two-time-rules-are-retired-until-the-gate-time-rule-is-written.md)).
 _Avoid_: Timeout increase, suite budget, automatic relaxation
 
+**Measured Build**:
+The build on which a Task measures its resource ceiling, such as the product binary or a test binary built with the race detector; the Task names it beside the ceiling ([ADR-0456](docs/adr/0456-a-task-proves-its-selected-tests-keeps-its-path-list-open-and-names-its-measured-build.md)).
+_Avoid_: Unspecified measurement target, interchangeable test and product builds
+
 **Measured Dossier**:
 The evidence for a large new feature's Rule Challenge: its gate time before and after on the named machine, work already cut, merged or moved, and the measured new number, put to the maintainer only in the feature's Idea or PRD ([ADR-0453](docs/adr/0453-two-time-rules-are-retired-until-the-gate-time-rule-is-written.md)).
 _Avoid_: Exception request, corrective overrun, runtime waiver

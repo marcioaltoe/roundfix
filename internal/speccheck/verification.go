@@ -11,6 +11,8 @@ import (
 )
 
 const (
+	// CodeVerifySelectorUnproven identifies filtered tests without pass-line evidence.
+	CodeVerifySelectorUnproven = "SC-VERIFY-SELECTOR-UNPROVEN"
 	// CodeVerifyTruncated identifies a prematurely closed Verification code span.
 	CodeVerifyTruncated = "SC-VERIFY-TRUNCATED"
 	// CodeVerifyWorkIndependent identifies a Verification that cannot distinguish Task work from no work.
@@ -892,7 +894,7 @@ func VacuousVerificationCommands(task spec.Task) []string {
 	var vacuous []string
 	for _, command := range task.Verification {
 		normalized := strings.Join(strings.Fields(strings.ToLower(command)), " ")
-		if workingTreeCleanlinessCheck(normalized) {
+		if workingTreeCleanlinessCheck(normalized) || formatterAndVetOnly(normalized) {
 			vacuous = append(vacuous, command)
 		}
 	}
@@ -937,4 +939,78 @@ func TruncatedVerification(path string, content []byte) []Finding {
 		})
 	}
 	return findings
+}
+
+// UnprovenTestSelectors returns commands whose filtered tests lack pass-line
+// evidence. Proof is read across the whole command, including captured-output loops.
+// This is a static authoring check; it never executes the command.
+func UnprovenTestSelectors(task spec.Task) []string {
+	var unproven []string
+	for _, command := range task.Verification {
+		goSelected := false
+		cargoSelected := false
+		words := shellWords(command)
+		// shellWords keeps quoted command substitutions in one word. Inspect
+		// their bodies too, since captured test output is a common proof form.
+		for _, substitution := range commandSubstitutions(command) {
+			words = append(words, shellWord{text: ";"})
+			words = append(words, shellWords(substitution.content)...)
+		}
+		for i := 0; i+1 < len(words); i++ {
+			tool := words[i].text
+			if (tool != "go" && tool != "cargo") || words[i+1].text != "test" {
+				continue
+			}
+			for j := i + 2; j < len(words); j++ {
+				word := words[j].text
+				if wrapCommandSeparator(word) || word == ")" {
+					break
+				}
+				if tool == "go" {
+					if word == "-run" || strings.HasPrefix(word, "-run=") {
+						goSelected = true
+					}
+					continue
+				}
+				if word == "--" {
+					break
+				}
+				// Cargo selection options take values; those values are not test filters.
+				switch word {
+				case "-p", "--package", "--manifest-path", "--target", "--target-dir", "--features", "-F", "--jobs", "-j", "--profile", "--test", "--bin", "--bench", "--example", "--exclude", "--color", "--message-format", "--config", "--lockfile-path":
+					j++
+					continue
+				}
+				if shellRedirection(word) {
+					j++
+					continue
+				}
+				if strings.HasPrefix(word, "-") || strings.Contains(word, ">&") {
+					continue
+				}
+				cargoSelected = true
+				break
+			}
+		}
+		grep := selectorGrepPattern.MatchString(command)
+		if goSelected && !(grep && strings.Contains(command, "--- PASS")) || cargoSelected && !(grep && strings.Contains(command, "... ok")) {
+			unproven = append(unproven, command)
+		}
+	}
+	return unproven
+}
+
+var selectorGrepPattern = regexp.MustCompile(`\bgrep\b`)
+
+var formatterCleanPattern = regexp.MustCompile(`^(?:rtk\s+)?test\s+-z\s+"\$\((?:rtk\s+)?gofmt\s+-l\s+[^()|;&]+\)"$`)
+var vetOnlyPattern = regexp.MustCompile(`^(?:rtk\s+)?go\s+vet(?:\s+[^|;&]+)?$`)
+
+func formatterAndVetOnly(command string) bool {
+	for _, part := range strings.Split(command, "&&") {
+		part = strings.TrimSpace(part)
+		if !formatterCleanPattern.MatchString(part) && !vetOnlyPattern.MatchString(part) {
+			return false
+		}
+	}
+	return true
 }

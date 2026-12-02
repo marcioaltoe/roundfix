@@ -142,11 +142,29 @@ when a source pattern matches it.
 - `SC-TRANSCRIPT-MALFORMED`: a declared Surface Transcript breaks the command, stdout, stderr or exit block rules.
 - `SC-TRANSCRIPT-UNGATED`: a declared Surface Transcript is named in no Requirement of the pending QA Task.
 
+- `SC-VERIFY-VACUOUS-COMMAND` — a pending non-QA Task declares a command
+  that passes on the unchanged tree, including working-tree cleanliness or
+  an `&&` chain made only of `test -z "$(gofmt -l …)"` and `go vet …` parts.
+  Add an assertion of the Task's effect or drop the command.
+- `SC-VERIFY-SELECTOR-UNPROVEN` — a pending non-QA Task uses `go test -run`
+  or a `cargo test` name filter without pass-line proof. This is a gap that
+  strict mode promotes to an error. Capture verbose output and use `grep`
+  for each selected test's `--- PASS` (Go) or `... ok` (Cargo); a loop over
+  captured output counts as proof across the whole command.
 - `SC-VERIFY-WORK-INDEPENDENT` — a Task's Verification contains only
   repository-wide gates and working-tree cleanliness checks, so it cannot
   distinguish Task work from no work.
 - `SC-REQUIREMENT-CONTRADICTORY` — declared `MUST` and `MUST NOT` clauses
   require and forbid the same named state.
+- `SC-REQUIREMENT-PATHS-EXCLUSIVE` — a Requirement closes its path list with
+  `MUST` and `only`, `só`, `somente` or `apenas`, but the Task cites a missing
+  repository path outside that list and its listed directories. This is an
+  error. Include the new paths or directories, or leave the list open to new
+  files declared in Context.
+- `SC-MEASUREMENT-BUILD-UNNAMED` — a Requirement states a memory or time
+  ceiling without naming its Measured Build. This is a gap that strict mode
+  promotes to an error. Name the product binary, the build command or the
+  test binary with `-race` / race detector beside the ceiling.
 - `SC-REHEARSAL-UNDECLARED` — a Task that rehearses or proves a gate lacks a
   complete `## Rehearsal Cases` declaration with
   `- Case: <case>; Observation: <observation>` entries.

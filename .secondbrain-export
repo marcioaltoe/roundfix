@@ -331,6 +331,8 @@ docs/adr/0450-a-delivery-retry-ends-with-a-live-queue-owner-and-status-reports-a
 docs/adr/0451-round-2-of-a-pre-pr-review-opens-a-new-session-when-the-configured-model-changed.md
 docs/adr/0452-roundfix-verifies-on-macos-and-the-delivery-queue-has-no-linux-lane.md
 docs/adr/0454-code-is-written-in-english-and-each-repository-declares-its-reader-language.md
+docs/adr/0455-deliver-start-refuses-a-spec-the-strict-spec-check-refuses.md
+docs/adr/0456-a-task-proves-its-selected-tests-keeps-its-path-list-open-and-names-its-measured-build.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).

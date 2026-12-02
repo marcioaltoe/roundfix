@@ -1768,6 +1768,17 @@ func detectTaskCoverageAndContextReferences(
 				}
 			}
 		}
+		if task.ID != graph.QATaskID && task.Type != spec.TaskTypeQA {
+			for _, command := range UnprovenTestSelectors(task) {
+				result.Findings = append(result.Findings, Finding{
+					Code:     CodeVerifySelectorUnproven,
+					Severity: SeverityGap,
+					Summary:  artifactDisplayPath(repoRoot, taskPath) + " declares a filtered test without pass-line proof: " + command,
+					Where:    []Location{{Path: artifactDisplayPath(repoRoot, taskPath), Line: sectionLineContaining(content, "Verification", command)}},
+					Fix:      `Capture verbose test output and check each selected name: f="$(mktemp)"; go test -run '^(TestName)$' -v ./package > "$f" 2>&1 || { cat "$f"; exit 1; }; for t in TestName; do grep -q -- "--- PASS: $t " "$f" || { echo "missing test: $t"; exit 1; }; done. For Cargo, grep for 'test some_name ... ok'.`,
+				})
+			}
+		}
 		for _, command := range VacuousVerificationCommands(task) {
 			result.Findings = append(result.Findings, Finding{
 				Code:     CodeVerifyVacuousCommand,
@@ -1788,6 +1799,8 @@ func detectTaskCoverageAndContextReferences(
 			finding.Summary = finding.Where[0].Path + strings.TrimPrefix(finding.Summary, task.File)
 			result.Findings = append(result.Findings, finding)
 		}
+		result.Findings = append(result.Findings, ExclusivePathRequirements(displayTask, content, repoRoot)...)
+		result.Findings = append(result.Findings, UnnamedMeasuredBuild(task, displayTask.File)...)
 		if finding, ok := UndeclaredRehearsal(task); ok {
 			finding.Where[0].Path = artifactDisplayPath(repoRoot, taskPath)
 			finding.Summary = finding.Where[0].Path + strings.TrimPrefix(finding.Summary, task.File)
