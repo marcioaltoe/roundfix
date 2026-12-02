@@ -1,8 +1,8 @@
 ---
 type: fix
-status: open
+status: promoted
 created: 2026-11-26
-spec: null
+spec: 0424-a-qa-report-is-written-and-seeded-once
 reason: null
 ---
 
