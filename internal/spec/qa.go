@@ -623,6 +623,48 @@ func splitQAReportFrontmatter(content []byte) ([]byte, []byte, error) {
 	}
 
 	frontmatter := []byte(strings.Join(lines[1:closing], "\n"))
+	var document yaml.Node
+	if err := yaml.Unmarshal(frontmatter, &document); err != nil {
+		return nil, nil, err
+	}
+	var checkKeys func(*yaml.Node) error
+	checkKeys = func(node *yaml.Node) error {
+		if node.Kind == yaml.MappingNode {
+			seen := make(map[string]bool)
+			for index := 0; index+1 < len(node.Content); index += 2 {
+				key := node.Content[index].Value
+				if seen[key] {
+					return fmt.Errorf("QA Report front matter repeats key %q", key)
+				}
+				seen[key] = true
+			}
+		}
+		for _, child := range node.Content {
+			if err := checkKeys(child); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if err := checkKeys(&document); err != nil {
+		return nil, nil, err
+	}
+	keys := make(map[string]bool)
+	if len(document.Content) > 0 && document.Content[0].Kind == yaml.MappingNode {
+		for index := 0; index+1 < len(document.Content[0].Content); index += 2 {
+			keys[document.Content[0].Content[index].Value] = true
+		}
+	}
+	betweenDelimiters := false
+	for index := closing + 1; index < len(lines); index++ {
+		if lines[index] == "---" {
+			betweenDelimiters = true
+			continue
+		}
+		if key, _, ok := strings.Cut(lines[index], ":"); betweenDelimiters && ok && keys[key] {
+			return nil, nil, fmt.Errorf("QA Report body has a second front matter block at line %d (key %q)", index+1, key)
+		}
+	}
 	body := []byte(strings.Join(lines[closing+1:], "\n"))
 	return frontmatter, body, nil
 }

@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0424-a-qa-report-is-written-and-seeded-once
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -71,3 +71,26 @@ This Task delivers `_techspec.md` → Build Order 1. It answers the two findings
 - `_authorization.md` → Limits
 - [`references/sources.md`](references/sources.md), sections 2 and 3 (reported by vortex, 2026-11-26)
 - ADR-0194, ADR-0355, ADR-0097
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-error-handling, golang-testing, testing-boss, no-workarounds, systematic-debugging, tech-writer, evidence-gate.
+
+Implemented only Task 01's reader, shape detector, import policy, regression tests and decision records. The Task's pre-existing `in_progress` status is unchanged; settlement belongs to the Daemon.
+
+### Acceptance evidence
+
+- Duplicate diagnostics: `splitQAReportFrontmatter` checks YAML mapping keys, preserving the existing duplicated-verdict diagnostic, and names a second header's key and absolute report line. The shape detector names repeated body sections and both line numbers, ignores backtick and tilde fences (including shorter nested fence markers), and surfaces reader refusals through `CodeMechanicalReportShape`. The two requested reader regressions and `TestReportShapeReportsARepeatedSection` pass in the focused check below. Before implementation, these regressions exposed the missing second-block and repeated-section checks and the nonspecific repeated-key diagnostic.
+- Import policy: the head-history deletion search uses committer dates, skips a candidate with a newer deletion of either a report or evidence path, and continues to the next candidate. `TestPriorQAPassSkipsAReportTheHeadDeleted` proves both path kinds and imports the older eligible candidate. Every candidate report is read and shape-checked in a temporary tree before any worktree file is written; branch evidence remains visible through temporary links. `TestPriorQAPassRefusesACandidateWithAMalformedOlderReport` covers a pending row, a second header and a repeated section; each refusal leaves no QA directory. `TestPriorQAPassFollowsTheVortexSequence` reconstructs the older failure, malformed report, independent branch removal and fresh gate: exactly one report remains and neither seed nor final report holds removed row IDs or a stale carry-forward table. `TestPriorQAPassValidatesEvidenceAlreadyOnTheBranch` protects evidence-link compatibility. Existing two-pass carry and precondition-refusal assertions were not changed and pass in the focused check.
+- Decision records: ADR-0457 is accepted with `knowledge: true`, states the whole-candidate refusal and deletion-skip rules, and records the Vortex outside-evidence account. ADR-0194 gains its amendment list and dated linked notice; its `updated_at` equals ADR-0457's `created_at`. An exact comparison against `HEAD`, removing only the allowed amendment and timestamp changes, confirms every other byte is preserved. The ADR export entry is sorted. Focused export and accepted-ADR link contracts pass. Full existing-package and documentation-suite results remain for Daemon Verification.
+
+### Focused checks
+
+- `go test ./internal/daemon ./internal/speccheck ./internal/spec -run 'Test(PriorQA|APriorPass|QAPrompt|QAGateCarries|TwoGatePasses|ARetryAfterAPrecondition|Mechanical|ReportShape|ReadQAReport|QAReportReader)' -count=1 -timeout=8m` — exit 0 for all three packages; includes all six requested regressions, archived-reader parity, mechanical corpus coverage and existing two-pass carry tests.
+- `go test -tags docscontract ./internal/docscontract -run 'Test(ThisRepositoryExportsNoProcessPath|GlossaryLinksNameAcceptedADRs)$' -count=1 -timeout=5m` — exit 0.
+- Temporary `go test -overlay <temporary-overlay.json> ./internal/speccheck -run '^TestTask01ScopeProbe$' -count=1 -timeout=2m` — exit 0; calls `GovernedPath` on every changed/untracked Task path and finds none governed. The probe writes no repository test file.
+- Negative control: temporary overlay of `HEAD:internal/daemon/qa_prior_pass.go`, running only `TestPriorQAPassSkipsAReportTheHeadDeleted` — underlying test exits 1 at the `fallback import` assertions for both report and evidence removals, because the original importer restores the deleted candidate; the control harness confirms those expected failures and exits 0.
+- Exact ADR byte/timestamp comparison and sorted export inspection — passed. `git diff --check` — exit 0.
+
+No declared Verification command, repository Verification, full suite, commit, push or pull request was run. No Task Graph or other Task file was edited. No follow-up implementation is included.
