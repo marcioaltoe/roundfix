@@ -18,7 +18,7 @@ The Spec adopts two Backlog Entries: [the duplicated header](references/2026-11-
 
 - Identifier strategy: not applicable — no identifier is minted; the Spec takes ADR number 0457. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call is added. Source: `docs/agents/cli.md`, `docs/agents/agent-instructions.md`.
-- Active ADR obligations: applicable — ADR-0194 (the Daemon imports the newest unintegrated QA Report commit byte for byte) changes in part, so the new ADR-0457 states the new import rule and ADR-0194 gains its amendment notice; ADR-0355 (a precondition refusal is never imported), ADR-0097 (a row carries forward on unmoved evidence) and ADR-0249 (the import is kept and the QA directory is formatted) apply unchanged; ADR-0104, ADR-0195 and ADR-0210 are listed only to record that they do not apply. The ADR waits on decision request `01a23576-e620`. Source: `docs/agents/domain.md`, `docs/agents/docs-layout.md`.
+- Active ADR obligations: applicable — ADR-0194 (the Daemon imports the newest unintegrated QA Report commit byte for byte) changes in part, so the new ADR-0457 states the new import rule and ADR-0194 gains its amendment notice; ADR-0355 (a precondition refusal is never imported), ADR-0097 (a row carries forward on unmoved evidence) and ADR-0249 (the import is kept and the QA directory is formatted) apply unchanged; ADR-0104, ADR-0195 and ADR-0210 are listed only to record that they do not apply. The maintainer approved ADR-0457 on 2026-12-02 (ai-memory message `01a23640-5d7e`). Source: `docs/agents/domain.md`, `docs/agents/docs-layout.md`.
 - Tooling authority: applicable — no protected tooling mutation proposed or authorized; the qa-gate skill already forbids a second front matter and does not change. Spec-contained authorization record: `docs/specs/0424-a-qa-report-is-written-and-seeded-once/_authorization.md`; bounded files: none. Source: `docs/agents/agent-instructions.md`.
 
 ## Goals
@@ -59,6 +59,7 @@ None.
 ## Decisions
 
 - 2026-12-01: Continuous work up to the merge for items that do not interfere with the roadmap — "Até o merge (Recomendado)" (the maintainer, 21:56 BRT; ai-memory message `01a23494-62bd-7341-aaf6-1db9acb53397`).
+- 2026-12-02: May the Spec create ADR-0457, amending ADR-0194, and fix both items? — "Sim, ADR e os dois itens (Recomendado)" (ai-memory message `01a23640-5d7e-7be0-81ec-a9b8ed0412fa`, from the Praetor, 07:17 BRT).
 
 Autonomous route: no person present; decisions taken from the maintainer's decision above, the two adopted entries and the code read at `f71776bb`.
 

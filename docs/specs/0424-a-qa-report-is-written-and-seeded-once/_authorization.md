@@ -14,7 +14,7 @@ operations:
 
 # Authorization — Spec 0424
 
-Approved by the maintainer's standing decision of 2026-12-01 21:56 BRT for continuous work up to the merge (ai-memory message `01a23494-62bd-7341-aaf6-1db9acb53397`; `references/sources.md` section 1). The ADR this Spec writes waits on decision request `01a23576-e620-7322-a4d5-b8337f8a091b`; the queue does not start before its answer.
+Approved by the maintainer's standing decision of 2026-12-01 21:56 BRT for continuous work up to the merge (ai-memory message `01a23494-62bd-7341-aaf6-1db9acb53397`; `references/sources.md` section 1). The ADR this Spec writes was approved by the maintainer on 2026-12-02 07:17 BRT, "Sim, ADR e os dois itens (Recomendado)" (ai-memory message `01a23640-5d7e-7be0-81ec-a9b8ed0412fa`, verbatim in `references/sources.md` section 1).
 
 ## Limits
 

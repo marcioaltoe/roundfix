@@ -2,7 +2,16 @@
 
 ## 1. The maintainer's decision
 
-ai-memory message `01a23494-62bd-7341-aaf6-1db9acb53397`, from the Praetor, 2026-12-01: the maintainer's standing decision of 2026-12-01 21:56 BRT for continuous work up to the merge, quoted verbatim in the archived Spec 0423's `references/sources.md` section 1. Its scope keeps an ADR behind a decision request; this Spec's ADR is requested in ai-memory message `01a23576-e620-7322-a4d5-b8337f8a091b` (2026-12-02), and the Praetor accepted the item on 2026-12-02 (~03:50 BRT, session message) as continuous work.
+ai-memory message `01a23494-62bd-7341-aaf6-1db9acb53397`, from the Praetor, 2026-12-01: the maintainer's standing decision of 2026-12-01 21:56 BRT for continuous work up to the merge, quoted verbatim in the archived Spec 0423's `references/sources.md` section 1. Its scope keeps an ADR behind a decision request. The Praetor accepted the item on 2026-12-02 (~03:50 BRT) as continuous work, and the maintainer answered the ADR request `01a23576-e620-7322-a4d5-b8337f8a091b` in ai-memory message `01a23640-5d7e-7be0-81ec-a9b8ed0412fa`, verbatim:
+
+```text
+DECISÃO DE MARCIO
+pedido: 01a23576-e620
+pergunta: Roundfix, Spec 0424 (prazo 12:00): para a próxima execução automática não importar de novo um relatório de QA que a branch apagou ou que está malformado, como aconteceu no Vortex em 26/11, a Spec quer criar uma ADR nova (0457) que emenda a ADR-0194. Pode?
+resposta: Sim, ADR e os dois itens (Recomendado)
+alcance: a 0424 cria a ADR-0457, que emenda a ADR-0194, e implementa os dois itens: não reimportar o relatório de QA que a branch apagou e recusar o relatório com um segundo front matter. O plano está na branch docs/plan-0424 (236b7c51 e bc25c09a). Vai até o merge, sem release; a release segue o fluxo normal do Roundfix.
+quando: 02/12/2026 07:17 BRT
+```
 
 ## 2. The Vortex account (outside evidence)
 

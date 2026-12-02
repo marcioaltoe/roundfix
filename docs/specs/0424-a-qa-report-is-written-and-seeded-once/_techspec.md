@@ -95,4 +95,4 @@ None.
 
 - Delegated Decision of 2026-12-02: How does the import tell that the branch removed a candidate's report?
 - Delegated Decision of 2026-12-02: What happens to a candidate whose older report fails the shape check?
-- The import rule is recorded in ADR-0457, pending decision request `01a23576-e620`.
+- The import rule is recorded in ADR-0457, approved by the maintainer on 2026-12-02 (ai-memory message `01a23640-5d7e`).
