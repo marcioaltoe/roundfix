@@ -1,8 +1,8 @@
 ---
 type: fix
-status: open
+status: promoted
 created: 2026-11-24
-spec: null
+spec: 0423-spec-check-reads-verification-operands-and-expectations-as-written
 reason: null
 ---
 
@@ -14,7 +14,7 @@ In corrective `task_03` of the Quaestor project's Spec `0006-codigo-em-ingles`, 
 
 ## Expected
 
-The command extractor reads only the code of the first-level bullet, or `spec check` flags an expectation sub-bullet whose code spans would become commands. The sender also suggests that `spec check` report "Pre-work Verification vacuous" when it already runs with `--run-verification`; that part is added to [the entry on the vacuous verdict, adopted by Spec 0422](../references/2026-11-20-spec-check-called-honest-a-verification-the-daemon-refused-as-vacuous.md).
+The command extractor reads only the code of the first-level bullet, or `spec check` flags an expectation sub-bullet whose code spans would become commands. The sender also suggests that `spec check` report "Pre-work Verification vacuous" when it already runs with `--run-verification`; that part is added to [the entry on the vacuous verdict, adopted by Spec 0422](../../../references/2026-11-20-spec-check-called-honest-a-verification-the-daemon-refused-as-vacuous.md).
 
 ## Source
 
