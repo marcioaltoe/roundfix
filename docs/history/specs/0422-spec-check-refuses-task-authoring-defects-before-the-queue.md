@@ -21,6 +21,7 @@ promoted:
   - docs/references/2026-11-20-spec-check-called-honest-a-verification-the-daemon-refused-as-vacuous.md
 relinked:
   - docs/backlog/2026-11-24-the-verification-extractor-reads-code-spans-in-an-expected-sub-bullet-as-a-command.md
+pull_request: "975"
 type: fix
 ---
 
