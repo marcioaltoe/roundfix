@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0422-spec-check-refuses-task-authoring-defects-before-the-queue
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -82,3 +82,40 @@ This Task is shaped by Delegated Decision of 2026-12-01: What severity does a te
 - [`references/sources.md`](references/sources.md), section 2 (reported by legatus, 2026-12-01)
 - [`references/2026-11-20-spec-check-called-honest-a-verification-the-daemon-refused-as-vacuous.md`](references/2026-11-20-spec-check-called-honest-a-verification-the-daemon-refused-as-vacuous.md) (finding of 2026-11-20)
 - ADR-0093, ADR-0148, ADR-0406, ADR-0265
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, testing-boss, no-workarounds, tech-writer, evidence-gate.
+
+Implemented this Task's static Verification checks. No Task status, Task Graph, or other Task file was edited; declared Verification remains for the Daemon.
+
+- Selector proof: `UnprovenTestSelectors` returns unproved Go/Cargo commands in order, including tests inside captured-output substitutions. The per-Task check reports `SC-VERIFY-SELECTOR-UNPROVEN` as a gap with the Task's Verification line and the Legatus proof form; completed Tasks and the QA gate are excluded. `PromoteGaps` makes the finding an error. The stage registry reports the detector skipped for TechSpec authoring.
+- Vacuous commands: formatter cleanliness and vet-only `&&` chains now report `SC-VERIFY-VACUOUS-COMMAND`; a behavioral assertion beside either remains silent. The adopted formatter-and-vet command and every existing cleanliness table row are covered. Existing pytest-selector tests in the already-present `verification_selector_test.go` remain intact.
+- Corpus: the golden and pinned copy gained only the zero-valued code and matching update sentence. The corpus test's explicit code registry also gained the code so the zero entry is actually compared. Focused corpus checks report no active-Spec errors, including this Spec, and the pinned-golden check passes.
+- Skill: the canonical reference and mirror describe both findings and the proof forms. Sanctioned sync and version recording raised both `SKILL.md` copies to `0.1.291`; no generated output was hand-edited. Skill coverage recording and the required digest regeneration produced no additional changes.
+
+Focused evidence:
+
+- Before implementation, the selector regression failed to compile because `UnprovenTestSelectors` and `CodeVerifySelectorUnproven` were absent. An added captured-output negative case then exposed an omission, which was repaired by inspecting command-substitution bodies.
+- `go test ./internal/speccheck -run 'Test(UnprovenTestSelectors|VacuousVerificationCommandsReports|SpecCheckReportsAnUnprovenSelector|SubsumedSelector|VacuousVerificationCommandIsCaught)' -count=1` — exit 0 after the last detector edit. Covers the three required tests, lifecycle/stage behavior, original cleanliness rows, preserved pytest coverage, Cargo options, and captured Go output.
+- `go test -tags docscontract ./internal/docscontract -run '^(TestCheckCorpusGolden|TestCheckActiveCorpusHasNoErrors)$' -count=1` — exit 0 after the last detector edit.
+- `go test ./internal/spec -run '^TestArchiveLayoutCharacterizationPinsCorpusGoldenAfterSpec0095$' -count=1` — exit 0.
+- `make skills-sync` and `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions` — exit 0; both reference and SKILL mirrors compare equal.
+- `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage` — exit 0. `make baseline-digests` — exit 0, changed false.
+- `go test ./internal/cli -run 'DeliverStart.*Spec|DeliverStart.*Transcript|Implement' -count=1` — exit 0.
+- `go test ./internal/daemon ./internal/delivery ./internal/cli -run 'SpecCheck|Consistency|Revalidat|Strict' -count=1` — exit 0 after the last detector edit; no fixture assertion needed changing.
+- Final Go formatting inspection and `git diff --check` — exit 0, no output.
+
+The initial worktree already had a change to this Task's status; that field was preserved. The executor required approved physical-checkout access because its configured writable root traverses a symlink. No commit, push, or Pull Request was performed.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/docscontract/corpus_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261201T233608Z_0e328f8b10293e9d`
+- Source commit: `276ab25486761665999ca73923e2dfc9502551da`

@@ -93,6 +93,7 @@ var stagedDetectors = []stagedDetector{
 	{code: CodeVerifyWrapFragile, stage: StageTasks},
 	{code: CodeVerifyNonHermetic, stage: StageTasks},
 	{code: CodeVerifyVacuousCommand, stage: StageTasks},
+	{code: CodeVerifySelectorUnproven, stage: StageTasks},
 	{code: CodeRequirementContradictory, stage: StageTasks},
 	{code: CodeRehearsalUndeclared, stage: StageTasks},
 	{code: CodeQAVerificationAuthored, stage: StageTasks},

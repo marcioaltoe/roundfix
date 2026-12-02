@@ -142,6 +142,15 @@ when a source pattern matches it.
 - `SC-TRANSCRIPT-MALFORMED`: a declared Surface Transcript breaks the command, stdout, stderr or exit block rules.
 - `SC-TRANSCRIPT-UNGATED`: a declared Surface Transcript is named in no Requirement of the pending QA Task.
 
+- `SC-VERIFY-VACUOUS-COMMAND` — a pending non-QA Task declares a command
+  that passes on the unchanged tree, including working-tree cleanliness or
+  an `&&` chain made only of `test -z "$(gofmt -l …)"` and `go vet …` parts.
+  Add an assertion of the Task's effect or drop the command.
+- `SC-VERIFY-SELECTOR-UNPROVEN` — a pending non-QA Task uses `go test -run`
+  or a `cargo test` name filter without pass-line proof. This is a gap that
+  strict mode promotes to an error. Capture verbose output and use `grep`
+  for each selected test's `--- PASS` (Go) or `... ok` (Cargo); a loop over
+  captured output counts as proof across the whole command.
 - `SC-VERIFY-WORK-INDEPENDENT` — a Task's Verification contains only
   repository-wide gates and working-tree cleanliness checks, so it cannot
   distinguish Task work from no work.

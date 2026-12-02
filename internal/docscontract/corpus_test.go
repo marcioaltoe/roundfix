@@ -398,6 +398,7 @@ var corpusFindingCodes = []string{
 	speccheck.CodeVerifyWrapFragile,
 	speccheck.CodeVerifyNonHermetic,
 	speccheck.CodeVerifyVacuousCommand,
+	speccheck.CodeVerifySelectorUnproven,
 	speccheck.CodeRequirementContradictory,
 	speccheck.CodeRehearsalUndeclared,
 }
