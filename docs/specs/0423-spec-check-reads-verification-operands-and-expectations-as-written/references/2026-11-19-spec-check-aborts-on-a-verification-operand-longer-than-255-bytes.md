@@ -1,8 +1,8 @@
 ---
 type: fix
-status: open
+status: promoted
 created: 2026-11-19
-spec: null
+spec: 0423-spec-check-reads-verification-operands-and-expectations-as-written
 reason: null
 ---
 
