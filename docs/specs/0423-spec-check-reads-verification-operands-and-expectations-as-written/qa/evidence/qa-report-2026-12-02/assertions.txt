@@ -1,6 +1,0 @@
-PASS: 255- and 256-byte JSON finding arrays are identical (6 findings).
-PASS: both operand commands exit 1, not 2, with empty stderr.
-PASS: probe executed and lists exactly one command, test -f go.mod; verdict vacuous intentionally.
-PASS: probe commands contain neither chave nor key.
-PASS: second text probe confirms one command.
-PASS: active corpus exits 0 with no findings and no operational error.
