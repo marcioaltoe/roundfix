@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0423-spec-check-reads-verification-operands-and-expectations-as-written
-status: pending
+status: completed
 type: qa
 complexity: high
 ---

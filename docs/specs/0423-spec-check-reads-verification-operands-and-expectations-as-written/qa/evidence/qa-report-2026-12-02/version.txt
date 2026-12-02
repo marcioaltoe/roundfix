@@ -1,0 +1,6 @@
+command: ./bin/roundfix --version
+exit: 0
+stdout:
+roundfix 0.155.0 (cd55a78e-dirty, built 2026-12-02 01:28:35 -0300)
+
+stderr:
