@@ -14,7 +14,7 @@ One helper in `internal/agent` resolves the working directory each acpx invocati
 
 - Identifier strategy: not applicable — no identifier is minted. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call. Source: `docs/agents/cli.md`.
-- Active ADR obligations: applicable — ADR-0268 and ADR-0023 apply unchanged; ADR Alternatives relates each. Source: `docs/agents/domain.md`.
+- Active ADR obligations: applicable — ADR-0268, ADR-0023 and ADR-0451 apply unchanged; ADR-0197, ADR-0141, ADR-0272, ADR-0279 and ADR-0306 do not apply; ADR Alternatives relates each. Source: `docs/agents/domain.md`.
 - Tooling authority: applicable — no protected tooling mutation proposed or authorized. Source: `docs/agents/agent-instructions.md`; Spec-contained authorization record: `docs/specs/0425-a-run-agent-session-starts-in-the-physical-worktree-path/_authorization.md`; bounded files: none.
 
 ## System Architecture
@@ -58,6 +58,12 @@ Deviations from the PRD: None.
 
 - ADR-0268: applied unchanged; recorded paths keep their spelling and are resolved only for comparison, and the resolution this Spec adds lives only in the string handed to the session.
 - ADR-0023: applied unchanged; each Run still executes in its own worktree, at its own location.
+- ADR-0451: applied unchanged; a round 2 that cannot find the round-1 session by its old spelling opens a new one with the delta prompt.
+- ADR-0197: not applicable — the two-round ceiling does not change.
+- ADR-0141: not applicable — the review checkout does not change; its session directory is resolved like any other.
+- ADR-0272: not applicable — review records do not change.
+- ADR-0279: not applicable — the queue owner status does not change.
+- ADR-0306: not applicable — archive and cancel path checks do not change.
 
 ## Integration Points
 

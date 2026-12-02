@@ -18,7 +18,7 @@ The Spec adopts [the intermittent refusal of a symlinked Run Worktree](reference
 
 - Identifier strategy: not applicable — no identifier is minted. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call is added. Source: `docs/agents/cli.md`, `docs/agents/agent-instructions.md`.
-- Active ADR obligations: applicable — ADR-0268 (a recorded worktree path is resolved only for comparison) and ADR-0023 (each Run executes in its own worktree) apply unchanged: the recorded path keeps its spelling, and only the string handed to the Agent session is resolved. No ADR is written. Source: `docs/agents/domain.md`.
+- Active ADR obligations: applicable — ADR-0268 (a recorded worktree path is resolved only for comparison) and ADR-0023 (each Run executes in its own worktree) apply unchanged: the recorded path keeps its spelling, and only the string handed to the Agent session is resolved. ADR-0451 (round 2 of a review opens a new session when it cannot continue the old one) applies unchanged. ADR-0197, ADR-0141, ADR-0272, ADR-0279 and ADR-0306 are listed only to record that they do not apply. No ADR is written. Source: `docs/agents/domain.md`.
 - Tooling authority: applicable — no protected tooling mutation proposed or authorized. Spec-contained authorization record: `docs/specs/0425-a-run-agent-session-starts-in-the-physical-worktree-path/_authorization.md`, which grants `implement`, `commit`, `push`, `pull_request` and `merge`; bounded files: none. Source: `docs/agents/agent-instructions.md`.
 
 ## Goals
