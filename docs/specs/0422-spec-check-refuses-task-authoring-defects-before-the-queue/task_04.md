@@ -3,7 +3,7 @@ task: task_04
 spec: 0422-spec-check-refuses-task-authoring-defects-before-the-queue
 status: pending
 type: docs
-complexity: low
+complexity: medium
 ---
 
 # Task 04: The `write-tasks` skill states how to write each rule

@@ -28,7 +28,7 @@ graph:
 | task_01 | `deliver start` refuses a Spec the strict check refuses                                       | backend | medium     | —       |
 | task_02 | `spec check` reports a test selector without a pass proof and a formatter-and-vet Verification | backend | medium     | task_01 |
 | task_03 | `spec check` reports a closed path list beside new files and an unnamed measured build         | backend | high       | task_02 |
-| task_04 | The `write-tasks` skill states how to write each rule                                         | docs    | low        | task_03 |
+| task_04 | The `write-tasks` skill states how to write each rule                                         | docs    | medium     | task_03 |
 | task_05 | Run the final QA gate                                                                         | qa      | high       | task_04 |
 
 Waves: 1 → task_01 · 2 → task_02 · 3 → task_03 · 4 → task_04 · 5 → task_05
