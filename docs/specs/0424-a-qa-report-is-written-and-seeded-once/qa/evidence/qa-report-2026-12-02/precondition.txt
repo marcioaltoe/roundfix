@@ -1,0 +1,8 @@
+Spec 0424-a-qa-report-is-written-and-seeded-once
+No findings. Authored Verification commands were not executed.
+Skipped:
+  SC-FINDING-LIFECYCLE: missing docs/findings Finding
+  SC-ROLLUP-MEMBER: missing docs/findings rollup
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  vocabulary documentation detector: missing docs/specs/0424-a-qa-report-is-written-and-seeded-once/_techspec.md Vocabulary Contract
+  SC-REF-UNRESOLVED: missing docs/specs/0424-a-qa-report-is-written-and-seeded-once/references/_index.md

@@ -1,0 +1,2 @@
+gocache-bound: /Volumes/Brain-SSD/cache/go-build: removed 929 idle entries (452954579 bytes)
+go build -buildvcs=false -ldflags "-X 'roundfix/internal/app.BuildCommit=45e5fd37-dirty' -X 'roundfix/internal/app.BuildTime=2026-12-02 14:59:47 -0300'" -o bin/roundfix ./cmd/roundfix

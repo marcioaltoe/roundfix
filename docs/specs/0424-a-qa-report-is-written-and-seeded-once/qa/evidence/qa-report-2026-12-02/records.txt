@@ -1,0 +1,10 @@
+PASS ADR-0457 accepted and exported in sorted ADR order; ADR-0194 amendment/timestamp agree; all other ADR-0194 bytes preserved.
+PASS all ten Task commit paths are declared; authorization bounds no Governed Path. HEAD parent is Delivery Base 50cebdd3.
+PASS skill/template/carry algorithm/release paths unchanged. Reader only refuses; importer validates before writes; no automatic repair added (diff inspection).
+DEFINED QA Report
+DEFINED QA Report Import
+DEFINED Governed Path
+DEFINED External Acceptance Evidence
+DEFINED Mechanical Refusal Code
+PASS glossary: existing concepts only; TechSpec Glossary declares None; no newly introduced domain term found.
+PASS default coverage sources: both Goals, three non-QA criteria, three observable Non-Goals, outside evidence, repository Verification and Pull Request row. No intentional break, transcript, frontend or unreachable criterion.

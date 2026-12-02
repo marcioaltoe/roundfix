@@ -1,0 +1,25 @@
+=== RUN   TestQA0424Diagnostics
+=== PAUSE TestQA0424Diagnostics
+=== CONT  TestQA0424Diagnostics
+=== RUN   TestQA0424Diagnostics/key
+=== PAUSE TestQA0424Diagnostics/key
+=== RUN   TestQA0424Diagnostics/block
+=== PAUSE TestQA0424Diagnostics/block
+=== CONT  TestQA0424Diagnostics/key
+=== CONT  TestQA0424Diagnostics/block
+=== NAME  TestQA0424Diagnostics/key
+    qa0424_diagnostics_test.go:8: reader: QA Report "/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQA0424Diagnosticskey2932603520/001/qa-report-2026-10-01.md" is unreadable: QA Report front matter repeats key "surfaces"
+    qa0424_diagnostics_test.go:8: QA-REPORT-SHAPE: report structure cannot be parsed: QA Report "/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQA0424Diagnosticskey2932603520/001/qa-report-2026-10-01.md" is unreadable: QA Report front matter repeats key "surfaces"
+=== NAME  TestQA0424Diagnostics/block
+    qa0424_diagnostics_test.go:8: reader: QA Report "/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQA0424Diagnosticsblock1557957089/001/qa-report-2026-10-01.md" is unreadable: QA Report body has a second front matter block at line 9 (key "surfaces")
+=== NAME  TestQA0424Diagnostics/key
+    qa0424_diagnostics_test.go:8: QA-REPORT-SHAPE: Results table has no report rows
+=== NAME  TestQA0424Diagnostics/block
+    qa0424_diagnostics_test.go:8: QA-REPORT-SHAPE: report structure cannot be parsed: QA Report "/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQA0424Diagnosticsblock1557957089/001/qa-report-2026-10-01.md" is unreadable: QA Report body has a second front matter block at line 9 (key "surfaces")
+    qa0424_diagnostics_test.go:8: QA-REPORT-SHAPE: Results table has no report rows
+--- PASS: TestQA0424Diagnostics (0.00s)
+    --- PASS: TestQA0424Diagnostics/block (0.00s)
+    --- PASS: TestQA0424Diagnostics/key (0.00s)
+PASS
+suiteguard: guard cost: measured 3472 paths; fingerprint took 747.949209ms before and 305.013458ms after
+ok  	roundfix/internal/speccheck	1.350s

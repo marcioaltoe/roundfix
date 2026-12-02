@@ -1,0 +1,5 @@
+Final report validation
+./bin/roundfix qa-report accept <this report>: exit 0
+All report links resolve; git check-ignore found none ignored.
+Seven contiguous rows; six pass, one environment-blocked; no pending rows.
+git diff --check: exit 0

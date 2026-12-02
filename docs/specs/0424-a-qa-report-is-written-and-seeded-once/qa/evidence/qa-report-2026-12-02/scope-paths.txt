@@ -1,0 +1,13 @@
+Delivery Base: 50cebdd32af365fa0caa255444625fb7e1732133
+Audited head: 45e5fd377c81b540b3390dc60d0207d48c4dc435
+
+.secondbrain-export
+docs/adr/0194-the-daemon-records-what-a-qa-row-observed-and-hands-a-failed-pass-to-the-next.md
+docs/adr/0457-the-qa-import-skips-what-the-branch-removed-and-a-malformed-report.md
+docs/specs/0424-a-qa-report-is-written-and-seeded-once/task_01.md
+internal/daemon/qa_prior_pass.go
+internal/daemon/qa_prior_pass_test.go
+internal/spec/qa.go
+internal/spec/qa_frontmatter_test.go
+internal/speccheck/mechanical.go
+internal/speccheck/report_duplicate_section_test.go

@@ -1,0 +1,17 @@
+=== RUN   TestQA0424Scope
+=== PAUSE TestQA0424Scope
+=== CONT  TestQA0424Scope
+    qa0424_scope_probe_test.go:5: .secondbrain-export governed=false
+    qa0424_scope_probe_test.go:5: docs/adr/0194-the-daemon-records-what-a-qa-row-observed-and-hands-a-failed-pass-to-the-next.md governed=false
+    qa0424_scope_probe_test.go:5: docs/adr/0457-the-qa-import-skips-what-the-branch-removed-and-a-malformed-report.md governed=false
+    qa0424_scope_probe_test.go:5: docs/specs/0424-a-qa-report-is-written-and-seeded-once/task_01.md governed=false
+    qa0424_scope_probe_test.go:5: internal/daemon/qa_prior_pass.go governed=false
+    qa0424_scope_probe_test.go:5: internal/daemon/qa_prior_pass_test.go governed=false
+    qa0424_scope_probe_test.go:5: internal/spec/qa.go governed=false
+    qa0424_scope_probe_test.go:5: internal/spec/qa_frontmatter_test.go governed=false
+    qa0424_scope_probe_test.go:5: internal/speccheck/mechanical.go governed=false
+    qa0424_scope_probe_test.go:5: internal/speccheck/report_duplicate_section_test.go governed=false
+--- PASS: TestQA0424Scope (0.02s)
+PASS
+suiteguard: guard cost: measured 3472 paths; fingerprint took 2.024187792s before and 2.512102875s after
+ok  	roundfix/internal/speccheck	4.780s

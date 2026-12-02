@@ -1,0 +1,6 @@
+Source: Daemon QA assignment for audited head 45e5fd377c81b540b3390dc60d0207d48c4dc435
+command: make verify-changed
+verdict: pass
+exit: 0
+diagnostics: removed on success
+Not rerun by QA Agent.

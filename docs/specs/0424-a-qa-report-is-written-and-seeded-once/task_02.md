@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0424-a-qa-report-is-written-and-seeded-once
-status: pending
+status: completed
 type: qa
 complexity: high
 ---

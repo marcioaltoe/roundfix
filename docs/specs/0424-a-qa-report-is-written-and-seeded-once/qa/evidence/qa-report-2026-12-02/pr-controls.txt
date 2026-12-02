@@ -1,0 +1,10 @@
+Pull Request row
+Environment: no open Pull Request, supplied by Daemon.
+Target: roundfix/deliver-0424-a-qa-report-is-written-and-seeded-once-92a4d3ec1642eaef
+Audited head: 45e5fd377c81b540b3390dc60d0207d48c4dc435
+Approval: no current-candidate review acceptance obtained. ADR authorization is implementation authority, not review approval.
+Checks/status: supplied make verify-changed passed exit 0; consuming-package and documentation checks passed locally. GitHub required checks unavailable before PR.
+Unresolved review threads: no PR thread surface exists; no clearance claimed.
+Merge-Ready acceptance: no Review Source evidence exists for expected head yet.
+Review-artifact ancestry: no review artifact exists to prove ancestry to audited head.
+Outcome: blocked; missing review controls cannot be credited by local checks.
