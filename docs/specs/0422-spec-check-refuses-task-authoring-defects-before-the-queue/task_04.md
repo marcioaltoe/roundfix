@@ -1,7 +1,7 @@
 ---
 task: task_04
 spec: 0422-spec-check-refuses-task-authoring-defects-before-the-queue
-status: pending
+status: completed
 type: docs
 complexity: medium
 ---
@@ -53,3 +53,11 @@ This Task delivers `_techspec.md` → Build Order 4. The Legatus account of 2026
 - `_techspec.md` → Coverage Map; Build Order 4; Risks & Considerations
 - [`references/sources.md`](references/sources.md), section 2 (reported by legatus, 2026-12-01)
 - ADR-0455, ADR-0456
+
+## Result
+
+Skills loaded: implement-task, tech-writer, evidence-gate.
+
+- Added the selector proof example, existing-path wording, named-build measurement guidance, three finding codes, queue refusal and ADR citations. A focused Python inspection confirmed the section and that both skill copies are byte-identical.
+- `make skills-sync` and `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions` exited 0; both version fields now read `0.0.42` and the recorder updated the version record. `make baseline-digests` exited 0 and regenerated the two baseline catalog records required by repository rules.
+- The full skill contracts are left to the Daemon's declared Verification.

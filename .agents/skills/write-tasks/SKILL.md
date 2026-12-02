@@ -5,10 +5,10 @@ argument-hint: "<spec slug or path under docs/specs/>"
 metadata:
   category: issue-decomposition
   tags: [issues, workflow, prd, agents]
-  version: 0.0.41
+  version: 0.0.42
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/skills
-version: 0.0.41
+version: 0.0.42
 ---
 
 # Write Tasks
@@ -372,6 +372,16 @@ the Tasks stage, with no horizon. It reads each pytest invocation —
 and reports a node id that another collection argument of the same invocation
 contains: its file, a directory above it, `.`, or a node id that prefixes it.
 `--keep-duplicates` exempts the invocation. The check executes no command.
+
+## Selectors, path lists and measured builds
+
+When a Verification selects tests by name with `go test -run` or a `cargo test` filter, grep the runner's pass line for each selected test. For example, Legatus PR #13 used `-v` and an anchored selector, then checked each name with `grep -q -- "--- PASS: $t " "$f"`. `SC-VERIFY-SELECTOR-UNPROVEN` reports a selector without that proof.
+
+When a Requirement limits the files a Task changes, name the files that already exist: "among the files that already exist, change …". Leave new files to the Task's Context. `SC-REQUIREMENT-PATHS-EXCLUSIVE` reports a closed list beside a new file.
+
+When a Requirement sets a memory or time ceiling, name the build it measures: the product binary or a test binary under the race detector. The Task's Verification measures that same build. `SC-MEASUREMENT-BUILD-UNNAMED` reports a ceiling without a named build.
+
+`roundfix deliver start` refuses a Spec the strict check refuses, so these findings stop the Spec before the queue (ADR-0455, ADR-0456).
 
 ## Owned skill versions
 
