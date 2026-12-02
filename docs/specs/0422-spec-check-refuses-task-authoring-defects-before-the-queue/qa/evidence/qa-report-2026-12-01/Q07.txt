@@ -1,1 +1,0 @@
-Supplied Daemon repository Verification: make verify-changed; pass; exit 0. Diagnostics removed on success. Recorded as the static gate result; not rerun by QA Agent.
