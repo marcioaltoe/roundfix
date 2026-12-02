@@ -2,6 +2,21 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.155.0] - 2026-12-01
+
+### `spec check` refuses Task authoring defects before the queue
+
+- **`roundfix deliver start` refuses a Spec the strict check refuses.** Before it creates the Delivery Queue, `deliver start` runs the strict `spec check` that `deliver plan` already runs, on each named Spec that requires no other Spec of the same command. When a Spec has a finding, the command exits `2`, names each refusing Spec with its finding codes, and creates no queue, Run or branch. A Spec that requires an earlier Spec of the same command keeps the Delivery Revalidation against its own starting main. ADR-0455 records the decision. **After updating, a Spec whose Verification runs `go test -run` or a `cargo test` filter without proving that a selected test ran is refused at `deliver start` until its command also greps the runner's pass line (`--- PASS` for Go, `... ok` for Cargo).**
+- **`SC-VERIFY-SELECTOR-UNPROVEN`** (gap; `--strict` refuses it) reports a test selector whose command does not prove a match: `go test -run X` exits zero when no test matches, so a Task whose package an earlier Task created passed before any work.
+- **`SC-VERIFY-VACUOUS-COMMAND`** also reports a command made only of `test -z "$(gofmt -l …)"` and `go vet`, which passes on an unchanged tree.
+- **`SC-REQUIREMENT-PATHS-EXCLUSIVE`** (error) reports a Requirement that limits a Task to a closed list of paths while the same Task cites a new file outside it. Write the limit as "among the files that already exist, change …".
+- **`SC-MEASUREMENT-BUILD-UNNAMED`** (gap) reports a memory or time ceiling that does not name the build it measures, such as the product binary or a test binary under the race detector.
+- The `write-tasks` skill states how to write each of these, the glossary defines **Measured Build**, and ADR-0456 records the three authoring rules.
+
+### Fixes
+
+- The Task settlement window of the gate time targets counts the Delivery Queue's Runs of this repository.
+
 ## [0.154.0] - 2026-11-27
 
 ### The Baseline carries the language rule for code, data and products
