@@ -1425,6 +1425,10 @@
       {
         "version": "0.1.291",
         "digest": "879008b22a73d1c5220084a8ff1d5b73b834217059827c514b00481de7a63bc0"
+      },
+      {
+        "version": "0.1.292",
+        "digest": "7daca8085fb1c631f9155d6d3659d1bcf4b7ac91f8672ab922cba76240f187d7"
       }
     ],
     "setup-context-driven": [

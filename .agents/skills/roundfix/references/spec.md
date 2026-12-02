@@ -156,6 +156,15 @@ when a source pattern matches it.
   distinguish Task work from no work.
 - `SC-REQUIREMENT-CONTRADICTORY` — declared `MUST` and `MUST NOT` clauses
   require and forbid the same named state.
+- `SC-REQUIREMENT-PATHS-EXCLUSIVE` — a Requirement closes its path list with
+  `MUST` and `only`, `só`, `somente` or `apenas`, but the Task cites a missing
+  repository path outside that list and its listed directories. This is an
+  error. Include the new paths or directories, or leave the list open to new
+  files declared in Context.
+- `SC-MEASUREMENT-BUILD-UNNAMED` — a Requirement states a memory or time
+  ceiling without naming its Measured Build. This is a gap that strict mode
+  promotes to an error. Name the product binary, the build command or the
+  test binary with `-race` / race detector beside the ceiling.
 - `SC-REHEARSAL-UNDECLARED` — a Task that rehearses or proves a gate lacks a
   complete `## Rehearsal Cases` declaration with
   `- Case: <case>; Observation: <observation>` entries.

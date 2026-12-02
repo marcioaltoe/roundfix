@@ -400,6 +400,8 @@ var corpusFindingCodes = []string{
 	speccheck.CodeVerifyVacuousCommand,
 	speccheck.CodeVerifySelectorUnproven,
 	speccheck.CodeRequirementContradictory,
+	speccheck.CodeRequirementPathsExclusive,
+	speccheck.CodeMeasurementBuildUnnamed,
 	speccheck.CodeRehearsalUndeclared,
 }
 

@@ -1,7 +1,7 @@
 ---
 task: task_03
 spec: 0422-spec-check-refuses-task-authoring-defects-before-the-queue
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -86,3 +86,33 @@ This Task is shaped by Delegated Decision of 2026-12-01: How does the check tell
 - [`references/sources.md`](references/sources.md), section 2 (reported by legatus, 2026-12-01)
 - [`references/2026-12-01-spec-check-passed-a-task-graph-with-an-empty-verification-and-contradictory-requirements.md`](references/2026-12-01-spec-check-passed-a-task-graph-with-an-empty-verification-and-contradictory-requirements.md) (finding of 2026-12-01)
 - ADR-0093, ADR-0200, ADR-0265
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, testing-boss, domain-modeling, tech-writer, evidence-gate, systematic-debugging.
+
+Implemented the two text-and-tree detectors in the per-Task loop after contradictory Requirements, retaining the completed-Task skip. Closed lists report the first missing repository path outside their listed paths and directories; resolving Spec-local citations are distinguished from repository-root paths. Resource ceilings without a named build produce gaps. Both codes are registered at StageTasks.
+
+Acceptance evidence:
+
+- Closed path lists: `go test ./internal/speccheck -run 'Test(ExclusivePathRequirements|UnnamedMeasuredBuild|SpecCheckReportsTheNewRequirementCodes|StageScopeRunsOnlyDetectorsTheStageCanDecide|CoherenceFindingsRetainDeclarationSourceLines)' -count=1` exited 0. Tests hold the literal Legatus before/after Requirement, existing-path and directory cases, all four closing words, whole-word exclusions, all three citation sections, first-path selection and exclusion of Overview citations. Initial fixture line-number assertions were corrected after inspecting the literal fixture and parsed source locations.
+- Measured Build: the same focused check covers unnamed ceilings, binary and race-detector exemptions, make/build names, the specified resource words and units, missing units and word boundaries. Through `Check`, tests assert the path error, measurement gap, `PromoteGaps` promotion, source locations, completed-Task skip and TechSpec-stage skips.
+- Corpus golden: both new codes are pinned at zero with the same update sentence. `go test ./internal/spec -run '^TestArchiveLayoutCharacterizationPinsCorpusGoldenAfterSpec0095$' -count=1` exited 0. `go test -count=1 -tags docscontract ./internal/docscontract -run '^(TestCheckActiveCorpusHasNoErrors|TestCheckCorpusGolden)$'` exited 0 on the normal repository files: every active Spec has no error and both new finding counts are zero. The necessary companion registration adds only the two new constants to `corpusFindingCodes` in `internal/docscontract/corpus_test.go`; this is ordinary test source under `GovernedPath`, within the assigned detector/corpus slice, with no protected-path grant change.
+- Diagnostic history: the first corpus probe exposed resolving Spec-local citations being treated as repository paths; path classification was corrected and regression coverage added. A temporary overlay supplying just the two corpus registry constants then passed, identifying the missing companion registration. I initially treated that ordinary test edit as outside scope, checked `governedPathSet` and its exact-path matcher, and corrected that interpretation. The normal, non-overlay corpus check above is the final evidence.
+- ADR and glossary: ADR-0456 has accepted lifecycle metadata and `knowledge: true`, records all three authoring rules, severities, Legatus context and rejection of the advisory judge. Measured Build links it from CONTEXT. A focused Python inspection verified metadata, all ADR links, one sorted export entry, the glossary link, both zero counts and byte-identical skill mirrors. `go test -count=1 -tags docscontract ./internal/docscontract -run '^(TestGlossaryLinksNameAcceptedADRs|TestGlossaryPhrasesAreDefinedTerms|TestGlossaryAvoidLinesArePlainLists|TestGlossaryStatesEachRuleOnce|TestThisRepositoryExportsNoProcessPath|TestTheSkillCoverageMapIsCurrent)$'` exited 0.
+- Skill reference: both codes are described beside the contradictory-Requirement finding. `make skills-sync` and `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions` exited 0; the canonical and embedded Roundfix skill both record version 0.1.292. No generated output was hand-edited. The authorized `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage` exited 0 without changing the surface record. `make baseline-digests` exited 0 and reported no derived changes.
+- `git diff --check` exited 0. The starting worktree had only this Task's Daemon-owned status modification; no other Task or manifest was edited.
+
+Declared Verification, repository Verification and incremental Verification were not run. Task status remains Daemon-owned; no commit, push or pull request was made.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/docscontract/corpus_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261201T233608Z_0e328f8b10293e9d`
+- Source commit: `40835405d79174ff393d2e7509ca0c94c091689b`

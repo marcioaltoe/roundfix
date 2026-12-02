@@ -1799,6 +1799,8 @@ func detectTaskCoverageAndContextReferences(
 			finding.Summary = finding.Where[0].Path + strings.TrimPrefix(finding.Summary, task.File)
 			result.Findings = append(result.Findings, finding)
 		}
+		result.Findings = append(result.Findings, ExclusivePathRequirements(displayTask, content, repoRoot)...)
+		result.Findings = append(result.Findings, UnnamedMeasuredBuild(task, displayTask.File)...)
 		if finding, ok := UndeclaredRehearsal(task); ok {
 			finding.Where[0].Path = artifactDisplayPath(repoRoot, taskPath)
 			finding.Summary = finding.Where[0].Path + strings.TrimPrefix(finding.Summary, task.File)
