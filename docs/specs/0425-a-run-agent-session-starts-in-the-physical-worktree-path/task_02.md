@@ -15,9 +15,10 @@ The terminal gate of this Spec. It executes `qa-gate` over every PRD Success Met
 ## Requirements
 
 1. MUST confirm Success Metrics 1 and 2 through the tests task_01 names and a reading of the acpx command lines they record, over a temporary root reached through a symlink and one without.
-2. MUST confirm Success Metric 4, the outside-evidence row resting on the ai-memory failures of `references/sources.md` section 2: the spelling under `~/.roundfix/worktrees` that those failures reported is not the one the tested session receives.
-3. MUST confirm Success Metric 3: no file outside `internal/agent` changed besides this Spec's own documents, compared with the Delivery Base, and `roundfix spec check` reports no error on any active Spec.
-4. MUST check the glossary: no term this Spec uses is left undefined.
+2. MUST confirm Success Metric 4 through the marker test task_01 names.
+3. MUST confirm Success Metric 5, the outside-evidence row resting on the ai-memory failures of `references/sources.md` section 2: the spelling under `~/.roundfix/worktrees` that those failures reported is not the one the tested session receives.
+4. MUST confirm Success Metric 3: no file outside `internal/agent` changed besides this Spec's own documents, compared with the Delivery Base, and `roundfix spec check` reports no error on any active Spec.
+5. MUST check the glossary: no term this Spec uses is left undefined.
 
 ## Subtasks
 
@@ -26,7 +27,7 @@ The terminal gate of this Spec. It executes `qa-gate` over every PRD Success Met
 
 ## Acceptance Criteria
 
-- [ ] Every Success Metric of `_prd.md` has a passing row, Success Metric 4 resting on the ai-memory failures.
+- [ ] Every Success Metric of `_prd.md` has a passing row, Success Metric 5 resting on the ai-memory failures.
 
 ## Verification
 
@@ -34,7 +35,7 @@ The terminal gate of this Spec. It executes `qa-gate` over every PRD Success Met
 
 ## References
 
-- `_prd.md` → Success Metric 1; Success Metric 2; Success Metric 3; Success Metric 4; Acceptance evidence
+- `_prd.md` → Success Metric 1; Success Metric 2; Success Metric 3; Success Metric 4; Success Metric 5; Acceptance evidence
 - `_techspec.md` → Coverage Map; Testing Approach
 - `_authorization.md` → Limits
 - [`references/sources.md`](references/sources.md), section 2 (reported by the Praetor, 2026-12-02)

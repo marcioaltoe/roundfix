@@ -27,3 +27,23 @@ The Praetor's report of 2026-12-02, from the operator's machine: the ai-memory s
 - `internal/config/config.go`, `ResolveWorktreeLocation`: the Worktree Root keeps its configured spelling; symlinks are not resolved.
 - `internal/agent/acpx_runner.go`, `acpxPromptArgs` and the global-argument builders, `internal/agent/sealed.go` and `internal/agent/selection_capabilities.go`: every acpx invocation passes `--cwd` with the session's working directory as given, and the prompt process runs with that directory.
 - ADR-0268 resolves a recorded worktree path only for comparison and rejects recording the resolved path at creation.
+
+## 4. The second decision: every Agent session carries the Run Marker
+
+ai-memory message `01a23781-4094-7980-a423-ccaf93051148`, from the Praetor, 2026-12-02, verbatim:
+
+```text
+DECISÃO DE MARCIO
+pedido: 01a2377a-712f (Pantheon)
+pergunta: ai-memory: a correção funcionou para as execuções do Roundfix (a 0018 do Quaestor não gerou falha), mas sobraram duas fontes. (a) Sessões que o Roundfix abre na pasta de uma execução para o merge, o teste final ou o arquivamento ainda não levam a marca que os ganchos ignoram. (b) Uma sessão normal trabalhando numa pasta do Google Drive trava a leitura do servidor. Como tratar?
+resposta: Marcar no Roundfix e ver a permissão (Recomendado)
+alcance (parte a, sua):
+- Spec pequena, fora do roadmap e até o merge: toda sessão ou processo de agente que o Roundfix abre num worktree leva ROUNDFIX_RUN_ID no ambiente. Inclui os passos do Supervisor, merge, QA, archive e follow-up.
+- Fato medido pelo Pantheon: 60 falhas no worktree roundfix-deliver-0017-estoque-no-banco, entre 12:46 e 12:49 BRT, sem a variável. Confira o que rodou ali nesse horário.
+- Pode juntar com a 0425 (caminho físico). Entra na fila depois do Quaestor, pela decisão das 13:45.
+- Mande o plano ao Praetor e o prazo estimado ao quadro.
+- O guard dos hooks não muda.
+quando: 02/12/2026 13:05 BRT
+```
+
+The code read on 2026-12-02: `internal/agent/acpx_runner.go` adds `ROUNDFIX_RUN_ID` to a session's environment only when the request names a Run (`req.RunID != ""`). The pre-PR review, which runs in the item worktree, and the sealed prompts name none. The last Codex session in the `0017` item worktree was its pre-PR review (`gpt-5.6-luna`), which ended at 12:13 BRT; the session that produced the 60 failures at 12:46 was not identified in the local Codex and Claude session logs, and the question went to the Pantheon on 2026-12-02.

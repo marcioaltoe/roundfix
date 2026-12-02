@@ -20,6 +20,7 @@ One helper in `internal/agent` resolves the working directory each acpx invocati
 ## System Architecture
 
 - **Session directory** (new unexported helper `sessionWorkDir(path string) string` in `internal/agent`). It trims the path and returns `filepath.EvalSymlinks` of it, or the trimmed path when that fails.
+- **Run Marker** (the environment builders of `internal/agent/acpx_runner.go`, `sealed.go` and `selection_capabilities.go`). Every acpx process environment carries `ROUNDFIX_RUN_ID`: the request's Run ID when it names one, otherwise the acpx session name of the invocation.
 - **acpx boundary** (`internal/agent/acpx_runner.go`, `sealed.go`, `selection_capabilities.go`). Every `--cwd` value and every `cmd.Dir` of an acpx process takes `sessionWorkDir` of the path it receives today, so prompts, session creation, closing and probes of one session agree.
 
 ## Implementation Design
@@ -45,8 +46,10 @@ None. No command surface changes its output.
 
 ## Coverage Map
 
-- Goal 1, Core Feature 1, Core Feature 2, Success Metric 1, Success Metric 4 → Session directory and acpx boundary.
-- Goal 2, Success Metric 2, Success Metric 3 → the unchanged callers and their existing tests.
+- Goal 1, Core Feature 1, Core Feature 2, Success Metric 1 → Session directory and acpx boundary.
+- Goal 2, Core Feature 3, Success Metric 4 → Run Marker.
+- Goal 3, Success Metric 2, Success Metric 3 → the unchanged callers and their existing tests.
+- Success Metric 5 → Session directory and acpx boundary.
 
 Deviations from the PRD: None.
 
@@ -71,7 +74,7 @@ acpx, and through it codex-acp and claude-agent-acp, receive a different spellin
 
 ## Testing Approach
 
-`internal/agent` gains a test file with a temporary directory reached through a symlink. It asserts that `acpxPromptArgs`, the global-argument builders, the sealed prompt and the capability probes hold `--cwd` with the resolved path, that the prompt command's directory is the resolved path, and that a path without a symlink stays byte-identical.
+`internal/agent` gains a test file with a temporary directory reached through a symlink. It asserts that `acpxPromptArgs`, the global-argument builders, the sealed prompt and the capability probes hold `--cwd` with the resolved path, that the prompt command's directory is the resolved path, and that a path without a symlink stays byte-identical. A second test asserts the environment of a review prompt, a sealed prompt and a Run prompt: the first two carry `ROUNDFIX_RUN_ID` with their session name, the third with the Run's ID.
 
 ## Build Order
 
@@ -90,3 +93,4 @@ None.
 ## Decisions
 
 - Delegated Decision of 2026-12-02: Where is the path resolved?
+- Delegated Decision of 2026-12-02: Which sessions carry the marker, and with what value?
