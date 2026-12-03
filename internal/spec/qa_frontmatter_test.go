@@ -172,3 +172,13 @@ func assertQAReportReadersAgree(t *testing.T, reportName string, content []byte)
 func qaFrontmatterReadablePass() string {
 	return "---\nverdict: pass\nrows_blocked_environment: 0\nrows_blocked_finding: 0\nrows_blocked_declared: 0\n---\n\n# QA Report\n\n## Results\n\n| # | Status | Evidence |\n| - | --- | --- |\n| R01 | pass | observed |\n"
 }
+
+func TestReadQAReportRefusesARepeatedFrontMatterKey(t *testing.T) {
+	t.Parallel()
+	assertQAReportFrontmatterError(t, "---\nverdict: fail\nsurfaces: []\nsurfaces: [backend]\n---\n", `QA Report front matter repeats key "surfaces"`)
+}
+
+func TestReadQAReportRefusesASecondFrontMatterBlock(t *testing.T) {
+	t.Parallel()
+	assertQAReportFrontmatterError(t, "---\nverdict: fail\nsurfaces: []\n---\n\n# QA Report\n\n---\nsurfaces: [backend]\n---\n", `QA Report body has a second front matter block at line 9 (key "surfaces")`)
+}
