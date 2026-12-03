@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -495,5 +496,216 @@ func TestARetryAfterAPreconditionRefusalRunsTheWholeGate(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(p.WorkDir, path)); !errors.Is(err, os.ErrNotExist) {
 			t.Errorf("refusal file remains: %s %v", path, err)
 		}
+	}
+}
+
+// priorDatedCommit makes ordering explicit without changing process-wide env.
+func priorDatedCommit(t *testing.T, root, date, message string) {
+	t.Helper()
+	command := exec.Command("git", append(append([]string{"-C", root}, gitConfigArgsForTest()...), "commit", "-m", message)...)
+	command.Env = append(isolatedGitEnvForTest(), "GIT_AUTHOR_DATE="+date, "GIT_COMMITTER_DATE="+date)
+	if output, err := command.CombinedOutput(); err != nil {
+		t.Fatalf("dated commit: %v: %s", err, output)
+	}
+}
+
+func TestPriorQAPassSkipsAReportTheHeadDeleted(t *testing.T) {
+	t.Parallel()
+	for _, deleted := range []string{"report", "evidence"} {
+		t.Run(deleted, func(t *testing.T) {
+			t.Parallel()
+			f, p, e := priorFixture(t)
+			fallback := recordPriorCommit(t, f, p, priorReportName(1), priorReportContent("pass"), QACommitMessage(p.Spec.Slug, "fail"), true)
+			candidate := recordPriorCommit(t, f, p, priorReportName(2), priorReportContent("pass"), QACommitMessage(p.Spec.Slug, "fail"), false)
+			// Give the second candidate a strictly newer committer date without global env.
+			command := exec.Command("git", append(append([]string{"-C", f.gitRoot}, gitConfigArgsForTest()...), "commit-tree", strings.TrimSpace(runGitForTest(t, f.gitRoot, "rev-parse", candidate.Commit+"^{tree}")), "-p", candidate.Head, "-m", QACommitMessage(p.Spec.Slug, "fail"))...)
+			command.Env = append(isolatedGitEnvForTest(), "GIT_AUTHOR_DATE=2080-01-01T00:00:00Z", "GIT_COMMITTER_DATE=2080-01-01T00:00:00Z")
+			output, err := command.CombinedOutput()
+			if err != nil {
+				t.Fatalf("candidate date: %v: %s", err, output)
+			}
+			candidate.Commit = strings.TrimSpace(string(output))
+			runGitForTest(t, f.gitRoot, "update-ref", "refs/heads/"+store.RunBranchPrefix+f.run.ID, candidate.Commit)
+			payload, err := json.Marshal(map[string]any{"decision": "created", "task": "task_02", "commit": candidate.Commit, "report": candidate.Report})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := f.store.AppendRunEvent(context.Background(), runevent.RunEvent{RunID: f.run.ID, Batch: 2, Source: runevent.SourceDaemon, Kind: runevent.KindDaemonCommit, Time: taskCycleNowForTest(), Payload: payload}); err != nil {
+				t.Fatal(err)
+			}
+			// Only the second candidate reaches the item branch, independently committed.
+			runGitForTest(t, f.gitRoot, "commit", "--allow-empty", "-m", "test: independent item history")
+			runGitForTest(t, f.gitRoot, "cherry-pick", candidate.Commit)
+			removed := candidate.Report
+			if deleted == "evidence" {
+				removed = candidate.Files[0]
+			}
+			runGitForTest(t, f.gitRoot, "rm", removed)
+			priorDatedCommit(t, f.gitRoot, "2090-01-01T00:00:00Z", "test: remove obsolete QA")
+			// Remove the remaining candidate files from the worktree too, without a
+			// deletion commit: the history check must still find the one explicit removal.
+			for _, path := range candidate.Files {
+				if path != removed {
+					if err := os.Remove(filepath.Join(f.gitRoot, path)); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			pass, imported, err := e.importPriorQAPass(context.Background(), p, 1)
+			if err != nil || !imported || pass.Commit != fallback.Commit {
+				t.Fatalf("fallback import = %+v %v %v", pass, imported, err)
+			}
+			assertPriorOutcome(t, f, "imported", "")
+			if _, err := os.Stat(filepath.Join(f.gitRoot, removed)); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("deleted path returned: %v", err)
+			}
+		})
+	}
+}
+
+// TestPriorQAPassSkipsAReportTheHeadDeletedUnderAnOlderCommitDate proves the
+// removal is found by ancestry: the deletion comes after the candidate's head in
+// the item branch's history but carries an older committer date than the candidate.
+func TestPriorQAPassSkipsAReportTheHeadDeletedUnderAnOlderCommitDate(t *testing.T) {
+	t.Parallel()
+	for _, deleted := range []string{"report", "evidence"} {
+		t.Run(deleted, func(t *testing.T) {
+			t.Parallel()
+			f, p, e := priorFixture(t)
+			fallback := recordPriorCommit(t, f, p, priorReportName(1), priorReportContent("pass"), QACommitMessage(p.Spec.Slug, "fail"), true)
+			candidate := recordPriorCommit(t, f, p, priorReportName(2), priorReportContent("pass"), QACommitMessage(p.Spec.Slug, "fail"), false)
+			// Give the second candidate a strictly newer committer date without global env.
+			command := exec.Command("git", append(append([]string{"-C", f.gitRoot}, gitConfigArgsForTest()...), "commit-tree", strings.TrimSpace(runGitForTest(t, f.gitRoot, "rev-parse", candidate.Commit+"^{tree}")), "-p", candidate.Head, "-m", QACommitMessage(p.Spec.Slug, "fail"))...)
+			command.Env = append(isolatedGitEnvForTest(), "GIT_AUTHOR_DATE=2080-01-01T00:00:00Z", "GIT_COMMITTER_DATE=2080-01-01T00:00:00Z")
+			output, err := command.CombinedOutput()
+			if err != nil {
+				t.Fatalf("candidate date: %v: %s", err, output)
+			}
+			candidate.Commit = strings.TrimSpace(string(output))
+			runGitForTest(t, f.gitRoot, "update-ref", "refs/heads/"+store.RunBranchPrefix+f.run.ID, candidate.Commit)
+			payload, err := json.Marshal(map[string]any{"decision": "created", "task": "task_02", "commit": candidate.Commit, "report": candidate.Report})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := f.store.AppendRunEvent(context.Background(), runevent.RunEvent{RunID: f.run.ID, Batch: 2, Source: runevent.SourceDaemon, Kind: runevent.KindDaemonCommit, Time: taskCycleNowForTest(), Payload: payload}); err != nil {
+				t.Fatal(err)
+			}
+			// Only the second candidate reaches the item branch, independently committed.
+			runGitForTest(t, f.gitRoot, "commit", "--allow-empty", "-m", "test: independent item history")
+			runGitForTest(t, f.gitRoot, "cherry-pick", candidate.Commit)
+			removed := candidate.Report
+			if deleted == "evidence" {
+				removed = candidate.Files[0]
+			}
+			runGitForTest(t, f.gitRoot, "rm", removed)
+			priorDatedCommit(t, f.gitRoot, "2001-01-01T00:00:00Z", "test: remove obsolete QA")
+			// Remove the remaining candidate files from the worktree too, without a
+			// deletion commit: the history check must still find the one explicit removal.
+			for _, path := range candidate.Files {
+				if path != removed {
+					if err := os.Remove(filepath.Join(f.gitRoot, path)); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			pass, imported, err := e.importPriorQAPass(context.Background(), p, 1)
+			if err != nil || !imported || pass.Commit != fallback.Commit {
+				t.Fatalf("fallback import = %+v %v %v", pass, imported, err)
+			}
+			assertPriorOutcome(t, f, "imported", "")
+			if _, err := os.Stat(filepath.Join(f.gitRoot, removed)); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("deleted path returned: %v", err)
+			}
+		})
+	}
+}
+
+func TestPriorQAPassRefusesACandidateWithAMalformedOlderReport(t *testing.T) {
+	t.Parallel()
+	for _, defect := range []struct{ name, content string }{
+		{"pending row", priorReportContent("pending")},
+		{"second header", priorReportContent("pass") + "\n---\nverdict: fail\n---\n"},
+		{"duplicate section", priorReportContent("pass") + "\n## Findings\nnone\n## Findings\nnone\n"},
+	} {
+		t.Run(defect.name, func(t *testing.T) {
+			t.Parallel()
+			f, p, e := priorFixture(t)
+			older := filepath.ToSlash(filepath.Join("docs", "specs", p.Spec.Slug, "qa", priorReportName(1)))
+			if err := os.MkdirAll(filepath.Dir(filepath.Join(f.gitRoot, older)), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			mustWriteForTest(t, filepath.Join(f.gitRoot, older), defect.content)
+			runGitForTest(t, f.gitRoot, "add", older)
+			recordPriorCommit(t, f, p, priorReportName(2), priorReportContent("pass"), QACommitMessage(p.Spec.Slug, "fail"), true)
+			_, imported, err := e.importPriorQAPass(context.Background(), p, 1)
+			if err != nil || imported {
+				t.Fatalf("malformed older import = %v %v", imported, err)
+			}
+			assertPriorOutcome(t, f, "refused", "report shape: "+speccheck.CodeMechanicalReportShape)
+			if _, err := os.Stat(filepath.Join(p.Spec.Dir, "qa")); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("refused candidate left files: %v", err)
+			}
+		})
+	}
+}
+
+func TestPriorQAPassFollowsTheVortexSequence(t *testing.T) {
+	t.Parallel()
+	f, p, _ := priorFixture(t)
+	old := filepath.ToSlash(filepath.Join("docs", "specs", p.Spec.Slug, "qa", "qa-report-2026-01-01.md"))
+	if err := os.MkdirAll(filepath.Dir(filepath.Join(f.gitRoot, old)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	mustWriteForTest(t, filepath.Join(f.gitRoot, old), strings.Replace(priorReportContent("fail"), "| 1 |", "| stale-old |", 1))
+	runGitForTest(t, f.gitRoot, "add", old)
+	malformed := strings.Replace(priorReportContent("pass"), "| 1 |", "| stale-duplicate |", 1) + "\n---\nverdict: pending\n---\n\n## Findings\nnone\n## Findings\nnone\n"
+	prior := recordPriorCommit(t, f, p, priorReportName(1), malformed, QACommitMessage(p.Spec.Slug, "fail"), true)
+	runGitForTest(t, f.gitRoot, "commit", "--allow-empty", "-m", "test: independent item history")
+	runGitForTest(t, f.gitRoot, "cherry-pick", prior.Commit)
+	runGitForTest(t, f.gitRoot, "rm", "-r", filepath.ToSlash(filepath.Join("docs", "specs", p.Spec.Slug, "qa")))
+	priorDatedCommit(t, f.gitRoot, "2090-01-01T00:00:00Z", "test: remove QA and reopen gate")
+	// The QA Task remains pending on the item branch, as in the reported retry.
+	f.reloadGraph()
+	runner := &taskFakeRunner{calls: f.calls, gitRoot: f.gitRoot, qaReport: qaReportForTest(spec.VerdictPass)}
+	engine := f.engine(t, runner, &taskFakeVerifier{calls: f.calls}, GitCommitter{}, GitWorktreeSnapshotter{})
+	result, err := engine.TaskCycle(context.Background(), f.plan())
+	if err != nil {
+		t.Fatal(err)
+	}
+	reports, err := filepath.Glob(filepath.Join(p.Spec.Dir, "qa", "qa-report-*.md"))
+	if err != nil || len(reports) != 1 {
+		t.Fatalf("reports = %v %v", reports, err)
+	}
+	if taskPromptPath(p, reports[0]) != result.QAReportPath {
+		t.Fatalf("report = %s; result = %+v", reports[0], result)
+	}
+	for _, text := range []string{runner.qaSeed, string(mustReadPriorReport(t, reports[0]))} {
+		if strings.Contains(text, "stale-old") || strings.Contains(text, "stale-duplicate") || strings.Contains(text, "| Prior row |") {
+			t.Fatalf("removed rows carried: %s", text)
+		}
+	}
+}
+
+func mustReadPriorReport(t *testing.T, path string) []byte {
+	t.Helper()
+	content, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return content
+}
+
+func TestPriorQAPassValidatesEvidenceAlreadyOnTheBranch(t *testing.T) {
+	t.Parallel()
+	f, p, e := priorFixture(t)
+	path := filepath.ToSlash(filepath.Join("docs", "prior-evidence.txt"))
+	mustWriteForTest(t, filepath.Join(f.gitRoot, path), "existing evidence\n")
+	runGitForTest(t, f.gitRoot, "add", path)
+	runGitForTest(t, f.gitRoot, "commit", "-m", "test: existing report evidence")
+	content := strings.Replace(priorReportContent("pass"), "| observed |", "| [observed](../../../../docs/prior-evidence.txt) |", 1)
+	recordPriorCommit(t, f, p, priorReportName(1), content, QACommitMessage(p.Spec.Slug, "fail"), true)
+	_, imported, err := e.importPriorQAPass(context.Background(), p, 1)
+	if err != nil || !imported {
+		t.Fatalf("existing evidence import = %v %v", imported, err)
 	}
 }

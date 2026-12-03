@@ -1636,6 +1636,9 @@ func loadMechanicalReport(repoRoot, reportPath string) (mechanicalReport, bool, 
 		return mechanicalReport{}, false, fmt.Errorf("read mechanical QA Report %q: %w", resolved, err)
 	}
 	report := parseMechanicalReport(reportPath, content)
+	if _, err := spec.ReadQAReportFile(resolved); err != nil {
+		report.parseError = err
+	}
 	return report, true, nil
 }
 
@@ -2271,6 +2274,28 @@ func mechanicalBlockedCounts(document yaml.Node) (map[string]int, map[string]int
 }
 
 func detectMechanicalReportShape(result *MechanicalResult, report mechanicalReport) {
+	lines := strings.Split(string(proofOutsideFences([]byte(strings.ReplaceAll(string(report.content), "\r\n", "\n")))), "\n")
+	inBody := false
+	sections := make(map[string]int)
+	for index, line := range lines {
+		if index > 0 && !inBody && line == "---" {
+			inBody = true
+			continue
+		}
+		if !inBody || !strings.HasPrefix(line, "## ") {
+			continue
+		}
+		heading := strings.TrimSpace(line)
+		if first, found := sections[heading]; found {
+			addMechanicalFinding(result, MechanicalFinding{
+				Code: CodeMechanicalReportShape, File: report.path, Line: index + 1,
+				Detail: fmt.Sprintf("section %q repeats at lines %d and %d", heading, first, index+1),
+				Fix:    "Keep one copy of the section and combine its evidence.",
+			})
+		} else {
+			sections[heading] = index + 1
+		}
+	}
 	if report.parseError != nil {
 		addMechanicalFinding(result, MechanicalFinding{
 			Code: CodeMechanicalReportShape, File: report.path, Line: 1,

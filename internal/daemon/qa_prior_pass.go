@@ -218,6 +218,18 @@ func findRecordedPriorQAPass(ctx context.Context, journal runEventJournal, workD
 		if len(reports) == 0 {
 			continue
 		}
+		// Absence is normal for an unintegrated pass. Only a deletion the
+		// candidate never saw proves that the branch discarded these files:
+		// one reachable from the head but not from the head the pass ran on.
+		// Ancestry decides it, never commit dates.
+		args := []string{"log", pass.Head + "..HEAD", "--full-history", "-m", "--format=%H", "--no-renames", "--diff-filter=D", "--"}
+		deletions, err := priorQAGit(ctx, workDir, append(args, pass.Files...)...)
+		if err != nil {
+			return priorQAPass{}, false, err
+		}
+		if strings.TrimSpace(string(deletions)) != "" {
+			continue
+		}
 		pass.Report, err = spec.NewestQAReportFromPaths(reports)
 		if err != nil {
 			return priorQAPass{}, false, err
@@ -308,11 +320,23 @@ func (engine *Engine) copyPriorQAPass(ctx context.Context, plan TaskPlan, pass *
 	}
 	pass.Files = files
 	blobs := map[string][]byte{}
+	validationRoot, err := os.MkdirTemp("", "roundfix-prior-qa-")
+	if err != nil {
+		return "", fmt.Errorf("create prior QA validation directory: %w", err)
+	}
+	defer func() { err = errors.Join(err, os.RemoveAll(validationRoot)) }()
 	var created []string
 	// Refusals never overwrite a pre-existing file, including symlink targets.
 	for _, path := range pass.Files {
 		blob, err := priorQAGit(ctx, plan.WorkDir, "cat-file", "blob", pass.Commit+":"+path)
 		if err != nil {
+			return "", err
+		}
+		validationPath := filepath.Join(validationRoot, filepath.FromSlash(path))
+		if err := os.MkdirAll(filepath.Dir(validationPath), 0o755); err != nil {
+			return "", err
+		}
+		if err := os.WriteFile(validationPath, blob, 0o644); err != nil {
 			return "", err
 		}
 		full := filepath.Join(root, filepath.FromSlash(path))
@@ -342,6 +366,60 @@ func (engine *Engine) copyPriorQAPass(ctx context.Context, plan TaskPlan, pass *
 			blobs[path] = blob
 		} else {
 			return "", statErr
+		}
+	}
+	// Keep evidence already on the branch visible during validation, while
+	// candidate files shadow it. Only the temporary tree receives writes.
+	if err := filepath.WalkDir(validationRoot, func(directory string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil || !entry.IsDir() {
+			return walkErr
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		relative, err := filepath.Rel(validationRoot, directory)
+		if err != nil {
+			return err
+		}
+		source := filepath.Join(root, relative)
+		entries, err := os.ReadDir(source)
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		for _, existing := range entries {
+			target := filepath.Join(directory, existing.Name())
+			if _, err := os.Lstat(target); errors.Is(err, os.ErrNotExist) {
+				if err := os.Symlink(filepath.Join(source, existing.Name()), target); err != nil {
+					return err
+				}
+			} else if err != nil {
+				return err
+			}
+		}
+		return nil
+	}); err != nil {
+		return "", fmt.Errorf("prepare prior QA evidence validation: %w", err)
+	}
+	for _, path := range pass.Files {
+		if !strings.HasPrefix(filepath.Base(path), "qa-report-") || !strings.HasSuffix(path, ".md") {
+			continue
+		}
+		report, err := spec.ReadQAReportFile(filepath.Join(validationRoot, filepath.FromSlash(path)))
+		if err == nil && report.RowsBlockedPrecondition > 0 {
+			return "precondition refusal: " + path, nil
+		}
+		if err != nil {
+			return "report shape: " + speccheck.CodeMechanicalReportShape, nil
+		}
+		findings, err := speccheck.ReportShapeFindings(validationRoot, path)
+		if err != nil {
+			return "", err
+		}
+		if len(findings) > 0 {
+			return "report shape: " + findings[0].Code, nil
 		}
 	}
 	var directories []string
@@ -391,22 +469,6 @@ func (engine *Engine) copyPriorQAPass(ctx context.Context, plan TaskPlan, pass *
 		if err := errors.Join(writeErr, modeErr, closeErr); err != nil {
 			return "", err
 		}
-	}
-	for _, path := range pass.Files {
-		if !strings.HasPrefix(filepath.Base(path), "qa-report-") || !strings.HasSuffix(path, ".md") {
-			continue
-		}
-		report, err := spec.ReadQAReportFile(filepath.Join(root, filepath.FromSlash(path)))
-		if err == nil && report.RowsBlockedPrecondition > 0 {
-			return "precondition refusal: " + path, nil
-		}
-	}
-	findings, err := speccheck.ReportShapeFindings(plan.WorkDir, pass.Report)
-	if err != nil {
-		return "", err
-	}
-	if len(findings) > 0 {
-		return "report shape: " + findings[0].Code, nil
 	}
 	if err := ctx.Err(); err != nil {
 		return "", err
