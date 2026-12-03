@@ -6,6 +6,8 @@ import (
 	"errors"
 	"sort"
 	"strings"
+
+	"roundfix/internal/judge"
 )
 
 const (
@@ -365,7 +367,9 @@ func (runner *ACPXRunner) AcquireSelectionCapabilities(ctx context.Context, requ
 		}
 		return runner.acquireSelectionCapabilities(ctx, request, env)
 	}
-	return runner.acquireSelectionCapabilities(ctx, request, nil)
+	return runner.acquireSelectionCapabilities(ctx, request, []string{
+		judge.RunMarkerVariable + "=" + strings.TrimSpace(request.Session.Name),
+	})
 }
 
 func (runner *ACPXRunner) acquireSelectionCapabilities(ctx context.Context, request CapabilityAcquisitionRequest, env []string) (SelectionCapabilities, error) {
@@ -436,7 +440,7 @@ func exactACPXModelSetResponse(payload []byte, expectedModel string) bool {
 }
 
 func acpxSessionCapabilityArgs(runtime RuntimeSpec, session SessionRef) ([]string, error) {
-	workDir := strings.TrimSpace(session.WorkDir)
+	workDir := sessionWorkDir(session.WorkDir)
 	if workDir == "" {
 		return nil, errors.New("Agent working directory is required")
 	}
@@ -454,7 +458,7 @@ func acpxSessionCapabilityArgs(runtime RuntimeSpec, session SessionRef) ([]strin
 }
 
 func acpxCapabilityResponseArgs(runtime RuntimeSpec, configID string, value string, session SessionRef) ([]string, error) {
-	workDir := strings.TrimSpace(session.WorkDir)
+	workDir := sessionWorkDir(session.WorkDir)
 	if workDir == "" {
 		return nil, errors.New("Agent working directory is required")
 	}

@@ -1478,14 +1478,10 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 	classifyFailure := func(agentOutput bool, failure error) error {
 		return runner.classifyNoOutputFailure(ctx, req.ExecuteRequest, sink, agentOutput, failure)
 	}
-	args, err := acpxPromptArgs(req)
+	cmd, err := runner.promptCommand(req, codexEnv)
 	if err != nil {
 		return result, err
 	}
-	cmd := exec.Command(runner.command(), args...)
-	cmd.Env = runner.commandEnv(codexEnv)
-	cmd.Dir = req.GitRoot
-	cmd.Stdin = strings.NewReader(req.Prompt)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return result, fmt.Errorf("open acpx stdout: %w", err)
@@ -1732,6 +1728,17 @@ func (runner *ACPXRunner) command() string {
 }
 
 func (runner *ACPXRunner) codexEnvForSession(ctx context.Context, runtime RuntimeSpec, sessionName string) ([]string, error) {
+	env, err := runner.runtimeEnvForSession(ctx, runtime, sessionName)
+	if err != nil {
+		return nil, err
+	}
+	if name := strings.TrimSpace(sessionName); name != "" {
+		env = append(append([]string(nil), env...), judge.RunMarkerVariable+"="+name)
+	}
+	return env, nil
+}
+
+func (runner *ACPXRunner) runtimeEnvForSession(ctx context.Context, runtime RuntimeSpec, sessionName string) ([]string, error) {
 	var claudeEnv []string
 	if strings.TrimSpace(runtime.ID) == "claude" {
 		claudeEnv = []string{claudeBackgroundTasksEnv + "=1"}
@@ -1883,6 +1890,29 @@ func (runner *ACPXRunner) runACPXCommandOutputWithEnv(ctx context.Context, args 
 	return stdout.String(), nil
 }
 
+func sessionWorkDir(path string) string {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return ""
+	}
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		return resolved
+	}
+	return path
+}
+
+func (runner *ACPXRunner) promptCommand(req ACPXPromptRequest, env []string) (*exec.Cmd, error) {
+	args, err := acpxPromptArgs(req)
+	if err != nil {
+		return nil, err
+	}
+	cmd := exec.Command(runner.command(), args...)
+	cmd.Env = runner.commandEnv(env)
+	cmd.Dir = sessionWorkDir(req.GitRoot)
+	cmd.Stdin = strings.NewReader(req.Prompt)
+	return cmd, nil
+}
+
 // acpx CLI grammar: --cwd, --format, --json-strict, --approve-all, --model,
 // and --agent are program-level globals and must appear before the agent
 // name / subcommand. Subcommands accept only their own options (prompt,
@@ -1897,7 +1927,7 @@ func acpxPromptArgs(req ACPXPromptRequest) ([]string, error) {
 		return nil, err
 	}
 	args := []string{
-		"--cwd", strings.TrimSpace(req.GitRoot),
+		"--cwd", sessionWorkDir(req.GitRoot),
 		"--format", "json",
 		"--json-strict",
 	}
@@ -1967,7 +1997,7 @@ func acpxListSessionsArgs(runtime RuntimeSpec, workDir string) ([]string, error)
 }
 
 func acpxGlobalArgs(runtime RuntimeSpec, workDir string) ([]string, error) {
-	workDir = strings.TrimSpace(workDir)
+	workDir = sessionWorkDir(workDir)
 	if workDir == "" {
 		return nil, errors.New("Agent working directory is required")
 	}
@@ -1979,7 +2009,7 @@ func acpxGlobalArgs(runtime RuntimeSpec, workDir string) ([]string, error) {
 }
 
 func acpxGlobalArgsWithModel(runtime RuntimeSpec, workDir string) ([]string, error) {
-	workDir = strings.TrimSpace(workDir)
+	workDir = sessionWorkDir(workDir)
 	if workDir == "" {
 		return nil, errors.New("Agent working directory is required")
 	}
