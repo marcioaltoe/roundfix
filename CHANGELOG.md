@@ -2,6 +2,14 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.155.1] - 2026-12-03
+
+### Fixes
+
+- **`spec check` reads Verification operands and expectations as written.** A Verification word longer than a file name can be is no longer stat'ed as a path, so `spec check` reports its findings instead of aborting with `file name too long`. Only a first-column bullet of `## Verification` carries a command: a code span in an indented expectation sub-bullet is no longer run as a command by `spec check`, the pre-work probe or settlement.
+- **A QA report is written and seeded once.** The QA report reader refuses a front matter that repeats a key or a body that holds a second front-matter block, naming the key or the line, and the shape check reports a repeated `## ` section. The next Run no longer imports a previous QA report that the item branch removed (found by ancestry, never by commit date) or one the shape check refuses. ADR-0457 amends ADR-0194.
+- **An Agent session starts in the physical worktree path and carries the Run Marker.** Every acpx session Roundfix starts receives the physical path of its working directory, with symlinks resolved; worktrees, their location and recorded paths do not change. Every such session carries `ROUNDFIX_RUN_ID`, the Run's ID or else its session name, the pre-PR review and sealed prompts included, so hooks that skip Run sessions skip them too. An acpx session opened before the update under the symlinked spelling is not found by name once; the caller opens a new one.
+
 ## [0.155.0] - 2026-12-01
 
 ### `spec check` refuses Task authoring defects before the queue
