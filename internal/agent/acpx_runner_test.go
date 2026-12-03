@@ -3898,7 +3898,7 @@ type fakeACPXHarness struct {
 
 func newFakeACPXHarness(t *testing.T) *fakeACPXHarness {
 	t.Helper()
-	dir := t.TempDir()
+	dir := physicalSessionTestDir(t)
 	invocationsPath := filepath.Join(dir, "invocations.jsonl")
 	promptsPath := filepath.Join(dir, "prompts.jsonl")
 	homeDir := filepath.Join(dir, "home")
@@ -4433,7 +4433,7 @@ func (harness *fakeACPXHarness) runWithSink(ctx context.Context, runtime Runtime
 
 func runFakeACPXPrompt(t *testing.T, prompt fakeACPXPrompt) fakeACPXRun {
 	t.Helper()
-	dir := t.TempDir()
+	dir := physicalSessionTestDir(t)
 	argsPath := filepath.Join(dir, "args.json")
 	promptPath := filepath.Join(dir, "prompt.txt")
 	environment := environmentForTest(

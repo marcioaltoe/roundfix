@@ -195,7 +195,7 @@ func sealedACPXGlobalArguments(
 	runtime RuntimeSpec,
 	workDir string,
 ) ([]string, error) {
-	workDir = strings.TrimSpace(workDir)
+	workDir = sessionWorkDir(workDir)
 	if workDir == "" {
 		return nil, errors.New("sealed Agent working directory is required")
 	}
@@ -349,7 +349,7 @@ func (runner *ACPXRunner) runSealedPromptCommand(
 	}
 	command := exec.CommandContext(ctx, runner.command(), args...)
 	command.Env = runner.commandEnv(codexEnv)
-	command.Dir = request.WorkDir
+	command.Dir = sessionWorkDir(request.WorkDir)
 	command.Stdin = bytes.NewReader(request.Input)
 	stdout := newSealedStreamParser()
 	stderr := newSealedCapture(infrastructureStderrTailBytes)
