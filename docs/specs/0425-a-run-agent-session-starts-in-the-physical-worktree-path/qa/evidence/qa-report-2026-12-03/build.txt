@@ -1,0 +1,1 @@
+go build -buildvcs=false -ldflags "-X 'roundfix/internal/app.BuildCommit=2c71c982-dirty' -X 'roundfix/internal/app.BuildTime=2026-12-03 05:33:08 -0300'" -o bin/roundfix ./cmd/roundfix

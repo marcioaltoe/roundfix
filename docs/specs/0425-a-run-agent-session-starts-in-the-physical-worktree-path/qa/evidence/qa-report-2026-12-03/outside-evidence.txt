@@ -1,0 +1,6 @@
+Source: Spec references/sources.md section 2, Praetor report from the operator machine, 2026-12-02.
+Reported measurement: 1,422 inspecting-cwd failures and 10 server restarts.
+Reported root: ~/.roundfix/worktrees
+Current root is a symlink: True
+Current physical root: /Volumes/Brain-SSD/cache/.roundfix/worktrees
+The passing linked-root boundary transcript shows every --cwd and prompt directory resolving to the physical spelling. The measured failure spelling is therefore the class of spelling no longer handed to acpx. This is path-boundary evidence, not a new production measurement of hooks or server restart rates.

@@ -1,0 +1,6 @@
+docs/specs/0425-a-run-agent-session-starts-in-the-physical-worktree-path/task_01.md
+internal/agent/acpx_runner.go
+internal/agent/acpx_runner_test.go
+internal/agent/sealed.go
+internal/agent/selection_capabilities.go
+internal/agent/session_workdir_test.go

@@ -1,0 +1,2 @@
+PASS
+suiteguard: guard cost: measured 3465 paths; fingerprint took 174.767083ms before and 149.460459ms after

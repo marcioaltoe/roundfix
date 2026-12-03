@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0425-a-run-agent-session-starts-in-the-physical-worktree-path
-status: pending
+status: completed
 type: qa
 complexity: high
 ---

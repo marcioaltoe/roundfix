@@ -1,0 +1,6 @@
+Daemon-supplied repository Verification
+command: make verify-changed
+verdict: pass
+exit: 0
+diagnostics: removed on success
+Not re-executed by QA.

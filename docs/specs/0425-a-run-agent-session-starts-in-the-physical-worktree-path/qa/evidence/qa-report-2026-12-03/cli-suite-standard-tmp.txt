@@ -1,0 +1,5 @@
+suiteguard: guard cost: measured 3469 paths; fingerprint took 588.074958ms before and 192.402667ms after
+suiteguard: guard cost: measured 3469 paths; fingerprint took 189.654208ms before and 175.1945ms after
+roundfix: Delivery Queue item widget: implement runs the item binary /var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestRunSpecReturnsARunSlotRefusalWithItsHolders2814084402/001/artifacts/delivery/widget/item-binary/5fa0b55e388f67d5/roundfix
+PASS
+suiteguard: guard cost: measured 3469 paths; fingerprint took 185.883625ms before and 149.335166ms after
