@@ -218,25 +218,16 @@ func findRecordedPriorQAPass(ctx context.Context, journal runEventJournal, workD
 		if len(reports) == 0 {
 			continue
 		}
-		// Absence is normal for an unintegrated pass. Only a later deletion
-		// in the head's history proves that the branch discarded these files.
-		args := []string{"log", "HEAD", "--full-history", "-m", "--format=%ct", "--no-renames", "--diff-filter=D", "--"}
+		// Absence is normal for an unintegrated pass. Only a deletion the
+		// candidate never saw proves that the branch discarded these files:
+		// one reachable from the head but not from the head the pass ran on.
+		// Ancestry decides it, never commit dates.
+		args := []string{"log", pass.Head + "..HEAD", "--full-history", "-m", "--format=%H", "--no-renames", "--diff-filter=D", "--"}
 		deletions, err := priorQAGit(ctx, workDir, append(args, pass.Files...)...)
 		if err != nil {
 			return priorQAPass{}, false, err
 		}
-		deleted := false
-		for _, value := range strings.Fields(string(deletions)) {
-			date, err := strconv.ParseInt(value, 10, 64)
-			if err != nil {
-				return priorQAPass{}, false, fmt.Errorf("read QA deletion date: %w", err)
-			}
-			if date > candidate.date {
-				deleted = true
-				break
-			}
-		}
-		if deleted {
+		if strings.TrimSpace(string(deletions)) != "" {
 			continue
 		}
 		pass.Report, err = spec.NewestQAReportFromPaths(reports)

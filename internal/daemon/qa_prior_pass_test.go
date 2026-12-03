@@ -563,6 +563,63 @@ func TestPriorQAPassSkipsAReportTheHeadDeleted(t *testing.T) {
 	}
 }
 
+// TestPriorQAPassSkipsAReportTheHeadDeletedUnderAnOlderCommitDate proves the
+// removal is found by ancestry: the deletion comes after the candidate's head in
+// the item branch's history but carries an older committer date than the candidate.
+func TestPriorQAPassSkipsAReportTheHeadDeletedUnderAnOlderCommitDate(t *testing.T) {
+	t.Parallel()
+	for _, deleted := range []string{"report", "evidence"} {
+		t.Run(deleted, func(t *testing.T) {
+			t.Parallel()
+			f, p, e := priorFixture(t)
+			fallback := recordPriorCommit(t, f, p, priorReportName(1), priorReportContent("pass"), QACommitMessage(p.Spec.Slug, "fail"), true)
+			candidate := recordPriorCommit(t, f, p, priorReportName(2), priorReportContent("pass"), QACommitMessage(p.Spec.Slug, "fail"), false)
+			// Give the second candidate a strictly newer committer date without global env.
+			command := exec.Command("git", append(append([]string{"-C", f.gitRoot}, gitConfigArgsForTest()...), "commit-tree", strings.TrimSpace(runGitForTest(t, f.gitRoot, "rev-parse", candidate.Commit+"^{tree}")), "-p", candidate.Head, "-m", QACommitMessage(p.Spec.Slug, "fail"))...)
+			command.Env = append(isolatedGitEnvForTest(), "GIT_AUTHOR_DATE=2080-01-01T00:00:00Z", "GIT_COMMITTER_DATE=2080-01-01T00:00:00Z")
+			output, err := command.CombinedOutput()
+			if err != nil {
+				t.Fatalf("candidate date: %v: %s", err, output)
+			}
+			candidate.Commit = strings.TrimSpace(string(output))
+			runGitForTest(t, f.gitRoot, "update-ref", "refs/heads/"+store.RunBranchPrefix+f.run.ID, candidate.Commit)
+			payload, err := json.Marshal(map[string]any{"decision": "created", "task": "task_02", "commit": candidate.Commit, "report": candidate.Report})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := f.store.AppendRunEvent(context.Background(), runevent.RunEvent{RunID: f.run.ID, Batch: 2, Source: runevent.SourceDaemon, Kind: runevent.KindDaemonCommit, Time: taskCycleNowForTest(), Payload: payload}); err != nil {
+				t.Fatal(err)
+			}
+			// Only the second candidate reaches the item branch, independently committed.
+			runGitForTest(t, f.gitRoot, "commit", "--allow-empty", "-m", "test: independent item history")
+			runGitForTest(t, f.gitRoot, "cherry-pick", candidate.Commit)
+			removed := candidate.Report
+			if deleted == "evidence" {
+				removed = candidate.Files[0]
+			}
+			runGitForTest(t, f.gitRoot, "rm", removed)
+			priorDatedCommit(t, f.gitRoot, "2001-01-01T00:00:00Z", "test: remove obsolete QA")
+			// Remove the remaining candidate files from the worktree too, without a
+			// deletion commit: the history check must still find the one explicit removal.
+			for _, path := range candidate.Files {
+				if path != removed {
+					if err := os.Remove(filepath.Join(f.gitRoot, path)); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			pass, imported, err := e.importPriorQAPass(context.Background(), p, 1)
+			if err != nil || !imported || pass.Commit != fallback.Commit {
+				t.Fatalf("fallback import = %+v %v %v", pass, imported, err)
+			}
+			assertPriorOutcome(t, f, "imported", "")
+			if _, err := os.Stat(filepath.Join(f.gitRoot, removed)); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("deleted path returned: %v", err)
+			}
+		})
+	}
+}
+
 func TestPriorQAPassRefusesACandidateWithAMalformedOlderReport(t *testing.T) {
 	t.Parallel()
 	for _, defect := range []struct{ name, content string }{
