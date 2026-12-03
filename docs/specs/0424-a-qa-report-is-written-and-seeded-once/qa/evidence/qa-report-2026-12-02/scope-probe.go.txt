@@ -1,6 +1,0 @@
-package speccheck
-import "testing"
-func TestQA0424Scope(t *testing.T) {
-t.Parallel()
-for _, p := range []string{".secondbrain-export","docs/adr/0194-the-daemon-records-what-a-qa-row-observed-and-hands-a-failed-pass-to-the-next.md","docs/adr/0457-the-qa-import-skips-what-the-branch-removed-and-a-malformed-report.md","docs/specs/0424-a-qa-report-is-written-and-seeded-once/task_01.md","internal/daemon/qa_prior_pass.go","internal/daemon/qa_prior_pass_test.go","internal/spec/qa.go","internal/spec/qa_frontmatter_test.go","internal/speccheck/mechanical.go","internal/speccheck/report_duplicate_section_test.go"} { if GovernedPath(p) { t.Errorf("governed path: %s",p) }; t.Logf("%s governed=%v",p,GovernedPath(p)) }
-}

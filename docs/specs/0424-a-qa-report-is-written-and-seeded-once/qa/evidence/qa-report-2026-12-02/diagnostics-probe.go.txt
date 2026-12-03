@@ -1,9 +1,0 @@
-package speccheck
-import("os";"path/filepath";"strings";"testing";"roundfix/internal/spec")
-func TestQA0424Diagnostics(t *testing.T){
-t.Parallel()
-for _,tc:=range []struct{name,body,want string}{
-{"key","---\nverdict: fail\nsurfaces: []\nsurfaces: [backend]\n---\n",`repeats key "surfaces"`},
-{"block","---\nverdict: fail\nsurfaces: []\n---\n\n# QA Report\n\n---\nsurfaces: [backend]\n---\n",`line 9`},
-}{t.Run(tc.name,func(t *testing.T){t.Parallel();root,p:=shapeReportForTest(t,"pass"); full:=filepath.Join(root,p);if err:=os.WriteFile(full,[]byte(tc.body),0600);err!=nil{t.Fatal(err)};_,err:=spec.ReadQAReportFile(full);if err==nil||!strings.Contains(err.Error(),tc.want){t.Fatalf("reader: %v",err)};t.Logf("reader: %v",err);fs,err:=ReportShapeFindings(root,p);if err!=nil{t.Fatal(err)};found:=false;for _,f:=range fs{t.Logf("%s: %s",f.Code,f.Detail);if f.Code==CodeMechanicalReportShape&&strings.Contains(f.Detail,tc.want){found=true}};if !found{t.Fatal("named reader reason missing from shape findings")};after,_:=os.ReadFile(full);if string(after)!=tc.body{t.Fatal("malformed report automatically repaired")}})}
-}
