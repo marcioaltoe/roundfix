@@ -1,8 +1,8 @@
 ---
 type: fix
-status: open
+status: promoted
 created: 2026-11-27
-spec: null
+spec: 0426-a-run-agent-never-sends-a-cross-project-message
 reason: null
 ---
 
