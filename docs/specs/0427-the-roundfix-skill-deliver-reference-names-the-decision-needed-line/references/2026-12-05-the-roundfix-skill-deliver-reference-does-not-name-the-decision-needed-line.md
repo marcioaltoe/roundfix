@@ -1,11 +1,9 @@
 ---
 type: docs
-status: open
+status: promoted
 created: 2026-12-05
-spec: null
+spec: 0427-the-roundfix-skill-deliver-reference-names-the-decision-needed-line
 reason: null
-waiting_on: the maintainer's decision on the protected paths .agents/skills/roundfix/references/deliver.md, skills/roundfix/SKILL.md and .agents/skills/roundfix/SKILL.md
-since: 2026-12-05
 ---
 
 # The roundfix skill's deliver reference does not name the Decision Needed Line
