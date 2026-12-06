@@ -4,6 +4,10 @@ Roundfix picks up Work Items — Review Issues from pull request reviews and Tas
 
 ## Language
 
+**Migration Directory**:
+A directory with a path component named `migrations`, `migration` or `migrate` that holds tracked files of the extension a Task creates there; a test that cites it or two of its file names consumes its list, and `roundfix spec check` requires the Task to name that test ([ADR-0459](docs/adr/0459-a-task-that-creates-a-migration-names-every-test-that-knows-the-migration-list.md)).
+_Avoid_: Any schema directory, single migration fixture
+
 **Language Rule**:
 The Baseline rule requiring English for code and infrastructure names unless a Code Language Exception is declared, and the repository's Reader Language for text its product's users read ([ADR-0454](docs/adr/0454-code-is-written-in-english-and-each-repository-declares-its-reader-language.md)).
 _Avoid_: Language preference, bulk rename policy

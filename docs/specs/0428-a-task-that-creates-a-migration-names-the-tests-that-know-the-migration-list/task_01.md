@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0428-a-task-that-creates-a-migration-names-the-tests-that-know-the-migration-list
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -68,3 +68,25 @@ This Task delivers `_techspec.md` → Build Order 1: the migration consumer dete
 - `_prd.md` → Goals; Core Feature 1; Core Feature 2; Success Metric 1; Success Metric 2; Success Metric 4; Decisions
 - `_techspec.md` → System Architecture; Interfaces; API Contract 1; Coverage Map; Testing Approach; Build Order 1; Glossary
 - ADR-0459, ADR-0455
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, testing-boss, domain-modeling, tech-writer, evidence-gate, golang-error-handling.
+
+Implemented the tracked migration-list consumer detector and registered its Tasks-stage and missing-artifact skips beside the existing Consumer Declaration detector. It reports an error per unnamed test with API Contract 1's summary, Context-heading location and fix. Context paths, literal consumer suites (including wrapped declarations), and the named checkpoint's Context or consumer suites name a test. The check invokes only Git reads, never authored Verification commands.
+
+Acceptance evidence:
+
+- Unnamed consumers and naming exemptions: `go test ./internal/speccheck -run 'TestSpecCheckRequiresTheTestsThatKnowTheMigrationList/|TestConsumers' -count=1` exited 0. Fixture cases cover the exact finding, instruction/interface Context entries, consumer suites, checkpoint Context, multiple tracked consumers, every specified test-file suffix, directory references, single-file references, ordinary source and untracked-test exclusion, extension mismatch, directory component boundaries, completed and QA exemptions, non-completed statuses, Tasks-stage filtering and missing-manifest skips. An initial fixture run exposed an incorrect expected heading line (13); the fixture's actual Context heading is line 11, now asserted explicitly.
+- Active corpus: `go test -tags docscontract ./internal/docscontract -run '^(TestCheckCorpusGolden|TestTheSkillCoverageMapIsCurrent)$' -count=1` exited 0, including the new code at 0. The focused corpus check first exposed that `internal/docscontract/corpus_test.go` initializes a fixed code list; added the new constant there as the necessary supporting integration for the required golden entry. No earlier counts changed.
+- Pinned corpus copy: `go test ./internal/spec -run '^TestArchiveLayoutCharacterizationPinsCorpusGoldenAfterSpec0095$' -count=1` exited 0.
+- Documentation: the spec command guide and both byte-identical roundfix spec references document the code. `CONTEXT.md` defines Migration Directory with the TechSpec's definition and ADR-0459 link. A Python byte comparison confirmed both spec reference copies and both roundfix SKILL.md copies match; glossary inspection passed. `git diff --check` exited 0.
+- Required recorders: `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions` and `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage` each exited 0. The recorder advanced both roundfix skill versions from 0.1.293 to 0.1.294 and refreshed the owned version record and behavior-surface guide digest. The skill coverage map needed no content change. Generated records were not hand-edited.
+
+The sandbox initially denied access to the shared Go build cache and the installed skill-reference write; the focused checks and required copy succeeded with tool-granted escalation. No declared Verification command, repository Verification, commit, push, PR, or cross-project message was run. Task status remains Daemon-owned; the existing pending-to-in_progress diff belongs to the Daemon. No other Task or Task Graph was edited.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/docscontract/corpus_test.go`

@@ -60,6 +60,7 @@ var (
 	citationCoverageDetectorCodes = []string{
 		CodeQABytesPinned,
 		CodeConsumersUnproven,
+		CodeMigrationConsumersUnnamed,
 		CodeAbsenceUnproven,
 		CodeADRAlternativesUnrelated,
 		CodeCoverageUnread,
@@ -1081,6 +1082,9 @@ func detectCitationCoverageAndReferences(
 		if err := detectConsumerDeclarations(result, repoRoot, graph); err != nil {
 			return err
 		}
+		if err := detectMigrationConsumers(result, repoRoot, graph); err != nil {
+			return err
+		}
 		detectTranscriptGate(result, repoRoot, graph, units)
 		if err := detectWaveCollisions(result, repoRoot, graph); err != nil {
 			return err
@@ -1093,6 +1097,7 @@ func detectCitationCoverageAndReferences(
 		addSkip(result, CodeTranscriptUngated, manifestDisplayPath)
 		addSkip(result, CodeCoverageUntasked, manifestDisplayPath)
 		addSkip(result, CodeConsumersUnproven, manifestDisplayPath)
+		addSkip(result, CodeMigrationConsumersUnnamed, manifestDisplayPath)
 		addSkip(result, CodeQABytesPinned, manifestDisplayPath)
 		addSkip(result, CodeReferenceUnresolved, manifestDisplayPath)
 		addSkip(result, CodeVerifyInvertedExit, manifestDisplayPath)

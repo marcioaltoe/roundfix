@@ -359,6 +359,7 @@ var corpusFindingCodes = []string{
 	speccheck.CodeVerifyPathUndeclared,
 	speccheck.CodeQABytesPinned,
 	speccheck.CodeConsumersUnproven,
+	speccheck.CodeMigrationConsumersUnnamed,
 	speccheck.CodeAbsenceUnproven,
 	speccheck.CodeADRAlternativesUnrelated,
 	speccheck.CodeCoverageUnread,
