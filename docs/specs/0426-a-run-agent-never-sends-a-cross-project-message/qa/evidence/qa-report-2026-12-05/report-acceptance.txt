@@ -1,0 +1,8 @@
+Command: ./bin/roundfix qa-report accept docs/specs/0426-a-run-agent-never-sends-a-cross-project-message/qa/qa-report-2026-12-05.md
+Exit: 0
+Stdout: empty
+Stderr: empty
+Report has nine contiguous Results rows, no pending statuses, one environment block, zero finding blocks and zero declared blocks.
+All report evidence links exist and git check-ignore reports each is not ignored.
+Temporary HOME and generated root-level fixture source were removed.
+No repository source, Task file, task status, Task Graph, commit, branch, remote or Pull Request was changed by QA.

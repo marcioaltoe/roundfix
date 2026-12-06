@@ -1,0 +1,6 @@
+{
+  "Replace": {
+    "/Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0426-a-run-agent-never-sends-a-cross-project-message-fedfea6a1ee3ff56-2f76512c-331179be/run_20261206T011845Z_38da244f540bd473/internal/agent/spec_prompt_test.go": "/Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0426-a-run-agent-never-sends-a-cross-project-message-fedfea6a1ee3ff56-2f76512c-331179be/run_20261206T011845Z_38da244f540bd473/docs/specs/0426-a-run-agent-never-sends-a-cross-project-message/qa/evidence/qa-report-2026-12-05/agent-overlay.go.txt",
+    "/Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0426-a-run-agent-never-sends-a-cross-project-message-fedfea6a1ee3ff56-2f76512c-331179be/run_20261206T011845Z_38da244f540bd473/internal/cli/review_test.go": "/Volumes/Brain-SSD/cache/.roundfix/worktrees/roundfix-deliver-0426-a-run-agent-never-sends-a-cross-project-message-fedfea6a1ee3ff56-2f76512c-331179be/run_20261206T011845Z_38da244f540bd473/docs/specs/0426-a-run-agent-never-sends-a-cross-project-message/qa/evidence/qa-report-2026-12-05/review-overlay.go.txt"
+  }
+}

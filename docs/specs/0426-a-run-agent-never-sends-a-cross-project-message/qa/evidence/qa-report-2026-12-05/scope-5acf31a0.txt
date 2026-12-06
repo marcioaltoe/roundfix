@@ -1,0 +1,9 @@
+.agents/skills/implement-task/SKILL.md
+.agents/skills/qa-gate/SKILL.md
+docs/agents/agent-instructions.md
+docs/agents/setup-context.json
+internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/agent-instructions.md
+internal/baseline/assets/modules/core.json
+internal/baseline/assets/profiles/standard-typescript-monorepo.json
+skills/implement-task/SKILL.md
+skills/qa-gate/SKILL.md

@@ -1,0 +1,64 @@
+=== RUN   TestEveryDaemonPromptForbidsACrossProjectMessage
+=== PAUSE TestEveryDaemonPromptForbidsACrossProjectMessage
+=== CONT  TestEveryDaemonPromptForbidsACrossProjectMessage
+=== RUN   TestEveryDaemonPromptForbidsACrossProjectMessage/Task
+=== PAUSE TestEveryDaemonPromptForbidsACrossProjectMessage/Task
+=== RUN   TestEveryDaemonPromptForbidsACrossProjectMessage/QA
+=== PAUSE TestEveryDaemonPromptForbidsACrossProjectMessage/QA
+=== RUN   TestEveryDaemonPromptForbidsACrossProjectMessage/batch
+=== PAUSE TestEveryDaemonPromptForbidsACrossProjectMessage/batch
+=== CONT  TestEveryDaemonPromptForbidsACrossProjectMessage/Task
+=== CONT  TestEveryDaemonPromptForbidsACrossProjectMessage/batch
+=== CONT  TestEveryDaemonPromptForbidsACrossProjectMessage/QA
+--- PASS: TestEveryDaemonPromptForbidsACrossProjectMessage (0.00s)
+    --- PASS: TestEveryDaemonPromptForbidsACrossProjectMessage/Task (0.00s)
+    --- PASS: TestEveryDaemonPromptForbidsACrossProjectMessage/QA (0.00s)
+    --- PASS: TestEveryDaemonPromptForbidsACrossProjectMessage/batch (0.00s)
+PASS
+suiteguard: helper residue check unavailable: read process table: operation not permitted
+suiteguard: guard cost: measured 3467 paths; fingerprint took 306.854375ms before and 166.422875ms after
+ok  	roundfix/internal/agent	0.720s
+=== RUN   TestDeliverStatusPrintsEachDecisionNeeded
+=== PAUSE TestDeliverStatusPrintsEachDecisionNeeded
+=== RUN   TestTheReviewPromptForbidsACrossProjectMessage
+=== PAUSE TestTheReviewPromptForbidsACrossProjectMessage
+=== CONT  TestDeliverStatusPrintsEachDecisionNeeded
+=== CONT  TestTheReviewPromptForbidsACrossProjectMessage
+--- PASS: TestTheReviewPromptForbidsACrossProjectMessage (0.00s)
+--- PASS: TestDeliverStatusPrintsEachDecisionNeeded (0.07s)
+PASS
+suiteguard: helper residue check unavailable: read process table: operation not permitted
+suiteguard: guard cost: measured 3467 paths; fingerprint took 176.18675ms before and 156.660875ms after
+ok  	roundfix/internal/cli	0.809s
+=== RUN   TestDecisionsNeededReadsOnlyTheResultSection
+=== PAUSE TestDecisionsNeededReadsOnlyTheResultSection
+=== CONT  TestDecisionsNeededReadsOnlyTheResultSection
+--- PASS: TestDecisionsNeededReadsOnlyTheResultSection (0.00s)
+PASS
+suiteguard: helper residue check unavailable: read process table: operation not permitted
+suiteguard: guard cost: measured 3467 paths; fingerprint took 168.727042ms before and 181.873417ms after
+ok  	roundfix/internal/spec	0.565s
+=== RUN   TestSettlementJournalsEachDecisionNeeded
+=== PAUSE TestSettlementJournalsEachDecisionNeeded
+=== CONT  TestSettlementJournalsEachDecisionNeeded
+=== RUN   TestSettlementJournalsEachDecisionNeeded/questions
+=== PAUSE TestSettlementJournalsEachDecisionNeeded/questions
+=== RUN   TestSettlementJournalsEachDecisionNeeded/none
+=== PAUSE TestSettlementJournalsEachDecisionNeeded/none
+=== CONT  TestSettlementJournalsEachDecisionNeeded/questions
+=== CONT  TestSettlementJournalsEachDecisionNeeded/none
+--- PASS: TestSettlementJournalsEachDecisionNeeded (0.00s)
+    --- PASS: TestSettlementJournalsEachDecisionNeeded/questions (0.00s)
+    --- PASS: TestSettlementJournalsEachDecisionNeeded/none (0.00s)
+PASS
+suiteguard: helper residue check unavailable: read process table: operation not permitted
+suiteguard: guard cost: measured 3467 paths; fingerprint took 158.011667ms before and 170.459042ms after
+ok  	roundfix/internal/daemon	0.589s
+=== RUN   TestADaemonAssignedTurnSendsNoMessage
+=== PAUSE TestADaemonAssignedTurnSendsNoMessage
+=== CONT  TestADaemonAssignedTurnSendsNoMessage
+--- PASS: TestADaemonAssignedTurnSendsNoMessage (0.07s)
+PASS
+suiteguard: helper residue check unavailable: read process table: operation not permitted
+suiteguard: guard cost: measured 3467 paths; fingerprint took 167.414083ms before and 166.852958ms after
+ok  	roundfix/internal/baseline	0.679s

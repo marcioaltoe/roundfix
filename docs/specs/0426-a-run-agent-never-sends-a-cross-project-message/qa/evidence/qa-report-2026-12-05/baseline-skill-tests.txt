@@ -1,0 +1,22 @@
+=== RUN   TestTheMessageClausesAskForAReplyOnlyForBlockedWork
+=== PAUSE TestTheMessageClausesAskForAReplyOnlyForBlockedWork
+=== RUN   TestTheReceivingClauseSendsOneCompletionNoticeOnlyWhenAMessageAsksForIt
+=== PAUSE TestTheReceivingClauseSendsOneCompletionNoticeOnlyWhenAMessageAsksForIt
+=== RUN   TestTheReceivingClauseAnswersQuestionsAndBoundsTheDeclaredPrecedence
+=== PAUSE TestTheReceivingClauseAnswersQuestionsAndBoundsTheDeclaredPrecedence
+=== RUN   TestEveryBaselineModuleVersionIsRecorded
+--- PASS: TestEveryBaselineModuleVersionIsRecorded (0.00s)
+=== CONT  TestTheMessageClausesAskForAReplyOnlyForBlockedWork
+=== CONT  TestTheReceivingClauseAnswersQuestionsAndBoundsTheDeclaredPrecedence
+=== CONT  TestTheReceivingClauseSendsOneCompletionNoticeOnlyWhenAMessageAsksForIt
+--- PASS: TestTheMessageClausesAskForAReplyOnlyForBlockedWork (0.09s)
+--- PASS: TestTheReceivingClauseSendsOneCompletionNoticeOnlyWhenAMessageAsksForIt (0.09s)
+--- PASS: TestTheReceivingClauseAnswersQuestionsAndBoundsTheDeclaredPrecedence (0.09s)
+PASS
+suiteguard: helper residue check unavailable: read process table: operation not permitted
+suiteguard: guard cost: measured 3494 paths; fingerprint took 522.55925ms before and 168.658792ms after
+ok  	roundfix/internal/baseline	1.008s
+=== RUN   TestEveryOwnedSkillVersionIsRecorded
+--- PASS: TestEveryOwnedSkillVersionIsRecorded (0.00s)
+PASS
+ok  	roundfix/skills	0.283s

@@ -1,7 +1,7 @@
 ---
 task: task_04
 spec: 0426-a-run-agent-never-sends-a-cross-project-message
-status: pending
+status: completed
 type: qa
 complexity: high
 ---

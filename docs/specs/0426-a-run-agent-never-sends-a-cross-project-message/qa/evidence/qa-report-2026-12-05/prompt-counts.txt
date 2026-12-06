@@ -1,0 +1,3 @@
+task: rule count 1
+qa: rule count 1
+batch: rule count 1

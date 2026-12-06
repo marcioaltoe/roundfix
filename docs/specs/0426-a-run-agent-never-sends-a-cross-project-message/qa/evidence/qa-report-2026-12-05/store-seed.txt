@@ -1,0 +1,3 @@
+seeded running stage=running with latest-run questions=true and stale pointer
+seeded parked stage=parked with latest-run questions=true and stale pointer
+seeded silent stage=running with latest-run questions=false and stale pointer

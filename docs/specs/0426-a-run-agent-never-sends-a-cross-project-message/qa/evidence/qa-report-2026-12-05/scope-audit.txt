@@ -1,0 +1,59 @@
+Compared delivery base c946dcbd3e95c2d40db3ddcb22e59ffbbfe9d999 to audited head 5acf31a049ec60e2127fa37b617473a2637d92e3.
+Commit 398d6a3740c15b5556a27167badf9941f025c63d
+  CONTEXT.md
+  docs/references/behavior-surfaces.json
+  docs/specs/0426-a-run-agent-never-sends-a-cross-project-message/task_01.md
+  docs/user-guide/commands/review.md
+  internal/agent/agent.go
+  internal/agent/spec_prompt.go
+  internal/agent/spec_prompt_test.go
+  internal/cli/review.go
+  internal/cli/review_test.go
+Governed paths:
+Commit 68f81028b15b06cf5466f21e9eacf5e8422d2a8a
+  docs/references/behavior-surfaces.json
+  docs/specs/0426-a-run-agent-never-sends-a-cross-project-message/task_02.md
+  docs/user-guide/commands/deliver.md
+  internal/cli/deliver.go
+  internal/cli/deliver_decision_lines.go
+  internal/cli/deliver_decision_lines_test.go
+  internal/daemon/decisions_needed_test.go
+  internal/daemon/task_engine.go
+  internal/spec/decisions_needed.go
+  internal/spec/decisions_needed_test.go
+Governed paths:
+Commit 5acf31a049ec60e2127fa37b617473a2637d92e3
+  .agents/skills/implement-task/SKILL.md
+  .agents/skills/qa-gate/SKILL.md
+  docs/agents/agent-instructions.md
+  docs/agents/setup-context.json
+  docs/specs/0426-a-run-agent-never-sends-a-cross-project-message/task_03.md
+  internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/agent-instructions.md
+  internal/baseline/assets/modules/core.json
+  internal/baseline/assets/profiles/standard-typescript-monorepo.json
+  internal/baseline/message_reply_clause_test.go
+  internal/baseline/module-versions.json
+  internal/baseline/testdata/catalog.diagnostics.golden.json
+  internal/baseline/testdata/catalog.digest
+  internal/baseline/testdata/catalog.normalized.json
+  internal/baseline/testdata/plan-characterization/advisory-only-divergences.golden.json
+  internal/baseline/testdata/plan-characterization/clean-adoption.golden.json
+  internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json
+  internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json
+  skills/implement-task/SKILL.md
+  skills/qa-gate/SKILL.md
+  skills/testdata/owned-skill-versions.json
+Governed paths:
+  .agents/skills/implement-task/SKILL.md
+  .agents/skills/qa-gate/SKILL.md
+  docs/agents/agent-instructions.md
+  docs/agents/setup-context.json
+  internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/agent-instructions.md
+  internal/baseline/assets/modules/core.json
+  internal/baseline/assets/profiles/standard-typescript-monorepo.json
+  skills/implement-task/SKILL.md
+  skills/qa-gate/SKILL.md
+Authorization existed at delivery base; the seeded mechanical audit grants Task 03 at this revision.
+Task 01 and Task 02 have no governed changed paths. Task 03 is the sole governed mutation commit.
+Exact bounded source paths are in _authorization.md; derived baseline goldens, catalog snapshots, module version record and skill version record are sanctioned regeneration fallout under Repository rules.
+No tooling/configuration source outside the bounded grant changed. No user-level CLAUDE.md, mechanical message enforcement, release, tag or publication change.

@@ -1,0 +1,15 @@
+Baseline update: current
+Result: the repository already matches the current Baseline catalog
+Prior catalog: sha256:f1054b6d8bd1b1173cfea18e538804da78a48b4f504aa31d13022420425421ee
+Current catalog: sha256:f1054b6d8bd1b1173cfea18e538804da78a48b4f504aa31d13022420425421ee
+File changes: 0
+Misplaced repository rules: 0
+Retention evidence: 0
+Declared decisions: 0
+Warning: baseline.inventory.nested-carrier-conflict: internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/AGENTS.md: nested carrier remains unchanged: bytes inside setup-context-driven begin/end markers are managed; bytes outside those markers are preserved and require conflict review
+Warning: baseline.inventory.nested-carrier-conflict: internal/baseline/assets/source-baselines/baseline.standard-typescript-monorepo-0.0.1/corpus/AGENTS.md: nested carrier remains unchanged: bytes inside setup-context-driven begin/end markers are managed; bytes outside those markers are preserved and require conflict review
+Skills: not run
+Skills installed: 0
+Skills restored: 0
+Skills drifted: 0
+Plan Digest: sha256:38f314e8082bd5a494ea531071824765d73859e5e82507bb40f1a26d609a9936

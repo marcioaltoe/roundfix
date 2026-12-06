@@ -1,0 +1,3 @@
+Repository Verification supplied by the Daemon: make verify-changed
+Verdict: pass; exit 0; diagnostics removed on success.
+Not rerun by QA Agent.
