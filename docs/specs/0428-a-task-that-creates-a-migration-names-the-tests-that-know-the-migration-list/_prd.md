@@ -19,7 +19,7 @@ A Run parks when its Task adds a database migration and a test the Task never na
 - Identifier strategy: not applicable — no identifier is minted. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call is added. Source: `docs/agents/cli.md`, `docs/agents/agent-instructions.md`.
 - Active ADR obligations: applicable — ADR-0459 (written by this Spec) records the detector; ADR-0455 (deliver start refuses a Spec the strict spec check refuses) applies unchanged and carries the refusal to the queue. Source: `docs/agents/domain.md`.
-- Tooling authority: applicable — protected paths requested from the maintainer on 2026-12-06 (`references/sources.md` section 1). Spec-contained authorization record: `docs/specs/0428-a-task-that-creates-a-migration-names-the-tests-that-know-the-migration-list/_authorization.md`; bounded files: `skills/write-tasks/SKILL.md`, `.agents/skills/write-tasks/SKILL.md`, `.agents/skills/roundfix/references/spec.md`, `skills/roundfix/SKILL.md`, `.agents/skills/roundfix/SKILL.md`, `internal/docscontract/testdata/corpus-golden.json`, `internal/speccheck/coherence.go`, `internal/spec/archive_layout_characterization_test.go`, `skills/baseline_skill_contract_test.go`. Source: `docs/agents/agent-instructions.md`.
+- Tooling authority: applicable — protected paths authorized by the maintainer's decision of 2026-12-06 (`references/sources.md` section 1). Spec-contained authorization record: `docs/specs/0428-a-task-that-creates-a-migration-names-the-tests-that-know-the-migration-list/_authorization.md`; bounded files: `skills/write-tasks/SKILL.md`, `.agents/skills/write-tasks/SKILL.md`, `.agents/skills/roundfix/references/spec.md`, `skills/roundfix/SKILL.md`, `.agents/skills/roundfix/SKILL.md`, `internal/docscontract/testdata/corpus-golden.json`, `internal/speccheck/coherence.go`, `internal/spec/archive_layout_characterization_test.go`, `skills/baseline_skill_contract_test.go`. Source: `docs/agents/agent-instructions.md`.
 
 ## Goals
 
@@ -54,6 +54,8 @@ Success Metric 4 rests on the Indexus repository's commits and the measurement c
 None.
 
 ## Decisions
+
+- 2026-12-06: May Spec 0428 go up to the merge, touching the protected paths and adding an ADR? — "Sim, completa (Recomendado)" (ai-memory message `01a24bdd-3e7d-7260-b867-19bc3495ca3f`, from the Praetor, 11:58 BRT; verbatim in `references/sources.md` section 1).
 
 Autonomous route: no person present; decisions taken from the Praetor's report, the Indexus corrections and the code read at `a7905b06`.
 
