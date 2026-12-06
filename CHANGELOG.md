@@ -2,6 +2,13 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.155.3] - 2026-12-06
+
+### Fixes
+
+- **`spec check` refuses a migration whose list tests are named nowhere.** `SC-MIGRATION-CONSUMERS-UNNAMED`, an error, names each tracked test file that cites a Migration Directory (a directory named `migrations`, `migration` or `migrate`) or two or more of its file names, when a pending Task creates a file there and names that test neither under `## Context` or `## Consumers` nor through its Integration Checkpoint. The check reads tracked files only, and `deliver start` refuses the Spec before a Run. The write-tasks skill now names the consumers of a migration, of a command's exact output and of an exact contract, and how to find them. ADR-0459.
+- **The roundfix skill's deliver reference names the Decision Needed Line** that `roundfix deliver status` prints since 0.155.2.
+
 ## [0.155.2] - 2026-12-06
 
 ### Fixes
