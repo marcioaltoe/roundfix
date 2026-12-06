@@ -610,6 +610,13 @@ func runDeliverStatus(ctx context.Context, args []string, stdout, stderr io.Writ
 	for _, line := range runLines {
 		fmt.Fprintln(stdout, line)
 	}
+	decisionLines, err := deliveryDecisionLines(ctx, runStore, loaded.GitRoot, queue)
+	if err != nil {
+		return printDeliverFailure("status", err, stderr)
+	}
+	for _, line := range decisionLines {
+		fmt.Fprintln(stdout, line)
+	}
 	for _, item := range queue.Items {
 		if item.Stage == store.DeliveryStageParked && item.Blocker != delivery.BlockerQueueTokenCeiling {
 			park := delivery.ClassifyPark(queue, item)

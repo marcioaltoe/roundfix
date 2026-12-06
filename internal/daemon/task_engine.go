@@ -2374,6 +2374,11 @@ func reloadAndNormalizeTaskAfterAgent(plan TaskPlan, task *spec.Task, turn strin
 // completed only after every Verification command passed, so completed is
 // never settled without passing verification.
 func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.Task, ordinal int, status spec.Status, reason string) error {
+	content, err := os.ReadFile(filepath.Join(plan.SpecsRoot, task.File))
+	if err != nil {
+		return fmt.Errorf("read Task %s decisions for run %q: %w", task.ID, plan.RunID, err)
+	}
+	questions := spec.DecisionsNeeded(string(content))
 	if task.Status != status {
 		taskPath := filepath.Join(plan.SpecsRoot, task.File)
 		if err := spec.SetStatus(taskPath, status); err != nil {
@@ -2381,6 +2386,9 @@ func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.T
 		}
 	}
 	payload := map[string]any{"task": task.ID, "phase": "settled", "status": string(status)}
+	if len(questions) > 0 {
+		payload["decisions_needed"] = questions
+	}
 	summary := fmt.Sprintf("Task %s settled %s.", task.ID, status)
 	if reason != "" {
 		payload["reason"] = reason
@@ -2388,6 +2396,11 @@ func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.T
 	}
 	if err := engine.publishTaskEvent(ctx, plan.RunID, ordinal, task.ID, runevent.KindDaemonTask, summary, payload); err != nil {
 		return fmt.Errorf("publish settlement event for run %q Task %s: %w", plan.RunID, task.ID, err)
+	}
+	for _, question := range questions {
+		if _, err := fmt.Fprintf(engine.deps.Progress, "Task %s needs a decision: %s\n", task.ID, question); err != nil {
+			return fmt.Errorf("write Task %s decision progress: %w", task.ID, err)
+		}
 	}
 	return nil
 }

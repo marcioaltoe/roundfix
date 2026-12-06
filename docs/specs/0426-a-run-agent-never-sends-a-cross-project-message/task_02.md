@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0426-a-run-agent-never-sends-a-cross-project-message
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -66,3 +66,15 @@ This Task delivers the Decision Needed reader, the settlement journal and the st
 - `_prd.md` → Goals; Core Feature 2; Core Feature 3; Success Metric 2; Success Metric 3; Success Metric 5; Non-Goals / Out of Scope; Decisions
 - `_techspec.md` → System Architecture; Interfaces; Data Models; API Contract 1; Coverage Map; Testing Approach; Build Order 1
 - ADR-0458
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-error-handling, golang-testing, testing-boss, tech-writer, evidence-gate, agentic-cli-design, golang-structs-interfaces, systematic-debugging.
+
+- Added `spec.DecisionsNeeded`: reads non-empty questions only inside `## Result`, preserves their order, trims whitespace, and accepts `-`, `*`, and `+` markers. Initial focused reader check failed with `undefined: DecisionsNeeded` before implementation.
+- Settlement records both questions under the optional `decisions_needed` key and prints one progress line per question without changing the requested status. `TestSettlementJournalsEachDecisionNeeded` checks the completed file status, question order, exact progress text, unchanged summary, and byte-identical ordinary payload with no new key or progress.
+- Status prints decision lines after all Run lines, for running and parked items, from the latest implement Run matching their Spec and Item Branch. The read explicitly uses `StatesAll`: the focused parked-item test exposed that the store's zero-value filter excludes terminal Runs. `TestDeliverStatusPrintsEachDecisionNeeded` checks exact command output lines, their placement, a terminal parked Run, stale Run pointers, older questions, other branches, non-settlement events, no questions in the latest Run, and ordering across settlement events and questions.
+- Focused check: `go test -count=1 ./internal/spec ./internal/daemon ./internal/cli -run 'Test(DecisionsNeeded|SettlementJournals|DeliverStatusPrintsEachDecision|DeliverStatusReproducesSurfaceTranscript|DeliveryRunLinesSelects)'` — exit 0 for all three packages after the final test edit. Existing status transcripts remain unchanged. The configured Go build cache required an escalated retry after sandbox access was denied.
+- Documented the Decision Needed Line beside the Run lines, including the Supervisor's responsibility to bring the question to whoever decides it and the unchanged settlement behavior.
+- Required sanctioned recorder: `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage` — exit 0; refreshed `docs/references/behavior-surfaces.json`. The existing skill coverage map remains current without an edit, and no skill file changed.
+- `git diff --check` — exit 0. The Task's pre-existing `status: in_progress` remains untouched. Declared Verification and terminal settlement remain with the Daemon; no commit, push, pull request, Task Graph edit, or other Task edit was performed.

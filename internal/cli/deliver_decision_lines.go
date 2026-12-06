@@ -1,0 +1,51 @@
+package cli
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+
+	"roundfix/internal/runevent"
+	"roundfix/internal/store"
+)
+
+// deliveryDecisionLines reads the latest implement Run, including terminal Runs.
+func deliveryDecisionLines(ctx context.Context, runStore *store.Store, gitRoot string, queue store.DeliveryQueue) ([]string, error) {
+	runs, err := runStore.ListRuns(ctx, store.ListRunsQuery{GitRoot: gitRoot, States: store.StatesAll})
+	if err != nil {
+		return nil, fmt.Errorf("read delivery decision Runs: %w", err)
+	}
+	var lines []string
+	for _, item := range queue.Items {
+		if item.Stage != store.DeliveryStageRunning && item.Stage != store.DeliveryStageParked {
+			continue
+		}
+		for _, run := range runs {
+			if run.Kind != store.KindImplement || run.SpecSlug != item.SpecSlug || run.LocalBranch != item.Branch {
+				continue
+			}
+			events, err := runStore.RunEventsOfKinds(ctx, run.ID, runevent.KindDaemonTask)
+			if err != nil {
+				return nil, fmt.Errorf("read delivery decisions: %w", err)
+			}
+			for _, event := range events {
+				var task struct {
+					Task            string   `json:"task"`
+					Phase           string   `json:"phase"`
+					DecisionsNeeded []string `json:"decisions_needed"`
+				}
+				if err := json.Unmarshal(event.Event.Payload, &task); err != nil {
+					return nil, fmt.Errorf("read Task event of Run %s: %w", run.ID, err)
+				}
+				if task.Phase != "settled" {
+					continue
+				}
+				for _, question := range task.DecisionsNeeded {
+					lines = append(lines, fmt.Sprintf("Decision needed: %s %s: %s", item.SpecSlug, task.Task, question))
+				}
+			}
+			break
+		}
+	}
+	return lines, nil
+}
