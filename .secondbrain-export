@@ -334,6 +334,7 @@ docs/adr/0454-code-is-written-in-english-and-each-repository-declares-its-reader
 docs/adr/0455-deliver-start-refuses-a-spec-the-strict-spec-check-refuses.md
 docs/adr/0456-a-task-proves-its-selected-tests-keeps-its-path-list-open-and-names-its-measured-build.md
 docs/adr/0457-the-qa-import-skips-what-the-branch-removed-and-a-malformed-report.md
+docs/adr/0458-a-run-agent-sends-no-cross-project-message-and-records-the-decision-it-needs.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).
