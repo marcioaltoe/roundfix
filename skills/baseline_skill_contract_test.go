@@ -839,6 +839,7 @@ func TestAuthoringSkillsStateTheProofRules(t *testing.T) {
 				"Integration Checkpoint",
 				"A suite that consumes a Shared Contract the Task changes is the exception",
 				"SC-CONSUMERS-UNPROVEN",
+				"SC-MIGRATION-CONSUMERS-UNNAMED",
 				"Read the TechSpec's Coverage Cross-Read first",
 			},
 		},

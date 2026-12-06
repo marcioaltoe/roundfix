@@ -5,10 +5,10 @@ argument-hint: "<spec slug or path under docs/specs/>"
 metadata:
   category: issue-decomposition
   tags: [issues, workflow, prd, agents]
-  version: 0.0.42
+  version: 0.0.43
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/skills
-version: 0.0.42
+version: 0.0.43
 ---
 
 # Write Tasks
@@ -411,6 +411,8 @@ transcript is a coverage unit: keep its name traceable from the TechSpec to
 the implementing test and then to the gate.
 
 ## Consumers of a shared contract
+
+A migration, a command's exact output, and an exact API or file contract are Shared Contracts. A migration's consumers include tests that list, copy, or apply migrations in order, and tests whose teardown drops a table the migration now references. A command's consumers are tests that compare its exact output; an exact contract's consumers are tests that compare it byte for byte. Find them by searching test files for the migration directory, migration and table names, command name, and contract field names. `SC-MIGRATION-CONSUMERS-UNNAMED` refuses a migration whose list tests are named nowhere.
 
 A Shared Contract is a route, a public signature, a persisted format or a
 report that code outside the Task's slice consumes. Every non-QA Task carries

@@ -50,6 +50,7 @@ var stagedDetectors = []stagedDetector{
 	{code: CodeDecisionsUnrecorded, stage: StagePRD},
 	{code: CodeQABytesPinned, stage: StageTasks},
 	{code: CodeConsumersUnproven, stage: StageTasks},
+	{code: CodeMigrationConsumersUnnamed, stage: StageTasks},
 	{code: CodeAbsenceUnproven, stage: StageTechSpec},
 	{code: CodeADRAlternativesUnrelated, stage: StageTechSpec},
 	{code: CodeCoverageUnread, stage: StageTechSpec},

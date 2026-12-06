@@ -1445,6 +1445,10 @@
       {
         "version": "0.1.293",
         "digest": "360cbec0f5ea56f6c692710079394d34af25f8f68c7efac66d5bc4fc43c64e0e"
+      },
+      {
+        "version": "0.1.294",
+        "digest": "c4785d180ac41f1afa904c2728b8cba6b018fc2d46ca1b216377dd5d30a0ded0"
       }
     ],
     "setup-context-driven": [
@@ -1837,6 +1841,10 @@
       {
         "version": "0.0.42",
         "digest": "4994fff7d099d309ef4e7f5dd1c7f6a1cd1006a317da15d3cb9d01476b765475"
+      },
+      {
+        "version": "0.0.43",
+        "digest": "6dd4b5be28f8efe27cabb8d8035f0ed889885d5db06bfcc70cba172b7c594fcf"
       }
     ],
     "write-techspec": [

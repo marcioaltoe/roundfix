@@ -189,6 +189,11 @@ when a source pattern matches it.
 - `SC-CONSUMERS-UNPROVEN` — a pending non-QA Task lacks a valid Consumer
   Declaration, or names a suite no Verification or valid checkpoint runs.
   Runs from the Tasks stage.
+- `SC-MIGRATION-CONSUMERS-UNNAMED` — a non-completed non-QA Task creates
+  a file in a Migration Directory but names nowhere a tracked test that cites
+  the directory’s last two path components or two of its file names. Name the
+  test in the Task’s Context or consumer suites, or those of its named
+  Integration Checkpoint. An error from the Tasks stage.
 - `SC-WAVE-COLLISION` — two Tasks that are not completed and that the current
   Task Graph lets run in one Wave
   touch a common repository file: a Verification operand, a declared
