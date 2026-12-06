@@ -89,3 +89,18 @@ func TestTheReceivingClauseAnswersQuestionsAndBoundsTheDeclaredPrecedence(t *tes
 		}
 	}
 }
+
+func TestADaemonAssignedTurnSendsNoMessage(t *testing.T) {
+	t.Parallel()
+	decisions := standardTypeScriptDecisions("make verify")
+	for i := range decisions {
+		if decisions[i].ID == "secondbrain.enabled" {
+			decisions[i].Value = true
+		}
+	}
+	plan := buildProjectDecisionPlan(t, newProjectDecisionPlanRepository(t), decisions)
+	instructions := strings.Join(strings.Fields(string(planPostimage(t, plan, "docs/agents/agent-instructions.md").Content)), " ")
+	if count := strings.Count(instructions, "In a Daemon-assigned turn, send no message"); count != 1 {
+		t.Errorf("agent instructions contain Daemon exemption %d times, want once", count)
+	}
+}

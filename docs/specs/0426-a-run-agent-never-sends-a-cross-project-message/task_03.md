@@ -1,7 +1,7 @@
 ---
 task: task_03
 spec: 0426-a-run-agent-never-sends-a-cross-project-message
-status: pending
+status: completed
 type: docs
 complexity: medium
 ---
@@ -72,3 +72,11 @@ This Task delivers the skills and Baseline text of `_techspec.md` → Build Orde
 - `_techspec.md` → System Architecture; Coverage Map; Testing Approach; Build Order 2
 - `_authorization.md` → Limits
 - ADR-0458, ADR-0396
+
+## Result
+
+Skills loaded: implement-task, golang-testing, testing-boss, tech-writer, setup-context-driven, roundfix, evidence-gate.
+
+- Both Daemon-assigned skills now prohibit cross-project messages and direct decisions and observations to the Task result or QA report. Both mirrors matched with `cmp`; the owned-skill version recorder passed after the final wording edit.
+- The continuity clause includes the prescribed exemption and its rule version is 5. The new resolved-profile test and three existing message-clause tests passed together (`go test ./internal/baseline -run '^(TestADaemonAssignedTurnSendsNoMessage|TestTheMessageClausesAskForAReplyOnlyForBlockedWork|TestTheReceivingClauseSendsOneCompletionNoticeOnlyWhenAMessageAsksForIt|TestTheReceivingClauseAnswersQuestionsAndBoundsTheDeclaredPrecedence)$' -count=1`).
+- The module version recorder and `make baseline-digests` succeeded. The managed Baseline update changed two files; its second run reported `File changes: 0` and `Idempotence: verified`. It reported two existing nested-carrier conflict warnings. Declared Verification remains for the Daemon.

@@ -4,10 +4,10 @@ description: Execute the self-contained final QA gate as a Spec's authored termi
 metadata:
   category: qa
   tags: [qa, testing, browser, workflow]
-  version: 0.0.28
+  version: 0.0.29
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/skills
-version: 0.0.28
+version: 0.0.29
 ---
 
 # QA Gate
@@ -504,7 +504,7 @@ pending matrix.
 
 The strict precondition reports every Glossary Gap. The report records, for each term the Glossary Declaration adds or changes, whether the glossary defines it after the work.
 
-In a Daemon-assigned gate, the Daemon already ran the repository Verification and gives its result in the prompt; record that result and do not run the repository Verification again. In a standalone gate, run the repository's selected Verification. If the selected Verification cannot run at all, record the verification gate as blocked. A formatting, test, or build check that runs and fails is a `fail`, not a block — classify it with the code-caused and environment-caused distinction below before recording anything.
+In a Daemon-assigned gate, send no cross-project message, whether a decision request, finding, or Spec event, through ai-memory or any other channel. Record a decision the Task needs on its own line `Decision needed: <question>` in the QA report, and record an observation for another project there too, for the Supervisor session. The Daemon already ran the repository Verification and gives its result in the prompt; record that result and do not run the repository Verification again. In a standalone gate, run the repository's selected Verification. If the selected Verification cannot run at all, record the verification gate as blocked. A formatting, test, or build check that runs and fails is a `fail`, not a block — classify it with the code-caused and environment-caused distinction below before recording anything.
 
 A timeout or intermittent failure of the repository Verification is recorded as
 a failure, never an environment block. A claimed contention, a
