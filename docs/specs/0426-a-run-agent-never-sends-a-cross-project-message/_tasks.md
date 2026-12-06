@@ -29,4 +29,4 @@ graph:
 
 Waves: 1 → task_01 · 2 → task_02 · 3 → task_03 · 4 → task_04
 
-Build Order 1 splits into task_01 and task_02, which share `docs/references/skill-coverage.json`; task_03 shares `skills/testdata/owned-skill-versions.json` with task_02, so the graph is a chain.
+Build Order 1 splits into task_01 and task_02, which share `docs/references/skill-coverage.json`; task_03 regenerates the records task_02 checks, so the graph is a chain.

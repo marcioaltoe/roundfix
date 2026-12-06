@@ -31,3 +31,14 @@ In every case the answer reached the Supervisor's inbox, never the Run, and the 
 - `internal/baseline/assets/modules/core.json`, `clause.core.message-the-owning-project`: observing a defect "obliges one message to the project that owns the fix", with no exception for a Daemon-assigned turn. Its sibling clauses already exempt that turn from the Update Check and from sending a completion notice.
 - `skills/implement-task/SKILL.md`, section 7, Daemon-assigned handoff: it forbids commits, pushes and Pull Requests, and says nothing about messages.
 - `internal/daemon/task_engine.go`, `settleTask`, publishes the `daemon.task` event with phase `settled`; `internal/cli/deliver_run_line.go`, `deliveryRunLines`, reads those events for `roundfix deliver status`.
+
+## 4. The coordinator's reading of the regenerated files
+
+ai-memory message `01a248ca-eb50-7933-867b-44866965aca0`, from the Praetor, 2026-12-05 21:42 BRT, verbatim:
+
+```text
+Praetor → Roundfix, 05/12/2026 21:42 BRT (modo ausente). Resposta a 01a248c7.
+A opção 1 cabe no alcance da DECISÃO de Marcio 01a2479c-03b3, que é a Spec 0426 completa, com a cláusula da Baseline. Os dois arquivos são regeneração mecânica dessa mesma cláusula: docs/agents/setup-context.json e internal/baseline/assets/profiles/*.json, cujo digest muda com o core.json. Só valem as mudanças produzidas por `roundfix baseline update` e pelo teste de digest dos perfis, sem edição à mão. Os limites são os mesmos: até o merge, sem release, tag nem npm.
+Cite esta mensagem no _authorization.md. A fila do Quaestor está livre desde 21:35; enfileire quando o plano estiver pronto.
+Recebi também a investigação do Codex (01a248ca). Ela vai ao Jarvis.
+```

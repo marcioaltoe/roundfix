@@ -21,7 +21,7 @@ The Spec adopts [the decision requests a Run Agent sent from inside a Run](refer
 - Identifier strategy: not applicable — no identifier is minted. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call is added. Source: `docs/agents/cli.md`, `docs/agents/agent-instructions.md`.
 - Active ADR obligations: applicable — ADR-0458 (written by this Spec) records the rule; ADR-0396 (one completion notice, never from a Daemon-assigned turn) applies unchanged; ADR-0330, ADR-0383 and ADR-0390 are listed only to record that they do not apply. Source: `docs/agents/domain.md`.
-- Tooling authority: applicable — protected paths authorized by the maintainer's decision of 2026-12-05 and its two amendments (`references/sources.md` sections 1 and 4). Spec-contained authorization record: `docs/specs/0426-a-run-agent-never-sends-a-cross-project-message/_authorization.md`; bounded files: `.agents/skills/implement-task/SKILL.md`, `.agents/skills/qa-gate/SKILL.md`, `.agents/skills/roundfix/SKILL.md`, `.agents/skills/roundfix/references/deliver.md`, `docs/agents/agent-instructions.md`, `docs/agents/setup-context.json`, `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/agent-instructions.md`, `internal/baseline/assets/modules/core.json`, `internal/baseline/assets/profiles/standard-typescript-monorepo.json`, `skills/implement-task/SKILL.md`, `skills/qa-gate/SKILL.md`, `skills/roundfix/SKILL.md`. Source: `docs/agents/agent-instructions.md`.
+- Tooling authority: applicable — protected paths authorized by the maintainer's decision of 2026-12-05 and the coordinator's reading of its regenerated files (`references/sources.md` sections 1 and 4). Spec-contained authorization record: `docs/specs/0426-a-run-agent-never-sends-a-cross-project-message/_authorization.md`; bounded files: `.agents/skills/implement-task/SKILL.md`, `.agents/skills/qa-gate/SKILL.md`, `docs/agents/agent-instructions.md`, `docs/agents/setup-context.json`, `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/agent-instructions.md`, `internal/baseline/assets/modules/core.json`, `internal/baseline/assets/profiles/standard-typescript-monorepo.json`, `skills/implement-task/SKILL.md`, `skills/qa-gate/SKILL.md`. Source: `docs/agents/agent-instructions.md`.
 
 ## Goals
 
@@ -48,6 +48,13 @@ The Spec adopts [the decision requests a Run Agent sent from inside a Run](refer
 
 - unchanged: command review — the review prompt gains the rule sentence, and the review reference documents the command and its outputs, not the prompt text.
 - unchanged: guide docs/user-guide/commands/review.md — the guide gains one sentence about the review prompt, which the review reference does not describe.
+- unchanged: command deliver status — the guide `docs/user-guide/commands/deliver.md` documents the new line; the roundfix skill's deliver reference waits for the maintainer's decision on its protected path, recorded in a Backlog Entry.
+- unchanged: command deliver plan — no behavior changes; the shared guide gains the status line only.
+- unchanged: command deliver start — no behavior changes; the shared guide gains the status line only.
+- unchanged: command deliver retry — no behavior changes; the shared guide gains the status line only.
+- unchanged: command deliver resume — no behavior changes; the shared guide gains the status line only.
+- unchanged: command deliver stop — no behavior changes; the shared guide gains the status line only.
+- unchanged: guide docs/user-guide/commands/deliver.md — the guide gains the status line; the roundfix skill's deliver reference waits for the maintainer's decision on its protected path.
 - unchanged: command review dispose — it shares the review source file, and no dispose behavior changes.
 
 ## Success Metrics

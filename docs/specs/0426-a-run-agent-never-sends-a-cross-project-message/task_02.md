@@ -20,20 +20,20 @@ This Task delivers the Decision Needed reader, the settlement journal and the st
 4. MUST add `TestSettlementJournalsEachDecisionNeeded` to a new file `internal/daemon/decisions_needed_test.go`, calling `t.Parallel()` first: a Task whose `## Result` holds two questions settles `completed` with both in the payload, in order, and both progress lines; a Task without them settles with a payload that has no `decisions_needed` key.
 5. MUST make `roundfix deliver status` print, after the `Run:` lines, one line `Decision needed: <slug> <task>: <question>` per question journaled by the most recently started implement Run on the branch of each item at stage `running` or `parked`, in event order, as `_techspec.md` → API Contract 1 states, in the new file `internal/cli/deliver_decision_lines.go`. No other status line changes.
 6. MUST add `TestDeliverStatusPrintsEachDecisionNeeded` to a new file `internal/cli/deliver_decision_lines_test.go`, calling `t.Parallel()` first: a running item and a parked item whose Runs journaled one question each print both lines byte for byte, and an item whose Run journaled none prints no `Decision needed:` line.
-7. MUST document the line in `docs/user-guide/commands/deliver.md`, next to the `Run:` lines, and in `.agents/skills/roundfix/references/deliver.md` with its mirror `skills/roundfix/references/deliver.md`, one paragraph each, naming the Decision Needed Line and saying that the Supervisor brings the question to whoever decides it. Then MUST run, in this order, `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions` and `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`, never editing their records by hand.
+7. MUST document the line in `docs/user-guide/commands/deliver.md`, next to the `Run:` lines, in one paragraph naming the Decision Needed Line and saying that the Supervisor brings the question to whoever decides it. MUST NOT change any skill file. Then MUST run `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`, never editing its records by hand.
 
 ## Subtasks
 
 - [ ] Add the reader and its test.
 - [ ] Journal the questions at settlement, with its test.
 - [ ] Print them in deliver status, with its test.
-- [ ] Document the line in the guide and the skill reference, and record the skill version and coverage.
+- [ ] Document the line in the guide and record the skill coverage.
 
 ## Acceptance Criteria
 
 - [ ] A Task that writes two Decision Needed Lines settles as before, with both questions journaled and printed in its progress.
 - [ ] `roundfix deliver status` prints each journaled question of a running or parked item, and nothing new otherwise.
-- [ ] The guide and the skill reference document the line, and the skill version and coverage records are current.
+- [ ] The guide documents the line, and the skill coverage and behavior surface records are current.
 
 ## Context
 
@@ -48,11 +48,6 @@ This Task delivers the Decision Needed reader, the settlement journal and the st
 - creates: `internal/cli/deliver_decision_lines.go`
 - creates: `internal/cli/deliver_decision_lines_test.go`
 - interface: `docs/user-guide/commands/deliver.md`
-- interface: `.agents/skills/roundfix/references/deliver.md`
-- interface: `skills/roundfix/references/deliver.md`
-- interface: `.agents/skills/roundfix/SKILL.md`
-- interface: `skills/roundfix/SKILL.md`
-- interface: `skills/testdata/owned-skill-versions.json`
 - interface: `docs/references/behavior-surfaces.json`
 - interface: `docs/references/skill-coverage.json`
 
@@ -64,7 +59,7 @@ This Task delivers the Decision Needed reader, the settlement journal and the st
 ## Verification
 
 - `out="$(go test -count=1 -timeout 20m -v -run '^TestDecisionsNeededReadsOnlyTheResultSection$' ./internal/spec 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- '--- PASS: TestDecisionsNeededReadsOnlyTheResultSection ' || { echo 'missing PASS: TestDecisionsNeededReadsOnlyTheResultSection' >&2; exit 1; }; out="$(go test -count=1 -timeout 20m -v -run '^TestSettlementJournalsEachDecisionNeeded$' ./internal/daemon 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- '--- PASS: TestSettlementJournalsEachDecisionNeeded ' || { echo 'missing PASS: TestSettlementJournalsEachDecisionNeeded' >&2; exit 1; }; out="$(go test -count=1 -timeout 20m -v -run '^TestDeliverStatusPrintsEachDecisionNeeded$' ./internal/cli 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- '--- PASS: TestDeliverStatusPrintsEachDecisionNeeded ' || { echo 'missing PASS: TestDeliverStatusPrintsEachDecisionNeeded' >&2; exit 1; }; go test -count=1 -timeout 20m ./internal/spec ./internal/daemon && go test -count=1 -timeout 30m ./internal/cli` — expected: exit 0; the three tests pass by name and the packages that read the payload pass.
-- `tr -s '[:space:]' ' ' < docs/user-guide/commands/deliver.md | grep -qF 'Decision needed:' && tr -s '[:space:]' ' ' < .agents/skills/roundfix/references/deliver.md | grep -qF 'Decision needed:' && cmp -s .agents/skills/roundfix/references/deliver.md skills/roundfix/references/deliver.md && go test -count=1 -timeout 20m ./skills && go test -count=1 -timeout 20m -tags docscontract ./internal/docscontract` — expected: exit 0; the guide and both skill copies document the line, and the skill version, coverage and behavior surface records pass.
+- `tr -s '[:space:]' ' ' < docs/user-guide/commands/deliver.md | grep -qF 'Decision needed:' && go test -count=1 -timeout 20m -tags docscontract ./internal/docscontract` — expected: exit 0; the guide documents the line, and the skill coverage and behavior surface records pass.
 
 ## References
 

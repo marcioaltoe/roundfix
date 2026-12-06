@@ -6,8 +6,6 @@ consuming: 0426-a-run-agent-never-sends-a-cross-project-message
 paths:
   - .agents/skills/implement-task/SKILL.md
   - .agents/skills/qa-gate/SKILL.md
-  - .agents/skills/roundfix/SKILL.md
-  - .agents/skills/roundfix/references/deliver.md
   - docs/agents/agent-instructions.md
   - docs/agents/setup-context.json
   - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/agent-instructions.md
@@ -15,7 +13,6 @@ paths:
   - internal/baseline/assets/profiles/standard-typescript-monorepo.json
   - skills/implement-task/SKILL.md
   - skills/qa-gate/SKILL.md
-  - skills/roundfix/SKILL.md
 operations:
   - implement
   - commit
@@ -27,6 +24,8 @@ operations:
 # Authorization — Spec 0426
 
 Approved by the maintainer on 2026-12-05 15:57 BRT, "Sim, completa (Recomendado)" (ai-memory message `01a2479c-03b3-70f1-956a-2b67b53eef80`, verbatim in `references/sources.md` section 1).
+
+The regenerated `docs/agents/setup-context.json` and `internal/baseline/assets/profiles/standard-typescript-monorepo.json` were placed in that scope by the coordinator on 2026-12-05 21:42 BRT, only as produced by `roundfix baseline update` and the profile digest test (ai-memory message `01a248ca-eb50-7933-867b-44866965aca0`, verbatim in `references/sources.md` section 4).
 
 ## Limits
 
