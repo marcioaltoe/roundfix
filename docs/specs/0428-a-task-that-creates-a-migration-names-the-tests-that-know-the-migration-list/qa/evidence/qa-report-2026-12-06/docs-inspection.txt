@@ -1,5 +1,0 @@
-skills/write-tasks/SKILL.md == .agents/skills/write-tasks/SKILL.md; code present
-skills/roundfix/references/spec.md == .agents/skills/roundfix/references/spec.md; code present
-Consumer guidance covers migration ordering, copies, teardown, exact command output and exact contracts plus search terms.
-Spec guide documents the code. Migration Directory glossary definition and ADR-0459 link present. Strict precondition found no glossary gap.
-write-tasks version: 0.0.43; roundfix version: 0.1.294.
