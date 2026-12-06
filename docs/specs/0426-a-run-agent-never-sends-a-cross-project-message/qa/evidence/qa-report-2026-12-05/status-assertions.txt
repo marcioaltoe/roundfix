@@ -1,4 +1,0 @@
-Two independent ./bin/roundfix deliver status processes exited 0.
-Exact three questions matched in order after all Run lines.
-Silent latest Run, stale pointers, older questions, unrelated branch and non-settlement events produced no extra question.
-HOME was fresh; GOMODCACHE and GOCACHE preserved unchanged. No environment values captured.
