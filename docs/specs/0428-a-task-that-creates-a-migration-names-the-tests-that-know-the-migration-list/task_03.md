@@ -1,7 +1,7 @@
 ---
 task: task_03
 spec: 0428-a-task-that-creates-a-migration-names-the-tests-that-know-the-migration-list
-status: pending
+status: completed
 type: qa
 complexity: high
 ---

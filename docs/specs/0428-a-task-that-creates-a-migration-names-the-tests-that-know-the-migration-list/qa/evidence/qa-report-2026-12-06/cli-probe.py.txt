@@ -1,0 +1,60 @@
+import os, json, subprocess, tempfile
+from pathlib import Path
+root=Path.cwd(); evidence=next(root.glob('docs/specs/0428-*/qa/evidence/qa-report-2026-12-06'))
+code='SC-MIGRATION-CONSUMERS-UNNAMED'
+caches={k:subprocess.check_output(['go','env',k],text=True).strip() for k in ['GOMODCACHE','GOCACHE']}
+with tempfile.TemporaryDirectory(prefix='rf0428-') as temp:
+ home=Path(temp)/'home';home.mkdir();fixture=Path(temp)/'repo';fixture.mkdir()
+ env=dict(os.environ,HOME=str(home),**caches)
+ (fixture/'bin').mkdir();(fixture/'bin/roundfix').symlink_to(root/'bin/roundfix')
+ def put(path,text):
+  p=fixture/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
+ def git(*args):subprocess.run(['git',*args],cwd=fixture,check=True,capture_output=True)
+ git('init','-q')
+ put('docs/specs/proof/_prd.md','---\nspec: proof\nstatus: active\n---\n# Migration probe\n')
+ put('docs/specs/proof/_techspec.md','# Technical spec\n')
+ put('docs/specs/proof/_tasks.md','---\nschema: spec-tasks/v1\nspec: proof\nqa: declined\nqa_reason: fixture only\ngraph:\n  nodes:\n    - id: task_01\n      file: task_01.md\n      needs: []\n---\n')
+ put('db/migrations/001_a.sql','select 1;');put('db/migrations/002_b.sql','select 2;')
+ put('db/migrate_test.go','001_a.sql 002_b.sql');put('db/untracked_test.go','db/migrations')
+ git('add','docs','db/migrations','db/migrate_test.go')
+ results=[]
+ def check(name,context='',consumers='',status='pending',created='db/migrations/003_c.sql',kind='backend',text='001_a.sql 002_b.sql',want=1):
+  put('db/migrate_test.go',text)
+  put('docs/specs/proof/task_01.md',f'---\ntask: task_01\nspec: proof\nstatus: {status}\ntype: {kind}\ncomplexity: low\n---\n\n# Task\n\n## Context\n\n- creates: `{created}`\n{context}\n## Consumers\n\n{consumers}\n## Verification\n\n- `touch authored-command-ran`\n')
+  manifest=fixture/'docs/specs/proof/_tasks.md'
+  manifest.write_text(manifest.read_text().replace('qa: task_01', 'qa: declined').replace('qa: declined', 'qa: task_01' if kind=='qa' else 'qa: declined'))
+  m=manifest.read_text().replace('qa_reason: fixture only\n','')
+  if kind!='qa':m=m.replace('qa: declined\n','qa: declined\nqa_reason: fixture only\n')
+  manifest.write_text(m)
+  run=subprocess.run(['./bin/roundfix','spec','check','proof','--strict','--format','json'],cwd=fixture,env=env,text=True,capture_output=True)
+  (evidence/(name+'.stdout.txt')).write_text(run.stdout);(evidence/(name+'.stderr.txt')).write_text(run.stderr)
+  findings=[]
+  def walk(v):
+   if isinstance(v,dict):
+    if v.get('code')==code and 'summary' in v:findings.append(v)
+    for x in v.values():walk(x)
+   elif isinstance(v,list):
+    for x in v:walk(x)
+  walk(json.loads(run.stdout))
+  assert len(findings)==want,(name,findings,want)
+  if want:
+   assert run.returncode==1
+   assert findings[0]['severity']=='error' and 'db/migrate_test.go' in findings[0]['summary']
+  assert not (fixture/'authored-command-ran').exists()
+  results.append(f'{name}: exit={run.returncode}; migration findings={len(findings)}; authored command not executed')
+ check('unnamed')
+ check('context',context='- instruction: `db/migrate_test.go`\n',want=0)
+ check('consumers',consumers='- migration list — consumers: `db/migrate_test.go`\n',want=0)
+ check('unnamed-reopened')
+ check('outside-directory',created='db/schema/003_c.sql',want=0)
+ check('completed',status='completed',want=0)
+ check('qa',kind='qa',want=0)
+ check('single-name',text='001_a.sql',want=0)
+ check('directory-reference',text='db/migrations')
+ check('untracked-excluded',text='unrelated',want=0)
+ (evidence/'cli-summary.txt').write_text('Command each case: ./bin/roundfix spec check proof --strict --format json\nFresh HOME; inherited GOMODCACHE and GOCACHE. Fixture initialized and selected files staged with git. Untracked test intentionally not staged. Other structural findings in minimal fixture are not migration findings.\n'+'\n'.join(results)+'\n')
+ run=subprocess.run(['./bin/roundfix','spec','check','--strict','--format','json'],cwd=root,env=env,text=True,capture_output=True)
+ (evidence/'active-corpus.stdout.txt').write_text(run.stdout);(evidence/'active-corpus.stderr.txt').write_text(run.stderr)
+ json.loads(run.stdout);assert code not in run.stdout
+ (evidence/'active-corpus-summary.txt').write_text(f'./bin/roundfix spec check --strict --format json: exit={run.returncode}; migration code occurrences=0\n')
+ print('CLI probes passed; active corpus exit',run.returncode)

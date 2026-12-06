@@ -1,0 +1,25 @@
+Delivery Base: 8e9431bd2bbc1fe25b0e23f02515817a7026d14b
+Audited head: 66166d4e434b362aee4dd0a1968fb3b940e0b737
+Commands: git merge-base HEAD origin/main; git diff --name-only <base> HEAD; git diff --name-only HEAD
+Classify using all 12 regexes and exact paths from internal/speccheck/governed.go. Python regex semantics agree for these simple patterns. Seeded authorization chronology audited both Task commits as granted; no repeated mechanical audit.
+.agents/skills/roundfix/SKILL.md: governed; authorized
+.agents/skills/roundfix/references/spec.md: governed; authorized
+.agents/skills/write-tasks/SKILL.md: governed; authorized
+CONTEXT.md: not governed
+docs/references/behavior-surfaces.json: not governed
+docs/specs/0428-a-task-that-creates-a-migration-names-the-tests-that-know-the-migration-list/task_01.md: not governed
+docs/specs/0428-a-task-that-creates-a-migration-names-the-tests-that-know-the-migration-list/task_02.md: not governed
+docs/user-guide/commands/spec.md: not governed
+internal/docscontract/corpus_test.go: not governed
+internal/docscontract/testdata/corpus-golden.json: governed; authorized
+internal/spec/archive_layout_characterization_test.go: governed; authorized
+internal/speccheck/citations.go: not governed
+internal/speccheck/coherence.go: governed; authorized
+internal/speccheck/migration_consumers.go: not governed
+internal/speccheck/migration_consumers_test.go: not governed
+skills/baseline_skill_contract_test.go: governed; authorized
+skills/roundfix/SKILL.md: governed; authorized
+skills/roundfix/references/spec.md: not governed
+skills/testdata/owned-skill-versions.json: not governed
+skills/write-tasks/SKILL.md: governed; authorized
+Unauthorized governed paths: 0

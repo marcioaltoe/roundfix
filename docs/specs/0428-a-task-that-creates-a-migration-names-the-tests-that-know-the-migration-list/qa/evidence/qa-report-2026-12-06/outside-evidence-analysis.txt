@@ -1,0 +1,5 @@
+Origin: Indexus main measurement 2026-12-06, committed before implementation in references/sources.md sections 2 and 3. Historical correction c8f7922 / PR #375.
+Directory src/infra/database/fiscal/migrations; last two components fiscal/migrations.
+migrate.test.ts: names=19 dir=6, meets both predicates.
+automatic-admission-registry.test.ts: names=2 dir=2, meets both predicates.
+Both required tests selected by the shipped threshold. Three other measured tests also qualify, as expected. This checks the committed independent measurement, not a fresh Indexus checkout or synthetic replacement.

@@ -1,0 +1,1 @@
+./bin/roundfix spec check --strict --format json: exit=0; migration code occurrences=0

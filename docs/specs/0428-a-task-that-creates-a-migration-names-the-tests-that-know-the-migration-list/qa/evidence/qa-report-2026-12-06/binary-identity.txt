@@ -1,0 +1,4 @@
+Build command: make build
+Build exit: 0
+roundfix 0.155.2 (66166d4e-dirty, built 2026-12-06 12:49:52 -0300)
+Dirty suffix reflects the seeded untracked QA report; product sources match the audited head.
