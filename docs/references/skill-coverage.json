@@ -985,7 +985,8 @@
       ],
       "sources": [
         "docs/user-guide/commands/deliver.md"
-      ]
+      ],
+      "review": "2026-12-06 — Spec 0426 documents the Decision needed status line in the guide; the deliver reference gains its paragraph in the next Spec, by the maintainer's decision of 2026-12-06 09:07 BRT (ai-memory 01a24b4e) to release first"
     },
     {
       "id": "guide docs/user-guide/commands/detached-runs.md",
@@ -1163,7 +1164,8 @@
       ],
       "sources": [
         "docs/user-guide/commands/review.md"
-      ]
+      ],
+      "review": "2026-12-06 — Spec 0426 adds one sentence saying the review prompt forbids the reviewer a cross-project message; the review reference documents the command and its outputs, not the prompt text"
     },
     {
       "id": "guide docs/user-guide/commands/runs.md",
