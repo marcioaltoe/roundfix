@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0428-a-task-that-creates-a-migration-names-the-tests-that-know-the-migration-list
-status: pending
+status: completed
 type: docs
 complexity: low
 ---
@@ -48,3 +48,11 @@ This Task delivers `_techspec.md` → Build Order 2: the guidance a mechanical r
 - `_prd.md` → Goals; Core Feature 3; Success Metric 3
 - `_techspec.md` → System Architecture; Coverage Map; Build Order 2
 - ADR-0459
+
+## Result
+
+Skills loaded: implement-task, golang-testing, testing-boss, evidence-gate
+
+- Added consumer discovery guidance for migrations, exact command output, and exact API or file contracts, including `SC-MIGRATION-CONSUMERS-UNNAMED`. Before the edit that code was absent from the skill. The source and installed copies compare byte for byte (`cmp -s`, exit 0).
+- Added the code to the write-tasks skill contract. `go test ./skills -run '^TestAuthoringSkillsStateTheProofRules$' -count=1` passed.
+- Ran the required skill version recorder; its first sandboxed run was denied access to the installed mirror, and the authorized rerun passed, recording version 0.0.43. The Daemon owns the declared Verification.
