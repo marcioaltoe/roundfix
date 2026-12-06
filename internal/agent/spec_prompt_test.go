@@ -575,3 +575,23 @@ func TestBuildQAPromptValidatesRequiredFields(t *testing.T) {
 		})
 	}
 }
+
+func TestEveryDaemonPromptForbidsACrossProjectMessage(t *testing.T) {
+	t.Parallel()
+	task, err := BuildTaskPrompt(sampleTaskPromptRequest())
+	if err != nil {
+		t.Fatal(err)
+	}
+	qa, err := BuildQAPrompt(sampleQAPromptRequest())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, prompt := range map[string]string{"Task": task, "QA": qa, "batch": BuildPrompt(PromptRequest{})} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			if got := strings.Count(prompt, RunMessageRule); got != 1 {
+				t.Fatalf("RunMessageRule appears %d times, want exactly once", got)
+			}
+		})
+	}
+}

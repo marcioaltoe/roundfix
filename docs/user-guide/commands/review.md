@@ -24,6 +24,8 @@ resolved base tip as `baseTipCommit`, the head commit, effective provider, and
 policy source. A head with no shared history with the selected base exits `2`
 before any reviewer call or readiness probe.
 
+The review prompt forbids the reviewer a cross-project message.
+
 Every reviewed diff omits changed paths under a Spec's `qa/evidence/` in
 both the resolved Specs Root and its archive root, with reason `qa-evidence`.
 The QA Report stays in the diff. It also omits `.agents/skills/<name>/` for

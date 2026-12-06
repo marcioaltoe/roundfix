@@ -133,6 +133,14 @@
       {
         "version": "0.0.6",
         "digest": "df858dc01e9182d010acb58c3763244d7a5475de8bafea1167bd546f2cc14662"
+      },
+      {
+        "version": "0.0.7",
+        "digest": "145aade6a578a1d32788d9758a4383390d12ed1e30ed18ce68f4f4bee3fe0d8d"
+      },
+      {
+        "version": "0.0.8",
+        "digest": "9156e2ef00018ec6f5b6592d97464d96ee381f7222b8958cd38c0cbf358efaa1"
       }
     ],
     "qa-gate": [
@@ -239,6 +247,10 @@
       {
         "version": "0.0.28",
         "digest": "36998fd1024481fb1a9452e0d7128f059dcee018d85ede74e015d62630ebe3af"
+      },
+      {
+        "version": "0.0.29",
+        "digest": "2b0b2f9cef687ffd0937ec897a2971939dfc7ee85ad206e4ccdd6900fc420d15"
       }
     ],
     "roundfix": [

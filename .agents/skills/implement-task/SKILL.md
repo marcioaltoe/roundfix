@@ -4,10 +4,10 @@ description: Execute one task file from docs/specs/<slug>/ end-to-end — ground
 metadata:
   category: implementation
   tags: [workflow, coding, agents, testing]
-  version: 0.0.6
+  version: 0.0.8
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/skills
-version: 0.0.6
+version: 0.0.8
 ---
 
 # Implement task
@@ -183,7 +183,8 @@ Never touch `_tasks.md` — it owns graph topology, not progress.
    evidence that has not run yet.
 5. Hand back implementation-ready work without editing Task status or claiming
    `completed`, `failed`, passing Verification, commit readiness, or delivery.
-6. Never commit, push, or open a pull request. The Daemon runs declared
+6. Send no cross-project message, whether a decision request, finding, or Spec event, through ai-memory or any other channel. Record a decision the Task needs on its own line `Decision needed: <question>` in `## Result`, and record an observation for another project there too, for the Supervisor session.
+7. Never commit, push, or open a pull request. The Daemon runs declared
    Verification, writes terminal Task status, and owns the Task commit.
 
 ## Anti-patterns
