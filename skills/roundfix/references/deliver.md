@@ -483,6 +483,13 @@ Run: <slug> <run-id>; Tasks in progress: <task>, <task>
 Run: <slug> <run-id>; no Task in progress
 ```
 
+After the `Run:` lines, status prints `Decision needed: <slug> <task>: <question>`
+for each Decision Needed Line journaled at settlement by the most recently
+started implement Run on the Item Branch of each running or parked item, in
+queue and event order. The Supervisor brings the question to whoever decides
+it. The line does not change the Task's settlement status or park the Run;
+items without a journaled question print no such line.
+
 When an item's worktree holds a Pre-PR Review Record of an earlier head and the next review of its current head will open a new Reviewer Lineage at round 1, `deliver status` prints, for a parked or reviewing item, after any `Warning:` lines and before the `Owner:` line: `Review: <slug> head <head> opens a new Reviewer Lineage at round 1, a full review of the candidate: <reason>`. The reason is one of the seven the `review` guide lists; a merge of the default branch keeps the lineage, with or without a conflict, and prints nothing.
 
 When the retried item returns to `reviewing` and the next review of its current head will open a new Reviewer Lineage at round 1, `deliver retry` prints the same `Review:` line right after `Retried <slug>: <blocker> -> reviewing`, before the owner runs the review.
