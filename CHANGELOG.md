@@ -2,6 +2,12 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.155.2] - 2026-12-06
+
+### Fixes
+
+- **A Run Agent never sends a cross-project message.** Every prompt the Daemon gives an Agent (Task, QA, batch and review) says that inside a Run it sends no decision request, finding or Spec event through ai-memory or any other channel, and records a decision it needs on a `Decision needed: <question>` line of the Task's `## Result`, or in the QA report. At settlement the Daemon journals those questions in the Task's settlement event and progress, and `roundfix deliver status` prints `Decision needed: <slug> <task>: <question>` for each one of a running or parked item; the Task settles as before. The `implement-task` and `qa-gate` skills carry the same rule, and the Baseline's message clause exempts a Daemon-assigned turn, reaching adopters at their next `roundfix baseline update`. ADR-0458.
+
 ## [0.155.1] - 2026-12-03
 
 ### Fixes
