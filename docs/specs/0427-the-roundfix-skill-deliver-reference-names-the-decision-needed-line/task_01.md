@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0427-the-roundfix-skill-deliver-reference-names-the-decision-needed-line
-status: pending
+status: completed
 type: docs
 complexity: low
 ---
@@ -51,3 +51,11 @@ None. The Task changes skill text and its records, which no code consumes.
 - `_prd.md` → Goals; Core Feature 1; Core Feature 2; Success Metric 1; Success Metric 2; Success Metric 3; Acceptance evidence; Decisions
 - `_techspec.md` → System Architecture; Coverage Map; Build Order 1
 - ADR-0458
+
+## Result
+
+Skills loaded: implement-task, tech-writer, evidence-gate
+
+- Added the guide paragraph after the Run lines in both references. A byte comparison confirmed they match and the status line occurs once.
+- The required owned-skill version recorder passed (1 test), updating both skill versions and the version record. The required skill coverage recorder passed (1 test); its record needed no change.
+- The Daemon owns the declared Verification and Task status.
