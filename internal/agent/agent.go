@@ -454,6 +454,7 @@ func BuildPrompt(req PromptRequest) string {
 	builder.WriteString("- If you run focused Bun package tests from the repository root, use `rtk bun run --cwd <package-dir> <script> [args...]`; for example, `rtk bun run --cwd packages/backend test src/__tests__/seed.test.ts`.\n")
 	builder.WriteString("- Do not use `rtk bun --cwd <package-dir> run ...`; that form can print Bun usage/help instead of running the package script.\n")
 	builder.WriteString("- If a command prints usage/help instead of project output, treat that attempt as invalid, correct the syntax, and rerun it before recording verification evidence.\n\n")
+	builder.WriteString(RunMessageRule + "\n\n")
 	builder.WriteString("Forbidden actions:\n")
 	builder.WriteString("- Do not create commits.\n")
 	builder.WriteString("- Do not push.\n")

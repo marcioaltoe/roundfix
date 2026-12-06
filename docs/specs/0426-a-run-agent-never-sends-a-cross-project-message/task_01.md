@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0426-a-run-agent-never-sends-a-cross-project-message
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -61,3 +61,15 @@ This Task delivers the Run Message Rule of `_techspec.md` → Build Order 1. It 
 - `_prd.md` → Goals; Core Feature 1; Success Metric 1; Success Metric 5; Skills; Decisions
 - `_techspec.md` → System Architecture; Interfaces; Coverage Map; Testing Approach; Build Order 1; Glossary
 - ADR-0458
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, domain-modeling, golang-testing, testing-boss, tech-writer, evidence-gate, systematic-debugging.
+
+- Prompt criterion: added the exact exported `RunMessageRule` and included it once in the Task and QA bullet contracts, batch prompt and shared review prompt builder. Review segments, data segments and later rounds use that shared builder. Both new tests call `t.Parallel()` first and count the shared constant exactly once; no existing whole-prompt assertion required a change.
+- Red evidence: `rtk proxy go test -count=1 ./internal/agent ./internal/cli -run 'Test(EveryDaemonPromptForbidsACrossProjectMessage|TheReviewPromptForbidsACrossProjectMessage)$'` failed before prompt insertion: Task, QA, batch and review each reported zero occurrences. The initial sandbox attempt could not access the configured Go cache; the approved retry produced that behavioral failure.
+- Focused prompt evidence: `rtk proxy go test -count=1 ./internal/agent ./internal/cli -run 'Test(EveryDaemonPromptForbidsACrossProjectMessage|TheReviewPromptForbidsACrossProjectMessage|BuildTaskPrompt|BuildQAPrompt|BuildPrompt|ReviewPrompt)'` exited 0 for both packages after insertion.
+- Glossary criterion: defined **Decision Needed Line** with the TechSpec meaning and ADR-0458 link, and added the Daemon-assigned Run exception to **Cross-project Message**. Used “an Agent inside a Run” because the glossary contract identified “Run Agent” as an undefined phrase. The review guide now states that the prompt forbids a cross-project message.
+- Focused glossary evidence: `rtk proxy go test -count=1 -tags docscontract ./internal/docscontract -run '^TestGlossary(PhrasesAreDefinedTerms|LinksNameAcceptedADRs|AvoidLinesArePlainLists|StatesEachRuleOnce)$'` exited 0 after that vocabulary correction.
+- Coverage Review: `rtk proxy go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage` exited 0; it refreshed the review guide fingerprint in `docs/references/behavior-surfaces.json`. `docs/references/skill-coverage.json` stayed byte-identical, consistent with the PRD's unchanged review skill surfaces. No skill file was changed.
+- Declared Verification and repository gates were not run; settlement and Task status remain Daemon-owned. No other Task or graph manifest was edited, and no commit, push or pull request was created.

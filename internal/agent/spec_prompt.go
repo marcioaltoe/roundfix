@@ -6,6 +6,9 @@ import (
 	"strings"
 )
 
+// RunMessageRule keeps cross-project messaging with the Run's Supervisor.
+const RunMessageRule = "Inside this Run, send no cross-project message: no decision request, finding or Spec event, through ai-memory or any other channel. Record a decision this work needs on its own line, Decision needed: <question>, in the Task's ## Result, or in the QA report in the QA gate, and hand back; the Supervisor session takes it from there."
+
 // TaskPromptRequest carries the plain-string inputs for one Spec Task
 // prompt. Inputs stay plain strings so the builders never depend on the
 // Spec parser or any store/daemon package.
@@ -33,6 +36,7 @@ type SpecContextBundle struct {
 // follow for one Spec Task. Every invariant lives in this one constant; the
 // dedicated authorial-Skill Task aligns the protected implement-task skill.
 const taskExecutionInvariants = `Execution invariants:
+- ` + RunMessageRule + `
 - Before editing, when the Spec Context Bundle lists docs/agents/skill-dispatch.md, read it, select only the triggers and activation bundles that match this Task's type, its declared paths and the work it asks for, and load each selected skill; never load a skill that matches nothing, and do not load a skill only a person can start.
 - Name the skills you loaded in ## Result on one line, Skills loaded: <names>, or Skills loaded: none matched.
 - Implement only this Task's slice; work that belongs to another Task is a follow-up note, not part of this diff.
@@ -51,6 +55,7 @@ const taskExecutionInvariants = `Execution invariants:
 // so the templating pass (work-plan item 5) replaces the contract in a
 // single place.
 const qaGateContract = `QA contract:
+- ` + RunMessageRule + `
 - Run every command in the foreground and wait for it to exit; never end the turn while a command you started is still running. The end of the turn is the end of the gate.
 - Before building the matrix, when the Spec Context Bundle lists docs/agents/skill-dispatch.md, load the skills of its QA activation and of each trigger the Spec's declared surfaces match, and only those.
 - Run the qa-gate process for this Spec. Each numbered qa Task Requirement that starts with MUST verify or MUST run is a declared verification Requirement, and the declared Requirements with the non-waivable sources are the coverage sources; otherwise the coverage sources are the PRD user stories and Goals, each non-QA Task's Acceptance Criteria and the declared intentional breaks.

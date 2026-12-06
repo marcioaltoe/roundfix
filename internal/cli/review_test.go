@@ -1640,3 +1640,11 @@ func assertBlockedReviewCommand(t *testing.T, code int, record reviewRecord, std
 		t.Fatalf("stderr = %q, want reason containing %q", stderr, reason)
 	}
 }
+
+func TestTheReviewPromptForbidsACrossProjectMessage(t *testing.T) {
+	t.Parallel()
+	prompt := buildReviewPrompt("base", "head", "candidate change")
+	if got := strings.Count(prompt, agent.RunMessageRule); got != 1 {
+		t.Fatalf("RunMessageRule appears %d times, want exactly once", got)
+	}
+}
