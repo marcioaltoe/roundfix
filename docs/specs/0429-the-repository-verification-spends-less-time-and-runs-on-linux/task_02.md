@@ -1,0 +1,50 @@
+---
+task: task_02
+spec: 0429-the-repository-verification-spends-less-time-and-runs-on-linux
+status: pending
+type: test
+complexity: medium
+---
+
+# Task 02: Slow tests run their cases in parallel and fmt-check runs on Linux
+
+## Overview
+
+This Task delivers `_techspec.md` → Build Order 2: parallel cases in three slow tests, the ambient build cache in the gate test, and format recipes that work on Linux. `references/sources.md` sections 2 and 3 name the tests and the Linux failure.
+
+## Requirements
+
+1. MUST call `t.Parallel()` as the first statement of each shape subtest of `TestTheDaemonSettlesEveryPartialShapeAsTheCommandsDo` in `internal/daemon/qa_partial_policy_test.go`, and of each shape and command subtest of `TestQAReportAcceptArchiveAndSettleAgreeOnEveryPartialShape` in `internal/cli/qa_partial_policy_test.go`, after checking that every fixture, store and file each subtest uses is created inside it.
+2. MUST run the platform subtests of `TestEveryTestCompilesForLinuxAndWindows` in `internal/verifyselect/platform_test_compile_repocontract_test.go` in parallel, keeping the subtest that proves a broken Linux-only file is refused.
+3. MUST point `GOCACHE` in `TestAuthoritativeGateReportsFailure` (`internal/spec/gate_test.go`) at the build cache the suite resolves, as `_techspec.md` → System Architecture says, never at an empty directory, keeping every case and assertion and a fresh result where a case needs one.
+4. MUST change the `fmt` and `fmt-check` recipes of `Makefile` to pass the Go files to `gofmt` through `find ... -print0 | xargs -0`, with no command line holding every file; `fmt-check` keeps printing `Go files need formatting:` and the files, and exits non-zero when there are any.
+5. MUST keep every existing test function and assertion of the touched packages.
+
+## Subtasks
+
+- [ ] Parallelize the shape and platform subtests.
+- [ ] Give the gate test the ambient cache.
+- [ ] Rewrite the format recipes.
+
+## Acceptance Criteria
+
+- [ ] The three tests keep their cases and assertions and run their independent cases in parallel; the gate test compiles into the shared cache; `make fmt-check` works on Linux and still fails on a misformatted file.
+
+## Context
+
+- interface: `internal/daemon/qa_partial_policy_test.go`
+- interface: `internal/cli/qa_partial_policy_test.go`
+- interface: `internal/verifyselect/platform_test_compile_repocontract_test.go`
+- interface: `internal/spec/gate_test.go`
+- interface: `Makefile`
+
+## Verification
+
+- `grep -A3 'for _, shape := range qaPartialShapes()' internal/daemon/qa_partial_policy_test.go | grep -q 't.Parallel()' && grep -A3 'for _, shape := range qaPartialShapes()' internal/cli/qa_partial_policy_test.go | grep -q 't.Parallel()' && ! grep -q 'gocache")' internal/spec/gate_test.go && ! grep -qE 'GOFMT[)] -l [$][(]GO_FILES' Makefile && make fmt-check && go test -count=1 -timeout 20m -run '^(TestTheDaemonSettlesEveryPartialShapeAsTheCommandsDo)$' ./internal/daemon && go test -count=1 -timeout 20m -run '^(TestAuthoritativeGateReportsFailure)$' ./internal/spec && go test -count=1 -timeout 30m -run '^(TestQAReportAcceptArchiveAndSettleAgreeOnEveryPartialShape)$' ./internal/cli` — expected: exit 0; the subtests are parallel, the gate test no longer builds an empty cache, the recipe no longer expands the file list on one line, `make fmt-check` passes, and the three tests pass.
+- `dir="$(mktemp -d)"; trap 'rm -rf "$dir"' EXIT; printf 'package probe\nfunc  F() {}\n' > internal/zz_fmt_probe.go; out="$(make fmt-check 2>&1)"; status=$?; rm -f internal/zz_fmt_probe.go; test "$status" -ne 0 && printf '%s\n' "$out" | grep -q 'zz_fmt_probe.go'` — expected: exit 0; a misformatted file makes `make fmt-check` fail and name it.
+
+## References
+
+- `_prd.md` → Goals; Core Feature 2; Core Feature 4; Success Metric 1; Success Metric 4; Success Metric 5; Success Metric 6
+- `_techspec.md` → System Architecture; Build Order 2; Risks & Considerations
+- ADR-0259, ADR-0266, ADR-0394, ADR-0453

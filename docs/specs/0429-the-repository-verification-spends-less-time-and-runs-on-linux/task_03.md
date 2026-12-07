@@ -1,0 +1,45 @@
+---
+task: task_03
+spec: 0429-the-repository-verification-spends-less-time-and-runs-on-linux
+status: pending
+type: test
+complexity: medium
+---
+
+# Task 03: CLI tests copy a seeded repository built once
+
+## Overview
+
+This Task delivers `_techspec.md` → Build Order 3: `gittest.SeededRepository` and its use by `newImplementWorkspace`, which 326 CLI tests call (`references/sources.md` section 4).
+
+## Requirements
+
+1. MUST add `internal/gittest/template.go` with `SeededRepository` as `_techspec.md` → Interfaces declares: the build function runs once per key and test process, in a directory the helper owns, and each call returns an independent copy of the whole tree, `.git` included, under the caller's `t.TempDir()`.
+2. MUST add `internal/gittest/template_test.go` with `TestASeededRepositoryIsBuiltOnceAndCopiedApart`, calling `t.Parallel()` first: two calls with one key run the build function once, return different directories, and a commit in one copy leaves the other copy's `HEAD` unchanged.
+3. MUST make `newImplementWorkspace` in `internal/cli/implement_test.go` build its seeded repository through `SeededRepository`, keyed by the rendered seeds, keeping its returned paths, the `ma/widget-flow` branch, the Git identity and `setCommandEnvironmentForTest`.
+4. MUST keep every existing test function and assertion of `internal/cli` and `internal/gittest`.
+
+## Subtasks
+
+- [ ] Add the helper and its test.
+- [ ] Route the implement workspace through it.
+
+## Acceptance Criteria
+
+- [ ] The seeded repository is built once per seed set and process, each test gets its own copy, and the CLI package passes.
+
+## Context
+
+- instruction: `internal/gittest/gittest.go`
+- creates: `internal/gittest/template.go`
+- creates: `internal/gittest/template_test.go`
+- interface: `internal/cli/implement_test.go`
+
+## Verification
+
+- `out="$(go test -count=1 -timeout 20m -v -run '^TestASeededRepositoryIsBuiltOnceAndCopiedApart$' ./internal/gittest 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- '--- PASS: TestASeededRepositoryIsBuiltOnceAndCopiedApart ' || { echo 'missing PASS: TestASeededRepositoryIsBuiltOnceAndCopiedApart' >&2; exit 1; }; grep -q 'gittest.SeededRepository' internal/cli/implement_test.go && go test -count=1 -timeout 20m ./internal/gittest && go test -count=1 -timeout 30m ./internal/cli` — expected: exit 0; the helper test passes by name, the implement workspace uses it, and both packages pass.
+
+## References
+
+- `_prd.md` → Goals; Core Feature 3; Success Metric 1; Success Metric 2; Success Metric 5
+- `_techspec.md` → System Architecture; Interfaces; Testing Approach; Build Order 3; Risks & Considerations
