@@ -34,6 +34,10 @@ This Task delivers `_techspec.md` → Build Order 1: the asset sync Git reader. 
 - interface: `internal/baseline/assets_sync.go`
 - interface: `internal/baseline/assets_sync_test.go`
 
+## Consumers
+
+None. The digests, findings and error texts of the asset sync are unchanged; the whole `internal/baseline` package in this Task's Verification is its only consumer.
+
 ## Verification
 
 - `out="$(go test -count=1 -timeout 20m -v -run '^TestAnAssetSyncStartsTheSameGitProcessesForAnyNumberOfSkills$' ./internal/baseline 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- '--- PASS: TestAnAssetSyncStartsTheSameGitProcessesForAnyNumberOfSkills ' || { echo 'missing PASS: TestAnAssetSyncStartsTheSameGitProcessesForAnyNumberOfSkills' >&2; exit 1; }; go test -count=1 -timeout 30m ./internal/baseline` — expected: exit 0; the process-count test passes by name and the whole package passes.

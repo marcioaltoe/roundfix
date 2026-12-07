@@ -38,9 +38,13 @@ This Task delivers `_techspec.md` → Build Order 2: parallel cases in three slo
 - interface: `internal/spec/gate_test.go`
 - interface: `Makefile`
 
+## Consumers
+
+None. Only tests and the Makefile's format recipes change; no product contract does.
+
 ## Verification
 
-- `grep -A3 'for _, shape := range qaPartialShapes()' internal/daemon/qa_partial_policy_test.go | grep -q 't.Parallel()' && grep -A3 'for _, shape := range qaPartialShapes()' internal/cli/qa_partial_policy_test.go | grep -q 't.Parallel()' && ! grep -q 'gocache")' internal/spec/gate_test.go && ! grep -qE 'GOFMT[)] -l [$][(]GO_FILES' Makefile && make fmt-check && go test -count=1 -timeout 20m -run '^(TestTheDaemonSettlesEveryPartialShapeAsTheCommandsDo)$' ./internal/daemon && go test -count=1 -timeout 20m -run '^(TestAuthoritativeGateReportsFailure)$' ./internal/spec && go test -count=1 -timeout 30m -run '^(TestQAReportAcceptArchiveAndSettleAgreeOnEveryPartialShape)$' ./internal/cli` — expected: exit 0; the subtests are parallel, the gate test no longer builds an empty cache, the recipe no longer expands the file list on one line, `make fmt-check` passes, and the three tests pass.
+- `grep -A3 'for _, shape := range qaPartialShapes()' internal/daemon/qa_partial_policy_test.go | grep -q 't.Parallel()' && grep -A3 'for _, shape := range qaPartialShapes()' internal/cli/qa_partial_policy_test.go | grep -q 't.Parallel()' && ! grep -q 'gocache")' internal/spec/gate_test.go && ! grep -qE 'GOFMT[)] -l [$][(]GO_FILES' Makefile && make fmt-check && f="$(mktemp)"; for run in './internal/daemon TestTheDaemonSettlesEveryPartialShapeAsTheCommandsDo' './internal/spec TestAuthoritativeGateReportsFailure' './internal/cli TestQAReportAcceptArchiveAndSettleAgreeOnEveryPartialShape'; do set -- $run; go test -count=1 -timeout 30m -v -run "^($2)\$" "$1" > "$f" 2>&1 || { cat "$f"; exit 1; }; grep -q -- "--- PASS: $2 " "$f" || { echo "missing test: $2"; exit 1; }; done` — expected: exit 0; the subtests are parallel, the gate test no longer builds an empty cache, the recipe no longer expands the file list on one line, `make fmt-check` passes, and the three tests pass by name.
 - `dir="$(mktemp -d)"; trap 'rm -rf "$dir"' EXIT; printf 'package probe\nfunc  F() {}\n' > internal/zz_fmt_probe.go; out="$(make fmt-check 2>&1)"; status=$?; rm -f internal/zz_fmt_probe.go; test "$status" -ne 0 && printf '%s\n' "$out" | grep -q 'zz_fmt_probe.go'` — expected: exit 0; a misformatted file makes `make fmt-check` fail and name it.
 
 ## References

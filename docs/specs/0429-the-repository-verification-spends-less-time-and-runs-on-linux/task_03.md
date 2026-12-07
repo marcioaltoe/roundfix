@@ -35,6 +35,10 @@ This Task delivers `_techspec.md` → Build Order 3: `gittest.SeededRepository` 
 - creates: `internal/gittest/template_test.go`
 - interface: `internal/cli/implement_test.go`
 
+## Consumers
+
+None. Only test helpers change; the whole `internal/cli` and `internal/gittest` packages in this Task's Verification are their consumers.
+
 ## Verification
 
 - `out="$(go test -count=1 -timeout 20m -v -run '^TestASeededRepositoryIsBuiltOnceAndCopiedApart$' ./internal/gittest 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- '--- PASS: TestASeededRepositoryIsBuiltOnceAndCopiedApart ' || { echo 'missing PASS: TestASeededRepositoryIsBuiltOnceAndCopiedApart' >&2; exit 1; }; grep -q 'gittest.SeededRepository' internal/cli/implement_test.go && go test -count=1 -timeout 20m ./internal/gittest && go test -count=1 -timeout 30m ./internal/cli` — expected: exit 0; the helper test passes by name, the implement workspace uses it, and both packages pass.

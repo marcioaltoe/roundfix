@@ -18,7 +18,7 @@ The repository's own verification is over its time: the pull request window read
 
 - Identifier strategy: not applicable — no identifier is minted. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call is added. Source: `docs/agents/cli.md`, `docs/agents/agent-instructions.md`.
-- Active ADR obligations: applicable — ADR-0259 (a test runs in parallel unless it names why), ADR-0266 (worktrees share one build cache), ADR-0394 (the Makefile follows the Go build cache set with `go env`) and ADR-0453 (the shape of verification) apply unchanged. Source: `docs/agents/domain.md`.
+- Active ADR obligations: applicable — ADR-0259 (a test runs in parallel unless it names why), ADR-0266 (worktrees share one build cache), ADR-0394 (the Makefile follows the Go build cache set with `go env`) and ADR-0453 (the shape of verification) apply unchanged; ADR-0452 (Roundfix verifies on macOS) applies: continuous integration stays on macOS, and this Spec removes one failure only Linux produced, which that ADR left as a known limit, now that the maintainer runs development on a Linux droplet; ADR-0313 and ADR-0370 do not apply — no owner record or cache bound changes. Source: `docs/agents/domain.md`.
 - Tooling authority: applicable — the Makefile's format recipes, authorized by the maintainer's decision of 2026-12-07 (`references/sources.md` section 1). Spec-contained authorization record: `docs/specs/0429-the-repository-verification-spends-less-time-and-runs-on-linux/_authorization.md`; bounded files: `Makefile`. Source: `docs/agents/agent-instructions.md`.
 
 ## Goals

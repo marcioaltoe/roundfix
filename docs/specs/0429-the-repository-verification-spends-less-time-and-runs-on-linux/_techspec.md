@@ -14,7 +14,7 @@ Four changes remove repeated work without removing a check. The asset sync opens
 
 - Identifier strategy: not applicable — no identifier is minted. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call. Source: `docs/agents/cli.md`.
-- Active ADR obligations: applicable — ADR-0259, ADR-0266, ADR-0394 and ADR-0453 apply unchanged; ADR Alternatives relates each. Source: `docs/agents/domain.md`.
+- Active ADR obligations: applicable — ADR-0259, ADR-0266, ADR-0394, ADR-0452 and ADR-0453 apply unchanged; ADR Alternatives relates each. Source: `docs/agents/domain.md`.
 - Tooling authority: applicable — the Makefile's `fmt` and `fmt-check` recipes, authorized by the maintainer's decision of 2026-12-07. Source: `docs/agents/agent-instructions.md`; Spec-contained authorization record: `docs/specs/0429-the-repository-verification-spends-less-time-and-runs-on-linux/_authorization.md`; bounded files: `Makefile`.
 
 ## System Architecture
@@ -68,7 +68,10 @@ Deviations from the PRD: None.
 - ADR-0259: applied unchanged; every new subtest runs in parallel, and no top-level test loses `t.Parallel()`.
 - ADR-0266: applied unchanged; the gate test reuses the shared build cache that ADR keeps for worktrees.
 - ADR-0394: applied unchanged; the gate test resolves the cache as the suite does and never creates one.
+- ADR-0452: applied unchanged; CI keeps verifying on macOS, and the format recipes stop failing on Linux, one of the failures only Linux produced that this ADR left as a known limit.
 - ADR-0453: applied unchanged; no CI part, timeout, runner or target changes.
+- ADR-0313: not applicable — no owner record, signal or Run state changes.
+- ADR-0370: not applicable — the build cache bound and the disk warnings are unchanged; the gate test reads the cache the suite already uses.
 
 ## Integration Points
 
