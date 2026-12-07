@@ -4,7 +4,7 @@ prd: _prd.md
 created: 2026-12-07
 ---
 
-# Review runs on Sol and the Doctor Command checks the model declaration — Technical Spec
+# Review leaves Luna and the Doctor Command checks the model declaration — Technical Spec
 
 ## Executive Summary
 
@@ -14,8 +14,8 @@ The Recommended Profile is one map in `internal/config/recommendations.go`, and 
 
 - Identifier strategy: not applicable — the work adds no identifier, record or stored entity; it changes recommended values and two reports. Source: `docs/agents/spec-routing.md`.
 - Authentication and HTTP: not applicable — both checks read local files and open no connection. Source: `docs/agents/specific-repository.md`.
-- Active ADR obligations: applicable — ADR-0180, ADR-0220, ADR-0235, ADR-0415, ADR-0069, ADR-0461 and ADR-0462 bind the snapshot and the two checks; each is related under ADR Alternatives. Source: `docs/agents/domain.md`.
-- Tooling authority: applicable — protected tooling mutation proposed: the Roundfix skill, which is a plugin declaration, one historically bounded test file and, only if the maintainer grants the Supervisor's request 01a252a9, the `review` and `chore` profiles of this repository's Project Config. express maintainer authorization: not granted yet; the Supervisor requested it, and decomposition waits for the operative record. Source: `docs/agents/agent-instructions.md`; Spec-contained authorization record: `docs/specs/0432-review-runs-on-sol-and-doctor-checks-the-model-declaration/_authorization.md`; bounded files: `.agents/skills/roundfix/SKILL.md`, `.agents/skills/roundfix/references/profiles.md`, `.agents/skills/roundfix/references/setup.md`, `skills/roundfix/SKILL.md`, `internal/cli/cli_test.go`, `.roundfixrc.yml`.
+- Active ADR obligations: applicable — ADR-0180, ADR-0181, ADR-0220, ADR-0235, ADR-0415, ADR-0416, ADR-0430, ADR-0441, ADR-0069, ADR-0461 and ADR-0462 bind the snapshot and the two checks; each is related under ADR Alternatives. ADR-0217, ADR-0231, ADR-0238, ADR-0344, ADR-0395 and ADR-0401 do not apply: they bind Cursor selections, the Jev ceiling, the light tier, the profile proof, the Delivery Queue and how a phase runs on its declared model, which this Spec does not change. Source: `docs/agents/domain.md`.
+- Tooling authority: applicable — protected tooling mutation proposed: the Roundfix skill, which is a plugin declaration, one historically bounded test file and the `review` and `chore` profiles of this repository's Project Config. express maintainer authorization: granted 2026-12-07 in the maintainer's decision 01a252e5, quoted in the operative record. Source: `docs/agents/agent-instructions.md`; Spec-contained authorization record: `docs/specs/0432-review-runs-on-sol-and-doctor-checks-the-model-declaration/_authorization.md`; bounded files: `.agents/skills/roundfix/SKILL.md`, `.agents/skills/roundfix/references/profiles.md`, `.agents/skills/roundfix/references/setup.md`, `skills/roundfix/SKILL.md`, `internal/cli/cli_test.go`, `.roundfixrc.yml`.
 
 ## System Architecture
 
@@ -103,11 +103,11 @@ No stored entity changes. The settings file is read as JSON with two keys and no
   "modelSettings": { "claude-opus-5-5": { "autoCompactWindow": 300000 } } }
 ```
 
-Codex entries of the Model Catalog, in order: `gpt-6.2-sol` (current Codex workhorse; built-in implementation and review default), `gpt-6.2-astra` (most capable), `gpt-6.1-sol` (previous generation; built-in review fallback), then the present entries in their present order. `gpt-6-luna` loses the words "built-in review default".
+Codex entries of the Model Catalog, in order: `gpt-6.2-sol` (current Codex workhorse; built-in implementation default), `gpt-6.2-astra` (most capable), `gpt-6.1-sol` (previous generation), then the present entries in their present order. A description names a review role only as the review amendment of Build Order step 1 sets it: `gpt-6-luna` loses the words "built-in review default" then.
 
 ### API Contracts
 
-1. API Contract: the Recommended Profile snapshot. The date is `2026-12-08` and the selections are the table of the PRD's Core Feature 1. Each selection keeps one rationale line; the rationale of a changed selection names the latest Sol or the cheapest listed model that is not Luna, and the `review` fallback keeps its present rationale. The Baseline analysis selects `gpt-6.2-sol`, then `gpt-6.1-sol`, at the unchanged effort `xhigh`.
+1. API Contract: the Recommended Profile snapshot. The date is `2026-12-08` and the selections are the table of the PRD's Core Feature 1. Each selection keeps one rationale line; the rationale of a changed selection names the latest Sol or the cheapest listed model that is not Luna. The `review` selections and their rationales are the ones the maintainer chooses from the review measurement (`references/review-measurement.md`, to be recorded before the Run); the `review` fallback, if it stays on Codex as ADR-0180 requires, keeps its present rationale. The Baseline analysis selects `gpt-6.2-sol`, then `gpt-6.1-sol`, at the unchanged effort `xhigh`.
 2. API Contract: the `authoring-models` difference warning. Compared only when the repository declares `skills.authoring.claude`. Items follow the order idea, prd, techspec, tasks, research and, inside a phase, model, reasoning effort, fallback:
    - `<phase>.model <declared>, recommended <recommended>`
    - `<phase>.reasoning_effort <declared>, recommended <recommended>`
@@ -124,7 +124,7 @@ Codex entries of the Model Catalog, in order: `gpt-6.2-sol` (current Codex workh
 
 ### Surface Transcripts
 
-1. Surface Transcript: `roundfix profiles show` in a new Git repository with no Project Config, under a home directory with no Roundfix configuration. The `review` block is the last one.
+1. Surface Transcript: `roundfix profiles show` in a new Git repository with no Project Config, under a home directory with no Roundfix configuration. The `review` block is the last one. `<review preferred>` and `<review fallback>` stand for the selections the maintainer chooses from the review measurement; the Supervisor writes them here when it amends the snapshot Task, before the Run.
 
    ```transcript
    $ roundfix profiles show
@@ -133,15 +133,15 @@ Codex entries of the Model Catalog, in order: `gpt-6.2-sol` (current Codex workh
    Category: review
    Profile source: built-in
    Profile inherited from: —
-   Preferred Selection: codex / gpt-6.2-sol / high
+   Preferred Selection: <review preferred>
    Fallback Chain:
-     1. codex / gpt-6.1-sol / high
+     1. <review fallback>
    Recommendation status: current
    Recommended profile (snapshot 2026-12-08):
-     1. preferred codex / gpt-6.2-sol / high
+     1. preferred <review preferred>
         rationale: <rationale>
-     2. fallback codex / gpt-6.1-sol / high
-        rationale: Stays on Codex, because every review selection must use the pre-PR review provider's runtime.
+     2. fallback <review fallback>
+        rationale: <rationale>
    stderr:
    exit: 0
    ```
@@ -181,12 +181,22 @@ Deviations from the PRD: None.
 
 ## ADR Alternatives
 
-- ADR-0180: the design keeps one dated snapshot that every built-in selection derives from and takes none of the separate places that record retired. ADR-0461 amends it where `review` led with a cheaper model than `general`; the maintainer decided that on 2026-12-07, in the first dated line of the PRD's Decisions.
+- ADR-0180: the design keeps one dated snapshot that every built-in selection derives from and takes none of the separate places that record retired. ADR-0461 amends it so that the `review` selection is the one the maintainer chooses from the review measurement; the maintainer decided that on 2026-12-07, in the first and fourth dated lines of the PRD's Decisions.
+- ADR-0181: the comparison runs only in `roundfix doctor`, which a person runs, and never in the Update Check.
+- ADR-0401: not applicable — how an Authoring Phase runs on its declared model does not change; Doctor only reports a difference and writes nothing.
+- ADR-0416: the Update Check keeps naming each configured profile that differs, now from the snapshot of 2026-12-08; no report is added to it.
+- ADR-0430: the fallback of each of the four Authoring Phases, which that record added, is compared.
+- ADR-0441: the research tools that record gives are never compared.
+- ADR-0217: not applicable — no Cursor selection changes.
+- ADR-0231: not applicable — the Jev ceiling is not read or changed.
+- ADR-0238: not applicable — the light tier's selection is not part of the snapshot change.
+- ADR-0344: not applicable — the profile proof is used by QA as it is and not changed.
+- ADR-0395: not applicable — the Delivery Queue is not changed.
 - ADR-0220: both checks warn and never fail, so the design stays on the side that record chose.
 - ADR-0235: every selection stays on the `codex` or the `claude` runtime; the routed provider that record refused is not used.
 - ADR-0415: the comparison reads the recommendation from `RecommendedAuthoringDeclaration()` and takes none of the rejected sources, does not fail, writes no block and leaves the research tools out. ADR-0462 amends it to report a declaration that differs; the maintainer decided that on 2026-12-07, in the second dated line of the PRD's Decisions.
 - ADR-0069: the analysis stays read-only and supervised; only its two selections change, as ADR-0461 amends.
-- ADR-0461: the design takes none of its rejected options: no Astra, no effort above `high` for `review`, no Claude fallback for `review`, no Luna for `chore`.
+- ADR-0461: the design takes none of its rejected options: no Astra, no `review` selection fixed before the measurement, no Claude fallback for `review`, no Luna for `chore`.
 - ADR-0462: the design takes none of its rejected options: no failing check, no write, no comparison of research tools, no report in the Update Check, no silencing key.
 
 ## Integration Points
@@ -206,10 +216,10 @@ No new seam. Every test attaches where tests of the same kind already do.
 
 ## Build Order
 
-1. Recommended Profile snapshot of 2026-12-08: `recommendations.go` (date, selections, rationales), the Model Catalog, the Baseline analysis constants, the tests that pin the recommendation, `docs/references/model-selection.md` (date, table, rationale, the rate figures of [references/sources.md](references/sources.md), the earlier snapshot moved under the history), and the user guides that state a recommended selection or list the catalog (`configuration.md`, `usage.md`, `context-driven-development.md`, `release-runbook.md`, `commands.md`), with `docs/references/behavior-surfaces.json` re-recorded. If the operative authorization lists `.roundfixrc.yml`, the step also sets this repository's `review` and `chore` profiles, and the header comment lines that describe them, to the snapshot; without that path it leaves the file untouched.
+1. Recommended Profile snapshot of 2026-12-08: `recommendations.go` (date, selections, rationales), the Model Catalog, the Baseline analysis constants, the tests that pin the recommendation, `docs/references/model-selection.md` (date, table, rationale, the rate figures of [references/sources.md](references/sources.md), the earlier snapshot moved under the history), the user guides that state a recommended selection or list the catalog (`configuration.md`, `usage.md`), and the Roundfix skill's `references/profiles.md` in both copies with one version change in both `SKILL.md` files and `skills/testdata/owned-skill-versions.json` regenerated, because the public-documentation contract test reads the snapshot from the skill, with `docs/references/behavior-surfaces.json` re-recorded. The step also sets this repository's `chore` profile, and the header comment lines that describe it, to the snapshot. The `review` selection, in the Recommended Profile and in this repository's `review` profile, is a named prerequisite with the Supervisor as evidence owner: the maintainer chooses it from the review measurement (`references/review-measurement.md`), and the Supervisor amends this step's Task with it before the Run, which does not start without it.
 2. Declaration comparison: `AuthoringDeclarationDifferences`, the `authoring-models` warning of API Contract 2 and its tests (depends on: none; it shares no file with 1).
 3. `claude-auto-compact` check: `RecommendedAutoCompactWindow`, the check of API Contract 3 with the matching rule, its place in `runDoctorCommand` and its tests (depends on: 2).
-4. Documents of the two checks and the skill: the Doctor guide `docs/user-guide/commands/doctor.md`, the Roundfix skill's `references/setup.md` and `references/profiles.md` in the source under `skills/roundfix/` and in the installed copy under `.agents/skills/roundfix/`, one version change in both `SKILL.md` files with `skills/testdata/owned-skill-versions.json` regenerated, the three glossary entries of `CONTEXT.md`, and `docs/references/behavior-surfaces.json` re-recorded (depends on: 1, 2, 3).
+4. Documents of the two checks and the skill: the Doctor guide `docs/user-guide/commands/doctor.md`, the Roundfix skill's `references/setup.md` in the source under `skills/roundfix/` and in the installed copy under `.agents/skills/roundfix/`, one version change in both `SKILL.md` files with `skills/testdata/owned-skill-versions.json` regenerated, the three glossary entries of `CONTEXT.md`, and `docs/references/behavior-surfaces.json` re-recorded (depends on: 1, 2, 3).
 5. QA gate (depends on: 1, 2, 3, 4).
 
 ## Risks & Considerations
@@ -217,7 +227,8 @@ No new seam. Every test attaches where tests of the same kind already do.
 - **Spec 0431 lands first.** It changes `skills/authoring.go`, `internal/config/authoring*.go` and the Recommended Authoring Declaration. Steps 2 and 3 edit `authoring_recommendation.go` on top of it, and invariant 4 keeps them correct whatever values it ships. The second Surface Transcript uses placeholders for the same reason.
 - **The Codex adapter must accept `gpt-6.2-sol`.** The Model Catalog only lists a name; the Exact Agent Selection Proof decides, and QA proves it before the release.
 - **Stale settings entries.** A name such as `fable` matches every `claude-fable-*` entry, so an entry of a model Claude no longer runs is named when its window is above 300000, and a newer model with no entry is not noticed while an older entry of the family exists.
-- **Authorization.** No Governed Path changes before `_authorization.md` is operative. If the maintainer declines `.roundfixrc.yml`, this repository's `review` stays on Luna until it adopts the snapshot after the release. With the grant only `review` and `chore` change, and the Update Check keeps naming this repository's other profiles.
+- **Authorization.** The operative record of 2026-12-07 grants the six Governed Paths. In `.roundfixrc.yml` only `review` and `chore` change, `review` only with the maintainer's choice, and the Update Check keeps naming this repository's other profiles.
+- **The review measurement.** If the maintainer's choice has not been recorded, the Run does not start; the rest of the plan does not depend on which candidate wins, because every candidate is a Codex model outside Luna and the catalog already holds it.
 - **Step 1 is wide but mechanical.** About forty test and fixture files hold the old names; only the pins of the recommendation change. Dated measurement records, earlier ADRs and the history of the model reference keep the names they recorded.
 
 ## Glossary
@@ -227,6 +238,7 @@ None.
 ## Decisions
 
 - Delegated Decision of 2026-12-07: Which model is the second selection of the Baseline semantic analysis?
+- The `review` selection is not fixed here: the maintainer's decision 01a252e5 leaves it to the review measurement, and the Supervisor amends the snapshot Task with the choice before the Run.
 - The auto-compact matching rule above settles the PRD's third open question, inside the rule the Supervisor's brief gave: a name without a version matches the key equal to it and the Claude identifiers of its family.
 - Every entry of a family is read, and not only the newest: choosing the newest would parse version numbers to guess what Claude resolves.
 - Differences are added to a line that already reports installed files, and never hidden by it, because the PRD's Core Feature 6 holds for every declared repository.

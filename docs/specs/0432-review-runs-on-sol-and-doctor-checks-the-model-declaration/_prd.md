@@ -6,20 +6,20 @@ surfaces: [cli, docs]
 type: feat
 ---
 
-# Review runs on Sol and the Doctor Command checks the model declaration
+# Review leaves Luna and the Doctor Command checks the model declaration
 
-The Recommended Profile of 2026-11-17 puts `review` and `chore` on Luna models that the maintainer now considers outdated, and no report tells a repository that its Authoring Model Declaration, or the auto-compact window Claude uses for its models, drifted from the standard. This Spec ships a new snapshot that recommends no Luna model and puts `review` on the latest Sol, and it makes the Doctor Command point out, as warnings, a declaration that differs from the Recommended Authoring Declaration and a Claude auto-compact window that is missing or above the **Recommended Auto-Compact Window**. The evidence for each model and for the auto-compact rule is in [references/sources.md](references/sources.md).
+The Recommended Profile of 2026-11-17 puts `review` and `chore` on Luna models that the maintainer now considers outdated, and no report tells a repository that its Authoring Model Declaration, or the auto-compact window Claude uses for its models, drifted from the standard. This Spec ships a new snapshot that recommends no Luna model and puts `review` on the selection the maintainer chooses from a measurement of Sol against Terra, and it makes the Doctor Command point out, as warnings, a declaration that differs from the Recommended Authoring Declaration and a Claude auto-compact window that is missing or above the **Recommended Auto-Compact Window**. The evidence for each model and for the auto-compact rule is in [references/sources.md](references/sources.md).
 
 ## Project Constraints
 
 - Identifier strategy: not applicable — the work adds no identifier, record or stored entity; it changes recommended values and two reports. Source: `docs/agents/spec-routing.md`.
 - Authentication and HTTP: not applicable — Roundfix is a local command-line tool, and both new checks read local files and open no connection. Source: `docs/agents/specific-repository.md`.
-- Active ADR obligations: applicable — the snapshot and the checks stay inside ADR-0180, ADR-0220, ADR-0235 and ADR-0415, quoted where the Core Features rely on them, and this Spec adds ADR-0461 and ADR-0462, which amend ADR-0180, ADR-0069 and ADR-0415. Source: `docs/agents/domain.md`.
-- Tooling authority: applicable — protected tooling mutation proposed: the Roundfix skill, which is a plugin declaration, one historically bounded test file and, only if the maintainer grants the Supervisor's request 01a252a9, the `review` and `chore` profiles of this repository's Project Config. express maintainer authorization: not granted yet; the Supervisor requests it, and decomposition waits for the operative record. Source: `docs/agents/agent-instructions.md`; Spec-contained authorization record: `docs/specs/0432-review-runs-on-sol-and-doctor-checks-the-model-declaration/_authorization.md`; bounded files: `.agents/skills/roundfix/SKILL.md`, `.agents/skills/roundfix/references/profiles.md`, `.agents/skills/roundfix/references/setup.md`, `skills/roundfix/SKILL.md`, `internal/cli/cli_test.go`, `.roundfixrc.yml`.
+- Active ADR obligations: applicable — the snapshot and the checks stay inside ADR-0180, ADR-0220, ADR-0235 and ADR-0415, quoted where the Core Features rely on them, and this Spec adds ADR-0461 and ADR-0462, which amend ADR-0180, ADR-0069 and ADR-0415. ADR-0181, ADR-0416, ADR-0430 and ADR-0441 also apply: Doctor compares only when a person runs it, the Update Check names each profile that differs from the new snapshot, the fallback of each Authoring Phase is compared and the research tools are not. ADR-0217, ADR-0231, ADR-0238, ADR-0344, ADR-0395 and ADR-0401 do not apply: they bind Cursor selections, the Jev ceiling, the light tier, the profile proof, the Delivery Queue and how a phase runs on its declared model, which this Spec does not change. Source: `docs/agents/domain.md`.
+- Tooling authority: applicable — protected tooling mutation proposed: the Roundfix skill, which is a plugin declaration, one historically bounded test file and the `review` and `chore` profiles of this repository's Project Config. express maintainer authorization: granted 2026-12-07 in the maintainer's decision 01a252e5, quoted in the operative record. Source: `docs/agents/agent-instructions.md`; Spec-contained authorization record: `docs/specs/0432-review-runs-on-sol-and-doctor-checks-the-model-declaration/_authorization.md`; bounded files: `.agents/skills/roundfix/SKILL.md`, `.agents/skills/roundfix/references/profiles.md`, `.agents/skills/roundfix/references/setup.md`, `skills/roundfix/SKILL.md`, `internal/cli/cli_test.go`, `.roundfixrc.yml`.
 
 ## Goals
 
-- No selection Roundfix recommends names a Luna model, and `review` runs on the latest Sol the Codex account lists, with a fallback on the same runtime.
+- No selection Roundfix recommends names a Luna model, and `review` runs on the selection the maintainer chooses from the review measurement, on the Codex runtime.
 - Every place where Roundfix states or derives the recommendation states the same snapshot.
 - The Doctor Command tells a repository which phase and field of its Authoring Model Declaration differ from the recommendation.
 - The Doctor Command tells a user which Claude model the repository uses has no auto-compact window, or one above the recommended size.
@@ -27,7 +27,7 @@ The Recommended Profile of 2026-11-17 puts `review` and `chore` on Luna models t
 
 ## User Stories
 
-1. As a maintainer, I want `review` to select `gpt-6.2-sol` with a `gpt-6.1-sol` fallback, so that review stops running on a model I consider outdated.
+1. As a maintainer, I want `review` to select the model and effort I choose from a measurement of Sol against Terra, so that review stops running on a model I consider outdated.
 2. As a maintainer of a repository with its own profiles, I want the Update Check and `roundfix profiles check` to compare them with the new snapshot, so that I see what to adopt.
 3. As a maintainer, I want `roundfix doctor` to name each phase and field of my Authoring Model Declaration that differs from the recommendation, so that I notice a drift.
 4. As a user of Claude, I want `roundfix doctor` to name each Claude model my repository uses whose auto-compact window is missing or larger than recommended, so that I set it.
@@ -40,8 +40,10 @@ The Recommended Profile of 2026-11-17 puts `review` and `chore` on Luna models t
    | --- | --- | --- |
    | `general`, `backend`, `data`, `infra`, `test`, `qa` | `codex / gpt-6.2-sol / high` | `claude / opus / high` |
    | `frontend` | `claude / opus / high` | `codex / gpt-6.2-sol / xhigh` |
-   | `review` | `codex / gpt-6.2-sol / high` | `codex / gpt-6.1-sol / high` |
+   | `review` | chosen by the maintainer from the review measurement | chosen by the maintainer from the review measurement |
    | `docs`, `chore` | `codex / gpt-6.1-terra / high` | `claude / sonnet / high` |
+
+   The `review` selections are chosen by the maintainer from the review measurement (`references/review-measurement.md`, to be recorded before the Run): review on `gpt-6.2-sol` at `low` and on `gpt-6.1-terra` at `medium` and `high` over the same five to ten merged Pull Requests with known defects. ADR-0461: "The chosen selection enters the snapshot before the Spec's Run starts."
 
 2. The `review` profile keeps both selections on the Codex runtime. ADR-0180: "must use the pre-PR review provider's runtime."
 3. The Model Catalog gains `gpt-6.2-sol` and `gpt-6.2-astra`, which the Codex account lists and the catalog lacks. No identifier leaves the catalog.
@@ -69,19 +71,19 @@ claude-auto-compact: ok (3 models at or under 300000)
 
 ## Non-Goals / Out of Scope
 
-- Changing a Project Config, except this repository's `review` and `chore` profiles if the maintainer grants them (Open Question 2). Otherwise this repository and every adopter take the snapshot after the release through the Update Check and `roundfix profiles check --apply`, and regenerate the Author Subagents with `roundfix skills install --target project`.
+- Changing a Project Config, except this repository's `review` and `chore` profiles, which the maintainer granted on 2026-12-07 (01a252e5). Otherwise this repository and every adopter take the snapshot after the release through the Update Check and `roundfix profiles check --apply`, and regenerate the Author Subagents with `roundfix skills install --target project`.
 - The Baseline decision that names a repository's preferred backend selection, and the guidance generated from it. No code or test ties it to the Recommended Profile, and changing it is a change of the Baseline.
 - Removing a Luna identifier, or any other, from the Model Catalog.
 - The same reports in the Update Check or in `roundfix skills check`.
 - A key or a record that silences either warning.
 - Writing Claude's settings, cleaning unused entries from them, or reading any Claude settings other than the user's file.
 - Setting the auto-compact window in the generated Author Subagent and Research Subagent files, and proving the window a subagent gets at run time.
-- Measuring the review quality of Sol against Luna, or a reasoning effort above `high`.
+- Running the review measurement inside this Spec's Run: the Supervisor runs it before the Run, and this Spec takes only the maintainer's choice.
 - The open Backlog Entry about a continued reviewer session that resumes on the Codex default model: it is a defect of the session resume, with another root cause.
 
 ## Success Metrics
 
-1. Success Metric: in a repository that configures no profile, `roundfix profiles show` prints `review` as `codex / gpt-6.2-sol / high` then `codex / gpt-6.1-sol / high` under the snapshot 2026-12-08, and no selection it prints names a Luna model.
+1. Success Metric: in a repository that configures no profile, `roundfix profiles show` prints `review` as the selections the maintainer chose from the review measurement under the snapshot 2026-12-08, and no selection it prints names a Luna model.
 2. Success Metric: with a declaration that differs from the recommendation in one field, `roundfix doctor` names exactly that phase and field with both values and exits as it did without the difference; with the recommended declaration it names none.
 3. Success Metric: with user Claude settings where one used model has no window and another has 500000, `roundfix doctor` names exactly those two models, and the settings file has the same bytes after the command; with every used model at 300000 or less it warns about none.
 
@@ -111,6 +113,7 @@ None.
 - 2026-12-07: Which model does review use, and do the projects stay on Luna? — "pode padronizar tudo também com uma versão de um modelo que não seja da Anthropic, pode ser até o Sol, e um fallback também do GPT mais atual, que ali qualidade e custo. Pode sair do Luna também. Já está bem ultrapassado esse 5.6." (the maintainer's decision 01a2527e, item 5).
 - 2026-12-07: What tells a repository that it left the standard? — a check in each repository, `roundfix doctor` or an equivalent, compares the models, the effort of each phase and Claude's auto-compact with the standard and points out what is off; the plan proves whether the per-model auto-compact window also reaches subagents (decision 01a2527e, item 6).
 - 2026-12-07: How do the projects take the change? — after the release each project runs `roundfix skills install --target project` (decision 01a2527e, item 8).
+- 2026-12-07: Is the review model and effort fixed before a measurement, and may this Spec change its protected paths? — "Medir e decidir (Recomendado)"; scope: "O modelo e o esforço da revisão ficam em aberto até a medição: rode a revisão no Sol (low) e no Terra (gpt-6.1-terra, medium e high) sobre os mesmos 5 a 10 PRs já mesclados com defeitos conhecidos. [...] Marcio escolhe o perfil final pela tabela; não fixe o modelo antes disso." The same answer authorizes the protected paths, the `review` and `chore` profiles of `.roundfixrc.yml` included (the maintainer's decision 01a252e5, 20:44 BRT).
 
 Autonomous route: no person present; decisions taken from the maintainer's decision 01a2527e of 2026-12-07 and the Supervisor's brief of the same day.
 
@@ -119,7 +122,7 @@ Autonomous route: no person present; decisions taken from the maintainer's decis
   - options: `gpt-6.2-sol` at `high` with fallback `gpt-6.1-sol` at `high`; `gpt-6.2-sol` at `xhigh`; `gpt-6.2-astra` at `high`
   - adopted: `gpt-6.2-sol` at `high` with fallback `gpt-6.1-sol` at `high` — the latest Sol at the balance of cost and quality, a fallback at the same rate on the same runtime, and Astra costs four times the rate
   - under: Project Config
-  - answer: none yet
+  - answer: 2026-12-07, changed — "Medir e decidir (Recomendado)"; "O modelo e o esforço da revisão ficam em aberto até a medição" (01a252e5)
 - delegated: 2026-12-07, prd
   - question: What happens to the other selections that name `gpt-6.1-sol` or Luna?
   - options: every Codex selection on `gpt-6.1-sol` moves to `gpt-6.2-sol`, except the fallback of a `gpt-6.2-sol` selection, and `chore` moves to `gpt-6.1-terra` at `high`; only `review` changes
@@ -163,5 +166,5 @@ See ADR-0461 and ADR-0462. The maintainer's decision of 2026-12-07 asks for both
 ## Open Questions
 
 1. The second selection of the Baseline semantic analysis. Settled: the Supervisor adopted `gpt-6.1-sol` at `xhigh`, recorded above as a Delegated Decision, and Core Feature 4 stands as written.
-2. This repository's own configured profiles. Reserved, because it bounds a Governed Path: the Supervisor asked the maintainer in request 01a252a9, recommending that `.roundfixrc.yml` join this Spec for the `review` and `chore` profiles only. Until the maintainer answers, the file stays untouched and the authorization does not list it; with the grant, the first step of the TechSpec's Build Order changes those two profiles.
+2. This repository's own configured profiles. Settled: the maintainer granted `.roundfixrc.yml` for the `review` and `chore` profiles on 2026-12-07 (01a252e5). The first step of the TechSpec's Build Order changes `chore`; `review` changes with the maintainer's choice from the review measurement.
 3. How a model name of the declaration or of a profile, such as `opus`, is matched to a model entry of the Claude settings. Settled by the TechSpec's auto-compact matching rule: an entry matches when its key is that name or a Claude model identifier of that family.

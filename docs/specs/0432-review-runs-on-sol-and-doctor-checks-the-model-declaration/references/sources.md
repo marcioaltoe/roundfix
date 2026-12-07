@@ -54,14 +54,13 @@ as deprecated.
 
 | Use | Chosen | Why |
 | --- | --- | --- |
-| `review`, preferred | `codex / gpt-6.2-sol / high` | The latest Sol the account lists, which the maintainer named. `high` is the balance of cost and quality: Luna ran at `max` only because it was cheap, and a higher effort waits for a measured gain. |
-| `review`, fallback | `codex / gpt-6.1-sol / high` | The same rate as `gpt-6.2-sol`, described as close to GPT-6 Astra at a lower cost, and the same runtime, so a machine with only Codex keeps a fallback. |
+| `review` | open: `gpt-6.2-sol` at `low` against `gpt-6.1-terra` at `medium` and `high` | The maintainer's decision 01a252e5 of 2026-12-07 leaves the model and the effort to a measurement over the same five to ten merged Pull Requests; the maintainer chooses from its table. |
 | Not chosen for `review` | `gpt-6.2-astra` | Four times the rate of Sol. |
 | Other Codex selections on `gpt-6.1-sol` | `gpt-6.2-sol` | The latest Sol at the same rate. |
 | `chore` | `codex / gpt-6.1-terra / high` | The cheapest listed model that is not Luna, already the `docs` choice. |
 
-Cost of leaving Luna: a `review` input token goes from 2.5 to 50 credits per
-million, twenty times as much, before the effort drops from `max` to `high`.
+Cost of leaving Luna: a `review` input token goes from 2.5 credits per million
+to 25 on `gpt-6.1-terra` or 50 on `gpt-6.2-sol`, ten or twenty times as much.
 
 ## Claude's auto-compact window
 
