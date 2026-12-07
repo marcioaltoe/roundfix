@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0461]
 created_at: 2026-09-30T00:00:00Z
-updated_at: 2026-09-30T00:00:00Z
+updated_at: 2026-12-07T22:40:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -33,6 +34,11 @@ snapshot date. Everything else is derived from it or checked against it:
 - The Baseline semantic analysis of ADR-0069 keeps its read-only, supervised
   contract. Its two selections become `gpt-6.1-sol` and then `gpt-5.6-sol`,
   both at `xhigh`.
+
+**Amended by ADR-0461 (2026-12-07).** In the snapshot of 2026-12-08 the Baseline
+semantic analysis selects `gpt-6.2-sol` and then `gpt-6.1-sol`, both at
+`xhigh`, and the built-in `review` profile leads with `gpt-6.2-sol`, the model
+of `general`, and no longer with a cheaper one. It still stays on one runtime.
 
 ## Consequences
 
