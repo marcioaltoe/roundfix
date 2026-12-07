@@ -18,7 +18,7 @@ This Task delivers `_techspec.md` → Build Order 1: the User Config key, the pr
 2. MUST filter the profile `ResolveProfile` returns in `internal/config/profiles.go` as Core Features 2 and 3 say, failing with API Contract 2's text when no allowed selection remains, and leaving every profile unchanged when the list is absent or empty.
 3. MUST add `internal/config/allowed_runtimes_test.go` with `TestAllowedRuntimesRestrictEveryResolvedProfile`, calling `t.Parallel()` first, covering every case `_techspec.md` → Testing Approach lists for `internal/config`.
 4. MUST add `internal/cli/profiles_allowed_runtimes_test.go` with `TestProfilesValidateListsOnlyAllowedRuntimes`, calling `t.Parallel()` first: `roundfix profiles validate` over a User Config restricted to `codex` and a Project Config with a `claude` fallback lists no Claude tuple, using the fake proof the package's profile tests already use.
-5. MUST document the key in `docs/user-guide/configuration.md`: a row in the settings table beside `runs.slot_wait` and a short section after Machine Verification Capacity with API Contracts 1 and 2; then run `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`, never editing `docs/references/behavior-surfaces.json` by hand.
+5. MUST document the key in `docs/user-guide/configuration.md`: a row in the settings table beside `runs.slot_wait` and a short section after Machine Verification Capacity with API Contracts 1 and 2; then run `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`, never editing `docs/references/behavior-surfaces.json` by hand, and record the Coverage Review of the surfaces `config keys` and `guide docs/user-guide/configuration.md` in `docs/references/skill-coverage.json` with the reasons the PRD's `## Skills` section gives.
 
 ## Subtasks
 
@@ -38,6 +38,7 @@ This Task delivers `_techspec.md` → Build Order 1: the User Config key, the pr
 - creates: `internal/cli/profiles_allowed_runtimes_test.go`
 - interface: `docs/user-guide/configuration.md`
 - interface: `docs/references/behavior-surfaces.json`
+- interface: `docs/references/skill-coverage.json`
 
 ## Consumers
 

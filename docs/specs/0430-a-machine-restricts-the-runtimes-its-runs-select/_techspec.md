@@ -14,7 +14,7 @@ created: 2026-12-07
 
 - Identifier strategy: not applicable — no identifier is minted. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — no endpoint, credential or network call. Source: `docs/agents/cli.md`.
-- Active ADR obligations: applicable — ADR-0050 applies; ADR Alternatives relates it. Source: `docs/agents/domain.md`.
+- Active ADR obligations: not applicable — ADR-0050's decision is unchanged; ADR Alternatives records why. Source: `docs/agents/domain.md`.
 - Tooling authority: not applicable — no repository tooling changes. Source: `docs/agents/agent-instructions.md`.
 
 ## System Architecture
@@ -62,7 +62,7 @@ Deviations from the PRD: None.
 
 ## ADR Alternatives
 
-- ADR-0050: applied; preflight proves only the allowed selections, and a fallback activates only among them.
+- ADR-0050: not applicable — its decision is unchanged; preflight proves only the selections the resolved profile holds, and a fallback activates only among them.
 
 ## Integration Points
 
