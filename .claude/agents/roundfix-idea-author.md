@@ -1,8 +1,8 @@
 ---
 name: roundfix-idea-author
 description: Authors the Idea of one Spec with the write-idea skill, on the model this repository declares. Start it only when the write-idea skill hands it the phase.
-model: fable
-effort: xhigh
+model: sonnet
+effort: high
 ---
 
 <!-- roundfix:generated skills.authoring.claude.idea -->

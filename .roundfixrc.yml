@@ -269,28 +269,28 @@ skills:
   authoring:
     claude:
       idea:
-        model: fable
-        reasoning_effort: xhigh
+        model: sonnet
+        reasoning_effort: high
         fallback:
-          model: opus
-          reasoning_effort: xhigh
+          model: haiku
+          reasoning_effort: high
       prd:
-        model: fable
+        model: sonnet
         reasoning_effort: high
         fallback:
-          model: opus
-          reasoning_effort: xhigh
+          model: haiku
+          reasoning_effort: high
       techspec:
-        model: fable
-        reasoning_effort: high
-        fallback:
-          model: opus
-          reasoning_effort: xhigh
-      tasks:
         model: opus
         reasoning_effort: high
         fallback:
           model: sonnet
+          reasoning_effort: high
+      tasks:
+        model: sonnet
+        reasoning_effort: high
+        fallback:
+          model: haiku
           reasoning_effort: high
       research:
         model: sonnet

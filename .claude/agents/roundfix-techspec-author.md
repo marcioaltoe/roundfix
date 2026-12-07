@@ -1,7 +1,7 @@
 ---
 name: roundfix-techspec-author
 description: Authors the TechSpec of one Spec with the write-techspec skill, on the model this repository declares. Start it only when the write-techspec skill hands it the phase.
-model: fable
+model: opus
 effort: high
 ---
 
