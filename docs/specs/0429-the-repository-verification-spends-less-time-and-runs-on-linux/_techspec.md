@@ -70,8 +70,6 @@ Deviations from the PRD: None.
 - ADR-0394: not applicable — its decision is unchanged; the gate test resolves the cache as the suite does and never creates one.
 - ADR-0452: not applicable — its decision is unchanged; CI keeps verifying on macOS, and the format recipes stop failing on Linux, one of the failures that ADR left as a known limit.
 - ADR-0453: not applicable — its decision is unchanged; no CI part, timeout, runner or target changes.
-- ADR-0313: not applicable — no owner record, signal or Run state changes.
-- ADR-0370: not applicable — the build cache bound and the disk warnings are unchanged.
 
 ## Integration Points
 
