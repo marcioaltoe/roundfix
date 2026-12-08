@@ -25,7 +25,14 @@ func TestAuthoritativeGateReportsFailure(t *testing.T) {
 	}
 	makefile := string(makefileBytes)
 	maskingWrapper := writeMaskingWrapper(t)
-	goCache := filepath.Join(t.TempDir(), "gocache")
+	goCache := os.Getenv("GOCACHE")
+	if goCache == "" {
+		cacheDir, err := os.UserCacheDir()
+		if err != nil {
+			t.Fatalf("resolve Go build cache: %v", err)
+		}
+		goCache = filepath.Join(cacheDir, "go-build")
+	}
 
 	tests := []struct {
 		name               string

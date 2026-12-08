@@ -30,6 +30,7 @@ func TestEveryTestCompilesForLinuxAndWindows(t *testing.T) {
 	t.Parallel()
 	for _, platform := range compiledPlatforms {
 		t.Run(platform, func(t *testing.T) {
+			t.Parallel()
 			if output, err := compileEveryTest(t.Context(), findRepositoryRoot(t), platform); err != nil {
 				t.Fatalf("compile every test for %s: %v\n%s", platform, err, output)
 			}

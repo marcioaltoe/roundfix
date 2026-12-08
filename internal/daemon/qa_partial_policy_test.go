@@ -17,6 +17,7 @@ func TestTheDaemonSettlesEveryPartialShapeAsTheCommandsDo(t *testing.T) {
 	t.Parallel()
 	for _, shape := range qaPartialShapes() {
 		t.Run(shape.name, func(t *testing.T) {
+			t.Parallel()
 			fixture := newTaskCycleFixture(t, []taskSpecSeed{{id: "task_01"}})
 			plan := fixture.qaPlan()
 			prd := filepath.Join(plan.Spec.Dir, "_prd.md")

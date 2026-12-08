@@ -149,13 +149,13 @@ func verifyAssetsSyncCommittedFile(
 	if err != nil {
 		return fmt.Errorf("Canonical setup source file cannot be read: %w", err)
 	}
-	committed, err := runAssetsSyncSourceGit(
-		ctx,
-		"-C",
-		checkout.root,
-		"show",
-		checkout.revision+":"+filepath.ToSlash(relative),
-	)
+	var committed []byte
+	if checkout.reader != nil {
+		committed, err = checkout.reader.batch.Read(checkout.revision + ":" + filepath.ToSlash(relative))
+	} else {
+		committed, err = runAssetsSyncSourceGit(ctx, "-C", checkout.root, "show", checkout.revision+":"+filepath.ToSlash(relative))
+	}
+
 	if err != nil {
 		return fmt.Errorf("Canonical setup source file is not committed: %w", err)
 	}
@@ -193,14 +193,14 @@ func validateAssetsSyncDeclaredSource(
 	if !ok || !immutableGitID.MatchString(revision) {
 		return "Canonical setup skill ref must be a full immutable commit."
 	}
-	resolved, err := runAssetsSyncSourceGit(
-		ctx,
-		"-C",
-		checkout.root,
-		"rev-parse",
-		"--verify",
-		revision+"^{commit}",
-	)
+	var resolved []byte
+	var err error
+	if checkout.reader != nil {
+		resolved, err = checkout.reader.resolve(ctx, revision)
+	} else {
+		resolved, err = runAssetsSyncSourceGit(ctx, "-C", checkout.root, "rev-parse", "--verify", revision+"^{commit}")
+	}
+
 	if err != nil {
 		return "Canonical setup skill ref is not available in the Git checkout."
 	}
@@ -379,4 +379,67 @@ func assetsSyncIgnoredTreePath(relative string) bool {
 		}
 	}
 	return false
+}
+
+// assetsSyncGitReader owns the Git processes for one synchronization.
+type assetsSyncGitReader struct {
+	root      string
+	runner    batchObjectGitRunner
+	batch     batchObjectContentReader
+	trees     map[string][]byte
+	revisions map[string][]byte
+}
+
+func openAssetsSyncGitReader(ctx context.Context, root string, runner batchObjectGitRunner) (*assetsSyncGitReader, error) {
+	batch, err := runner.OpenBatch(ctx, "-c", "core.fsmonitor=false", "-C", root)
+	if err != nil {
+		return nil, err
+	}
+	return &assetsSyncGitReader{root: root, runner: runner, batch: batch, trees: map[string][]byte{}, revisions: map[string][]byte{}}, nil
+}
+
+func (reader *assetsSyncGitReader) Close() error { return reader.batch.Close() }
+
+func (reader *assetsSyncGitReader) resolve(ctx context.Context, revision string) ([]byte, error) {
+	if data, ok := reader.revisions[revision]; ok {
+		return data, nil
+	}
+	data, err := reader.runner.Run(ctx, "-c", "core.fsmonitor=false", "-C", reader.root, "rev-parse", "--verify", revision+"^{commit}")
+	if err == nil {
+		reader.revisions[revision] = data
+	}
+	return data, err
+}
+
+// Run serves the path-filtered listing expected by the existing digest checks.
+func (reader *assetsSyncGitReader) Run(ctx context.Context, args ...string) ([]byte, error) {
+	if len(args) < 3 {
+		return nil, fmt.Errorf("assets sync git reader: want a listing call ending in <revision> -- <path>, got %d argument(s)", len(args))
+	}
+	revision, sourcePath := args[len(args)-3], args[len(args)-1]
+	tree, ok := reader.trees[revision]
+	if !ok {
+		var err error
+		tree, err = reader.runner.Run(ctx, "-c", "core.fsmonitor=false", "-C", reader.root, "ls-tree", "-r", "-z", "--full-tree", revision)
+		if err != nil {
+			return nil, err
+		}
+		reader.trees[revision] = tree
+	}
+	var output []byte
+	for _, entry := range bytes.Split(tree, []byte{0}) {
+		_, name, ok := bytes.Cut(entry, []byte{'\t'})
+		if ok && (string(name) == sourcePath || bytes.HasPrefix(name, []byte(sourcePath+"/"))) {
+			output = append(output, entry...)
+			output = append(output, 0)
+		}
+	}
+	return output, nil
+}
+
+type assetsSyncBorrowedBatch struct{ batchObjectContentReader }
+
+func (assetsSyncBorrowedBatch) Close() error { return nil }
+func (reader *assetsSyncGitReader) OpenBatch(context.Context, ...string) (batchObjectContentReader, error) {
+	return assetsSyncBorrowedBatch{reader.batch}, nil
 }
