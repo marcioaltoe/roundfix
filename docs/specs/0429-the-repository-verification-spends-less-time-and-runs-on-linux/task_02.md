@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0429-the-repository-verification-spends-less-time-and-runs-on-linux
-status: pending
+status: completed
 type: test
 complexity: medium
 ---
@@ -56,3 +56,26 @@ None. Only tests and the Makefile's format recipes change; no product contract d
 - `_prd.md` → Goals; Core Feature 2; Core Feature 4; Success Metric 1; Success Metric 4; Success Metric 5; Success Metric 6
 - `_techspec.md` → System Architecture; Build Order 2; Risks & Considerations
 - ADR-0259, ADR-0266, ADR-0394, ADR-0453
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, testing-boss, golang-cli, no-workarounds, setup-context-driven, roundfix, tech-writer, evidence-gate.
+
+Implemented the scoped parallelism: shape subtests and CLI command subtests call `t.Parallel()` first; platform compilation subtests run in parallel. Fixtures, stores, repositories, command buffers and report files are allocated inside their owning subtests. All existing cases and assertions remain, including the broken Linux-only file rejection.
+
+The gate fixture now uses GOCACHE from the environment, falling back to the Go default under os.UserCacheDir. Each case retains its separate temporary module and source; failure cases cannot reuse successful test results.
+
+Both formatting recipes stream null-delimited filenames through xargs. The check captures formatter output and status, prints the existing diagnostic and filenames, and refuses misformatted files. The required baseline regeneration exited 0 and changed exactly the two Makefile declarationDigest values and roundfixVersion (0.155.3).
+
+Focused acceptance evidence:
+- `go test ./internal/daemon ./internal/cli ./internal/spec -run '^(TestTheDaemonSettlesEveryPartialShapeAsTheCommandsDo|TestQAReportAcceptArchiveAndSettleAgreeOnEveryPartialShape|TestAuthoritativeGateReportsFailure)$' -parallel 16 -timeout 10m`: exit 0 for all three packages.
+- `go test -tags repocontract ./internal/verifyselect -run '^TestEveryTestCompilesForLinuxAndWindows/a_file_only_linux_fails_to_compile$' -timeout 5m`: exit 0; retained rejection assertions exercised.
+- Isolated Python temporary-directory probe copied Makefile, created a misformatted probe.go, asserted nonzero fmt-check with diagnostic and filename, ran fmt, then asserted clean fmt-check: exit 0.
+- `git diff --check`: exit 0. Diff inspection confirms no removed test function or assertion and only authorized paths plus this Task changed.
+
+Declared Verification, full platform compilation and repository Verification remain for the Daemon. No status field was edited by this Agent; its pre-existing status diff was preserved. No commits or cross-project messages were sent.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261208T110548Z_0fb4a4b79a0a5e53`
+- Source commit: `f4156a64cb67541cb43f46735773d0abac810342`

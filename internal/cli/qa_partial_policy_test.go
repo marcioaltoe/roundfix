@@ -20,8 +20,10 @@ func TestQAReportAcceptArchiveAndSettleAgreeOnEveryPartialShape(t *testing.T) {
 	t.Parallel()
 	for _, shape := range qaPartialShapes() {
 		t.Run(shape.name, func(t *testing.T) {
+			t.Parallel()
 			for _, command := range []string{"qa-report", "archive", "settle"} {
 				t.Run(command, func(t *testing.T) {
+					t.Parallel()
 					status := spec.StatusCompleted
 					if command == "settle" {
 						status = spec.StatusFailed

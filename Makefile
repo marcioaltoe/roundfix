@@ -183,12 +183,13 @@ spec-budget: gocache-bound ## Prove the Spec corpus sweep stays within its budge
 	$(GO) test -count=1 -parallel=1 -tags docscontract ./internal/docscontract -run '^TestCheckCorpusBudget$$'
 
 fmt: ## Format Go files
-	$(GOFMT) -w $(GO_FILES)
+	find . -name '*.go' -not -path './.git/*' -print0 | xargs -0 $(GOFMT) -w
 
 fmt-check: ## Check Go formatting without changing files
-	@test -z "$$($(GOFMT) -l $(GO_FILES))" || { \
+	@files=$$(find . -name '*.go' -not -path './.git/*' -print0 | xargs -0 $(GOFMT) -l) || exit $$?; \
+	 test -z "$$files" || { \
 		echo "Go files need formatting:"; \
-		$(GOFMT) -l $(GO_FILES); \
+		printf '%s\n' "$$files"; \
 		exit 1; \
 	}
 
