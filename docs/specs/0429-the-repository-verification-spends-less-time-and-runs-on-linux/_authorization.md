@@ -5,6 +5,8 @@ action: make the repository's own verification spend less time on the same tests
 consuming: 0429-the-repository-verification-spends-less-time-and-runs-on-linux
 paths:
   - Makefile
+precondition_repairs:
+  - task_02
 operations:
   - implement
   - commit
@@ -16,6 +18,8 @@ operations:
 # Authorization — Spec 0429
 
 Approved by the maintainer on 2026-12-07 17:59 BRT, "Liberada a fila de implementações, correções e releases para o roundfix" (ai-memory message `01a2524d-c697-7a30-ba9b-a06d3f4e07ef`, verbatim in `references/sources.md` section 1), which names the fmt-check correction, with the decision `01a25219-5bad-7e11-94a9-ee76d90a7f12` of 17:01 BRT that asks for this Spec. `Makefile` changes only in its `fmt` and `fmt-check` recipes.
+
+Amended 2026-12-07: `precondition_repairs` names task_02, the Task that fixes the Makefile's format recipes, because the repository Verification is red on Linux at `make fmt-check` before it lands; no path or operation is added.
 
 ## Limits
 
