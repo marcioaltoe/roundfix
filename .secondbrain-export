@@ -339,6 +339,8 @@ docs/adr/0459-a-task-that-creates-a-migration-names-every-test-that-knows-the-mi
 docs/adr/0461-the-recommended-profile-leaves-luna-and-the-review-selection-follows-a-measurement.md
 docs/adr/0462-doctor-compares-the-authoring-model-declaration-and-claudes-auto-compact-window-with-the-recommendation.md
 docs/adr/0463-the-review-selection-is-the-latest-sol-at-low-effort.md
+docs/adr/0464-the-authoring-model-declaration-gains-the-codex-harness-compiled-into-codex-custom-agents.md
+docs/adr/0465-the-baseline-update-shows-where-declared-models-differ-from-the-recommendation-and-never-writes-them.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).

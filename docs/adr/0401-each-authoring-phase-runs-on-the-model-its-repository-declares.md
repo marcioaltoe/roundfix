@@ -1,9 +1,9 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0408, ADR-0415, ADR-0427]
+amended_by: [ADR-0408, ADR-0415, ADR-0427, ADR-0464]
 created_at: 2026-11-14T11:00:00Z
-updated_at: 2026-11-16T00:00:00Z
+updated_at: 2026-12-08T01:20:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -73,6 +73,8 @@ first, and the subagent returns its open questions instead of guessing one.
 **Amended by [ADR-0408](0408-a-repository-that-publishes-an-authoring-skill-receives-no-header-for-it-and-a-fix-is-authored-in-the-session.md) (2026-11-16).** Installation writes no Declared Skill Header into an authoring skill whose source the repository itself publishes under `skills/<name>/`, and still generates every declared subagent; this repository declares the section on those terms. An authoring skill the agent activated on the fix or refactor route runs its phase in the session and starts the Author Subagent only when the user asks. A feature's phases are still handed over, a typed skill still runs on its header where one is written, and Roundfix still ships no model name.
 
 **Amended by [ADR-0415](0415-doctor-and-the-update-check-recommend-an-authoring-model-declaration-when-none-is-declared.md) (2026-11-17).** Doctor and the Update Check print a Recommended Authoring Declaration when the authoring skills are installed without one. Roundfix still applies no model name by itself.
+
+**Amended by [ADR-0464](0464-the-authoring-model-declaration-gains-the-codex-harness-compiled-into-codex-custom-agents.md) (2026-12-08).** The declaration also supports the harness `codex`, with the same entries, compiled into Codex custom agents under the same subagent names. The Declared Skill Header stays a mechanism of Claude Code, and every other harness name is still refused by name.
 
 **Generated files carry a marker.** The first line of a generated subagent's
 body is `<!-- roundfix:generated skills.authoring.<harness>.<key> -->`.
