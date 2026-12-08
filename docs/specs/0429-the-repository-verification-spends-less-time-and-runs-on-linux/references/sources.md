@@ -48,3 +48,5 @@ On the same machine before its umask and git were aligned with the mini, `make f
 ## 5. QA measurement (2026-12-08, finding)
 
 The second QA run (`run_20261208T115119Z_af60e8f55c89ccfc`, report `qa-report-2026-12-08-01.md`) measured `go test -count=1 -json -parallel 16 ./...` on the droplet: exit 0, wall 254.4 s, `internal/cli` 182 s, `internal/baseline` 58 s, load average 2.89 before and 22.48 after on 8 vCPUs. Finding: the suite saturates the droplet's processors, so the wall time follows the total work of every package and not the slowest one. Success Metric 1 was amended on that basis (Praetor decision `01a255b4-d53f`).
+
+Addendum (2026-12-08 12:30 BRT): measured back to back on the droplet, starting at load average 0.41 with no Run holding the verification slot, `go test -count=1 -json -parallel 16 ./...` took 302.8 s at the Delivery Base `b087399f` and 293.6 s at the candidate `0bf8684b` (the candidate's run started at load 23, the tail of the base run). The measurement ran outside a Run and slowed another project's verification; it was stopped before the second pair.
