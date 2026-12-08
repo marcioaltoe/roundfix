@@ -1,8 +1,8 @@
 ---
 type: fix
-status: open
+status: promoted
 created: 2026-11-24
-spec: null
+spec: 0435-the-http-route-candidate-collection-skips-test-files
 reason: null
 ---
 
@@ -31,3 +31,13 @@ On 2026-11-25, Vortex (a Bun/TypeScript monorepo with about 2,300 backend files)
 This answers part of the open question above: the limit is the aggregate `maxHTTPSourceBytes` at `internal/baseline/profile_alignment.go:28`, summed over every route-bearing source file, not a per-source limit.
 
 Source: cross-project message `01a2147a-6d14-7d93-9c98-00da08f5009c` from the Vortex project, 2026-11-25. Nature: reported. Recorded by triage on 2026-11-26.
+
+## Addendum 2026-12-08: third report from Vortex, with a measurement
+
+On 2026-12-08, 09:30 BRT, Vortex (commit `07a29af1d`) ran `roundfix baseline update --decision language.reader=pt-BR` with Roundfix 0.155.3. The command failed before the plan with `collect bounded HTTP route candidates: HTTP candidate source bytes exceed 2097152` (`Category: invalid`, `File changes: 0`). The message names no file, and no flag excludes a path or raises the bound. Vortex's `roundfix release plan` keeps reporting the Baseline as `action_required`.
+
+Measured by the Supervisor session of Roundfix on 2026-12-08, 09:40 BRT, over the local Vortex checkout: the collection counts 174 files and 2,247,791 bytes, 150,639 bytes above the bound. The largest files that count are integration tests under `packages/backend/tests/integration/`; the four largest hold about 77 KB, 62 KB, 61 KB and 55 KB. The collection is `collectHTTPRouteCandidates` in `internal/baseline/profile_alignment.go`: it counts every source file under `packages/backend` in which it finds a route call, tests included, and stops at the first bound it exceeds.
+
+This answers the open question. The four largest tests alone hold about 255 KB, more than the excess, so the route sources of Vortex stay under the bound once the tests stop counting: the bound is not too low, and the fix belongs to Roundfix.
+
+Source: cross-project message `01a25597-7ecd` from the Vortex project, 2026-12-08. Nature: reported, with the Supervisor's measurement. Recorded on 2026-12-08 by the author of Spec 0435, which adopts this entry.
