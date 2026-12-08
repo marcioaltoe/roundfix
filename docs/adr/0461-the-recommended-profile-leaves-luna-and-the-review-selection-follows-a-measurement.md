@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0463]
 created_at: 2026-12-07T22:40:00Z
-updated_at: 2026-12-08T00:30:00Z
+updated_at: 2026-12-08T00:52:17Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -27,6 +28,11 @@ runs review on `gpt-6.2-sol` at `low` and on `gpt-6.1-terra` at `medium` and
 the maintainer chooses the selection from its table of correct findings,
 noise, cost and time. A later snapshot, delivered by its own Spec, carries the
 chosen selection.
+
+**Amended by ADR-0463 (2026-12-07).** The maintainer chose `gpt-6.2-sol` at
+`low` from the measurement. The snapshot of 2026-12-09 recommends
+`codex / gpt-6.2-sol / low` for `review`, with the fallback
+`codex / gpt-6.1-sol / high`, and names no Luna model.
 
 This amends ADR-0180 in two places.
 The built-in `review` selection is the one the maintainer chooses from the
