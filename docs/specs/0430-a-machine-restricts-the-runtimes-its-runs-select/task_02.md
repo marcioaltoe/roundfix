@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0430-a-machine-restricts-the-runtimes-its-runs-select
-status: pending
+status: failed
 type: qa
 complexity: high
 ---
