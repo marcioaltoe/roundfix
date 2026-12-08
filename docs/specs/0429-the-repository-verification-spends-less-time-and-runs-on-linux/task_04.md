@@ -14,11 +14,11 @@ The terminal gate of this Spec. It executes `qa-gate` over every PRD Success Met
 
 ## Requirements
 
-1. MUST confirm Success Metrics 1, 2 and 6 by running `go test -count=1 -json -parallel 16 ./...` on the droplet with no other Run verifying, recording the wall time, the load average before and after, and the elapsed time of `internal/cli`, `internal/baseline` and the three tests Success Metric 6 names, against `references/sources.md` section 3.
+1. MUST confirm Success Metrics 1, 2 and 6 by running `go test -count=1 -json -parallel 16 ./...` on the droplet with no other Run verifying, as the first step of the gate, before writing any report or evidence file into the checkout (the suite's guard fails a package when the checkout changes while it runs; write the output under a temporary directory and copy it into the evidence folder after the suite exits), recording the wall time, the load average before and after, and the elapsed time of `internal/cli`, `internal/baseline` and the three tests Success Metric 6 names, against `references/sources.md` section 3.
 2. MUST confirm Success Metric 3 through the process-count test of task_01 and one `roundfix baseline assets sync --check` style run of the built product that the asset-sync tests already exercise, comparing its findings with the Delivery Base.
 3. MUST confirm Success Metric 4 by running `make fmt-check` on the droplet over a clean tree and over a tree with one misformatted file.
 4. MUST confirm Success Metric 5 by listing the test functions of `internal/baseline`, `internal/spec`, `internal/daemon`, `internal/cli`, `internal/gittest` and `internal/verifyselect` with `go test -list '.*'` (and the `repocontract` tag for `internal/verifyselect`) at the Delivery Base and at the candidate, and reporting none removed.
-5. MUST record in the report, for each Task, the runtime, model and reasoning effort its Run used, read from the Run's events.
+5. MUST record in the report, for each Task, the runtime, model and reasoning effort its Run used, read from the Run's events with `roundfix runs show <run-id> --json` for the Runs of this Spec that `roundfix runs list` names; never inferred from configuration.
 6. MUST confirm that no Governed Path outside `_authorization.md` changed compared with the Delivery Base.
 
 ## Subtasks
@@ -29,7 +29,7 @@ The terminal gate of this Spec. It executes `qa-gate` over every PRD Success Met
 
 ## Acceptance Criteria
 
-- [ ] Every Success Metric of `_prd.md` has a passing row, Success Metric 6 resting on the GitHub run of `references/sources.md` section 2.
+- [ ] Every Success Metric of `_prd.md` has a passing row, Success Metric 6 resting on the GitHub run of `references/sources.md` section 2, whose timings that section records as GitHub published them; the gate compares against that record and does not need to reach GitHub.
 
 ## Verification
 

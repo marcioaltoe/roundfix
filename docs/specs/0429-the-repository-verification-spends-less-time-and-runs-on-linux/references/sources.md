@@ -44,3 +44,7 @@ On the same machine before its umask and git were aligned with the mini, `make f
 - `internal/daemon/qa_partial_policy_test.go` and `internal/cli/qa_partial_policy_test.go`: 24 shapes (times three commands in the CLI) run one after another, each with its own fixture.
 - `internal/verifyselect/platform_test_compile_repocontract_test.go`: the Linux and Windows `go vet` runs are sequential subtests.
 - `internal/cli/implement_test.go`: `newImplementWorkspace`, called 326 times, starts about five Git processes each to build the same seeded repository.
+
+## 5. QA measurement (2026-12-08, finding)
+
+The second QA run (`run_20261208T115119Z_af60e8f55c89ccfc`, report `qa-report-2026-12-08-01.md`) measured `go test -count=1 -json -parallel 16 ./...` on the droplet: exit 0, wall 254.4 s, `internal/cli` 182 s, `internal/baseline` 58 s, load average 2.89 before and 22.48 after on 8 vCPUs. Finding: the suite saturates the droplet's processors, so the wall time follows the total work of every package and not the slowest one. Success Metric 1 was amended on that basis (Praetor decision `01a255b4-d53f`).

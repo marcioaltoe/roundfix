@@ -42,7 +42,7 @@ The repository's own verification is over its time: the pull request window read
 
 ## Success Metrics
 
-1. Success Metric: on the droplet, idle, `go test -count=1 -parallel 16 ./...` passes with a wall time at most 215 s, against 251 s in `references/sources.md` section 3.
+1. Success Metric: on the droplet, `go test -count=1 -parallel 16 ./...` passes with a wall time no longer than the 251 s of `references/sources.md` section 3. Amended 2026-12-08 (Praetor decision `01a255b4-d53f`, answering `01a2558f`): the earlier target of 215 s assumed the wall time follows the slowest packages; on the droplet's 8 vCPUs the suite saturates the processors, so the wall time follows the total work of every package (QA run run_20261208T115119Z_af60e8f55c89ccfc: 254.4 s with `internal/cli` at 182 s and `internal/baseline` at 58 s).
 2. Success Metric: on the droplet, `internal/cli` takes at most 200 s and `internal/baseline` at most 120 s, against 246.4 s and 162.0 s.
 3. Success Metric: an asset sync over a source of any number of skills starts at most a fixed number of Git processes, asserted by a test that counts them over two source sizes.
 4. Success Metric: `make fmt-check` passes on the droplet and on macOS, and fails naming a misformatted file.
