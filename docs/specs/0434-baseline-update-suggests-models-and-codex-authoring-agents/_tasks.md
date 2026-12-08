@@ -39,3 +39,5 @@ graph:
 Waves: 1 → task_01 · 2 → task_02 · 3 → task_03 · 4 → task_04 · 5 → task_05 · 6 → task_06
 
 The TechSpec's Build Order step 2 is split in two Tasks, the declaration with its generator (task_02) and the phase commands (task_03), because together they exceed one session; step 3 is task_04, step 4 is task_05. task_03 and task_04 both record `docs/references/behavior-surfaces.json`, so they run in series.
+
+`requires` names Specs 0431, 0432 and 0433. The reader entry of Spec 0431 and the comparison of ADR-0462, which Spec 0432 delivers, are cited by this plan and not delivered when it is written; `requires` makes both deliveries precede this Spec's Run.

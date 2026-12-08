@@ -20,44 +20,6 @@ paths:
   - .agents/skills/roundfix/references/baseline.md
   - .agents/skills/setup-context-driven/SKILL.md
   - skills/setup-context-driven/SKILL.md
-regenerations:
-  - command: make skills-sync
-    outputs:
-      - skills/write-idea/SKILL.md
-      - skills/write-prd/SKILL.md
-      - skills/write-techspec/SKILL.md
-      - skills/write-tasks/SKILL.md
-      - skills/setup-context-driven/SKILL.md
-      - skills/roundfix/references/modes.md
-      - skills/roundfix/references/setup.md
-      - skills/roundfix/references/phase.md
-      - skills/roundfix/references/baseline.md
-  - command: go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions
-    outputs:
-      - .agents/skills/write-idea/SKILL.md
-      - skills/write-idea/SKILL.md
-      - .agents/skills/write-prd/SKILL.md
-      - skills/write-prd/SKILL.md
-      - .agents/skills/write-techspec/SKILL.md
-      - skills/write-techspec/SKILL.md
-      - .agents/skills/write-tasks/SKILL.md
-      - skills/write-tasks/SKILL.md
-      - .agents/skills/roundfix/SKILL.md
-      - skills/roundfix/SKILL.md
-      - .agents/skills/setup-context-driven/SKILL.md
-      - skills/setup-context-driven/SKILL.md
-      - skills/testdata/owned-skill-versions.json
-  - command: go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage
-    outputs:
-      - docs/references/behavior-surfaces.json
-  - command: go run -buildvcs=false ./cmd/roundfix skills install --target project
-    outputs:
-      - .claude/agents/roundfix-idea-author.md
-      - .claude/agents/roundfix-prd-author.md
-      - .claude/agents/roundfix-techspec-author.md
-      - .claude/agents/roundfix-tasks-author.md
-      - .claude/agents/roundfix-researcher.md
-      - .claude/agents/roundfix-reader.md
 operations:
   - implement
   - commit
@@ -80,6 +42,59 @@ quando: 07/12/2026 22:26 BRT
 ```
 
 The work rests on two earlier decisions of the same day: `01a2532e-ea73-7700-afd5-3977bbd2b0ca` (the Baseline update compares the declared models and suggests the change without writing; a Codex-only project gets authoring ready on equivalent Codex models) and `01a25331-146c-7220-ae05-0aa357bdfd2b` (the Codex map: Idea, PRD and TechSpec on gpt-6.2-sol xhigh, Tasks on gpt-6.2-sol high, researcher on gpt-6.1-terra medium, reader on gpt-6-luna low, fallbacks on gpt-6.1-sol at the same effort).
+
+## Sanctioned regeneration
+
+Each command below may write only its listed outputs; the bytes are those the command produces.
+
+```yaml
+command: make skills-sync
+outputs:
+  - skills/write-idea/SKILL.md
+  - skills/write-prd/SKILL.md
+  - skills/write-techspec/SKILL.md
+  - skills/write-tasks/SKILL.md
+  - skills/setup-context-driven/SKILL.md
+  - skills/roundfix/references/modes.md
+  - skills/roundfix/references/setup.md
+  - skills/roundfix/references/phase.md
+  - skills/roundfix/references/baseline.md
+```
+
+```yaml
+command: go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions
+outputs:
+  - .agents/skills/write-idea/SKILL.md
+  - skills/write-idea/SKILL.md
+  - .agents/skills/write-prd/SKILL.md
+  - skills/write-prd/SKILL.md
+  - .agents/skills/write-techspec/SKILL.md
+  - skills/write-techspec/SKILL.md
+  - .agents/skills/write-tasks/SKILL.md
+  - skills/write-tasks/SKILL.md
+  - .agents/skills/roundfix/SKILL.md
+  - skills/roundfix/SKILL.md
+  - .agents/skills/setup-context-driven/SKILL.md
+  - skills/setup-context-driven/SKILL.md
+  - skills/testdata/owned-skill-versions.json
+```
+
+```yaml
+command: go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage
+outputs:
+  - docs/references/behavior-surfaces.json
+```
+
+```yaml
+command: go run -buildvcs=false ./cmd/roundfix skills install --target project
+outputs:
+  - .claude/agents/roundfix-idea-author.md
+  - .claude/agents/roundfix-prd-author.md
+  - .claude/agents/roundfix-techspec-author.md
+  - .claude/agents/roundfix-tasks-author.md
+  - .claude/agents/roundfix-researcher.md
+  - .claude/agents/roundfix-reader.md
+```
 
 ## Limits
 

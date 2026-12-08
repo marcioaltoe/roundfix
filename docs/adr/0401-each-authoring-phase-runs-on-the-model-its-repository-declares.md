@@ -3,7 +3,7 @@ status: accepted
 knowledge: true
 amended_by: [ADR-0408, ADR-0415, ADR-0427, ADR-0464]
 created_at: 2026-11-14T11:00:00Z
-updated_at: 2026-12-08T01:20:00Z
+updated_at: 2026-12-08T02:14:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -74,7 +74,7 @@ first, and the subagent returns its open questions instead of guessing one.
 
 **Amended by [ADR-0415](0415-doctor-and-the-update-check-recommend-an-authoring-model-declaration-when-none-is-declared.md) (2026-11-17).** Doctor and the Update Check print a Recommended Authoring Declaration when the authoring skills are installed without one. Roundfix still applies no model name by itself.
 
-**Amended by [ADR-0464](0464-the-authoring-model-declaration-gains-the-codex-harness-compiled-into-codex-custom-agents.md) (2026-12-08).** The declaration also supports the harness `codex`, with the same entries, compiled into Codex custom agents under the same subagent names. The Declared Skill Header stays a mechanism of Claude Code, and every other harness name is still refused by name.
+**Amended by [ADR-0464](0464-the-authoring-model-declaration-gains-the-codex-harness-compiled-into-codex-custom-agents.md) (2026-12-08).** The declaration also supports the harness `codex`, with the same entries, compiled into Codex custom agents under the same subagent names. The Declared Skill Header stays a mechanism of Claude Code, and every other harness name is still refused by name. A generated Codex agent is a TOML file, so its marker is the comment `# roundfix:generated skills.authoring.codex.<key>` on the first line of the file, and the file of a declared fallback carries the key `<key>.fallback`; the marker rules below hold for both forms.
 
 **Generated files carry a marker.** The first line of a generated subagent's
 body is `<!-- roundfix:generated skills.authoring.<harness>.<key> -->`.

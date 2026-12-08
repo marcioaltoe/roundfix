@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0464]
 created_at: 2026-11-17T22:30:00Z
-updated_at: 2026-11-17T22:30:00Z
+updated_at: 2026-12-08T02:14:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -59,6 +60,8 @@ name contains it too.
 `0` means start on the printed model and effort. `3` means no fallback
 applies, and the line says why. `2` is a usage or configuration error, and `1`
 means the record could not be written.
+
+**Amended by [ADR-0464](0464-the-authoring-model-declaration-gains-the-codex-harness-compiled-into-codex-custom-agents.md) (2026-12-08).** Both subcommands also take `research` and `reader`, the entries of the Research Subagent and the Reader Subagent, and answer for the harness of the session that asks, Claude Code or Codex. Codex writes a usage limit as `You’ve hit your usage limit for <name>`, which names a model's own limit, or as `You’ve hit your usage limit` without a name, which is a limit every model shares; under the rule above both read as a model's limit named `usage`. A limit's name and a model's name are compared on their letters and digits only, still by containment and without letter case, so that a name Codex prints with spaces or other punctuation matches the declared model. For Codex the line names the agent to start with no model and no effort, `<agent>-fallback` for a fallback, because the agent file holds the model; for Claude Code it still prints the model and effort.
 
 ## Considered Options
 

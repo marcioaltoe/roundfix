@@ -1,9 +1,9 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0410, ADR-0414, ADR-0418, ADR-0428]
+amended_by: [ADR-0410, ADR-0414, ADR-0418, ADR-0428, ADR-0464]
 created_at: 2026-11-16T11:00:00Z
-updated_at: 2026-11-18T00:00:00Z
+updated_at: 2026-12-08T02:14:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -93,6 +93,8 @@ that fallback for later phases whose declared model matches the limited
 family, while the next Spec starts on its declared model. Phase-entry readers
 skip fallback entries without counting them as invalid; `phase start` stays
 unchanged. See [ADR-0428](0428-a-spec-whose-phase-fell-back-keeps-the-fallback-for-the-limited-model-until-the-spec-ends.md).
+
+**Amended by [ADR-0464](0464-the-authoring-model-declaration-gains-the-codex-harness-compiled-into-codex-custom-agents.md) (2026-12-08).** A fallback entry may also name `research` or `reader` where it names the phase, for the fallback of the Research Subagent or the Reader Subagent, which are not Supervisor Phases, and a Spec keeps that fallback for every later role, a phase or a reading role, whose declared model matches the limited family. Phase entries, prompt entries and `roundfix phase start` are unchanged.
 
 ## Considered Options
 

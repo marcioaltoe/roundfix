@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0464]
 created_at: 2026-11-17T21:30:00Z
-updated_at: 2026-11-17T21:30:00Z
+updated_at: 2026-12-08T02:14:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -45,6 +46,8 @@ entries skip the new kind.
 
 **The next Spec.** Nothing carries a fallback to another Spec: its phases
 start on the declared models.
+
+**Amended by [ADR-0464](0464-the-authoring-model-declaration-gains-the-codex-harness-compiled-into-codex-custom-agents.md) (2026-12-08).** The rule also covers the `research` entry and the reader entry, which are not Authoring Phases. A fallback of either is recorded as a fallback entry that names `research` or `reader`, and until the Spec ends every role of that Spec, an Authoring Phase or a reading role, whose declared model is the limited model starts on its own fallback. Outside a Spec a reading role has no fallback.
 
 ## Considered Options
 
