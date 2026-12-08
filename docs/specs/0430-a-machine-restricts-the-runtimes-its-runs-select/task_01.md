@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0430-a-machine-restricts-the-runtimes-its-runs-select
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -53,3 +53,22 @@ This Task delivers `_techspec.md` → Build Order 1: the User Config key, the pr
 - `_prd.md` → Goals; Core Features 1–4; Success Metrics 1–3; Decisions
 - `_techspec.md` → System Architecture; API Contract 1; API Contract 2; Testing Approach; Build Order 1
 - ADR-0050
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, tech-writer, evidence-gate, systematic-debugging.
+
+Implemented User Config runtime allowlist decoding, unknown/duplicate rejection, Project Config stripping with warning, and filtering after invocation overrides. Empty categories return the specified error. Absent/empty lists preserve profiles. Added guide documentation and coverage reviews.
+
+Focused evidence: `go test ./internal/config -run TestAllowedRuntimesRestrict -count=1` passed, exercising fallback removal, promotion, empty-category refusal, unrestricted behavior and source preservation. This does not establish the entire acceptance criterion or consuming CLI behavior.
+
+Verification feedback repair: diagnostic identified the absent CLI test. Added TestProfilesValidateListsOnlyAllowedRuntimes using the existing exact-proof fake, asserting successful validation, Codex-only output and Codex-only proof requests. Added loader cases for User Config decoding, empty lists, unknown and duplicate names, and exact Project Config warning with no restriction applied. Moved guide section after Machine Verification Capacity.
+
+Focused repair check: `go test ./internal/config ./internal/cli -run 'Test(AllowedRuntimesRestrict|ProfilesValidateListsOnly)' -count=1`; config passed (CLI initially exposed a missing fixture directory). Required coverage recorder `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage` passed and regenerated behavior surfaces. Coverage reviews retain the PRD's unchanged-skill reasons. Daemon owns declared Verification and status.
+
+CLI focused check after creating the isolated User Config directory: `go test ./internal/cli -run TestProfilesValidateListsOnly -count=1` passed. Config and CLI evidence jointly exercises restriction at resolution and validation; pre-Run consuming-package checks remain Daemon-owned.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261208T230214Z_39d91375d80d912a`
+- Source commit: `e04d7d288c80f6a05af635b0703ad5e444260004`

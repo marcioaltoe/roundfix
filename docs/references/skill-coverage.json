@@ -888,7 +888,7 @@
         "internal/config/*.go",
         "docs/user-guide/configuration.md"
       ],
-      "review": "2026-10-30 — only the regeneration contract test in internal/config changed; no configuration key, default, validation or message changed."
+      "review": "2026-12-08 — unchanged: machine configuration set once in User Config and documented in the configuration guide; roundfix skill references describe Agent work, not this setting."
     },
     {
       "id": "exit codes",
@@ -1303,7 +1303,7 @@
       "sources": [
         "docs/user-guide/configuration.md"
       ],
-      "review": "2026-10-22 — the new section describes only the secondbrain keys, covered by the new follow-up reference that task_01 adds to this guide's covering files."
+      "review": "2026-12-08 — unchanged: one row and one section on a User-Config-only key; no skill instruction changes."
     },
     {
       "id": "guide docs/user-guide/context-driven-development.md",

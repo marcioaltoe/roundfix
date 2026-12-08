@@ -175,6 +175,23 @@ func ResolveProfile(config Config, category WorkCategory, preferredOverride *Age
 		deviation = nil
 	}
 
+	if len(config.Runs.AllowedRuntimes) > 0 {
+		selections := append([]AgentSelection{profile.Preferred}, profile.Fallbacks...)
+		allowed := make([]AgentSelection, 0, len(selections))
+		for _, selection := range selections {
+			for _, runtime := range config.Runs.AllowedRuntimes {
+				if selection.Runtime == runtime {
+					allowed = append(allowed, selection)
+					break
+				}
+			}
+		}
+		if len(allowed) == 0 {
+			return ResolvedProfile{}, fmt.Errorf("profile %s has no selection whose runtime runs.allowed_runtimes allows (%s)", category, strings.Join(config.Runs.AllowedRuntimes, ","))
+		}
+		profile.Preferred = allowed[0]
+		profile.Fallbacks = allowed[1:]
+	}
 	return ResolvedProfile{
 		Deviation:     deviation,
 		Category:      category,
