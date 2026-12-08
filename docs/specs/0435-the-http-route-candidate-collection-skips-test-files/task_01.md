@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0435-the-http-route-candidate-collection-skips-test-files
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -63,3 +63,20 @@ The collection of HTTP Route Candidates stops reading test directories and test 
 - `_techspec.md` → Implementation Design: Interfaces and invariants 1 to 10, the error text, the Next action and the glossary definition; Testing Approach; Build Order 1 and 2; Risks & Considerations.
 - ADR-0466; ADR-0063.
 - Adopted source: [references/2026-11-24-the-baseline-check-in-the-release-plan-refuses-a-candidate-source-above-2-mb.md](references/2026-11-24-the-baseline-check-in-the-release-plan-refuses-a-candidate-source-above-2-mb.md), addendum of 2026-12-08.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, domain-modeling, evidence-gate, systematic-debugging, testing-boss, golang-error-handling, golang-structs-interfaces, golang-testing, no-workarounds, tech-writer.
+
+- Added generated measured-shape regression before changing the collector. Command: `go test -count=1 -run '^TestHTTPRouteCandidatesResolveARepositoryOfTheMeasuredShape$' ./internal/baseline`. Exit 1, with: `profile_alignment_test.go:1689: collect bounded HTTP route candidates: HTTP candidate source bytes exceed 2097152`. Fixture totals 174 sources and 2,247,791 bytes, including the four specified integration sources.
+- Added exact test-directory and test-file predicates. The skip regression generates over 2 MiB under the excluded names, including nested directories, and asserts the sole candidate is the real source.
+- Added the typed bound refusal, whole-walk measures, deterministic five largest sources, preserved bound phrases and wrapping, and the specified constant Next action. Byte regression checks exact totals, largest sizes and paths, and absence of sources six and seven. Count regression checks 257 sources, exact bytes and typed flags.
+- Focused check: `go test -count=1 -run 'TestHTTPRouteCandidate' ./internal/baseline` exited 0 after all regression additions (`ok roundfix/internal/baseline 0.723s`). This includes the measured-shape, skip, byte and count regressions.
+- Preserved existing tests: Python inspection compared all Test function names against HEAD and found no removed or renamed functions.
+- Added the specified HTTP Route Candidate definition beside HTTP Contract Decision in CONTEXT.md.
+- `git diff --check` exited 0 before this Result append. Declared Verification and repository gates remain for the Daemon; no commit, push or PR performed.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261208T232717Z_45162ad8bb51872f`
+- Source commit: `ed619b98924d7d205d22fe28c665576169d842cf`
