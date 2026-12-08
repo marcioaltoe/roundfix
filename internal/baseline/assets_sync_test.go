@@ -1083,3 +1083,12 @@ func (runner *countingAssetsSyncGitRunner) OpenBatch(ctx context.Context, args .
 	runner.starts++
 	return runner.execBatchObjectGitRunner.OpenBatch(ctx, args...)
 }
+
+func TestTheAssetsSyncGitReaderRefusesAShortListingCall(t *testing.T) {
+	reader := &assetsSyncGitReader{trees: map[string][]byte{}, revisions: map[string][]byte{}}
+	for _, args := range [][]string{nil, {"HEAD"}, {"HEAD", "--"}} {
+		if _, err := reader.Run(context.Background(), args...); err == nil {
+			t.Fatalf("Run(%q) returned no error", args)
+		}
+	}
+}
