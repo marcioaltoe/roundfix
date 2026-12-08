@@ -43,11 +43,11 @@ The repository's own verification is over its time: the pull request window read
 ## Success Metrics
 
 1. Success Metric: on the droplet, `go test -count=1 -parallel 16 ./...` passes at the candidate with a wall time no longer than 105% of the wall time of the same command at the Delivery Base, both measured by the QA gate in the same Run on the same machine, the Delivery Base first, each with its load average before and after. Amended 2026-12-08 (DECISÃO DE MARCIO `01a25656-ca55`, answering `01a25646-3260`): the absolute targets of 215 s and then 251 s did not hold on the shared droplet, where the same suite took from 254 s to 376 s with the load; a measurement back to back gave 302.8 s at the Delivery Base and 293.6 s at the candidate (`references/sources.md` section 5).
-2. Success Metric: on the droplet, `internal/cli` takes at most 200 s and `internal/baseline` at most 120 s, against 246.4 s and 162.0 s.
+2. Success Metric: on the droplet, `internal/cli` and `internal/baseline` each take at most 105% of their elapsed time at the Delivery Base, measured in the same Run as Success Metric 1 (246.4 s and 162.0 s in `references/sources.md` section 3 before this Spec). Amended 2026-12-08 (DECISÃO DE MARCIO `01a2565f-7388`).
 3. Success Metric: an asset sync over a source of any number of skills starts at most a fixed number of Git processes, asserted by a test that counts them over two source sizes.
 4. Success Metric: `make fmt-check` passes on the droplet and on macOS, and fails naming a misformatted file.
 5. Success Metric: the package tests of `internal/baseline`, `internal/spec`, `internal/daemon`, `internal/cli`, `internal/gittest` and `internal/verifyselect` keep their test functions: no test function this Spec's Delivery Base defines is removed.
-6. Success Metric, outside evidence: each of `TestTheDaemonSettlesEveryPartialShapeAsTheCommandsDo`, `TestQAReportAcceptArchiveAndSettleAgreeOnEveryPartialShape` and `TestAuthoritativeGateReportsFailure`, which GitHub run 47671016622 lists among the slowest tests, takes at most half its droplet time of section 3.
+6. Success Metric, outside evidence: each of `TestTheDaemonSettlesEveryPartialShapeAsTheCommandsDo`, `TestQAReportAcceptArchiveAndSettleAgreeOnEveryPartialShape` and `TestAuthoritativeGateReportsFailure`, which GitHub run 47671016622 lists among the slowest tests, takes at most 105% of its elapsed time at the Delivery Base, measured in the same Run as Success Metric 1; the GitHub run is the outside source that names these tests as the slowest. Amended 2026-12-08 (DECISÃO DE MARCIO `01a2565f-7388`): the earlier target of half the droplet time of section 3 was absolute and varied with the shared droplet's load.
 
 ## Acceptance evidence
 
