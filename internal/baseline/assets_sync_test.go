@@ -1085,6 +1085,7 @@ func (runner *countingAssetsSyncGitRunner) OpenBatch(ctx context.Context, args .
 }
 
 func TestTheAssetsSyncGitReaderRefusesAShortListingCall(t *testing.T) {
+	t.Parallel()
 	reader := &assetsSyncGitReader{trees: map[string][]byte{}, revisions: map[string][]byte{}}
 	for _, args := range [][]string{nil, {"HEAD"}, {"HEAD", "--"}} {
 		if _, err := reader.Run(context.Background(), args...); err == nil {
