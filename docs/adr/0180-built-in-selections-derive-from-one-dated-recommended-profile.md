@@ -37,8 +37,9 @@ snapshot date. Everything else is derived from it or checked against it:
 
 **Amended by ADR-0461 (2026-12-07).** In the snapshot of 2026-12-08 the Baseline
 semantic analysis selects `gpt-6.2-sol` and then `gpt-6.1-sol`, both at
-`xhigh`, and the built-in `review` profile leads with `gpt-6.2-sol`, the model
-of `general`, and no longer with a cheaper one. It still stays on one runtime.
+`xhigh`. The built-in `review` selection is the one the maintainer chooses
+from the review measurement, carried by a later snapshot; it no longer has to
+lead with a cheaper model than `general`, and it still stays on one runtime.
 
 ## Consequences
 

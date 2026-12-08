@@ -26,16 +26,15 @@ report.
    byte comparison of the Claude settings file before and after the command,
    and the unchanged exit code of `roundfix doctor` with and without each
    warning.
-4. MUST prove that the `review` selections of the Recommended Profile and of
-   this repository's `review` profile equal the maintainer's choice recorded
-   in `references/review-measurement.md` and the PRD's Decisions; the row is
-   blocked when no choice is recorded.
+4. MUST prove that the `review` selections of the Recommended Profile keep
+   their 2026-11-17 values, `codex / gpt-6-luna / max` then
+   `codex / gpt-6.1-sol / high`, and that no other selection names Luna.
 5. MUST run `roundfix profiles validate` in a repository without configured
    profiles to prove that the Codex adapter accepts `codex / gpt-6.2-sol / high`
-   and the chosen `review` selections.
+   and `codex / gpt-6.1-terra / high`.
 6. MUST hold, against the Delivery Base, the bytes of
    `internal/baseline/assets/decisions.json` and of every profile of
-   `.roundfixrc.yml` other than `review` and `chore`.
+   `.roundfixrc.yml` other than `chore`, `review` included.
 7. MUST prove the auto-compact rule against outside evidence, the Claude Code
    settings reference (<https://code.claude.com/docs/en/settings-reference.md>,
    fetched 2026-12-07), which says of the `modelSettings` entry:
@@ -51,7 +50,7 @@ report.
 
 - [ ] Both Surface Transcripts reproduce through the built binary.
 - [ ] Success Metrics 1-3 hold, with the settings and Project Config bytes unchanged.
-- [ ] The review selections equal the recorded choice, and the Codex adapter accepts them.
+- [ ] The review selections are unchanged, and the Codex adapter accepts the new selections.
 - [ ] The dated QA report is written in the Spec folder.
 
 ## Verification

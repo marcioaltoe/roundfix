@@ -1,7 +1,7 @@
 ---
 status: approved
 granted: 2026-12-07
-action: move the Recommended Profile off Luna to the latest Sol (review selection pending a measurement), and make doctor compare the Authoring Model Declaration and Claude's auto-compact window with the recommendation
+action: move the Recommended Profile's implementation and chore selections off Luna and to the latest Sol (the review selection stays unchanged here; a follow-up Spec applies the maintainer's choice from the review measurement), and make doctor compare the Authoring Model Declaration and Claude's auto-compact window with the recommendation
 consuming: 0432-review-runs-on-sol-and-doctor-checks-the-model-declaration
 paths:
   - .roundfixrc.yml
@@ -48,4 +48,4 @@ The Spec was opened by the maintainer's decision `01a2527e` of 2026-12-07 (`refe
 
 ## Limits
 
-In `.roundfixrc.yml` only the `review` and `chore` profiles change; the Claude fallbacks stay untouched. The `review` model and effort are not fixed until the maintainer chooses them from the measurement table; the Run does not start before that choice is recorded in this Spec. No Makefile, CI workflow, `go.mod`, lint configuration, release, tag, `CHANGELOG.md` or version file changes; `internal/baseline/assets/decisions.json` stays out. No Governed Path beyond the six above. The Run executes on the droplet with Codex, after Spec 0431.
+In `.roundfixrc.yml` only the `chore` profile changes in this Spec; the Claude fallbacks stay untouched. The `review` model and effort are not fixed here: the maintainer chooses them from the measurement table, and a follow-up Spec applies the choice (the grant above also covers the `review` profile for that follow-up only if its own record quotes this decision). No Makefile, CI workflow, `go.mod`, lint configuration, release, tag, `CHANGELOG.md` or version file changes; `internal/baseline/assets/decisions.json` stays out. No Governed Path beyond the six above. The Run executes on the droplet with Codex, after Spec 0431.

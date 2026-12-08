@@ -54,12 +54,12 @@ as deprecated.
 
 | Use | Chosen | Why |
 | --- | --- | --- |
-| `review` | open: `gpt-6.2-sol` at `low` against `gpt-6.1-terra` at `medium` and `high` | The maintainer's decision 01a252e5 of 2026-12-07 leaves the model and the effort to a measurement over the same five to ten merged Pull Requests; the maintainer chooses from its table. |
+| `review` | open: `gpt-6.2-sol` at `low` against `gpt-6.1-terra` at `medium` and `high` | The maintainer's decision 01a252e5 of 2026-12-07 leaves the model and the effort to a measurement over the same five to ten merged Pull Requests; the maintainer chooses from its table, and a follow-up Spec changes `review`. This Spec keeps `codex / gpt-6-luna / max` with the fallback `codex / gpt-6.1-sol / high`. |
 | Not chosen for `review` | `gpt-6.2-astra` | Four times the rate of Sol. |
 | Other Codex selections on `gpt-6.1-sol` | `gpt-6.2-sol` | The latest Sol at the same rate. |
 | `chore` | `codex / gpt-6.1-terra / high` | The cheapest listed model that is not Luna, already the `docs` choice. |
 
-Cost of leaving Luna: a `review` input token goes from 2.5 credits per million
+Cost of leaving Luna, for the follow-up Spec: a `review` input token goes from 2.5 credits per million
 to 25 on `gpt-6.1-terra` or 50 on `gpt-6.2-sol`, ten or twenty times as much.
 
 ## Claude's auto-compact window
