@@ -22,7 +22,7 @@ Approved by the maintainer on 2026-12-07 17:59 BRT, "Liberada a fila de implemen
 
 Amended 2026-12-07: `precondition_repairs` names task_02, the Task that fixes the Makefile's format recipes, because the repository Verification is red on Linux at `make fmt-check` before it lands; no path or operation is added.
 
-Amended 2026-12-07 (pending the coordinator's grant): the Setup Manifest `docs/agents/setup-context.json` records the digest of `Makefile` for the two verification commands, so the Makefile change of task_02 must regenerate it with the Baseline update; only the bytes that command produces change there: the two `declarationDigest` values of `Makefile` and `roundfixVersion` (measured on the droplet on 2026-12-07 with a probe Makefile change).
+Amended 2026-12-08, granted by the maintainer at 07:34 BRT, "Sim (Recomendado)" (ai-memory message `01a25537-c8d9-7cf1-97a7-f6fb421cb6bf`, answering request `01a25367-639d-7800-98a2-f39585f8bf30`; scope: `docs/agents/setup-context.json` only as the output of the regeneration below, restricted to the two `declarationDigest` values and `roundfixVersion`): the Setup Manifest `docs/agents/setup-context.json` records the digest of `Makefile` for the two verification commands, so the Makefile change of task_02 must regenerate it with the Baseline update; only the bytes that command produces change there: the two `declarationDigest` values of `Makefile` and `roundfixVersion` (measured on the droplet on 2026-12-07 with a probe Makefile change).
 
 ## Sanctioned regeneration
 
