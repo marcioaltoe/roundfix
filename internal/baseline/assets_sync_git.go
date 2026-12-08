@@ -413,6 +413,9 @@ func (reader *assetsSyncGitReader) resolve(ctx context.Context, revision string)
 
 // Run serves the path-filtered listing expected by the existing digest checks.
 func (reader *assetsSyncGitReader) Run(ctx context.Context, args ...string) ([]byte, error) {
+	if len(args) < 3 {
+		return nil, fmt.Errorf("assets sync git reader: want a listing call ending in <revision> -- <path>, got %d argument(s)", len(args))
+	}
 	revision, sourcePath := args[len(args)-3], args[len(args)-1]
 	tree, ok := reader.trees[revision]
 	if !ok {
