@@ -986,3 +986,100 @@ func TestMain(m *testing.M) {
 	code := suiteguard.Main(m, filepath.Join("..", ".."))
 	os.Exit(code)
 }
+
+func TestAnAssetSyncStartsTheSameGitProcessesForAnyNumberOfSkills(t *testing.T) {
+	t.Parallel()
+
+	syncCounts := []int{}
+	for _, size := range []int{2, 6} {
+		target, assets := newAssetsSyncTarget(t)
+		source, _ := newAssetsSyncSource(t, assets)
+		setup := filepath.Join(source, "go.txt")
+		data, err := os.ReadFile(setup)
+		if err != nil {
+			t.Fatal(err)
+		}
+		lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+		for i := range size {
+			skillPath := fmt.Sprintf("skills/process-count-%d", i)
+			tree := filepath.Join(filepath.Dir(source), skillPath)
+			if err := os.MkdirAll(tree, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(tree, "SKILL.md"), assetsSyncSyntheticSkillFile(skillPath), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			lines = append(lines, skillPath)
+		}
+		if err := os.WriteFile(setup, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+
+		root := filepath.Dir(source)
+		for _, args := range [][]string{{"add", "."}, {"commit", "--quiet", "-m", "select source skills"}} {
+			if _, err := runAssetsSyncGitCommand(root, args...); err != nil {
+				t.Fatal(err)
+			}
+		}
+		runner := &countingAssetsSyncGitRunner{}
+		payload, err := syncAssets(t.Context(), AssetsSyncRequest{SourceDir: source, Check: true}, assetsSyncDependencies{repository: target, assetRoot: assets, gitRunner: runner})
+		var syncErr *AssetsSyncError
+		if err != nil && (!errors.As(err, &syncErr) || syncErr.Category != AssetsSyncExecution) {
+			t.Fatalf("sync: %v; findings: %+v", err, payload.Findings)
+		}
+		syncCounts = append(syncCounts, runner.starts)
+	}
+	if syncCounts[0] != syncCounts[1] {
+		t.Fatalf("sync process counts = %v", syncCounts)
+	}
+	counts := []int{}
+	for _, size := range []int{2, 6} {
+		runner := &recordingAssetsSyncObjectGitRunner{reader: &recordingBatchObjectReader{contents: map[string][]byte{}}}
+		for i := range size {
+			name := fmt.Sprintf("skills/example%d", i)
+			object := fmt.Sprintf("object%d", i)
+			runner.tree = append(runner.tree, restoreTreeFixture(name, []restoreTreeFixtureEntry{{path: "SKILL.md", object: object}})...)
+			runner.reader.contents[object] = []byte(name)
+		}
+		reader, err := openAssetsSyncGitReader(t.Context(), "source.git", runner)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := range size {
+			name := fmt.Sprintf("skills/example%d", i)
+			got, err := assetsSyncCommittedTreeDigestWithRunner(t.Context(), "source.git", strings.Repeat("a", 40), name, reader)
+			if err != nil {
+				t.Fatal(err)
+			}
+			individual := &recordingAssetsSyncObjectGitRunner{tree: restoreTreeFixture(name, []restoreTreeFixtureEntry{{path: "SKILL.md", object: fmt.Sprintf("object%d", i)}}), reader: &recordingBatchObjectReader{contents: runner.reader.contents}}
+			want, err := assetsSyncCommittedTreeDigestWithRunner(t.Context(), "source.git", strings.Repeat("a", 40), name, individual)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != want {
+				t.Fatalf("digest = %s, want %s", got, want)
+			}
+		}
+		if err := reader.Close(); err != nil {
+			t.Fatal(err)
+		}
+		counts = append(counts, runner.runCalls+runner.batchStarts)
+	}
+	if counts[0] != 2 || counts[1] != counts[0] {
+		t.Fatalf("process counts = %v, want [2 2]", counts)
+	}
+}
+
+type countingAssetsSyncGitRunner struct {
+	execBatchObjectGitRunner
+	starts int
+}
+
+func (runner *countingAssetsSyncGitRunner) Run(ctx context.Context, args ...string) ([]byte, error) {
+	runner.starts++
+	return runner.execBatchObjectGitRunner.Run(ctx, args...)
+}
+func (runner *countingAssetsSyncGitRunner) OpenBatch(ctx context.Context, args ...string) (batchObjectContentReader, error) {
+	runner.starts++
+	return runner.execBatchObjectGitRunner.OpenBatch(ctx, args...)
+}

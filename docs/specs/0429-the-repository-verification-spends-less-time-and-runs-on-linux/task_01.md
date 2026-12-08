@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0429-the-repository-verification-spends-less-time-and-runs-on-linux
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -46,3 +46,20 @@ None. The digests, findings and error texts of the asset sync are unchanged; the
 
 - `_prd.md` → Goals; Core Feature 1; Success Metric 2; Success Metric 3; Success Metric 5
 - `_techspec.md` → System Architecture; Testing Approach; Build Order 1
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+- Added a sync-owned Git reader after checkout inspection, with deferred closure on every return. It caches one full tree per revision, shares one batch session across setup bytes and skill digests, and caches successful provenance resolution.
+- Preserved the existing digest parser, portableRestoreDigest, file comparisons, and existing test functions and assertions. Direct snapshot-building callers retain their standalone reader behavior.
+- Added the named parallel process-count regression. The reader-level cases use exactly two and six skill trees, compare each digest against independent per-skill reads, and assert two process starts in both cases. Full sync cases retain the catalog-required skill membership and add two versus six source skills, asserting equal recorded process starts.
+- Focused check: `go test ./internal/baseline -run 'TestAnAssetSyncStarts|TestAssetsSyncCommittedTreeDigest|TestAssetsSyncCheckIsReadOnly|TestAssetsSync.*Retired|TestAssetsSync.*Owned' -count=1` exited 0 (`ok roundfix/internal/baseline`). `git diff --check` exited 0.
+- An earlier full-sync fixture removed catalog-required skills and was rejected by catalog validation; the fixture now preserves those required skills and varies additional source skills.
+- Acceptance evidence: focused process-count and digest checks pass. The unchanged complete asset-sync/package suite remains for Daemon Verification; no terminal Task verdict is claimed.
+- Declared Verification and repository Verification were not run, as required for this Run. No commits, pushes, cross-project messages, other Task edits, or Task Graph edits.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261208T110548Z_0fb4a4b79a0a5e53`
+- Source commit: `080774c82403b1b3a4044656e553885bc6fbc19d`

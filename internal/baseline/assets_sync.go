@@ -86,6 +86,7 @@ type assetsSyncDependencies struct {
 	repository      string
 	assetRoot       string
 	transactionHook func(transactionFaultPoint) error
+	gitRunner       batchObjectGitRunner
 }
 
 type assetsSyncSnapshot struct {
@@ -124,6 +125,7 @@ type assetsSyncCheckout struct {
 	root       string
 	repository string
 	revision   string
+	reader     *assetsSyncGitReader
 }
 
 type assetsSyncPlan struct {
@@ -185,7 +187,7 @@ func syncAssets(
 	ctx context.Context,
 	request AssetsSyncRequest,
 	dependencies assetsSyncDependencies,
-) (AssetsSyncPayload, error) {
+) (payload AssetsSyncPayload, resultErr error) {
 	if ctx == nil {
 		return failedAssetsSyncPayload(assetsSyncError(
 			AssetsSyncInvalid,
@@ -274,6 +276,17 @@ func syncAssets(
 	if err != nil {
 		return failedAssetsSyncPayload(err)
 	}
+
+	runner := dependencies.gitRunner
+	if runner == nil {
+		runner = execBatchObjectGitRunner{}
+	}
+	reader, err := openAssetsSyncGitReader(ctx, checkout.root, runner)
+	if err != nil {
+		return failedAssetsSyncPayload(assetsSyncCheckoutError(sourceDir, err))
+	}
+	checkout.reader = reader
+	defer func() { resultErr = errors.Join(resultErr, reader.Close()) }()
 
 	findings := []AssetsSyncFinding{}
 	plans := []assetsSyncPlan{}
@@ -832,11 +845,16 @@ func normalizeAssetsSyncSkill(
 		)
 		return nil, &finding
 	}
-	committedDigest, err := assetsSyncCommittedTreeDigest(
+	var objectRunner batchObjectGitRunner = execBatchObjectGitRunner{}
+	if checkout.reader != nil {
+		objectRunner = checkout.reader
+	}
+	committedDigest, err := assetsSyncCommittedTreeDigestWithRunner(
 		ctx,
 		checkout.root,
 		effectiveRevision,
 		normalizedPath,
+		objectRunner,
 	)
 	if err != nil {
 		finding := assetsSyncInvalidFinding(
