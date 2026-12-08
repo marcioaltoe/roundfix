@@ -1,7 +1,7 @@
 ---
 task: task_03
 spec: 0429-the-repository-verification-spends-less-time-and-runs-on-linux
-status: pending
+status: completed
 type: test
 complexity: medium
 ---
@@ -47,3 +47,20 @@ None. Only test helpers change; the whole `internal/cli` and `internal/gittest` 
 
 - `_prd.md` → Goals; Core Feature 3; Success Metric 1; Success Metric 2; Success Metric 5
 - `_techspec.md` → System Architecture; Interfaces; Testing Approach; Build Order 3; Risks & Considerations
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, testing-boss, golang-concurrency, golang-cli, evidence-gate, tech-writer.
+
+Added a process-wide, per-key template with synchronized one-time construction in a helper-owned temporary directory. Each caller receives a full filesystem copy, including `.git`, under its own `t.TempDir()`. Templates remain available for the process lifetime rather than being removed by the first caller's cleanup.
+
+The parallel helper test asserts one build, distinct directories, and independent HEADs after committing in one copy. The implement workspace keys templates by rendered task contents, task identifiers and dependency lists; it preserves the branch, identity, returned paths and command environment. Existing test functions and assertions remain intact.
+
+Focused check: `go test ./internal/gittest ./internal/cli -run 'TestASeededRepository|TestLoadCommittedSpecGraphIgnoresDirtyCheckoutTaskMetadata' -count=1 -timeout=3m` exited 0; both packages passed the selected tests. This supplies focused evidence for build reuse, copy isolation and workspace integration. The full CLI package and declared Verification remain for the Daemon.
+
+Pre-existing change: this Task file was already modified at entry; its status was left unchanged. No other Task file or graph manifest was edited.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261208T110548Z_0fb4a4b79a0a5e53`
+- Source commit: `e741cf58a2b0d6357043416673dcaf40fb9ac589`

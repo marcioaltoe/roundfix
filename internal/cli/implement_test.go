@@ -460,13 +460,18 @@ func isolatedGitEnvForTest() []string {
 func newImplementWorkspace(t *testing.T, seeds []implementSeed) (string, string) {
 	t.Helper()
 	homeDir := t.TempDir()
-	repoDir := t.TempDir()
-	gittest.InitRepo(t, repoDir, "--initial-branch=main")
-	gittest.AppendConfig(t, repoDir, "[user]\n\tname = Roundfix Test\n\temail = roundfix-test@example.com\n[commit]\n\tgpgsign = false\n")
-	writeImplementSpec(t, repoDir, implementTestSlug, seeds)
-	gitImplement(t, repoDir, "add", "-A")
-	gitImplement(t, repoDir, "commit", "-m", "seed spec")
-	gitImplement(t, repoDir, "checkout", "-b", "ma/widget-flow")
+	var key strings.Builder
+	for _, seed := range seeds {
+		fmt.Fprintf(&key, "%q\n%q\n%q\n", seed.id, seed.needs, implementTaskContent(implementTestSlug, seed))
+	}
+	repoDir := gittest.SeededRepository(t, key.String(), func(repoDir string) {
+		gittest.InitRepo(t, repoDir, "--initial-branch=main")
+		gittest.AppendConfig(t, repoDir, "[user]\n\tname = Roundfix Test\n\temail = roundfix-test@example.com\n[commit]\n\tgpgsign = false\n")
+		writeImplementSpec(t, repoDir, implementTestSlug, seeds)
+		gitImplement(t, repoDir, "add", "-A")
+		gitImplement(t, repoDir, "commit", "-m", "seed spec")
+		gitImplement(t, repoDir, "checkout", "-b", "ma/widget-flow")
+	})
 	resolved, err := filepath.EvalSymlinks(repoDir)
 	if err != nil {
 		t.Fatalf("resolve repo dir: %v", err)
