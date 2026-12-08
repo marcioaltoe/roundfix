@@ -1,5 +1,0 @@
-command: ./bin/roundfix profiles validate --json
-exit: 2
-{"schema":"roundfix/profiles-validate/v1","ok":false,"proofs":null,"error":"profile backend has no selection whose runtime runs.allowed_runtimes allows (codex)"}
-roundfix: profiles failed: profile backend has no selection whose runtime runs.allowed_runtimes allows (codex)
-Run 'roundfix profiles --help' for usage.
