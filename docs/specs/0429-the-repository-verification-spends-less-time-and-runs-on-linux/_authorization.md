@@ -6,10 +6,6 @@ consuming: 0429-the-repository-verification-spends-less-time-and-runs-on-linux
 paths:
   - Makefile
   - docs/agents/setup-context.json
-regenerations:
-  - command: go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --yes
-    outputs:
-      - docs/agents/setup-context.json
 precondition_repairs:
   - task_02
 operations:
@@ -27,6 +23,16 @@ Approved by the maintainer on 2026-12-07 17:59 BRT, "Liberada a fila de implemen
 Amended 2026-12-07: `precondition_repairs` names task_02, the Task that fixes the Makefile's format recipes, because the repository Verification is red on Linux at `make fmt-check` before it lands; no path or operation is added.
 
 Amended 2026-12-07 (pending the coordinator's grant): the Setup Manifest `docs/agents/setup-context.json` records the digest of `Makefile` for the two verification commands, so the Makefile change of task_02 must regenerate it with the Baseline update; only the bytes that command produces change there.
+
+## Sanctioned regeneration
+
+Each command below may write only its listed outputs; the bytes are those the command produces.
+
+```yaml
+command: go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --yes
+outputs:
+  - docs/agents/setup-context.json
+```
 
 ## Limits
 

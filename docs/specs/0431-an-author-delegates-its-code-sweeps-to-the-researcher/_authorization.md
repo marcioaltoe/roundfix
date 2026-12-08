@@ -17,39 +17,6 @@ paths:
   - skills/roundfix/SKILL.md
   - .agents/skills/roundfix/references/setup.md
   - .agents/skills/roundfix/references/modes.md
-regenerations:
-  - command: make skills-sync
-    outputs:
-      - skills/write-idea/SKILL.md
-      - skills/write-prd/SKILL.md
-      - skills/write-techspec/SKILL.md
-      - skills/write-tasks/SKILL.md
-      - skills/roundfix/references/setup.md
-      - skills/roundfix/references/modes.md
-  - command: go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions
-    outputs:
-      - .agents/skills/write-idea/SKILL.md
-      - skills/write-idea/SKILL.md
-      - .agents/skills/write-prd/SKILL.md
-      - skills/write-prd/SKILL.md
-      - .agents/skills/write-techspec/SKILL.md
-      - skills/write-techspec/SKILL.md
-      - .agents/skills/write-tasks/SKILL.md
-      - skills/write-tasks/SKILL.md
-      - .agents/skills/roundfix/SKILL.md
-      - skills/roundfix/SKILL.md
-      - skills/testdata/owned-skill-versions.json
-  - command: go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage
-    outputs:
-      - docs/references/behavior-surfaces.json
-  - command: go run -buildvcs=false ./cmd/roundfix skills install --target project
-    outputs:
-      - .claude/agents/roundfix-idea-author.md
-      - .claude/agents/roundfix-prd-author.md
-      - .claude/agents/roundfix-techspec-author.md
-      - .claude/agents/roundfix-tasks-author.md
-      - .claude/agents/roundfix-researcher.md
-      - .claude/agents/roundfix-reader.md
 operations:
   - implement
   - commit
@@ -74,6 +41,54 @@ quando: 07/12/2026 19:05 BRT
 The Spec itself was opened by the maintainer's decisions `01a2527a-adfb` and `01a2527e` of the same day (`references/sources.md`).
 
 `make baseline-digests` was measured on 2026-12-07 after an owned-skill edit on a scratch worktree: it reported no changes, so it adds no Governed Path.
+
+## Sanctioned regeneration
+
+Each command below may write only its listed outputs; the bytes are those the command produces.
+
+```yaml
+command: make skills-sync
+outputs:
+  - skills/write-idea/SKILL.md
+  - skills/write-prd/SKILL.md
+  - skills/write-techspec/SKILL.md
+  - skills/write-tasks/SKILL.md
+  - skills/roundfix/references/setup.md
+  - skills/roundfix/references/modes.md
+```
+
+```yaml
+command: go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions
+outputs:
+  - .agents/skills/write-idea/SKILL.md
+  - skills/write-idea/SKILL.md
+  - .agents/skills/write-prd/SKILL.md
+  - skills/write-prd/SKILL.md
+  - .agents/skills/write-techspec/SKILL.md
+  - skills/write-techspec/SKILL.md
+  - .agents/skills/write-tasks/SKILL.md
+  - skills/write-tasks/SKILL.md
+  - .agents/skills/roundfix/SKILL.md
+  - skills/roundfix/SKILL.md
+  - skills/testdata/owned-skill-versions.json
+```
+
+```yaml
+command: go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage
+outputs:
+  - docs/references/behavior-surfaces.json
+```
+
+```yaml
+command: go run -buildvcs=false ./cmd/roundfix skills install --target project
+outputs:
+  - .claude/agents/roundfix-idea-author.md
+  - .claude/agents/roundfix-prd-author.md
+  - .claude/agents/roundfix-techspec-author.md
+  - .claude/agents/roundfix-tasks-author.md
+  - .claude/agents/roundfix-researcher.md
+  - .claude/agents/roundfix-reader.md
+```
 
 ## Limits
 
