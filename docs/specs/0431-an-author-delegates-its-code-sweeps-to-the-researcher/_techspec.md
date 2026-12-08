@@ -214,13 +214,12 @@ Deviations from the PRD:
 - ADR-0401: takes none of its rejected alternatives. Model names still ship only as a printed recommendation and the session still passes no model of its own choosing; the new ADR amends its key list with `reader` and its account of what the author body says.
 - ADR-0402: takes none. The Reader Subagent gets a fixed tool list written by the generator, not a read-only instruction in its prompt and not a free tool list; the new ADR amends it to say a second generated subagent copies the boundary.
 - ADR-0415: takes none. The recommendation stays one table in `internal/config`, printed and never written into `.roundfixrc.yml`, and no check fails; the new ADR amends its values and adds the `reader` entry.
-- ADR-0427: unchanged. A fallback restart still starts the same subagent anew and is no continuation; the `reader` entry takes no fallback, as `research` takes none.
+- ADR-0427: unchanged. A fallback restart still starts the same subagent anew and is no continuation; the `reader` entry takes no fallback, as `research` takes none. Spec 0434, which requires this Spec, later gives both entries a fallback under the record accepted with its plan and changes this refusal and its test; a Task of this Spec delivers the `reader` entry without a fallback, as written here, and does not implement that record.
 - ADR-0430: takes none. The contract still compares a fallback only where the repository declares one; the new ADR amends the fallback efforts of `idea`, `prd` and `techspec` to `high`.
 - ADR-0436: unchanged. The author still returns its questions to the session; the single continuation bounds how the session carries the answers back, never whether the author asks.
 - ADR-0441: unchanged. The research tools stay as recommended, and no web tool enters a generator's fixed list.
 - ADR-0460: the record this Spec writes in Build Order 1; it amends ADR-0401, ADR-0402, ADR-0415 and ADR-0430 and rejects a harness turn limit until the measurement asks for one.
 - ADR-0428: not applicable — a Spec that fell back keeps its fallback as today; the single continuation does not change it.
-- ADR-0464: no conflict in order. ADR-0464 was accepted on 2026-12-08 with the plan of Spec 0434, which `requires` this Spec, and gives the `research` and `reader` entries a fallback in both harnesses. This Spec delivers the `reader` entry without a fallback, and validation refuses one as written above; Spec 0434 then accepts the fallback and changes that refusal and its test. A Task of this Spec follows this plan and does not implement ADR-0464.
 - ADR-0405: not applicable — no user-level skill copy or its report changes.
 - ADR-0408: not applicable — no skill header is written or withheld differently; a published skill still receives none.
 - ADR-0414: not applicable — no session boundary changes.
