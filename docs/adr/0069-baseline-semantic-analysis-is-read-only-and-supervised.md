@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0461]
 created_at: 2026-07-24T21:27:41Z
-updated_at: 2026-09-30T00:00:00Z
+updated_at: 2026-12-07T22:40:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -22,3 +23,7 @@ same bounded, digest-identified JSON snapshot in a private empty directory,
 with terminal and tools denied and no checkout access. Raw ACP output remains
 ephemeral; only a complete, schema-valid proposal can enter the deterministic
 review.
+
+**Amended by ADR-0461 (2026-12-07).** The first selection is Codex
+`gpt-6.2-sol` and the retry uses Codex `gpt-6.1-sol`, both at `xhigh`. Nothing
+else of this decision changes.

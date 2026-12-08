@@ -1,9 +1,9 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0430, ADR-0441]
+amended_by: [ADR-0430, ADR-0441, ADR-0462]
 created_at: 2026-11-17T13:30:00Z
-updated_at: 2026-11-19T14:01:45Z
+updated_at: 2026-12-07T22:40:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -30,6 +30,13 @@ MCP tool, and Doctor and the Update Check name those tools when a declared
 research entry has no `tools` key. The table, the configuration guide's block
 and the repository contract hold the tools too; the checks still never write and
 never fail.
+
+**Amended by ADR-0462 (2026-12-07).** Doctor also warns when a declared model,
+reasoning effort or fallback differs from the Recommended Authoring
+Declaration, naming each phase and field, and when Claude's auto-compact window
+for a model the repository uses is missing or above the Recommended
+Auto-Compact Window. The Update Check reports neither, and the checks still
+never write and never fail.
 
 ## Context
 

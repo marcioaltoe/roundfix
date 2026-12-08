@@ -336,6 +336,8 @@ docs/adr/0456-a-task-proves-its-selected-tests-keeps-its-path-list-open-and-name
 docs/adr/0457-the-qa-import-skips-what-the-branch-removed-and-a-malformed-report.md
 docs/adr/0458-a-run-agent-sends-no-cross-project-message-and-records-the-decision-it-needs.md
 docs/adr/0459-a-task-that-creates-a-migration-names-every-test-that-knows-the-migration-list.md
+docs/adr/0461-the-recommended-profile-leaves-luna-and-the-review-selection-follows-a-measurement.md
+docs/adr/0462-doctor-compares-the-authoring-model-declaration-and-claudes-auto-compact-window-with-the-recommendation.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).
