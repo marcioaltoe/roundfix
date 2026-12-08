@@ -1,9 +1,9 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0430, ADR-0441, ADR-0462]
+amended_by: [ADR-0430, ADR-0441, ADR-0462, ADR-0464]
 created_at: 2026-11-17T13:30:00Z
-updated_at: 2026-12-07T22:40:00Z
+updated_at: 2026-12-08T01:20:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -37,6 +37,8 @@ Declaration, naming each phase and field, and when Claude's auto-compact window
 for a model the repository uses is missing or above the Recommended
 Auto-Compact Window. The Update Check reports neither, and the checks still
 never write and never fail.
+
+**Amended by [ADR-0464](0464-the-authoring-model-declaration-gains-the-codex-harness-compiled-into-codex-custom-agents.md) (2026-12-08).** Each supported harness has its own Recommended Authoring Declaration. A repository that declares `skills.authoring.codex` is not reported as declaring none, and no report recommends the Claude block to a repository that declares only the Codex harness.
 
 ## Context
 

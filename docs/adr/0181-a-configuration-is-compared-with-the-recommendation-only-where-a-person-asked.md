@@ -1,9 +1,9 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0416]
+amended_by: [ADR-0416, ADR-0465]
 created_at: 2026-09-30T00:00:00Z
-updated_at: 2026-09-30T00:00:00Z
+updated_at: 2026-12-08T01:20:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -59,3 +59,10 @@ snapshot as pinned to an older snapshot with `profiles.<category>.deviation.from
 as its re-pin key and `roundfix profiles check --apply --scope <user|project>`
 as its adopt command. The comparison stays read-only, offline and decisionless,
 and never runs when a Run starts.
+
+**Amended by [ADR-0465](0465-the-baseline-update-shows-where-declared-models-differ-from-the-recommendation-and-never-writes-them.md) (2026-12-08).**
+
+`roundfix baseline update` compares too, in its preview and in its result, and
+shows the adopt command with each difference. The comparison stays read-only,
+offline and decisionless, and changes neither the Baseline plan nor the exit
+code.

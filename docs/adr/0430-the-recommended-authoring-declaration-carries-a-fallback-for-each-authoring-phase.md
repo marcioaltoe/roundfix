@@ -5,7 +5,10 @@ created_at: 2026-11-17T22:45:00Z
 updated_at: 2026-11-17T22:45:00Z
 deprecated_at: null
 superseded_by: null
+amended_by: [ADR-0464]
 ---
+
+**Amended by [ADR-0464](0464-the-authoring-model-declaration-gains-the-codex-harness-compiled-into-codex-custom-agents.md) (2026-12-08).** `research` falls back to `haiku` at `medium` and the reader entry to `sonnet` at `low`, on the maintainer's answer "Sim" of 2026-12-07.
 
 # The Recommended Authoring Declaration carries a fallback for each Authoring Phase
 

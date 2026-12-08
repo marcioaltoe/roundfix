@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0464]
 created_at: 2026-11-17T21:30:00Z
-updated_at: 2026-11-17T21:30:00Z
+updated_at: 2026-12-08T02:14:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -70,6 +71,8 @@ out, the phase stops and is reported.
 **What a typed skill does.** A phase the user starts by typing the skill runs
 in the session, which cannot change its own model. It keeps the harness's own
 remedy.
+
+**Amended by [ADR-0464](0464-the-authoring-model-declaration-gains-the-codex-harness-compiled-into-codex-custom-agents.md) (2026-12-08).** The research entry and the reader entry also accept a fallback, in both harnesses, and `roundfix phase model` and `roundfix phase fallback` answer for them as for an Authoring Phase. In Codex, where the model of an agent file wins over the starting call, each declared fallback is a second generated agent. The trigger reads the usage-limit line as Codex writes it too, and not only as Claude Code writes it: Codex's line that names a limit switches when that limit is the declared model's, and its line without a name is a limit every model shares, which stops the phase.
 
 ## Considered Options
 
