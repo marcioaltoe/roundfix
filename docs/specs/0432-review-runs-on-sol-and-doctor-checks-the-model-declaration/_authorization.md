@@ -10,19 +10,6 @@ paths:
   - .agents/skills/roundfix/references/profiles.md
   - .agents/skills/roundfix/references/setup.md
   - internal/cli/cli_test.go
-regenerations:
-  - command: make skills-sync
-    outputs:
-      - skills/roundfix/references/profiles.md
-      - skills/roundfix/references/setup.md
-  - command: go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions
-    outputs:
-      - .agents/skills/roundfix/SKILL.md
-      - skills/roundfix/SKILL.md
-      - skills/testdata/owned-skill-versions.json
-  - command: go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage
-    outputs:
-      - docs/references/behavior-surfaces.json
 operations:
   - implement
   - commit
@@ -45,6 +32,31 @@ quando: 07/12/2026 20:44 BRT
 ```
 
 The Spec was opened by the maintainer's decision `01a2527e` of 2026-12-07 (`references/sources.md`).
+
+## Sanctioned regeneration
+
+Each command below may write only its listed outputs; the bytes are those the command produces.
+
+```yaml
+command: make skills-sync
+outputs:
+  - skills/roundfix/references/profiles.md
+  - skills/roundfix/references/setup.md
+```
+
+```yaml
+command: go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions
+outputs:
+  - .agents/skills/roundfix/SKILL.md
+  - skills/roundfix/SKILL.md
+  - skills/testdata/owned-skill-versions.json
+```
+
+```yaml
+command: go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage
+outputs:
+  - docs/references/behavior-surfaces.json
+```
 
 ## Limits
 

@@ -8,18 +8,6 @@ paths:
   - .agents/skills/roundfix/SKILL.md
   - skills/roundfix/SKILL.md
   - .agents/skills/roundfix/references/profiles.md
-regenerations:
-  - command: make skills-sync
-    outputs:
-      - skills/roundfix/references/profiles.md
-  - command: go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions
-    outputs:
-      - .agents/skills/roundfix/SKILL.md
-      - skills/roundfix/SKILL.md
-      - skills/testdata/owned-skill-versions.json
-  - command: go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage
-    outputs:
-      - docs/references/behavior-surfaces.json
 operations:
   - implement
   - commit
@@ -46,6 +34,30 @@ The Governed Paths come from the grant of 2026-12-07, ai-memory message `01a252e
 ```text
 alcance: autoriza mudar os caminhos protegidos da 0432: as referências e a skill roundfix, os 3 testes e os perfis review e chore do .roundfixrc.yml, inclusive os do próprio Roundfix. O modelo e o esforço da revisão ficam em aberto até a medição [...] Marcio escolhe o perfil final pela tabela; não fixe o modelo antes disso.
 quando: 07/12/2026 20:44 BRT
+```
+
+## Sanctioned regeneration
+
+Each command below may write only its listed outputs; the bytes are those the command produces.
+
+```yaml
+command: make skills-sync
+outputs:
+  - skills/roundfix/references/profiles.md
+```
+
+```yaml
+command: go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions
+outputs:
+  - .agents/skills/roundfix/SKILL.md
+  - skills/roundfix/SKILL.md
+  - skills/testdata/owned-skill-versions.json
+```
+
+```yaml
+command: go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage
+outputs:
+  - docs/references/behavior-surfaces.json
 ```
 
 ## Limits

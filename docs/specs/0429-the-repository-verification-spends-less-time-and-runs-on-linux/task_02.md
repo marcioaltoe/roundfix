@@ -19,12 +19,14 @@ This Task delivers `_techspec.md` → Build Order 2: parallel cases in three slo
 3. MUST point `GOCACHE` in `TestAuthoritativeGateReportsFailure` (`internal/spec/gate_test.go`) at the build cache the suite resolves, as `_techspec.md` → System Architecture says, never at an empty directory, keeping every case and assertion and a fresh result where a case needs one.
 4. MUST change the `fmt` and `fmt-check` recipes of `Makefile` to pass the Go files to `gofmt` through `find ... -print0 | xargs -0`, with no command line holding every file; `fmt-check` keeps printing `Go files need formatting:` and the files, and exits non-zero when there are any.
 5. MUST keep every existing test function and assertion of the touched packages.
+6. MUST regenerate the Setup Manifest after the `Makefile` change with `go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --yes`, which updates only the two `declarationDigest` values of `Makefile` and the `roundfixVersion` field in `docs/agents/setup-context.json`; change nothing else in that file by hand.
 
 ## Subtasks
 
 - [ ] Parallelize the shape and platform subtests.
 - [ ] Give the gate test the ambient cache.
 - [ ] Rewrite the format recipes.
+- [ ] Regenerate the Setup Manifest.
 
 ## Acceptance Criteria
 
@@ -37,6 +39,7 @@ This Task delivers `_techspec.md` → Build Order 2: parallel cases in three slo
 - interface: `internal/verifyselect/platform_test_compile_repocontract_test.go`
 - interface: `internal/spec/gate_test.go`
 - interface: `Makefile`
+- interface: `docs/agents/setup-context.json`
 
 ## Consumers
 
