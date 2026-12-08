@@ -220,6 +220,7 @@ Deviations from the PRD:
 - ADR-0441: unchanged. The research tools stay as recommended, and no web tool enters a generator's fixed list.
 - ADR-0460: the record this Spec writes in Build Order 1; it amends ADR-0401, ADR-0402, ADR-0415 and ADR-0430 and rejects a harness turn limit until the measurement asks for one.
 - ADR-0428: not applicable — a Spec that fell back keeps its fallback as today; the single continuation does not change it.
+- ADR-0464: no conflict in order. ADR-0464 was accepted on 2026-12-08 with the plan of Spec 0434, which `requires` this Spec, and gives the `research` and `reader` entries a fallback in both harnesses. This Spec delivers the `reader` entry without a fallback, and validation refuses one as written above; Spec 0434 then accepts the fallback and changes that refusal and its test. A Task of this Spec follows this plan and does not implement ADR-0464.
 - ADR-0405: not applicable — no user-level skill copy or its report changes.
 - ADR-0408: not applicable — no skill header is written or withheld differently; a published skill still receives none.
 - ADR-0414: not applicable — no session boundary changes.
