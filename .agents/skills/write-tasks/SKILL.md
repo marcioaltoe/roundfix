@@ -5,10 +5,10 @@ argument-hint: "<spec slug or path under docs/specs/>"
 metadata:
   category: issue-decomposition
   tags: [issues, workflow, prd, agents]
-  version: 0.0.45
+  version: 0.0.46
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/skills
-version: 0.0.45
+version: 0.0.46
 ---
 
 # Write Tasks
@@ -60,8 +60,10 @@ Run this preflight before deriving or approving a breakdown:
    ancestry before the consuming squash delivery, so the grant or amendment
    cannot be folded into the change it authorizes.
 6. Copy the bounded file list into each authorized tooling Task's scope and
-   acceptance criteria. The Task may change only those paths plus its own Task
-   file; split any work that needs a different boundary.
+   acceptance criteria. The list bounds Governed Path changes only: the Task
+   also changes the ordinary paths its requirements name, which its Context
+   declares and the Daemon records when it does not. Split any work whose
+   Governed Paths need a different boundary.
 7. The record's `operations` list must grant every delivery operation the Spec
    will use. `roundfix deliver start` refuses a record lacking `implement`,
    `commit`, `push`, `pull_request` or `merge`; a Spec with no Governed Path
