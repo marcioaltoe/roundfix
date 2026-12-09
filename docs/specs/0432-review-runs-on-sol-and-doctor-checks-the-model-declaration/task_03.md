@@ -26,8 +26,9 @@ Recommended Auto-Compact Window of 300000.
    print the line with the statuses, details and next actions of API
    Contract 3, including the absent file, the unreadable file and the unknown
    home directory.
-3. MUST read only `<home>/.claude/settings.json`, where the home directory is
-   the one Doctor already loads, and MUST NOT write it or any other file
+3. MUST read only `settings.json` in the Claude folder the user-skill report
+   resolves (ADR-0405): `$CLAUDE_HOME` when set, else `<home>/.claude`, where
+   the home directory is the one Doctor already loads, and MUST NOT write it or any other file
    (invariant 7); it opens no network connection.
 4. MUST never return `failed` and never change the exit code of
    `roundfix doctor` (invariant 6).
