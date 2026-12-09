@@ -290,9 +290,10 @@ type Specs struct {
 }
 
 type Runs struct {
-	MaxActive    int
-	MaxVerifying int
-	SlotWait     time.Duration
+	AllowedRuntimes []string
+	MaxActive       int
+	MaxVerifying    int
+	SlotWait        time.Duration
 }
 
 type Loaded struct {
@@ -535,9 +536,10 @@ type worktreeOverlay struct {
 }
 
 type runsOverlay struct {
-	MaxActive    *int           `yaml:"max_active"`
-	MaxVerifying *int           `yaml:"max_verifying"`
-	SlotWait     *durationValue `yaml:"slot_wait"`
+	AllowedRuntimes *[]string      `yaml:"allowed_runtimes"`
+	MaxActive       *int           `yaml:"max_active"`
+	MaxVerifying    *int           `yaml:"max_verifying"`
+	SlotWait        *durationValue `yaml:"slot_wait"`
 }
 
 type verificationOverlay struct {
@@ -1270,6 +1272,16 @@ func Validate(config Config) error {
 	if config.Store.JournalRetention < 0 {
 		return errors.New("store.journal_retention must be greater than or equal to 0")
 	}
+	seenRuntimes := make(map[string]bool)
+	for _, runtime := range config.Runs.AllowedRuntimes {
+		if !isSupportedAgent(runtime) {
+			return fmt.Errorf("runs.allowed_runtimes contains unknown runtime %q", runtime)
+		}
+		if seenRuntimes[runtime] {
+			return fmt.Errorf("runs.allowed_runtimes contains duplicate runtime %q", runtime)
+		}
+		seenRuntimes[runtime] = true
+	}
 	if config.Runs.SlotWait < 0 {
 		return errors.New("runs.slot_wait must be greater than or equal to 0")
 	}
@@ -1838,6 +1850,9 @@ func applyConfigContent(config *Config, label string, content []byte, warnings *
 	if source == ProfileSourceProject && removeYAMLPath(&document, []string{"delivery", "review_concurrency"}) {
 		warnings.warnIgnoredProjectSetting(DeliveryReviewConcurrencyKey)
 	}
+	if source == ProfileSourceProject && removeYAMLPath(&document, []string{"runs", "allowed_runtimes"}) {
+		warnings.warnIgnoredProjectSetting("runs.allowed_runtimes")
+	}
 	if source == ProfileSourceProject && removeYAMLPath(&document, []string{"runs", "slot_wait"}) {
 		warnings.warnIgnoredProjectSetting("runs.slot_wait")
 	}
@@ -2237,6 +2252,9 @@ func applyOverlay(config *Config, overlay configOverlay, source ProfileSource) {
 		}
 	}
 	if source != ProfileSourceProject && overlay.Runs != nil {
+		if overlay.Runs.AllowedRuntimes != nil {
+			config.Runs.AllowedRuntimes = slices.Clone(*overlay.Runs.AllowedRuntimes)
+		}
 		if overlay.Runs.SlotWait != nil {
 			config.Runs.SlotWait = overlay.Runs.SlotWait.value
 		}

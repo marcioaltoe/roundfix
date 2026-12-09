@@ -331,6 +331,18 @@ using another Home do not share its entries. A changed value applies to
 processes started after the configuration change. An older Roundfix binary
 takes no machine unit and refuses a User Config that names this key.
 
+## Allowed Runtimes
+
+Set `runs.allowed_runtimes: [codex]` in User Config to restrict every resolved
+profile to the listed runtimes. An absent or empty list allows every runtime.
+Unknown names and duplicates are refused. Disallowed preferred selections are
+replaced by the first allowed fallback; disallowed fallbacks are removed.
+
+`config: runs.allowed_runtimes in Project Config is ignored; set runs.allowed_runtimes in User Config`
+is emitted once per load on standard error for a Project Config value.
+If a category has no allowed selection, resolution fails before a Run with
+`profile <category> has no selection whose runtime runs.allowed_runtimes allows (<comma-separated list>)`.
+
 ## Verification Core Budget
 
 Roundfix gives every Verification and every Agent Session of an Implement Run, and the repository gate of a Delivery Queue, a Verification Core Budget: half of the logical CPUs, at least 1, divided by `runs.max_verifying`, or by `runs.max_active` while `runs.max_verifying` is `0`, and never below 1.
@@ -685,6 +697,7 @@ key. Duration values use Go duration syntax such as `30s`, `10m`, and `2h`.
 | `watch.push_branch` | `""` | Uses the upstream branch detected by Preflight Validation. |
 | `implement.auto_push` | `false` | Leaves a Clean Spec Run local. `true` pushes its upstream branch but never opens a pull request. |
 | `runs.max_active` | `3` | Limits Active Implement Runs across every repository in the Run Database. Only User Config can set it; Project Config is ignored with a warning. `0` disables the bound. |
+| `runs.allowed_runtimes` | `[]` | Allowed ACP Runtime names for every resolved profile. User Config only; empty allows all. |
 | `runs.slot_wait` | `2h` | How long the Delivery Queue waits for a Run slot, capped by the queue deadline. Go duration; `0` parks at once. User Config only; Project Config is ignored with a warning. |
 | `delivery.check_timeout` | `60m` | Bounds each Delivery Queue Check Wait for current-head checks. Go duration greater than 0 and at most 24h. User Config only; Project Config is ignored with a warning. |
 | `delivery.review_concurrency` | `2` | Sets the Review Capacity: how many Delivery Queue items the Queue Owner reviews at once, beside the one item it advances through every other stage. An integer of at least `1`. User Config only; Project Config is ignored with a warning. |
