@@ -1,5 +1,5 @@
 // Suite: Verification runner and release dependency contracts.
-// Invariant: every verifying job uses macos-26 and publication depends on verification.
+// Invariant: every verifying job uses macos-26 unless the repository variable names the Linux runner, and publication depends on verification.
 // Boundary IN: this repository's workflow YAML.
 // Boundary OUT: Baseline assets, GitHub dispatch and network access.
 package verifyselect_test
@@ -17,8 +17,10 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// verifyingRunner is the label of every job that runs a test, a vet or a contract.
-const verifyingRunner = "macos-26"
+// verifyingRunner is the runs-on value of every job that runs a test, a vet or
+// a contract: macos-26 unless the repository variable ROUNDFIX_VERIFY_RUNNER
+// names the Linux runner while macOS runners are short (ADR-0474).
+const verifyingRunner = "${{ vars.ROUNDFIX_VERIFY_RUNNER || 'macos-26' }}"
 
 type verifyingWorkflowStep struct {
 	Name string            `yaml:"name"`
