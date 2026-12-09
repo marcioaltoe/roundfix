@@ -155,7 +155,9 @@ func TestModelCatalogsExposeOrderedPickerData(t *testing.T) {
 			name:    "codex",
 			runtime: "codex",
 			want: []ModelChoice{
-				{Label: "gpt-6.1-sol", Value: "gpt-6.1-sol", Description: "current Codex workhorse; built-in implementation default"},
+				{Label: "gpt-6.2-sol", Value: "gpt-6.2-sol", Description: "current Codex workhorse; built-in implementation default"},
+				{Label: "gpt-6.2-astra", Value: "gpt-6.2-astra", Description: "most capable"},
+				{Label: "gpt-6.1-sol", Value: "gpt-6.1-sol", Description: "previous generation; built-in review fallback"},
 				{Label: "gpt-6-astra", Value: "gpt-6-astra", Description: "frontier model for the most demanding work; drains quota fastest"},
 				{Label: "gpt-6.1-terra", Value: "gpt-6.1-terra", Description: "fast, efficient writing model"},
 				{Label: "gpt-6-sol", Value: "gpt-6-sol", Description: "previous workhorse"},
@@ -180,6 +182,7 @@ func TestModelCatalogsExposeOrderedPickerData(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 			got := ModelCatalog(tt.runtime)
 			if !reflect.DeepEqual(got, tt.want) {
 				t.Fatalf("ModelCatalog(%q) mismatch\nwant: %#v\ngot:  %#v", tt.runtime, tt.want, got)

@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0432-review-runs-on-sol-and-doctor-checks-the-model-declaration
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -66,3 +66,25 @@ snapshot with every test, guide and skill text that the contracts tie to it.
 
 - `_prd.md` → Core Features 2-3.
 - `_techspec.md` → Build Order 1, Data Models, Interfaces (invariants 1-3).
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, testing-boss, evidence-gate, tech-writer.
+
+- Catalog criterion: prepended gpt-6.2-sol and gpt-6.2-astra with the TechSpec descriptions, updated the gpt-6.1-sol description, and retained all prior identifiers in order. Updated the full picker expectation and current-model prefix expectation; changed tests and subtests call t.Parallel().
+- Baseline criterion: distinct PreferredModel and FallbackModel constants now select gpt-6.2-sol then gpt-6.1-sol. RequiredReasoningEffort remains xhigh. Added a parallel selection test covering both models and their runtime effort; catalog-membership coverage now runs in parallel.
+- Starting evidence: catalog lacked both 6.2 entries; analysis constants selected gpt-6.1-sol and gpt-5.6-sol.
+- Focused check: `go test ./internal/agent ./internal/baselineacp -run 'Test(ModelCatalog|AnalysisModel)' -count=1` exited 0; both packages reported ok. This covers ordered picker data, catalog prefix and retention, analysis model membership, and model/effort selections.
+- `git diff --check` exited 0. Recommended Profile, guides, skills, and Project Config were left unchanged. The task file already had a Daemon-owned status change at entry; status was preserved.
+- Declared Verification remains for the Daemon; no commit or publication performed.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/baselineacp/analyzer_models_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261209T043341Z_137185afcd368e99`
+- Source commit: `11203690b9fc2ab120a298b9b42af895813a1091`
