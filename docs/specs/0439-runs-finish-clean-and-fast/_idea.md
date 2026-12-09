@@ -1,7 +1,7 @@
 ---
 spec: 0439-runs-finish-clean-and-fast
 created: 2026-12-09
-status: proposed
+status: promoted
 leverage: compounding
 ---
 
