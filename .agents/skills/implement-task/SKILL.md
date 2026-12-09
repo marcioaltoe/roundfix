@@ -4,10 +4,10 @@ description: Execute one task file from docs/specs/<slug>/ end-to-end — ground
 metadata:
   category: implementation
   tags: [workflow, coding, agents, testing]
-  version: 0.0.9
+  version: 0.0.10
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/skills
-version: 0.0.9
+version: 0.0.10
 ---
 
 # Implement task
@@ -43,7 +43,7 @@ owners.
   one Verification Feedback repair turn in the same Agent Session. The Agent
   repairs the implementation, reruns whole the test unit of each failed
   command, such as the package or the test file that holds the failing test,
-  updates `## Result`, and hands back again without running declared
+  after the repair's last edit, updates `## Result`, and hands back again without running declared
   Verification or settling status.
 
 For a Daemon-assigned Task that arrives `in_progress`, start the Task fresh.
