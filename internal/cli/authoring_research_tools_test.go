@@ -50,7 +50,7 @@ func TestTheChecksNameTheRecommendedResearchToolsWhenResearchDeclaresNone(t *tes
 			if code := runCLI(t, []string{"doctor"}, &stdout, &stderr); code != 0 || stderr.Len() != 0 {
 				t.Fatalf("doctor exit=%d stdout=%s stderr=%s", code, &stdout, &stderr)
 			}
-			assertAuthoringRecommendationPosition(t, stdout.String(), "skills:", "authoring-models:", wantDoctor, "baseline-rules:")
+			assertAuthoringRecommendationPosition(t, stdout.String(), "skills:", "authoring-models:", wantDoctor, "claude-auto-compact:")
 			configureAuthoringUpdateFixture(t)
 			raw := runUpdateCheckTest(t, "update", "check", "--format", "json")
 			var fields map[string]json.RawMessage

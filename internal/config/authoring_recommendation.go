@@ -5,6 +5,9 @@ import (
 	"strings"
 )
 
+// RecommendedAutoCompactWindow is the recommended maximum Claude token window.
+const RecommendedAutoCompactWindow = 300000
+
 var recommendedAuthoringDeclaration = AuthoringHarness{
 	Reader:   &AuthoringEntry{Model: "haiku", ReasoningEffort: "low"},
 	Idea:     &AuthoringEntry{Model: "fable", ReasoningEffort: "high", Fallback: &AuthoringFallback{Model: "opus", ReasoningEffort: "high"}},

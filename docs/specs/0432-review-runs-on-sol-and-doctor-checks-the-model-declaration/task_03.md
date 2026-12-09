@@ -1,7 +1,7 @@
 ---
 task: task_03
 spec: 0432-review-runs-on-sol-and-doctor-checks-the-model-declaration
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -84,3 +84,51 @@ Recommended Auto-Compact Window of 300000.
 - `_prd.md` → Goals 4 and 5, User Story 4, Core Features 8 and 9, Success Metric 3.
 - `_techspec.md` → Build Order 3, API Contract 3, auto-compact matching rule, Interfaces (invariants 6, 7), Integration Points.
 - [references/sources.md](references/sources.md) (Claude's auto-compact window); ADR-0462, ADR-0220.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, tech-writer, evidence-gate, agentic-cli-design.
+
+Implemented the read-only `claude-auto-compact` check immediately after the authoring report. It collects authoring and effective-profile Claude selections, normalizes matching names, examines every matching family entry, falls back to the top-level window, and sorts unique findings. The recommendation is exported beside the authoring declaration. Missing settings warn; unreadable or invalid settings warn with repair instructions; unknown home skips. No result can fail Doctor.
+
+Acceptance evidence:
+- `TestClaudeAutoCompactFindingsFollowTheMatchingRule` covers normalized suffixes, exact identifiers, family matching, top-level fallback, unset plus 500000 windows, non-integer JSON values, and unique sorted findings.
+- `TestDoctorReportsClaudeAutoCompactWindows` asserts the complete warning line, exit 0, and byte snapshots of both home and repository.
+- `TestClaudeAutoCompactSettingsStates` covers absent settings, valid windows, invalid JSON, zero, `"auto"`, unknown home and no Claude selections.
+- Updated existing Doctor full-output, line-count and authoring/research adjacency expectations for the inserted line.
+- Documented statuses, read location and next actions in the Doctor guide; regenerated Behavior Surface fingerprints with the required recording step.
+
+Focused checks:
+- `go test ./internal/cli`: passed after the final implementation and expectation edits (289.108s).
+- `go test ./internal/config`: passed (3.068s).
+- `go test -tags docscontract ./internal/docscontract`: passed (139.780s).
+- `go test ./internal/cli -run '^TestClaudeAutoCompactSettingsStates$'`: passed.
+- `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`: passed; generated record updated.
+- `git diff --check`: passed.
+
+Earlier local CLI runs exposed stale output expectations, which were corrected; superseded local runs were stopped. Declared Verification is reserved for the Daemon. Task status was not edited; no commit, push, PR or cross-project message was made.
+
+### Verification feedback repair — attempt 1
+
+Skills additionally loaded: systematic-debugging, no-workarounds.
+
+The Daemon diagnostic identified missing parallel-test declarations in the three new tests. Added first-statement `t.Parallel()` to the pure matching test and isolated Doctor fixture test. Documented the settings-state test as sequential because `t.Setenv` changes process-wide `CLAUDE_HOME`; this stays within the existing sequential-test ceiling. Grouped the configuration import separately from standard-library imports. No production behavior or verification configuration changed.
+
+Fresh focused evidence after the repair:
+- `go test ./internal/cli ./internal/testfixture`: passed both whole units (CLI 280.931s; testfixture 3.833s), including the repository parallel-test contract.
+- `git diff --check`: passed.
+
+The failed Daemon command and declared Verification were not rerun. Task status remains Daemon-owned; no commit, push or PR was created.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/cli/authoring_recommendation_test.go`
+- `internal/cli/authoring_research_tools_test.go`
+- `internal/cli/doctor_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261209T173014Z_02a173c1e9f25e99`
+- Source commit: `acf1611bd83b7a3cf528bcfd2fa0d44d9bd86a3a`

@@ -128,6 +128,9 @@ func runDoctorCommand(ctx context.Context, args []string, stdout, stderr io.Writ
 	if state, report := loadedAuthoringState(loaded); report {
 		results = append(results, doctorAuthoringModelsResult(state))
 	}
+	if result, report := doctorClaudeAutoCompactResult(loaded); report {
+		results = append(results, result)
+	}
 	results = append(results, doctorBaselineRulesResult(repositoryRoot))
 	results = append(results, doctorClaudeLinkResult(ctx, repositoryRoot))
 	results = append(results, doctorDocumentationResults(repositoryRoot)...)
