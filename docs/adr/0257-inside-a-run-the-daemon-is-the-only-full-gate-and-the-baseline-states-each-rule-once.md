@@ -1,9 +1,9 @@
 ---
 status: accepted
-amended_by: [ADR-0453]
+amended_by: [ADR-0453, ADR-0480]
 knowledge: true
 created_at: 2026-10-08T00:00:00Z
-updated_at: 2026-10-08T00:00:00Z
+updated_at: 2026-12-09T18:30:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -87,3 +87,5 @@ recorded. The audit estimates 5–10 minutes of wall time saved per Spec from th
 tier scoping alone. That number rests on the audit's 284 agent-minutes over 23
 Specs, not on a measurement this ADR makes. The first Runs after release are
 the place to confirm it.
+
+**Amended by [ADR-0480](0480-a-task-agent-runs-the-repositorys-hand-back-check-before-handing-back-and-the-daemon-stays-the-only-full-gate.md) (2026-12-09).** Before a Daemon-assigned Task Agent hands back, it also runs the repository's declared Hand-Back Check: one command of convention checks, bounded to 120 seconds, that runs no test suite. The Agent still runs neither selected command, and the Daemon stays the only full gate. It holds from the version that delivers ADR-0480; until then the text above describes what Roundfix does.
