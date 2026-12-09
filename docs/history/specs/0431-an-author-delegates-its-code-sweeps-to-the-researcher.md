@@ -54,6 +54,7 @@ regeneration:
       - .claude/agents/roundfix-tasks-author.md
       - .claude/agents/roundfix-techspec-author.md
 promoted: []
+pull_request: "1022"
 type: feat
 ---
 
