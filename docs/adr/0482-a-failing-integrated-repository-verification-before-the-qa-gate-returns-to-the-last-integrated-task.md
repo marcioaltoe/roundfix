@@ -27,9 +27,12 @@ failure return to a Task.
 In a Task Graph with a QA gate, the repository Verification of the integrated
 tree is the Run's Integrated Repository Verification. The Daemon runs it once in
 the Run Worktree, when every implementation Task the gate needs is completed
-and integrated and before the QA gate starts, whenever a repository
-Verification is configured. A pass is the mechanical stage's repository
-verification fact for that Run, and the stage does not run the command again.
+and integrated, after the hermetic facts of the gate's mechanical stage pass
+and before a QA Report is written or a QA Agent Session starts, whenever a
+repository Verification is configured. A blocking hermetic fact refuses the
+gate as before, and the command does not run in that Run, as it did not before.
+A pass is the mechanical stage's repository verification fact for that Run, and
+the stage does not run the command again.
 
 A failure never reaches the QA gate. No QA Report is written and no QA Agent
 Session starts. The Daemon records the last implementation Task integrated into
@@ -38,7 +41,8 @@ command and its diagnostics file, and the Run ends `Unresolved`. The next Run of
 the Spec attempts that Task again, and its first turn names the command and the
 diagnostics. A tree the Run already recorded as failing the repository
 Verification before its first Task's work is not attributed to a Task, and an
-Unobserved Verification stays unknown, as ADR-0111 decided.
+Unobserved Verification stays unknown, as ADR-0111 decided. ADR-0483 decides
+how the returned Task is recorded and carried.
 
 A graph without a QA gate keeps the Integrated Repository Verification of
 ADR-0342 unchanged. No repair turn is added: ADR-0038 keeps one repair for a
@@ -47,7 +51,8 @@ Task, in the Agent Session that did the work.
 ## Consequences
 
 A Run of a gated graph runs the repository Verification on its integrated tree
-as many times as before, once. A failing integrated tree is counted against the
+as many times as before: once, or not at all when a hermetic fact refuses the
+gate. A failing integrated tree is counted against the
 implementation and returns to an Agent that can change it, so a Delivery Retry
 no longer repeats a QA refusal. The Task it returns to is the last one
 integrated, which is not always the one whose change broke the tree; its Agent

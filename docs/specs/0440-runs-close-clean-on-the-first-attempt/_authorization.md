@@ -1,6 +1,6 @@
 ---
 status: proposed
-action: add the Hand-Back Check as a Baseline decision and write it into the implement-task skill, the Baseline clauses and this repository's own declaration, write the Result Gap rule into the implement-task skill, and write the Roundfix skill text that describes the Hand-Back Check, the Result Gap and the Integrated Repository Verification before the QA gate
+action: add the Hand-Back Check as a Baseline decision in the catalog, its profiles and its guide template, and write it into the implement-task skill, the Baseline clauses and this repository's own declaration, write the Result Gap rule into the implement-task skill, and write the Roundfix skill text that describes the Hand-Back Check, the Result Gap and the Integrated Repository Verification before the QA gate
 consuming: 0440-runs-close-clean-on-the-first-attempt
 paths:
   - .agents/skills/implement-task/SKILL.md
@@ -10,12 +10,26 @@ paths:
   - .agents/skills/roundfix/references/implement.md
   - .agents/skills/roundfix/references/deliver.md
   - .agents/skills/roundfix/references/baseline.md
+  - internal/baseline/assets/decisions.json
   - internal/baseline/assets/modules/core.json
   - internal/baseline/assets/modules/spec-workflow.json
+  - internal/baseline/assets/profiles/go-cli-tui.json
+  - internal/baseline/assets/profiles/go-cli-typescript-monorepo.json
+  - internal/baseline/assets/profiles/python.json
+  - internal/baseline/assets/profiles/rust-cli.json
+  - internal/baseline/assets/profiles/standard-typescript-monorepo.json
+  - internal/baseline/assets/templates/index.json
+  - internal/baseline/assets/templates/guides/agent-instructions.md
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/agent-instructions.md
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md
   - docs/agents/agent-instructions.md
   - docs/agents/spec-routing.md
   - docs/agents/setup-context.json
   - skills/baseline_skill_contract_test.go
+  - internal/baseline/plan_test.go
+  - internal/cli/baseline_plan_test.go
+  - internal/cli/baseline_human_test.go
+  - internal/cli/baseline_release_gate_test.go
 operations:
   - implement
   - commit
@@ -28,14 +42,18 @@ operations:
 
 Proposed, not granted. This record authorizes nothing until the Supervisor records the maintainer's grant: `status: approved`, the `granted` date and the decision quoted verbatim below this line. The PRD returns the grant as Reserved Question 1.
 
-The paths above are the PRD's reading of the Governed Paths the Spec touches:
+The paths above are the Governed Paths the Spec touches, measured by the TechSpec on 2026-12-09 with `speccheck.GovernedPath` in a `go test -overlay` probe that wrote nothing to the repository. The probe read every file the Build Order names and every file that the two record commands, `make baseline-digests` and the Managed Refresh rewrote on a scratch copy holding the catalog edit:
 
 - the `implement-task` skill pair, which tells a Daemon-assigned Agent what to run before handing back and how to write a Result Gap;
 - the Roundfix skill references that state the `implement`, `deliver` and `baseline` commands, and the `SKILL.md` pair whose version rises with them;
-- the Baseline modules that hold the Verification tier clauses and the list of Verification decisions, and the three files of this repository that the Baseline writes from them: the two guides that carry the clauses and the record of this repository's Baseline decisions, where its own Hand-Back Check is declared;
-- the contract test that pins the `implement-task` text.
+- the Baseline catalog sources of the decision: the decision list, the two modules that hold the Verification tier clauses and the required decisions, the five built-in profiles that list the decisions, and the guide template with its token index;
+- the two formatter goldens and the profile digest pin that `make baseline-digests` rewrites from those sources;
+- the three files of this repository that the Managed Refresh writes: the two guides that carry the clauses and the record of this repository's Baseline decisions, where its own Hand-Back Check is declared;
+- the contract test that pins the `implement-task` text, and the four Baseline test files whose fixtures answer every required decision.
 
-The TechSpec measures the list with `speccheck.GovernedPath` over every file the Tasks declare, and this list follows that measure before the grant. It may add the fixtures and digests the Baseline modules regenerate, and the `qa-gate` skill pair if the text of its precondition changes. Ordinary paths that are not Governed Paths, such as Go sources and tests, the user guide, the skill mirrors of the references, `CONTEXT.md` and the decision records, are not bounded here.
+The `qa-gate` skill pair is not in the list: its text stays true, as the TechSpec's Decisions record. Paths that are not Governed Paths are not bounded here: Go sources and other tests, the user guide, the mirrors of the Roundfix skill references, `skills/testdata/owned-skill-versions.json`, `internal/baseline/module-versions.json`, the catalog snapshots and plan goldens under `internal/baseline/testdata/`, `docs/references/behavior-surfaces.json`, `.secondbrain-export`, `CONTEXT.md` and the decision records.
+
+The derived files were measured with an approximate edit on a tree that predates Spec 0437. The Tasks measure them again on a scratch copy, as `docs/agents/specific-repository.md` requires, and a path that measure adds joins this list before the grant, or widens it before the Task that needs it.
 
 ## Sanctioned regeneration
 
@@ -59,6 +77,30 @@ outputs:
   - .agents/skills/roundfix/SKILL.md
   - skills/roundfix/SKILL.md
   - skills/testdata/owned-skill-versions.json
+```
+
+```yaml
+command: go test ./internal/baseline -run '^TestEveryBaselineModuleVersionIsRecorded$' -record-module-versions -count=1
+outputs:
+  - internal/baseline/module-versions.json
+  - internal/baseline/assets/modules/core.json
+  - internal/baseline/assets/modules/spec-workflow.json
+```
+
+```yaml
+command: make baseline-digests
+outputs:
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/agent-instructions.md
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md
+  - internal/baseline/assets/profiles/standard-typescript-monorepo.json
+  - internal/baseline/testdata/catalog.diagnostics.golden.json
+  - internal/baseline/testdata/catalog.digest
+  - internal/baseline/testdata/catalog.normalized.json
+  - internal/baseline/testdata/plan-characterization/advisory-only-divergences.golden.json
+  - internal/baseline/testdata/plan-characterization/clean-adoption.golden.json
+  - internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json
+  - internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json
+  - internal/baseline/testdata/plan-characterization/unsatisfied-blocking-capabilities.golden.json
 ```
 
 ```yaml
