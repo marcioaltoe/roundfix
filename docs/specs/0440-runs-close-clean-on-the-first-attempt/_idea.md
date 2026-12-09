@@ -231,8 +231,8 @@ Leverage: **compounding**. F1 makes every later lever measurable by owner, and F
   - keep: F2 is dropped. The Daemon instead runs the convention subset mid-turn as Verification Feedback, which needs an ADR-0038 reading.
   - retire: the Agent runs the full repository Verification before handing back. Consequence: ADR-0257's measured cost returns.
 - asked: 2026-12-09, idea
-- answer: waiting — the Praetor asks the maintainer. Whether the decision of 09/12 already decides it is Open Question 2.
-- effect: none until answered. The rule binds, and F2 stays a proposal.
+- answer: change, 2026-12-09 ~14:25 BRT (DECISÃO DE MARCIO, ai-memory `01a25bc1-a418`, answering `01a25bbd-0f85`): "Gostei da opção de checagem curta antes, se for possível, e focar primeiro na performance do Roundfix".
+- effect: F2 is a requirement of Spec B. Spec B amends ADR-0257 and the `implement-task` skill: before handing back, the Agent runs a repository-declared short check (convention checks plus the touched test units, never the full suite).
 
 ## Decisions
 
@@ -240,6 +240,8 @@ Leverage: **compounding**. F1 makes every later lever measurable by owner, and F
 - 2026-12-09: the Supervisor's brief states that no person is present and that the Praetor closes the Idea through a Pull Request. So every question the skill would ask is placed in Open Questions, with options and a recommendation, and none is decided by the author. `write-idea` and `spec-routing.md` otherwise say an absent user leaves the feature as a waiting Backlog Entry. The brief and the maintainer's decision were followed, and the Praetor's close stands in for the draft approval.
 - 2026-12-09: the companion boundary with 0439 is set by the brief. 0439 owns the time ledger, the stop and park at the second identical failure, ownerless queues, orphan sessions, reuse of proven work and the refactor. 0440 owns what a repeat repair does differently and the Cause Class with its owner.
 - 2026-12-09: this project's ai-memory inbox held no pending message when the stage began.
+
+- 2026-12-09: the maintainer answered the Rule Challenge on ADR-0257 with change (ai-memory `01a25bc1-a418`), which also answers Open Question 2. The same decision lets the adopter projects stop at one point of the queue to update Roundfix and the Baseline when the performance Specs bring a large gain, replacing the 12:51 freeze.
 
 ## Open Questions
 
