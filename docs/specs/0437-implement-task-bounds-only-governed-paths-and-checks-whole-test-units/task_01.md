@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0437-implement-task-bounds-only-governed-paths-and-checks-whole-test-units
-status: pending
+status: completed
 type: docs
 complexity: medium
 ---
@@ -66,3 +66,12 @@ The `implement-task` skill stops reading a tooling grant as the bound of every p
 - `_techspec.md` → API Contracts 1-8, invariants 1-5, Testing Approach, Build Order 1.
 - `references/2026-12-08-implement-task-reads-the-tooling-allowlist-as-the-task-scope.md`, `references/2026-12-09-implement-task-refuses-the-ordinary-paths-of-a-tooling-task.md`, `references/2026-12-09-a-task-agent-focused-check-misses-tests-its-name-filter-does-not-match.md`.
 - ADR-0470, ADR-0130, ADR-0166, ADR-0057, ADR-0257.
+
+## Result
+
+Skills loaded: implement-task, golang-testing, testing-boss, evidence-gate
+
+- Grant bounds: both canonical skills now use the specified Governed Path language; `make skills-sync` generated their mirrors. The whole `skills` package check passed.
+- Whole test units: the implementation skill now requires whole units before handback and on repair; the whole `skills` package check passed.
+- Task authoring: the preflight now bounds Governed Paths only; the synchronized mirror and whole `skills` package check passed.
+- Contract and version evidence: before editing skill text, `go test ./skills -run '^(TestProjectConstraintImplementationGate|TestToolingAuthorizationJourney)$' -count=1` failed both tests. Missing phrases were `it bounds Governed Path mutations only`, `A Task whose paths include no Governed Path is not a tooling Task`, `Governed Path grant`, `before every Governed Path mutation`, `Every newly changed Governed Path`, `Before handing back, run each test unit`, `never closes it`, and `reruns whole the test unit of each failed command`. After the changes, `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions` passed and generated the record, and `go test ./skills -count=1` passed the entire package, including all four named contract tests.

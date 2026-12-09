@@ -141,6 +141,10 @@
       {
         "version": "0.0.8",
         "digest": "9156e2ef00018ec6f5b6592d97464d96ee381f7222b8958cd38c0cbf358efaa1"
+      },
+      {
+        "version": "0.0.9",
+        "digest": "93bf3428d1b3ca8a5dee62db016f2e852e702845f489a5f26b41749ce641083b"
       }
     ],
     "qa-gate": [
@@ -1877,6 +1881,10 @@
       {
         "version": "0.0.45",
         "digest": "9eaeea8edad848e4f6569ce5418db69fe2c5b106a0692f2218cf8918a439e3db"
+      },
+      {
+        "version": "0.0.46",
+        "digest": "e298d8a828673cb5309a2d712bbbf2fc692b7e9248b6e4ad8096f2b5023c5d1f"
       }
     ],
     "write-techspec": [
