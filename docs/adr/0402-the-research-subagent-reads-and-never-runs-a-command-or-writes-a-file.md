@@ -1,5 +1,6 @@
 ---
 status: accepted
+amended_by: [ADR-0460]
 knowledge: true
 created_at: 2026-11-14T11:00:00Z
 updated_at: 2026-11-14T11:00:00Z
@@ -67,3 +68,5 @@ server is built in.
   whatever it lists.
 - A knowledge-base search that runs as a shell command is run by the author,
   and the Research Subagent reads the files it returns.
+
+Amended by ADR-0460 (2026-12-09): The Reader Subagent shares the no-command, no-write boundary with a fixed Read, Grep, Glob tool list.

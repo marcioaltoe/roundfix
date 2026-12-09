@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0431-an-author-delegates-its-code-sweeps-to-the-researcher
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -71,3 +71,29 @@ This Task changes none of the thirteen Governed Paths of `_authorization.md`; Ta
 - `_prd.md` → Goals; User Story 1; Core Features 1, 2, 4 and 6; Success Metrics 1 and 3; Glossary
 - `_techspec.md` → Interfaces (Author body, Reader Subagent file); Invariants; Testing Approach; Build Order 1; ADR Alternatives
 - ADR-0401, ADR-0402, ADR-0415, ADR-0430
+
+## Result
+
+Skills loaded: systematic-debugging, no-workarounds, implement-task, coding-guidelines, golang-testing, testing-boss, domain-modeling, tech-writer, evidence-gate, roundfix.
+
+- Acceptance criterion 1: generated authors now carry the exact delegation, exception, self-sweep reporting, 20-call budget and Reader instructions. Added explicit coverage for all four sweep kinds and absence of turn limits. Regenerated the four repository authors with `go run -buildvcs=false ./cmd/roundfix skills install --target project` (exit 0); no Reader was generated because this repository has no reader declaration yet.
+- Acceptance criterion 2: added reader to the generator key list and its full body contract. Its tool list ignores declared extra tools. Installation coverage exercises absence, declaration, unchanged second installation (bytes, modes and modification times), and removal after undeclaration.
+- Focused check: `go test ./skills -run 'Test(TheAuthorBody|NoGenerated|TheReader|InstallWritesTheReader|GeneratedSubagents)' -count=1` exited 0 (`ok roundfix/skills 0.044s`). No existing test function was renamed or removed.
+- Acceptance criterion 3: wrote ADR-0460, added its four amendment notices and header references, revised the three existing glossary definitions and added Reader Subagent and Author Reading Budget. ADR-0464's later delivery remains recorded separately.
+- `git diff --check` exited 0. The only pre-existing changed path was this Task file; its status was preserved. Declared Verification and repository gates remain for the Daemon; no commit, push or cross-project message was made.
+
+### Verification feedback repair — attempt 1
+
+Inspected the Daemon diagnostic artifact. The amendment headers appended ADR-0460 after higher ordinals, so Baseline regeneration proposed sorting three headers; the two new glossary definitions also lacked required final `_Avoid_` lists. Sorted those amendment references and added the glossary lists, without changing tests or Task status.
+
+Focused evidence after repair:
+- `go test -tags docscontract ./internal/docscontract -run '^TestGlossaryAvoidLinesArePlainLists$' -count=1` exited 0.
+- `go test -tags docscontract ./internal/cli -run '^TestBaselineUpdateSurfaceTranscript(ThisRepositoryIsCurrent|KeepsTheClaudeInstructionLink)$' -count=1` exited 0. These exercise Baseline's current-repository plan, which now requests no documentation changes.
+- Initial untagged invocations selected no tests; only the tagged results above provide evidence.
+
+The full regeneration contract and configured Verification remain for the Daemon's rerun.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261209T013524Z_7e47992b7aef021e`
+- Source commit: `770d83dacfff037c99b2e89cd0188ee9930ba172`
