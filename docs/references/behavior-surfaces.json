@@ -78,7 +78,7 @@
     "guide docs/user-guide/commands/corrections.md": "sha256:7c77ae5117dcd0c391c9360fc64170b3b1ef6c01c033503464ee3df0e89b7483",
     "guide docs/user-guide/commands/deliver.md": "sha256:14e8904d9f322ccbdc8c421435bbd34c092898ad2ed836aaf4d88d8fa8625754",
     "guide docs/user-guide/commands/detached-runs.md": "sha256:6d9cebf3be1297220cace3da26e478f843b8a3ac95a99d5a773cfce8f5c5bae4",
-    "guide docs/user-guide/commands/doctor.md": "sha256:c17faf5185c83b9fe6fe8190e7e8a24be602676ec764038c7ebcede0f8e89872",
+    "guide docs/user-guide/commands/doctor.md": "sha256:69b91b1b96be5a369c2a672226b63021409f3ef12a497ce1179f55b01c425fae",
     "guide docs/user-guide/commands/events.md": "sha256:0d65f275d30db0c02e9fbd95ae1bcc6b0ba5b6d2b15ebd6851dbacf255deca0c",
     "guide docs/user-guide/commands/fetch.md": "sha256:84e4ce6acbbb1d912f759b60840e66e24498db0048a07a8a778b2851ba526170",
     "guide docs/user-guide/commands/follow-up.md": "sha256:7245cde26409b98fdd301be140f7fc439a8d6584b642079bd3dcb280034994ef",
@@ -99,13 +99,13 @@
     "guide docs/user-guide/commands/runs.md": "sha256:149ffde09cc3f40d74e2906fbddab7510093f81fa6a9c84a7848c1506e3252fb",
     "guide docs/user-guide/commands/settle.md": "sha256:816ea2ccd76235d2c84c0ab89ed15a7c3b6b41d252f0861901e7fa50a7983ed2",
     "guide docs/user-guide/commands/setup.md": "sha256:73fcdeef8a20c910798f4cd33967a5548545f6dea538e2d48692a02b244530ac",
-    "guide docs/user-guide/commands/skills.md": "sha256:d8ded151d9aab62c9d72c2071c48e43e1a4e30d3dfd0dde8ffe3452b28b81cff",
+    "guide docs/user-guide/commands/skills.md": "sha256:b95de3a68b9567d65973c1ba8aeeae19f5fd6287c4e7b4fbcf22206c53e7c4b5",
     "guide docs/user-guide/commands/spec-audit.md": "sha256:bf0a7bac7acfca7c69fcabe0756db5452e9d2bb77026903535814422bb9dd80c",
     "guide docs/user-guide/commands/spec.md": "sha256:f39c65161b6fe6ba9d8afe14af54791fa6643417edeb65f8c712b5372d142029",
     "guide docs/user-guide/commands/stop.md": "sha256:49af0109d4ab0c31daf6ad1e26f8c12e4584f245d0cfb76d6d460d3ee06b6a94",
     "guide docs/user-guide/commands/storage-report.md": "sha256:ef49ea0282fe2a0a6c570ad5ea11e825f4f34f7df3fa11b849de846921199f73",
     "guide docs/user-guide/commands/supersede.md": "sha256:200fa30dfab0e06372da85c078fafc34101dee4fc8546d823fbc11217e8ec9f3",
-    "guide docs/user-guide/commands/update.md": "sha256:ff986c7bb22434774fa94f08f1874008d42cad3640bc2f443d1d7c86efd11868",
+    "guide docs/user-guide/commands/update.md": "sha256:cd15f1ea5a36a6b17e7bf19c2436c51778c000e86025d85227e693d71ab07358",
     "guide docs/user-guide/commands/upgrade.md": "sha256:66d3f31d0c37925b377198a2d357db9ed57accc9a8cf9f1d7d02207094d50031",
     "guide docs/user-guide/commands/watch.md": "sha256:decc0d2e07e312f51ac71a6fd4870d02baa285f3dbaab4c1b9dc763281a4b039",
     "guide docs/user-guide/commands/window.md": "sha256:014d27df6f10984a662548bd543b4d888a3547325487e9cbd574824454bfe004",
@@ -113,6 +113,6 @@
     "guide docs/user-guide/context-driven-development.md": "sha256:516d1a6e7ab742f1fc2ed2b75b2377a22314bd2bb04215601af784a397ada916",
     "guide docs/user-guide/release-runbook.md": "sha256:02d1379f518f4fdb5fb31e1e2e3c1ddd05c9088a15cb71294fe3d508419e3a81",
     "guide docs/user-guide/run-database-lifecycle.md": "sha256:b6be401ecef6c94df9d725cbd1da2d362c9b78f47a73766c142651f5582ca1b6",
-    "guide docs/user-guide/usage.md": "sha256:b4cf11ef89d4e07fa055e0c45ba918c00bbcd75463afec875eec35f2446836e5"
+    "guide docs/user-guide/usage.md": "sha256:118d3de399340dc877b3c8c7a9d68dd70f06503e851b1a9054a1c1af01d02195"
   }
 }
