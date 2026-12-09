@@ -1,7 +1,7 @@
 ---
 task: task_04
 spec: 0431-an-author-delegates-its-code-sweeps-to-the-researcher
-status: pending
+status: completed
 type: docs
 complexity: medium
 ---
@@ -66,3 +66,18 @@ This Task delivers `_techspec.md` → Build Order 3: the `## Declared model` sec
 - `_prd.md` → Goals; User Stories 1 and 2; Core Features 1, 3 and 7; Success Metric 2
 - `_techspec.md` → Interfaces (Skill text); Testing Approach; Build Order 3
 - ADR-0427, ADR-0436
+
+## Result
+
+Skills loaded: implement-task, golang-testing, testing-boss, tech-writer, evidence-gate, systematic-debugging, no-workarounds
+
+- The four authoring skills now describe the sweep delegation, exception, reader and one-continuation rule; the fallback text was left intact. The focused tests `TestTheAuthoringSkillsSendSweepsToTheResearcherByDefault` and `TestASessionContinuesAnAuthorSubagentAtMostOnce` passed.
+- The modes reference states the continuation limit beside the answer, and setup names the reader recommendation. `make skills-sync` and the required version-recording command ran; the latter reported `ok roundfix/skills`. The focused Roundfix setup test passed. `make baseline-digests` rewrote `internal/baseline/testdata/catalog.digest` and `internal/baseline/testdata/catalog.normalized.json`, outside the grant; they were left for the Supervisor.
+- The daemon's declared Verification was not run.
+
+- Verification feedback identified a duplicate data-handling phrase. The reader instruction now uses distinct wording, and the focused `research_is_data` subtests passed for both copies of all four skills. The mirrors and version record were refreshed.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261209T013524Z_7e47992b7aef021e`
+- Source commit: `ba3383a4fda6c963944d1fab63542106f3c87d0b`
