@@ -1,8 +1,8 @@
 ---
 type: fix
-status: open
+status: promoted
 created: 2026-12-09
-spec: null
+spec: 0437-implement-task-bounds-only-governed-paths-and-checks-whole-test-units
 reason: null
 ---
 
