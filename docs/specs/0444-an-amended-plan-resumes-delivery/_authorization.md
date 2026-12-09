@@ -8,6 +8,12 @@ paths:
   - .agents/skills/roundfix/references/deliver.md
   - docs/agents/spec-routing.md
   - docs/agents/autonomous-work.md
+  - docs/agents/setup-context.json
+  - internal/baseline/assets/modules/spec-workflow.json
+  - internal/baseline/assets/modules/autonomous-work.json
+  - internal/baseline/assets/profiles/standard-typescript-monorepo.json
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
 operations:
   - implement
   - commit
@@ -20,11 +26,43 @@ operations:
 
 Proposed, not granted. This record authorizes nothing until the Supervisor records the maintainer's grant: `status: approved`, the `granted` date and the decision quoted verbatim below this line. The PRD returns the grant as its Reserved Question.
 
-The paths above are the PRD's reading of the Governed Paths the Spec touches: the Roundfix skill's `deliver` reference, which states the queue commands, the `SKILL.md` pair whose version rises with it, and the routing guide and the autonomous-work guide, which state the route of a Plan Amendment and are written from the Baseline. The TechSpec measures them with `speccheck.GovernedPath` over every file the Tasks declare, and this list follows that measure before the grant. Ordinary paths that are not Governed Paths, such as Go sources and tests, the user guide, the skill mirror of the reference, the Skill Coverage Map, the Baseline modules and fixtures the two guides are generated from, `CONTEXT.md` and the decision records, are not bounded here. The TechSpec names the Baseline command that writes the two guides and adds it below as a sanctioned regeneration before the grant.
+The paths above are the Governed Paths the TechSpec measured with `speccheck.GovernedPath` on 2026-12-09, at the head of the plan branch, over every file its Build Order names: the Roundfix skill's `deliver` reference, which states the queue commands; the `SKILL.md` pair whose version rises with it; the routing guide and the autonomous-work guide, which state the route of a Plan Amendment, with the Setup Manifest that records their digests; and the Baseline sources those two guides are written from, which are the two module files, the profile that holds the golden digest and the two golden guides. Ordinary paths that are not Governed Paths are not bounded here: Go sources and tests, the user guide, the skill mirror of the reference, the Skill Coverage Map, the Behavior Surface record, the Baseline's module version record and test data, `.secondbrain-export`, `CONTEXT.md` and the decision records.
 
 ## Sanctioned regeneration
 
-Each command below may write only its listed outputs; the bytes are those the command produces.
+Each command below may write only its listed outputs; the bytes are those the command produces. The three Baseline commands run in the order written, after the hand edit of the two module files.
+
+```yaml
+command: go test ./internal/baseline -run '^TestEveryBaselineModuleVersionIsRecorded$' -record-module-versions -count=1
+outputs:
+  - internal/baseline/module-versions.json
+  - internal/baseline/assets/modules/spec-workflow.json
+  - internal/baseline/assets/modules/autonomous-work.json
+```
+
+```yaml
+command: make baseline-digests
+outputs:
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  - internal/baseline/assets/profiles/standard-typescript-monorepo.json
+  - internal/baseline/testdata/catalog.digest
+  - internal/baseline/testdata/catalog.normalized.json
+  - internal/baseline/testdata/catalog.diagnostics.golden.json
+  - internal/baseline/testdata/plan-characterization/advisory-only-divergences.golden.json
+  - internal/baseline/testdata/plan-characterization/clean-adoption.golden.json
+  - internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json
+  - internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json
+```
+
+```yaml
+command: go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --yes --format text
+outputs:
+  - docs/agents/spec-routing.md
+  - docs/agents/autonomous-work.md
+  - docs/agents/setup-context.json
+  - .secondbrain-export
+```
 
 ```yaml
 command: make skills-sync
