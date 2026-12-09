@@ -355,6 +355,9 @@ docs/adr/0480-a-task-agent-runs-the-repositorys-hand-back-check-before-handing-b
 docs/adr/0481-a-result-gap-is-a-failed-settlement-check-and-fails-the-task-when-it-survives-the-repair.md
 docs/adr/0482-a-failing-integrated-repository-verification-before-the-qa-gate-returns-to-the-last-integrated-task.md
 docs/adr/0483-a-returned-task-is-recorded-by-a-return-commit-that-task-carry-forward-carries.md
+docs/adr/0485-a-delivery-retry-carries-the-tasks-settled-before-the-first-refused-one-and-a-fresh-retry-carries-nothing.md
+docs/adr/0486-a-plan-amendment-rides-on-the-item-branch-and-a-delivery-retry-checks-the-amended-plan-before-the-run.md
+docs/adr/0487-a-delivery-retry-after-progress-is-not-counted-and-the-retry-limit-of-a-queue-in-delivery-can-be-set.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).
