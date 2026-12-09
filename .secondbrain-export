@@ -351,6 +351,10 @@ docs/adr/0472-a-supervisor-holds-one-delivery-queue-item-while-no-owner-runs-and
 docs/adr/0473-an-agent-turn-with-no-event-for-thirty-minutes-ends-as-an-idle-turn-and-the-daemon-reads-decision-lines-of-the-qa-report.md
 docs/adr/0474-ci-verifies-on-linux-while-github-cannot-allocate-macos-runners.md
 docs/adr/0475-a-run-records-where-its-time-went-on-the-machine-that-ran-it-and-each-machine-reports-its-own-runs.md
+docs/adr/0480-a-task-agent-runs-the-repositorys-hand-back-check-before-handing-back-and-the-daemon-stays-the-only-full-gate.md
+docs/adr/0481-a-result-gap-is-a-failed-settlement-check-and-fails-the-task-when-it-survives-the-repair.md
+docs/adr/0482-a-failing-integrated-repository-verification-before-the-qa-gate-returns-to-the-last-integrated-task.md
+docs/adr/0483-a-returned-task-is-recorded-by-a-return-commit-that-task-carry-forward-carries.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).
