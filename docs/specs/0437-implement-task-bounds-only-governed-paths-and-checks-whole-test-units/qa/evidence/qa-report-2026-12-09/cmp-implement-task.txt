@@ -1,0 +1,2 @@
+Command: ['cmp', '.agents/skills/implement-task/SKILL.md', 'skills/implement-task/SKILL.md']
+Exit: 0

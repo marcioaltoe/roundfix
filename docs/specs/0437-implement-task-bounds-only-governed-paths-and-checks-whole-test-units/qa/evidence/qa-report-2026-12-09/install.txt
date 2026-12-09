@@ -1,0 +1,3 @@
+Command: ['./bin/roundfix', 'skills', 'install', '--target', 'project', '--dir', '/tmp/tmpgvev1eos']
+Exit: 0
+Installed Roundfix skill for project: /tmp/tmpgvev1eos (43 file(s))
