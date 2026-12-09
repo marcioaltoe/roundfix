@@ -53,8 +53,7 @@ this test.
 
 ## Verification
 
-- `out="$(go test -count=1 -v -run '^TestDoctorTranscriptNamesTheDifferingFieldAndTheLargeWindow$' ./internal/cli 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- "--- PASS: TestDoctorTranscriptNamesTheDifferingFieldAndTheLargeWindow "` — expected: exit 0.
-- `go test -count=1 ./internal/cli` — expected: exit 0.
+- `out="$(go test -count=1 -v ./internal/cli 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- "--- PASS: TestDoctorTranscriptNamesTheDifferingFieldAndTheLargeWindow "` — expected: exit 0.
 
 ## References
 
