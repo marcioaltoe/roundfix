@@ -2,9 +2,10 @@
 status: accepted
 knowledge: true
 created_at: 2026-11-24T00:00:00Z
-updated_at: 2026-11-24T00:00:00Z
+updated_at: 2026-12-09T18:00:00Z
 deprecated_at: null
 superseded_by: null
+amended_by: [ADR-0477]
 ---
 
 # A Delivery Retry ends with a live Queue Owner, and status reports a queue nobody advances
@@ -38,6 +39,8 @@ existing Task Carry-Forward proofs, removing the QA gate's evidence before
 inspection and refusing the whole set on a proof failure. A missing branch or
 unloadable graph is skipped. The Reconcile Command and Implement Preflight
 keep their accepted outcomes unchanged.
+
+**Amended by [ADR-0477](0477-the-delivery-queue-carries-the-settled-tasks-of-an-interrupted-run-at-a-stop-at-a-hold-and-before-a-run.md) (2026-12-09).** Inside a Delivery Queue, Task Carry-Forward also accepts an Interrupted Run, a Run reclaimed as Failed because its owner process was proven gone, under the same proofs. The queue performs the carry at a Delivery Retry, at `roundfix deliver stop`, when the Queue Owner parks an item `held` and before the Queue Owner starts a Run for an item.
 
 After storing the re-entry stage, Delivery Retry hands the item to a proven
 live recorded owner or starts one and reads the queue again. A recorded owner
