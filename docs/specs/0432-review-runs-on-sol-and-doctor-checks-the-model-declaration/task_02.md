@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0432-review-runs-on-sol-and-doctor-checks-the-model-declaration
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -90,3 +90,43 @@ The amendments of 2026-12-08 that the plan of Spec 0434 recorded (its Codex-harn
 - `_prd.md` → Goals 3 and 5, User Story 3, Core Features 6, 7 and 9, Success Metric 2.
 - `_techspec.md` → Build Order 2, API Contract 2, Interfaces (invariants 4, 5, 6, 8), Risks (Spec 0431 lands first).
 - ADR-0462, ADR-0415, ADR-0220.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-structs-interfaces, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+Implemented the pure declaration comparison and Doctor warning formatting, preserving installed-file diagnostics first, the missing-tools suffix, warning severity and the recommended declaration's existing result. Added comparison cases and Doctor checks for a changed effort, unchanged Project Config bytes, and the recommended declaration. Updated the Doctor guide and generated Behavior Surface fingerprint.
+
+Focused evidence:
+- `go test ./internal/config ./internal/cli`: config passed; CLI exposed existing fixtures whose expected authoring line must change with this contract. A first attempt also exposed a missing strings import, corrected before the config pass.
+- The CLI failures name `TestTheChecksCountAPublishedSkillAsApplied`, `TestTheChecksNameTheRecommendedResearchToolsWhenResearchDeclaresNone`, and `TestDoctorRecommendsAnAuthoringDeclarationWhenNoneIsDeclared`. Their partial declarations now correctly warn, but their expectations still require updating. These remain outstanding.
+- `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`: passed, including after moving the text into the authoring section.
+- `go test -tags docscontract ./internal/docscontract`: passed before the final guide relocation; repeat started afterward.
+- `git diff --check`: passed.
+
+Acceptance evidence is partial: the new tests exercise a named differing effort and unchanged config bytes, equal comparison and unchanged recommended result, and ignored research tools. No terminal Task verdict is claimed. Whole CLI runs also reported suiteguard changes because edits overlapped those runs; a final stable-tree package run is still required after repairing the remaining expectations.
+
+Outstanding work: update the three existing Doctor fixture expectations above, strengthen exact-value assertions across the comparison table, and obtain stable-tree whole-package results. Task status remains Daemon-owned. No commits or cross-project messages were made.
+
+### Verification feedback repair — attempt 1
+
+Inspected the diagnostic artifact for batch-002-attempt-1. Its failures were stale Doctor expectations in the published-skill, research-tools and undeclared-recommendation fixtures. Updated those expectations for the intentional recommendation-difference warning. The shared test renderer uses the public config comparison and independently asserts Doctor's formatting, installed-problem precedence, missing-tools suffix and next action; Update Check expectations remain unchanged.
+
+Fresh stable-tree evidence after the repair's final code edit:
+- `go test ./internal/config ./internal/cli`: exit 0; config passed (cached), and the whole CLI package passed in 265.653s, including the new comparison/Doctor tests and all three repaired fixture groups.
+- `git diff --check`: exit 0.
+
+This supersedes the earlier outstanding fixture repairs and stable-tree CLI check. No declared Verification command was rerun, Task status was not edited, and no commit, push or pull request was created. The Daemon owns final Verification and settlement.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/cli/authoring_recommendation_test.go`
+- `internal/cli/authoring_research_tools_test.go`
+- `internal/cli/published_skill_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261209T130533Z_1104ab3f3d54a385`
+- Source commit: `b74075ee1933389b233764b006daeab3abfcac2b`

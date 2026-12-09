@@ -106,6 +106,28 @@ func TestDoctorReportsTheAuthoringModels(t *testing.T) {
 				}
 				want += ")"
 			}
+			loaded, err := loadCommandConfig(commandEnvironmentForTest(t), io.Discard)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var items []string
+			for _, d := range roundconfig.AuthoringDeclarationDifferences(*loaded.Config.Skills.Authoring.Claude) {
+				key := d.Phase
+				if d.Field != "" {
+					key += "." + d.Field
+				}
+				value := d.Declared
+				if value == "" {
+					value = "not declared"
+				}
+				items = append(items, key+" "+value+", recommended "+d.Recommended)
+			}
+			detail := "claude: " + strings.Join(items, "; ")
+			if len(problems) > 0 {
+				detail = "the installed files do not match the Authoring Model Declaration: " + strings.Join(problems, "; ") + "; " + detail
+			}
+			want = "authoring-models: warn (" + detail + "; next: set skills.authoring in .roundfixrc.yml to the recommended values, then run roundfix skills install --target project)"
+
 			if code != 0 || stderr.Len() != 0 {
 				t.Fatalf("exit=%d stdout=%s stderr=%s", code, &stdout, &stderr)
 			}
@@ -364,4 +386,71 @@ func TestUserSkillReportsNameAHiddenHeaderWithoutRefresh(t *testing.T) {
 	if err != nil || !strings.Contains(string(data), "version: "+version) {
 		t.Fatalf("reports changed copy: %q %v", data, err)
 	}
+}
+
+func TestDoctorNamesTheAuthoringFieldsThatDiffer(t *testing.T) {
+	t.Parallel()
+	_, root := authoringReportFixture(t, true)
+	declaration := roundconfig.RecommendedAuthoringDeclaration()
+	declaration.Idea.ReasoningEffort += "-different"
+	loaded, err := loadCommandConfig(commandEnvironmentForTest(t), io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded.Config.Skills.Authoring.Claude = &declaration
+	configureAuthoringDoctorLoaded(t, loaded)
+	path := filepath.Join(root, ".roundfixrc.yml")
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out, stderr bytes.Buffer
+	code := runCLI(t, []string{"doctor"}, &out, &stderr)
+	want := "claude: idea.reasoning_effort " + declaration.Idea.ReasoningEffort + ", recommended " + roundconfig.RecommendedAuthoringDeclaration().Idea.ReasoningEffort
+	if code != 0 || !strings.Contains(out.String(), want) {
+		t.Fatalf("exit=%d output=%s stderr=%s", code, &out, &stderr)
+	}
+	after, err := os.ReadFile(path)
+	if err != nil || !bytes.Equal(before, after) {
+		t.Fatalf("config changed: %v", err)
+	}
+}
+
+func TestDoctorKeepsTheAuthoringLineForTheRecommendedDeclaration(t *testing.T) {
+	t.Parallel()
+	declaration := roundconfig.RecommendedAuthoringDeclaration()
+	state := authoringReportState{AuthoringState: roundskills.AuthoringState{Harness: "claude", Declared: []string{"idea", "prd", "techspec", "tasks", "research"}}, Differences: roundconfig.AuthoringDeclarationDifferences(declaration)}
+	got := doctorAuthoringModelsResult(state)
+	if got.Status != CheckStatusOK || got.Detail != "claude: idea, prd, techspec, tasks, research applied" || got.NextAction != "" {
+		t.Fatalf("result=%+v", got)
+	}
+}
+
+// expectedAuthoringDifferenceLine renders the public comparison contract for
+// fixtures that deliberately declare only part of the recommended harness.
+func expectedAuthoringDifferenceLine(t *testing.T, problem string, missingTools bool) string {
+	t.Helper()
+	loaded, err := loadCommandConfig(commandEnvironmentForTest(t), io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var items []string
+	for _, d := range roundconfig.AuthoringDeclarationDifferences(*loaded.Config.Skills.Authoring.Claude) {
+		key, value := d.Phase, d.Declared
+		if d.Field != "" {
+			key += "." + d.Field
+		}
+		if value == "" {
+			value = "not declared"
+		}
+		items = append(items, key+" "+value+", recommended "+d.Recommended)
+	}
+	detail := "claude: " + strings.Join(items, "; ")
+	if problem != "" {
+		detail = "the installed files do not match the Authoring Model Declaration: " + problem + "; " + detail
+	}
+	if missingTools {
+		detail += "; research declares no tools, so the Research Subagent cannot read the web"
+	}
+	return "authoring-models: warn (" + detail + "; next: set skills.authoring in .roundfixrc.yml to the recommended values, then run roundfix skills install --target project)"
 }

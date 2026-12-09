@@ -158,6 +158,21 @@ After `skills:`, and after `user-skills:` when that line is present,
 Doctor compares the installed authoring skills and generated subagents with
 the Authoring Model Declaration. Matching files print:
 
+When `skills.authoring.claude` is declared, Doctor compares it with the
+Recommended Authoring Declaration. Difference items follow phase order `idea`,
+`prd`, `techspec`, `tasks`, `research`, then field order `model`,
+`reasoning_effort`, `fallback`. Model names compare without regard to case.
+A missing phase produces only `<phase> not declared, recommended <model>/<effort>`.
+Fallback items show model/effort pairs, or `not declared` for a missing fallback.
+Research tools are not compared; the existing missing-tools warning follows
+any difference items. Installed-file problems stay first. These warnings do
+not change Doctor's exit code or write Project Config.
+
+```text
+authoring-models: warn (claude: idea.reasoning_effort low, recommended high; next: set skills.authoring in .roundfixrc.yml to the recommended values, then run roundfix skills install --target project)
+```
+
+
 ```text
 authoring-models: ok (claude: <declared keys> applied)
 ```

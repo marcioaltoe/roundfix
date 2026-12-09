@@ -38,6 +38,12 @@ func TestTheChecksNameTheRecommendedResearchToolsWhenResearchDeclaresNone(t *tes
 				wantJSON = `{"state":"unapplied","harness":"claude","declared":["prd","research"],"problems":[".claude/agents/roundfix-tasks-author.md has no declared entry"],"next":"roundfix skills install --target project"}`
 				wantText = "Authoring models: the installed files do not match the declaration: .claude/agents/roundfix-tasks-author.md has no declared entry; apply with roundfix skills install --target project.\n"
 			}
+			problem := ""
+			if tc.name == "a_problem_keeps_its_report" {
+				problem = ".claude/agents/roundfix-tasks-author.md has no declared entry"
+			}
+			wantDoctor = expectedAuthoringDifferenceLine(t, problem, tc.name == "no_tools_key" || tc.name == "a_problem_keeps_its_report") + "\n"
+
 			before, beforeHome := snapshotDoctorPath(t, root), snapshotDoctorPath(t, home)
 			configureAuthoringDoctorFixture(t)
 			var stdout, stderr bytes.Buffer

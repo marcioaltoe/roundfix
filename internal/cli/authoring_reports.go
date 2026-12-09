@@ -47,6 +47,7 @@ func authoringProblemTexts(state roundskills.AuthoringState) []string {
 type authoringReportState struct {
 	roundskills.AuthoringState
 	Installed                []string
+	Differences              []roundconfig.AuthoringDifference
 	RecommendedResearchTools []string
 }
 
@@ -58,6 +59,9 @@ func loadedAuthoringState(loaded roundconfig.Loaded) (authoringReportState, bool
 	state := authoringReportState{
 		AuthoringState:           roundskills.InspectAuthoring(loaded.GitRoot, declaration),
 		RecommendedResearchTools: authoringResearchToolsGap(loaded.Config.Skills.Authoring.Claude),
+	}
+	if declared := loaded.Config.Skills.Authoring.Claude; declared != nil {
+		state.Differences = roundconfig.AuthoringDeclarationDifferences(*declared)
 	}
 	if declaration == nil && len(state.Problems) == 0 {
 		state.Installed = installedUnpublishedAuthoringSkills(loaded.GitRoot)
@@ -133,6 +137,30 @@ func doctorAuthoringModelsResult(state authoringReportState) CheckResult {
 		result.Status = CheckStatusWarn
 		result.Detail += "; research declares no tools, so the Research Subagent cannot read the web"
 		result.NextAction = "add tools: [" + strings.Join(state.RecommendedResearchTools, ", ") + "] under skills.authoring.claude.research in .roundfixrc.yml, then run " + authoringInstallAction
+	}
+	if len(state.Differences) > 0 {
+		var items []string
+		for _, difference := range state.Differences {
+			key := difference.Phase
+			if difference.Field != "" {
+				key += "." + difference.Field
+			}
+			value := difference.Declared
+			if value == "" {
+				value = "not declared"
+			}
+			items = append(items, key+" "+value+", recommended "+difference.Recommended)
+		}
+		detail := "claude: " + strings.Join(items, "; ")
+		if len(state.Problems) > 0 {
+			detail = result.Detail + "; " + detail
+		}
+		if len(state.RecommendedResearchTools) > 0 {
+			detail += "; research declares no tools, so the Research Subagent cannot read the web"
+		}
+		result.Status = CheckStatusWarn
+		result.Detail = detail
+		result.NextAction = "set skills.authoring in .roundfixrc.yml to the recommended values, then run " + authoringInstallAction
 	}
 	return result
 }

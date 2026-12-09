@@ -78,7 +78,7 @@
     "guide docs/user-guide/commands/corrections.md": "sha256:7c77ae5117dcd0c391c9360fc64170b3b1ef6c01c033503464ee3df0e89b7483",
     "guide docs/user-guide/commands/deliver.md": "sha256:14e8904d9f322ccbdc8c421435bbd34c092898ad2ed836aaf4d88d8fa8625754",
     "guide docs/user-guide/commands/detached-runs.md": "sha256:6d9cebf3be1297220cace3da26e478f843b8a3ac95a99d5a773cfce8f5c5bae4",
-    "guide docs/user-guide/commands/doctor.md": "sha256:69b91b1b96be5a369c2a672226b63021409f3ef12a497ce1179f55b01c425fae",
+    "guide docs/user-guide/commands/doctor.md": "sha256:478c643cb1e84dec93625944c8afe93e5d6be2f28e32190bfaacf028007b3b19",
     "guide docs/user-guide/commands/events.md": "sha256:0d65f275d30db0c02e9fbd95ae1bcc6b0ba5b6d2b15ebd6851dbacf255deca0c",
     "guide docs/user-guide/commands/fetch.md": "sha256:84e4ce6acbbb1d912f759b60840e66e24498db0048a07a8a778b2851ba526170",
     "guide docs/user-guide/commands/follow-up.md": "sha256:7245cde26409b98fdd301be140f7fc439a8d6584b642079bd3dcb280034994ef",

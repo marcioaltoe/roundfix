@@ -74,7 +74,7 @@ func TestDoctorRecommendsAnAuthoringDeclarationWhenNoneIsDeclared(t *testing.T) 
 			case "leftover_generated":
 				want = "authoring-models: warn (the installed files do not match the Authoring Model Declaration: .claude/agents/roundfix-prd-author.md has no declared entry; next: roundfix skills install --target project)\n"
 			case "declared":
-				want = "authoring-models: ok (claude: prd, research applied)\n"
+				want = expectedAuthoringDifferenceLine(t, "", false) + "\n"
 			}
 			assertAuthoringRecommendationPosition(t, stdout.String(), "skills:", "authoring-models:", want, "baseline-rules:")
 			if after := snapshotDoctorPath(t, root); !reflect.DeepEqual(before, after) {

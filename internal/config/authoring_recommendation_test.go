@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"roundfix/internal/gittest"
@@ -84,4 +85,35 @@ func TestRecommendedAuthoringDeclarationRendersValidProjectConfig(t *testing.T) 
 			t.Fatalf("mutated rendering=%q", got)
 		}
 	})
+}
+
+func TestAuthoringDeclarationDifferencesNamesEachField(t *testing.T) {
+	for _, tc := range []struct {
+		name, field string
+		change      func(*AuthoringHarness)
+	}{
+		{"equal", "", func(*AuthoringHarness) {}},
+		{"model", "model", func(d *AuthoringHarness) { d.Idea.Model += "-different" }},
+		{"effort", "reasoning_effort", func(d *AuthoringHarness) { d.Idea.ReasoningEffort += "-different" }},
+		{"fallback", "fallback", func(d *AuthoringHarness) { d.Idea.Fallback.Model += "-different" }},
+		{"missing phase", "", func(d *AuthoringHarness) { d.Idea = nil }},
+		{"missing fallback", "fallback", func(d *AuthoringHarness) { d.Idea.Fallback = nil }},
+		{"tools", "", func(d *AuthoringHarness) { d.Research.Tools = []string{"another-tool"} }},
+		{"model case", "", func(d *AuthoringHarness) { d.Idea.Model = strings.ToUpper(d.Idea.Model) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d := RecommendedAuthoringDeclaration()
+			tc.change(&d)
+			got := AuthoringDeclarationDifferences(d)
+			if tc.name == "equal" || tc.name == "tools" || tc.name == "model case" {
+				if len(got) != 0 {
+					t.Fatalf("differences=%+v", got)
+				}
+				return
+			}
+			if len(got) != 1 || got[0].Phase != "idea" || got[0].Field != tc.field {
+				t.Fatalf("differences=%+v", got)
+			}
+		})
+	}
 }
