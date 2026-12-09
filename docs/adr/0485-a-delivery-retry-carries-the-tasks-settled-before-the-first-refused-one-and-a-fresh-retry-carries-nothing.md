@@ -2,7 +2,7 @@
 status: accepted
 knowledge: true
 created_at: 2026-12-09T17:45:00Z
-updated_at: 2026-12-09T17:45:00Z
+updated_at: 2026-12-09T19:45:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -30,12 +30,26 @@ Tasks that run again.
 A refusal that concerns a whole Run or the act itself, such as a Run whose
 work cannot be read or an item worktree that is not clean, still refuses the
 retry. The Reconcile Command's `--carry-forward`, the Implement Command's
-Preflight and the carry a Queue Owner makes when it holds an item keep the
-whole-set refusal.
+Preflight and the carries the queue makes by itself (ADR-0477) keep the
+whole-set refusal: the carry at `roundfix deliver stop`, the carry when the
+Queue Owner parks an item `held`, and the carry before the Queue Owner starts a
+Run.
+
+A Return Commit (ADR-0483) goes with the prefix. The set of that decision's
+carry rule is the carried prefix: a Return Commit is carried, in the order the
+Run Branch holds it, when the returned Task's settlement commit is in the
+prefix or the Task is already completed on the Item Branch, so the returned
+Task is work to attempt and never a completed one. A malformed Return Commit
+refuses the Task it names and cuts the prefix there; when the Run holds no
+settlement commit of that Task to cut at, it refuses the retry.
 
 `roundfix deliver retry <slug> --fresh` is a Fresh Retry: it performs no Task
-Carry-Forward, and every Run of the item's Spec that had ended when it was made
-stays out of the carry of every later Delivery Retry of the item.
+Carry-Forward, and every Run of the item's Spec that exists when it is made
+stays out of the carry of every later Delivery Retry of the item and of the
+three carries the queue makes by itself. Before it records those Runs, it
+reclaims each Active Run of the item whose owner process is proven gone, which
+the carry before a Run would otherwise reclaim as an Interrupted Run and carry
+from. A Run still Active with a live owner is left out as well.
 
 This amends ADR-0170 and ADR-0284 for the Delivery Retry.
 
@@ -56,6 +70,11 @@ Text alone and still makes its work wrong.
 - The same rule for the Reconcile Command and the Implement Command's
   Preflight: not decided here; the request and the answer concern the
   Delivery Retry.
-- Leaving one named Run out of the carry instead of every ended Run: rejected,
+- Leaving one named Run out of the carry instead of every Run: rejected,
   because the Supervisor would have to know which Run holds the Task, and the
   prefix rule already keeps what an amendment did not touch.
+- A Fresh Retry that leaves out only the Runs that had ended: rejected,
+  because a Run still Active with a dead owner is reclaimed and carried by the
+  carry before the next Run, which undoes the Fresh Retry.
+- Refusing the retry for every malformed Return Commit: rejected, because
+  the Tasks settled before the returned one are not built on it.

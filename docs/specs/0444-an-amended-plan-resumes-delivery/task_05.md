@@ -24,6 +24,7 @@ Executes `qa-gate` as this Spec's authored terminal gate after every other Task 
 8. MUST prove the outside-evidence row of task_01 against evidence this Spec did not author: the Git documentation of `git cherry-pick` that task_01 quotes, from <https://git-scm.com/docs/git-cherry-pick>, section DESCRIPTION, Git 2.56, retrieved on 2026-12-09, "When it is not obvious how to apply a change, the following happens: 1. The current branch and HEAD pointer stay at the last commit successfully made." Show with `TestDeliveryRetryCarriesTheSettledPrefixOfARun` and `TestDeliveryRetryRunsAgainTheRefusedTaskAndTheTasksAfterIt` that the retry keeps the Tasks carried before the first refused one and stops carrying there. The row records that source.
 9. MUST hold, against the Delivery Base, the bytes of `Makefile`, `go.mod`, `.roundfixrc.yml`, `CHANGELOG.md` and the CI workflows under `.github/workflows/`, and show that the Governed Paths the Spec changed are exactly those of its `_authorization.md` and that every Baseline-derived file changed is among the outputs of its sanctioned regenerations.
 10. MUST run the glossary check of `docs/agents/domain.md` over the terms this Spec adds and changes: **Fresh Retry**, **Plan Sync**, **Plan Amendment**, **Task Carry-Forward**, **Delivery Retry**, **Delivery Revalidation**, **Delivery Queue Limit** and **Delivery Queue**.
+11. MUST prove the two rules that keep the carry coherent with Specs 0440 and 0441. Invariant 12: a returned Task whose settlement commit is in the prefix is `failed` on the Item Branch after the retry and never completed, and a malformed Return Commit cuts the prefix or refuses the retry (`TestDeliveryRetryCarriesAReturnCommitWithThePrefix`, `TestDeliveryRetryCutsThePrefixAtATaskWhoseReturnCommitIsMalformed`, `TestDeliveryRetryRefusesAMalformedReturnCommitWithNoTaskToCutAt`). API Contract 2: after a Fresh Retry over a Run still Active with a dead owner, the queue's carry before a Run carries nothing from it (`TestFreshRetryLeavesOutAnActiveRunWhoseOwnerIsGone`, `TestFreshRetryLeavesOutARunStillActive`).
 
 ## Acceptance Criteria
 
@@ -31,6 +32,7 @@ Executes `qa-gate` as this Spec's authored terminal gate after every other Task 
 - [ ] Success Metrics 1 to 9 hold with the evidence each requirement names, with the Delivery Base characterizations recorded.
 - [ ] The outside-evidence row holds and records its source.
 - [ ] Invariant 3, the byte invariants, the Governed Path scope and the glossary check hold.
+- [ ] Invariant 12 and the reclaim of API Contract 2 hold with the tests Requirement 11 names.
 - [ ] The dated QA report is written in the Spec folder.
 
 ## Verification
@@ -40,5 +42,5 @@ Executes `qa-gate` as this Spec's authored terminal gate after every other Task 
 ## References
 
 - `_prd.md` → Goals, User Stories 1-8, Core Features 1-19, Success Metrics 1-9.
-- `_techspec.md` → Surface Transcripts 1-8, API Contracts 1-8, invariants 1-11, Testing Approach, Build Order 5.
-- ADR-0485, ADR-0486, ADR-0487, ADR-0170, ADR-0284, ADR-0367, ADR-0450.
+- `_techspec.md` → Surface Transcripts 1-8, API Contracts 1-8, invariants 1-12, Testing Approach, Build Order 5.
+- ADR-0485, ADR-0486, ADR-0487, ADR-0170, ADR-0284, ADR-0367, ADR-0450, ADR-0477, ADR-0483.
