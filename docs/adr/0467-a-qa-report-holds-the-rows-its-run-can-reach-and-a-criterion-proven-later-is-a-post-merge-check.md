@@ -33,8 +33,7 @@ and ADR-0240.
 The QA Report of a Run holds only rows that Run can reach.
 
 - A criterion whose evidence exists only after the Run is declared under Unreachable Acceptance with an owner and a deadline, is never a row of the Run's matrix, and becomes a Post-Merge Check when the Spec is archived.
-  Unreachable Acceptance covers evidence that needs the merged Pull Request, a
-  release, a deploy or a measurement in production, besides the network and a
+  Unreachable Acceptance covers evidence that needs a release, a deploy or a measurement in production, besides the network and a
   credential the repository cannot hold. The deadline is a number of days
   counted from the merge.
 - Every numbered Success Metric is either named by a declaration or verified
