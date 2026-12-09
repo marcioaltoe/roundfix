@@ -45,6 +45,11 @@ selections keep their 2026-11-17 values; a follow-up Spec changes them.
    (the Setup, profile-proof, persistence and `profiles validate` tests) —
    naming the `review` fallback as the fifth tuple, and keep every other line
    those tests assert.
+   This includes `TestRunDoctorProfileReadinessReportsLegacyAdapterThroughEffectiveProfile`
+   (`internal/cli/doctor_test.go`, the `affected categories` line near line
+   1005), whose expected list must name `review fallback[1]` under its own
+   tuple, and the Task is not handed back until `go test -count=1 ./internal/cli`,
+   the whole package with no `-run` filter, exits 0.
 4. MUST change `TestRepositoryProfilesFollowTheRecommendedProfile` so it
    asserts the profiles this Spec leaves in place instead of universal
    adoption: `chore` equals the Recommended Profile; `review` equals the
