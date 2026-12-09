@@ -1,0 +1,17 @@
+Command: ['go', 'test', '-count=1', '-v', './internal/daemon', '-run', '^(TestTaskCommitRecordsAnUndeclaredTestFile|TestTaskCommitNeverRecordsAGovernedPath|TestSettlementChecksSkipGrantReadsForOrdinaryPaths)$']
+Exit: 0
+=== RUN   TestTaskCommitRecordsAnUndeclaredTestFile
+=== PAUSE TestTaskCommitRecordsAnUndeclaredTestFile
+=== RUN   TestTaskCommitNeverRecordsAGovernedPath
+=== PAUSE TestTaskCommitNeverRecordsAGovernedPath
+=== RUN   TestSettlementChecksSkipGrantReadsForOrdinaryPaths
+=== PAUSE TestSettlementChecksSkipGrantReadsForOrdinaryPaths
+=== CONT  TestTaskCommitRecordsAnUndeclaredTestFile
+=== CONT  TestSettlementChecksSkipGrantReadsForOrdinaryPaths
+=== CONT  TestTaskCommitNeverRecordsAGovernedPath
+--- PASS: TestSettlementChecksSkipGrantReadsForOrdinaryPaths (0.18s)
+--- PASS: TestTaskCommitNeverRecordsAGovernedPath (0.20s)
+--- PASS: TestTaskCommitRecordsAnUndeclaredTestFile (0.21s)
+PASS
+suiteguard: guard cost: measured 3545 paths; fingerprint took 280.782139ms before and 262.763737ms after
+ok  	roundfix/internal/daemon	0.782s
