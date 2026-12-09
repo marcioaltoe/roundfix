@@ -26,21 +26,33 @@ this test.
    transcript states.
 2. MUST assert that the home directory, the Claude settings file and the
    repository keep every byte after the command (invariant 7).
-3. MUST NOT change the Doctor output, the checks of task_02 and task_03 or
-   their tests; when the transcript disagrees with the output, the case stops
-   with `Decision needed` naming the line.
+3. MUST NOT change the Doctor output or what the checks of task_02 and
+   task_03 report; when the transcript disagrees with the output, the case
+   stops with `Decision needed` naming the line.
 4. MUST leave the whole `./internal/cli` package passing.
+5. MUST keep `internal/cli` within its Sequential Test ceiling of 10 in
+   `internal/testfixture/parallel_tests_test.go`, which the ceiling map
+   keeps unchanged: the Claude settings lookup of
+   `internal/cli/claude_auto_compact.go` takes the Claude home and the user
+   home from a value the caller passes, which the Doctor fills from the
+   environment as today, so `TestClaudeAutoCompactSettingsStates` and the
+   transcript test run with `t.Parallel()` and set no environment variable
+   with `t.Setenv`. The merge of the default branch into the Item Branch
+   left the package at 11 Sequential Tests, and the repository Verification
+   refused task_07 at settlement twice.
 
 ## Subtasks
 
 - [ ] Fixture repository, Project Config and Claude settings of Surface Transcript 2.
 - [ ] The transcript test, every line and the exit code.
 - [ ] Byte preservation of the home, the settings and the repository.
+- [ ] The Claude settings lookup takes its homes from the caller; `TestClaudeAutoCompactSettingsStates` and the transcript test run in parallel.
 
 ## Acceptance Criteria
 
 - [ ] `TestDoctorTranscriptNamesTheDifferingFieldAndTheLargeWindow` passes and compares every line of Surface Transcript 2 and the exit code.
 - [ ] The whole `./internal/cli` package passes.
+- [ ] `internal/cli` has at most 10 Sequential Tests, and the ceiling map is unchanged.
 
 ## Context
 
@@ -54,6 +66,7 @@ this test.
 ## Verification
 
 - `out="$(go test -count=1 -v ./internal/cli 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- "--- PASS: TestDoctorTranscriptNamesTheDifferingFieldAndTheLargeWindow "` — expected: exit 0.
+- `out="$(go test -count=1 -v -run '^TestEveryTestInAParallelTestPackageRunsInParallel$' ./internal/testfixture 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- "--- PASS: TestEveryTestInAParallelTestPackageRunsInParallel "` — expected: exit 0; `internal/cli` is within its Sequential Test ceiling.
 
 ## References
 
