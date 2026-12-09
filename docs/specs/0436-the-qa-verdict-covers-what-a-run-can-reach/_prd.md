@@ -289,6 +289,12 @@ None.
   - adopted: no, the view counts the checks and keeps its state — a check holds no Run, no delivery and no release, and a session that continues unattended must not treat it as work to start
   - under: Project Config
   - answer: none yet
+- delegated: 2026-12-09, tasks
+  - question: How does the mechanical stage audit a Spec with no authorization record without changing a Governed Path outside the grant?
+  - options: keep the `tooling authorization` skip only when the request holds neither an authorization record nor a Task commit, so `internal/speccheck/constraints_characterization_test.go` keeps its bytes; ask the maintainer to widen the grant to that test file
+  - adopted: keep the `tooling authorization` skip only when the request holds neither an authorization record nor a Task commit, so `internal/speccheck/constraints_characterization_test.go` keeps its bytes — that test builds a request with no Task commit, where the audit has nothing to read either way, and the grant stays the list the maintainer's decision 01a258d5 measured
+  - under: Project Config
+  - answer: none yet
 
 Autonomous route: no person present; decisions taken from the maintainer's decisions 01a258bb of 2026-12-08 and 01a258d5 of 2026-12-09, the outline of four rules the first names and the Supervisor's brief of 2026-12-08, all in `references/sources.md`.
 
