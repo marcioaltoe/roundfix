@@ -4,10 +4,10 @@ description: Execute one task file from docs/specs/<slug>/ end-to-end — ground
 metadata:
   category: implementation
   tags: [workflow, coding, agents, testing]
-  version: 0.0.10
+  version: 0.0.11
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/skills
-version: 0.0.10
+version: 0.0.11
 ---
 
 # Implement task
@@ -41,10 +41,11 @@ owners.
   declared Verification verbatim before settlement.
 - A Daemon Verification command failure releases Verification Capacity before
   one Verification Feedback repair turn in the same Agent Session. The Agent
-  repairs the implementation, reruns whole the test unit of each failed
-  command, such as the package or the test file that holds the failing test,
-  after the repair's last edit, updates `## Result`, and hands back again without running declared
-  Verification or settling status.
+  repairs the implementation. After its last edit to the implementation, it
+  reruns whole the test unit of each failed command, such as the package or
+  the test file that holds the failing test, and makes no further change to
+  the implementation after that run. It then updates `## Result` and hands
+  back again without running declared Verification or settling status.
 
 For a Daemon-assigned Task that arrives `in_progress`, start the Task fresh.
 The work-target lock proves that no live Agent owns it. Do not ask how to

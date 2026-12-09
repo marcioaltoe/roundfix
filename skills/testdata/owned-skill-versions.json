@@ -149,6 +149,10 @@
       {
         "version": "0.0.10",
         "digest": "2aad102fa076e372ba7bfd3011e94ced5915d087db307812c87c67b0a71bf096"
+      },
+      {
+        "version": "0.0.11",
+        "digest": "e7bcdad7e9483900741188cdc78359c67b4ba672fbcf715645ce920eefd46036"
       }
     ],
     "qa-gate": [
