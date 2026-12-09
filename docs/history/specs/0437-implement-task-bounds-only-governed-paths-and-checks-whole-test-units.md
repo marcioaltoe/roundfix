@@ -27,6 +27,7 @@ regeneration:
     outputs:
       - skills/testdata/owned-skill-versions.json
 promoted: []
+pull_request: "1034"
 type: fix
 ---
 
