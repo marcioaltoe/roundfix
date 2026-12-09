@@ -1,5 +1,6 @@
 ---
-status: proposed
+status: approved
+granted: 2026-12-09
 action: carry the Tasks settled before the first refused one on a Delivery Retry, add the Fresh Retry, accept a Plan Amendment on the Item Branch with a Delivery Revalidation before the Run, bring the plan of the default branch onto the Item Branch with a Plan Sync, leave a retry that follows progress out of the retry count, add roundfix deliver limits, and write the Roundfix skill text and the two Baseline-owned guides that describe them
 consuming: 0444-an-amended-plan-resumes-delivery
 paths:
@@ -24,7 +25,15 @@ operations:
 
 # Authorization — Spec 0444
 
-Proposed, not granted. This record authorizes nothing until the Supervisor records the maintainer's grant: `status: approved`, the `granted` date and the decision quoted verbatim below this line. The PRD returns the grant as its Reserved Question.
+Approved by the Praetor within the maintainer's decision of 2026-12-09 `01a25bd9-fda4` (2/2: the amendment goes on the Item Branch by default, with the rule in `docs/agents/spec-routing.md`), ai-memory message `01a25bf8-806f-76a2-ab7d-0a3d55ee0bf3`, answering the request `01a25bf6-0042-7f92-9e03-5a23309a4762`. Verbatim:
+
+```text
+Opção 1 FECHADA pelo Praetor, dentro da DECISÃO DE MARCIO 01a25bd9-fda4 (2/2: emenda no branch do item como padrão, "regra em docs/agents/spec-routing.md"): levar a regra ao Baseline é como ela chega escrita nos guias, sem contradição com o autonomous-work.md, e aos projetos na parada combinada.
+alcance: os 11 caminhos listados na 01a25bf6 (skill roundfix ×2, references/deliver.md, docs/agents/spec-routing.md, docs/agents/autonomous-work.md, docs/agents/setup-context.json, os 2 módulos e o perfil standard-typescript-monorepo do Baseline, e os 2 golden de formatter-fixtures) e as 6 regenerações na ordem dada (record-module-versions, make baseline-digests, baseline update --repo . --no-skills --yes, make skills-sync, record-skill-versions, record-skill-coverage). Operações implement, commit, push, pull_request e merge, sem release. Spec 0444-an-amended-plan-resumes-delivery, até o merge. Nada em Makefile, CI, go.mod ou lint.
+Os desvios a), b) e c) da TechSpec: de acordo.
+```
+
+The maintainer authorized the delivery queue, implementations and their merges on 2026-12-07 (DECISÃO DE MARCIO `01a2524d`) and Specs running one after another on the droplet on 2026-12-08 07:42 BRT (DECISÃO DE MARCIO `01a2553e`). No release is authorized here; a release goes by its own decision request.
 
 The paths above are the Governed Paths the TechSpec measured with `speccheck.GovernedPath` on 2026-12-09, at the head of the plan branch, over every file its Build Order names: the Roundfix skill's `deliver` reference, which states the queue commands; the `SKILL.md` pair whose version rises with it; the routing guide and the autonomous-work guide, which state the route of a Plan Amendment, with the Setup Manifest that records their digests; and the Baseline sources those two guides are written from, which are the two module files, the profile that holds the golden digest and the two golden guides. Ordinary paths that are not Governed Paths are not bounded here: Go sources and tests, the user guide, the skill mirror of the reference, the Skill Coverage Map, the Behavior Surface record, the Baseline's module version record and test data, `.secondbrain-export`, `CONTEXT.md` and the decision records.
 
