@@ -1616,7 +1616,7 @@ profiles:
 	if first.Rank != 1 || first.Category != "backend" {
 		t.Fatalf("first recommendation identity = %+v, want backend rank 1", first)
 	}
-	if first.Selection != (profilesShowTestSelection{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "high"}) {
+	if first.Selection != (profilesShowTestSelection{Runtime: "codex", Model: "gpt-6.2-sol", ReasoningEffort: "high"}) {
 		t.Fatalf("first recommendation selection = %+v", first.Selection)
 	}
 	if first.Role != "preferred" || first.SourceAsOf != roundconfig.ModelRecommendationSnapshotVersion || first.Rationale == "" {
@@ -1653,7 +1653,7 @@ func TestProfilesShowOptionalCategoryReportsGeneralRecommendationSource(t *testi
 	if len(profile.Recommendations) != 2 {
 		t.Fatalf("len(recommendations) = %d, want 2", len(profile.Recommendations))
 	}
-	if profile.Recommendations[0].Category != "data" || profile.Recommendations[0].Selection.Model != "gpt-6.1-sol" {
+	if profile.Recommendations[0].Category != "data" || profile.Recommendations[0].Selection.Model != "gpt-6.2-sol" {
 		t.Fatalf("optional recommendation should label data with its own profile, got %+v", profile.Recommendations[0])
 	}
 }
@@ -2289,19 +2289,20 @@ func TestProfilesValidateDeduplicatesProofsAndReportsEveryReference(t *testing.T
 	if response.Schema != "roundfix/profiles-validate/v1" || !response.OK {
 		t.Fatalf("unexpected validate response: %+v", response)
 	}
-	if len(runner.probeRequests) != 4 {
-		t.Fatalf("expected four unique tuple probes, got %#v", runner.probeRequests)
+	if len(runner.probeRequests) != 5 {
+		t.Fatalf("expected five unique tuple probes, got %#v", runner.probeRequests)
 	}
-	wantModels := []string{profile.Preferred.Model, profile.Fallbacks[0].Model, frontend.Fallbacks[0].Model, review.Preferred.Model}
+	wantModels := []string{profile.Preferred.Model, profile.Fallbacks[0].Model, frontend.Fallbacks[0].Model, review.Preferred.Model, review.Fallbacks[0].Model}
 	for index, want := range wantModels {
 		if runner.probeRequests[index].Runtime.Model != want {
 			t.Fatalf("probe %d model = %q, want %q", index, runner.probeRequests[index].Runtime.Model, want)
 		}
 	}
-	if len(response.Proofs) != 4 {
-		t.Fatalf("len(proofs) = %d, want 4", len(response.Proofs))
+	if len(response.Proofs) != 5 {
+		t.Fatalf("len(proofs) = %d, want 5", len(response.Proofs))
 	}
-	assertProofReferences(t, response.Proofs[0], []string{"general/preferred", "backend/preferred", "qa/preferred", "review/fallback"})
+	assertProofReferences(t, response.Proofs[0], []string{"general/preferred", "backend/preferred", "qa/preferred"})
+	assertProofReferences(t, response.Proofs[4], []string{"review/fallback"})
 	if runner.calls != 0 {
 		t.Fatalf("profiles validate must not send Agent prompts, calls=%d", runner.calls)
 	}
@@ -2383,17 +2384,17 @@ func TestDoctorNamesADegradedPolicy(t *testing.T) {
 		{
 			name:             "degraded full access",
 			policy:           degradedPolicy,
-			wantProfilesLine: "profiles: ok (4 distinct tuples; 10 category references; effective access policy: " + string(degradedPolicy) + ")",
+			wantProfilesLine: "profiles: ok (5 distinct tuples; 10 category references; effective access policy: " + string(degradedPolicy) + ")",
 		},
 		{
 			name:             "ordinary full access",
 			policy:           agent.AccessPolicyFullAccess,
-			wantProfilesLine: "profiles: ok (4 distinct tuples; 10 category references)",
+			wantProfilesLine: "profiles: ok (5 distinct tuples; 10 category references)",
 		},
 		{
 			name:             "runtime default access",
 			policy:           agent.AccessPolicyRuntimeDefault,
-			wantProfilesLine: "profiles: ok (4 distinct tuples; 10 category references)",
+			wantProfilesLine: "profiles: ok (5 distinct tuples; 10 category references)",
 		},
 	}
 	for _, tt := range tests {
@@ -2913,7 +2914,7 @@ func TestProfilesShowReportsUnavailableRecommendationWithoutReordering(t *testin
 			t.Fatalf("rank at index %d = %d, want %d", index, recommendation.Rank, index+1)
 		}
 	}
-	if recommendations[0].Selection.Model != "gpt-6.1-sol" || recommendations[1].Selection.Model != "opus" {
+	if recommendations[0].Selection.Model != "gpt-6.2-sol" || recommendations[1].Selection.Model != "opus" {
 		t.Fatalf("recommendation order changed: %+v", recommendations)
 	}
 	if recommendations[1].UnavailableReason != "adapter proof rejected tuple" {
@@ -3932,8 +3933,8 @@ func assertSetupCommandHealthyMachineIsIdempotent(t *testing.T) {
 	if len(fake.installCalls) != 0 || len(fake.initScopes) != 0 || len(fake.writeCalls) != 0 || len(fake.prompts) != 0 {
 		t.Fatalf("expected idempotent setup to avoid side effects, installs=%v init=%v writes=%v prompts=%v", fake.installCalls, fake.initScopes, fake.writeCalls, fake.prompts)
 	}
-	if len(fake.probeRequests) != 4 {
-		t.Fatalf("expected four distinct exact profile proofs, got %#v", fake.probeRequests)
+	if len(fake.probeRequests) != 5 {
+		t.Fatalf("expected five distinct exact profile proofs, got %#v", fake.probeRequests)
 	}
 	if stderr.Len() != 0 {
 		t.Fatalf("expected no stderr, got %q", stderr.String())
@@ -4179,8 +4180,8 @@ func TestRunSetupProfilePersistenceMatchesSubsequentValidation(t *testing.T) {
 	if result.Err != nil {
 		t.Fatalf("subsequent profile validation: %v", result.Err)
 	}
-	if len(result.Proofs) != 4 || len(validationRunner.exactRequests) != 4 {
-		t.Fatalf("subsequent validation proofs=%d requests=%d, want four distinct tuples", len(result.Proofs), len(validationRunner.exactRequests))
+	if len(result.Proofs) != 5 || len(validationRunner.exactRequests) != 5 {
+		t.Fatalf("subsequent validation proofs=%d requests=%d, want five distinct tuples", len(result.Proofs), len(validationRunner.exactRequests))
 	}
 }
 
@@ -4196,7 +4197,7 @@ func TestRunSetupNoInputProfileProofCreatesNoTargets(t *testing.T) {
 	if code != exitOK {
 		t.Fatalf("setup exit = %d, want %d; stdout=%q stderr=%q", code, exitOK, stdout.String(), stderr.String())
 	}
-	if len(fake.probeRequests) != 4 || len(fake.files) != 0 || len(fake.writeCalls) != 0 || len(fake.prompts) != 0 {
+	if len(fake.probeRequests) != 5 || len(fake.files) != 0 || len(fake.writeCalls) != 0 || len(fake.prompts) != 0 {
 		t.Fatalf("--no-input proof/mutation mismatch: proofs=%d files=%v writes=%v prompts=%v", len(fake.probeRequests), fake.files, fake.writeCalls, fake.prompts)
 	}
 }
@@ -4506,8 +4507,8 @@ func TestRunSetupProfileProofUsesProposedProfilesAndWorkDir(t *testing.T) {
 	if code != exitOK {
 		t.Fatalf("expected setup exit 0, got %d (stdout %q stderr %q)", code, stdout.String(), stderr.String())
 	}
-	if len(fake.probeRequests) != 4 {
-		t.Fatalf("expected four generated profile proofs, got %#v", fake.probeRequests)
+	if len(fake.probeRequests) != 5 {
+		t.Fatalf("expected five generated profile proofs, got %#v", fake.probeRequests)
 	}
 	for _, gotProbe := range fake.probeRequests {
 		if gotProbe.WorkDir != fake.gitRoot {

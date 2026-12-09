@@ -533,7 +533,7 @@ profiles:
   general:
     preferred:
       runtime: codex
-      model: gpt-6.1-sol
+      model: gpt-6.2-sol
       reasoning_effort: "high"
     fallbacks:
       - runtime: claude
@@ -542,7 +542,7 @@ profiles:
   backend:
     preferred:
       runtime: codex
-      model: gpt-6.1-sol
+      model: gpt-6.2-sol
       reasoning_effort: "high"
     fallbacks:
       - runtime: claude
@@ -555,12 +555,12 @@ profiles:
       reasoning_effort: "high"
     fallbacks:
       - runtime: codex
-        model: gpt-6.1-sol
+        model: gpt-6.2-sol
         reasoning_effort: "xhigh"
   qa:
     preferred:
       runtime: codex
-      model: gpt-6.1-sol
+      model: gpt-6.2-sol
       reasoning_effort: "high"
     fallbacks:
       - runtime: claude
@@ -808,13 +808,19 @@ config; its Recommended Profile remains specific to the requested category.
 Built-in required profiles use these official identifiers:
 
 - `general`, `backend`, and `qa`: preferred
-  `codex / gpt-6.1-sol / high`, fallback `claude / opus / high`.
+  `codex / gpt-6.2-sol / high`, fallback `claude / opus / high`.
 - `frontend`: preferred `claude / opus / high`, fallback
-  `codex / gpt-6.1-sol / xhigh`.
+  `codex / gpt-6.2-sol / xhigh`.
 - `review`: preferred `codex / gpt-6-luna / max`, fallback
   `codex / gpt-6.1-sol / high`.
 
-The Model Catalog recognizes `gpt-6.1-sol`, `gpt-6-astra`,
+The snapshot recommends `codex / gpt-6.2-sol / high` with `claude / opus / high`
+for `data`, `infra`, and `test`, and `codex / gpt-6.1-terra / high` with
+`claude / sonnet / high` for `docs` and `chore`. Review retains its 2026-11-17
+selections until the follow-up Spec applies the maintainer’s measurement choice.
+
+The Model Catalog recognizes `gpt-6.2-sol`, `gpt-6.2-astra`,
+`gpt-6.1-sol`, `gpt-6-astra`,
 `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`,
 and `gpt-5.6-luna` as official Codex identifiers, plus `opus`, `sonnet`,
 `fable`, `haiku`, and `default` as Claude
@@ -886,7 +892,7 @@ load, proof, Session creation, or Run mutation. An explicitly empty
 multiple Task or QA categories, text and JSON output include a cross-category
 warning.
 
-The Recommended Profile shown by `profiles show` is dated `2026-11-17`.
+The Recommended Profile shown by `profiles show` is dated `2026-12-08`.
 Each of the ten categories has a Preferred Selection and Fallback Chain with
 a rationale for each selection. JSON schema `roundfix/profiles/v2` lists
 these rows in order with `preferred` and `fallback` roles, the selection,

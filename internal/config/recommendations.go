@@ -3,7 +3,7 @@ package config
 // The dated Recommended Profile is advisory. Published evidence and sources
 // live in docs/references/model-selection.md.
 const (
-	ModelRecommendationSnapshotVersion = "2026-11-17"
+	ModelRecommendationSnapshotVersion = "2026-12-08"
 	ModelRecommendationSnapshotDate    = ModelRecommendationSnapshotVersion
 )
 
@@ -38,11 +38,11 @@ var recommendedProfilesByCategory = map[WorkCategory]recommendedProfileEntry{
 	CategoryFrontend: {
 		profile: AgentSelectionProfile{
 			Preferred: AgentSelection{Runtime: "claude", Model: "opus", ReasoningEffort: "high"},
-			Fallbacks: []AgentSelection{{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "xhigh"}},
+			Fallbacks: []AgentSelection{{Runtime: "codex", Model: "gpt-6.2-sol", ReasoningEffort: "xhigh"}},
 		},
 		rationales: []string{
 			"Design judgment; opus resolves to Opus 5.5.",
-			"Changes runtime; the provider places connected visual work at extra-high effort.",
+			"Changes runtime; the latest Sol handles connected visual work at extra-high effort.",
 		},
 	},
 	CategoryReview: {
@@ -67,11 +67,11 @@ var recommendedProfilesByCategory = map[WorkCategory]recommendedProfileEntry{
 	},
 	CategoryChore: {
 		profile: AgentSelectionProfile{
-			Preferred: AgentSelection{Runtime: "codex", Model: "gpt-6-luna", ReasoningEffort: "max"},
+			Preferred: AgentSelection{Runtime: "codex", Model: "gpt-6.1-terra", ReasoningEffort: "high"},
 			Fallbacks: []AgentSelection{{Runtime: "claude", Model: "sonnet", ReasoningEffort: "high"}},
 		},
 		rationales: []string{
-			fastWorkRationale,
+			"The cheapest listed Codex model that is not Luna handles routine chores.",
 			"Changes runtime; Sonnet 5.5 is the efficient Claude model.",
 		},
 	},
@@ -82,11 +82,11 @@ const fastWorkRationale = "The current fast Codex model handles bounded work at 
 func implementationRecommendation() recommendedProfileEntry {
 	return recommendedProfileEntry{
 		profile: AgentSelectionProfile{
-			Preferred: AgentSelection{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "high"},
+			Preferred: AgentSelection{Runtime: "codex", Model: "gpt-6.2-sol", ReasoningEffort: "high"},
 			Fallbacks: []AgentSelection{{Runtime: "claude", Model: "opus", ReasoningEffort: "high"}},
 		},
 		rationales: []string{
-			"The Codex workhorse since 2026-09-29, in the quota band of the model it replaces; adopted directly by the maintainer.",
+			"The latest Sol is the Codex workhorse at the same rate as its predecessor.",
 			"Changes runtime; opus resolves to Opus 5.5.",
 		},
 	}

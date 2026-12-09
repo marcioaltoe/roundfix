@@ -82,11 +82,16 @@ and `chore` inherit the effective `general` profile when absent; if you define
 one, it must be complete. Built-ins use official model identifiers:
 
 - `general`, `backend`, and `qa`: preferred
-  `codex / gpt-6.1-sol / high`, fallback `claude / opus / high`.
+  `codex / gpt-6.2-sol / high`, fallback `claude / opus / high`.
 - `frontend`: preferred `claude / opus / high`, fallback
-  `codex / gpt-6.1-sol / xhigh`.
+  `codex / gpt-6.2-sol / xhigh`.
 - `review`: preferred `codex / gpt-6-luna / max`, fallback
   `codex / gpt-6.1-sol / high`.
+
+The snapshot recommends `codex / gpt-6.2-sol / high` with `claude / opus / high`
+for `data`, `infra`, and `test`, and `codex / gpt-6.1-terra / high` with
+`claude / sonnet / high` for `docs` and `chore`. Review retains its 2026-11-17
+selections until the follow-up Spec applies the maintainer’s measurement choice.
 
 Use this complete Project Config or User Config shape when you want explicit
 profiles for every required category:
@@ -96,7 +101,7 @@ profiles:
   general:
     preferred:
       runtime: codex
-      model: gpt-6.1-sol
+      model: gpt-6.2-sol
       reasoning_effort: "high"
     fallbacks:
       - runtime: claude
@@ -105,7 +110,7 @@ profiles:
   backend:
     preferred:
       runtime: codex
-      model: gpt-6.1-sol
+      model: gpt-6.2-sol
       reasoning_effort: "high"
     fallbacks:
       - runtime: claude
@@ -118,12 +123,12 @@ profiles:
       reasoning_effort: "high"
     fallbacks:
       - runtime: codex
-        model: gpt-6.1-sol
+        model: gpt-6.2-sol
         reasoning_effort: "xhigh"
   qa:
     preferred:
       runtime: codex
-      model: gpt-6.1-sol
+      model: gpt-6.2-sol
       reasoning_effort: "high"
     fallbacks:
       - runtime: claude
@@ -140,7 +145,8 @@ profiles:
         reasoning_effort: "high"
 ```
 
-The Codex Model Catalog recognizes `gpt-6.1-sol`, `gpt-6-astra`,
+The Codex Model Catalog recognizes `gpt-6.2-sol`, `gpt-6.2-astra`,
+`gpt-6.1-sol`, `gpt-6-astra`,
 `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`,
 and `gpt-5.6-luna` as official identifiers;
 A valid identifier and an advisory
@@ -187,7 +193,7 @@ roundfix profiles show --category backend --json
 ```
 
 JSON uses schema `roundfix/profiles/v2`. Each Agent Work Category has a
-Recommended Profile dated 2026-11-17: its Preferred Selection at rank 1 with
+Recommended Profile dated 2026-12-08: its Preferred Selection at rank 1 with
 role `preferred`, followed by its Fallback Chain with role `fallback`.
 Each row includes the selection, source date, and rationale. The Recommended
 Profile never selects, routes, or writes User Config or Project Config.

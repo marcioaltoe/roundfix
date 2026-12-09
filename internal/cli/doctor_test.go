@@ -243,7 +243,7 @@ func TestRunDoctorProfileReadinessProvesEffectiveCategoriesAndReportsCounts(t *t
 			wantStdout: "node: ok (v25.6.1 >= " + setupNodeMinimumVersion + ")\n" +
 				"acpx: ok (" + agent.MinimumACPXVersion + " >= " + agent.MinimumACPXVersion + ")\n" +
 				doctorReadyAdapterLine +
-				"profiles: ok (4 distinct tuples; 10 category references)\n" +
+				"profiles: ok (5 distinct tuples; 10 category references)\n" +
 				doctorBuiltinRecommendationsLine() +
 				"pre-pr-review: ok (provider=codex; source=default)\n" +
 				doctorReadyReadinessLines +
@@ -268,7 +268,7 @@ func TestRunDoctorProfileReadinessProvesEffectiveCategoriesAndReportsCounts(t *t
 			wantStdout: "node: ok (v25.6.1 >= " + setupNodeMinimumVersion + ")\n" +
 				"acpx: ok (" + agent.MinimumACPXVersion + " >= " + agent.MinimumACPXVersion + ")\n" +
 				doctorReadyAdapterLine +
-				"profiles: ok (4 distinct tuples; 10 category references)\n" +
+				"profiles: ok (5 distinct tuples; 10 category references)\n" +
 				doctorBuiltinRecommendationsLine() +
 				"pre-pr-review: ok (provider=codex; source=default)\n" +
 				doctorReadyReadinessLines +
@@ -293,7 +293,7 @@ func TestRunDoctorProfileReadinessProvesEffectiveCategoriesAndReportsCounts(t *t
 			wantStdout: "node: ok (v25.6.1 >= " + setupNodeMinimumVersion + ")\n" +
 				"acpx: ok (" + agent.MinimumACPXVersion + " >= " + agent.MinimumACPXVersion + ")\n" +
 				doctorReadyAdapterLine +
-				"profiles: ok (4 distinct tuples; 10 category references)\n" +
+				"profiles: ok (5 distinct tuples; 10 category references)\n" +
 				doctorBuiltinRecommendationsLine() +
 				"pre-pr-review: ok (provider=codex; source=default)\n" +
 				doctorReadyReadinessLines +
@@ -329,10 +329,10 @@ func TestRunDoctorProfileReadinessProvesEffectiveCategoriesAndReportsCounts(t *t
 			if stderr.Len() != 0 {
 				t.Fatalf("expected no stderr, got %q", stderr.String())
 			}
-			if len(runner.exactRequests) != 4 {
-				t.Fatalf("expected four distinct profile proofs, got %#v", runner.exactRequests)
+			if len(runner.exactRequests) != 5 {
+				t.Fatalf("expected five distinct profile proofs, got %#v", runner.exactRequests)
 			}
-			wantModels := []string{profile.Preferred.Model, profile.Fallbacks[0].Model, frontend.Fallbacks[0].Model, review.Preferred.Model}
+			wantModels := []string{profile.Preferred.Model, profile.Fallbacks[0].Model, frontend.Fallbacks[0].Model, review.Preferred.Model, review.Fallbacks[0].Model}
 			for index, wantModel := range wantModels {
 				if request := runner.exactRequests[index]; request.WorkDir != "/repo/project" || request.Runtime.Model != wantModel {
 					t.Fatalf("profile proof %d = %#v, want model %q in repository", index, request, wantModel)
@@ -938,83 +938,94 @@ func TestRunDoctorAdapterReadinessIncludesFallbackOnlyRuntime(t *testing.T) {
 
 func TestRunDoctorProfileReadinessReportsLegacyAdapterThroughEffectiveProfile(t *testing.T) {
 	t.Parallel()
-	config := roundconfig.Builtin()
-	general, _ := roundconfig.RecommendedProfile(roundconfig.CategoryGeneral)
-	frontend, _ := roundconfig.RecommendedProfile(roundconfig.CategoryFrontend)
-	config.Defaults.Agent = "codex"
-	config.Runtimes.Codex.Model = "legacy-model-default"
-	proofs, err := buildProfileProofReports(config, roundconfig.RequiredWorkCategories())
-	if err != nil {
-		t.Fatalf("build profile proof reports: %v", err)
-	}
-	legacy := &agent.AdapterLineageError{
-		Command: "codex-acp",
-		Package: "@zed-industries/codex-acp",
-		Version: "0.16.0",
-	}
-	applyProfileProofFailure(&proofs[0], legacy)
-	readiness := profileProofResult{Proofs: proofs, Err: profileProofError{
-		Selection:      proofs[0].Selection,
-		References:     proofs[0].References,
-		Classification: proofs[0].Classification,
-		NextAction:     proofs[0].NextAction,
-		Err:            legacy,
-	}}
-	checker := newDoctorFakeHealthChecker(
-		CheckResult{Name: HealthCheckNode, Status: CheckStatusOK, Detail: "v25.6.1 >= " + setupNodeMinimumVersion},
-		CheckResult{Name: HealthCheckACPX, Status: CheckStatusOK, Detail: agent.MinimumACPXVersion + " >= " + agent.MinimumACPXVersion},
-		CheckResult{Name: HealthCheckCodex, Status: CheckStatusOK, Detail: "/home/roundfix/.local/bin/codex accepted"},
-	)
-	checker.adapterResults = map[string]CheckResult{
-		"claude": {
-			Name:   HealthCheckAdapter,
-			Status: CheckStatusOK,
-			Detail: "claude-agent-acp",
-		},
-		"codex": {
-			Name:   HealthCheckAdapter,
-			Status: CheckStatusOK,
-			Detail: "command=\"codex-acp\"; package=@zed-industries/codex-acp; version=0.16.0",
-		},
-	}
-	withDoctorFakeLoadedAndReadiness(t, checker, roundconfig.Loaded{
-		Config:  config,
-		GitRoot: "/repo/project",
-		HomeDir: "/home/roundfix-test",
-	}, func(context.Context, roundconfig.Config, []roundconfig.WorkCategory, string) profileProofResult {
-		return readiness
-	})
-	var stdout bytes.Buffer
-	var stderr bytes.Buffer
-
-	code := runCLI(t, []string{"doctor"}, &stdout, &stderr)
-
-	if code != exitRunFailed {
-		t.Fatalf("expected doctor adapter failure exit %d, got %d", exitRunFailed, code)
-	}
-	for _, want := range []string{
-		"adapter: ok (claude: claude-agent-acp | codex: command=\"codex-acp\"; package=@zed-industries/codex-acp; version=0.16.0)",
-		"profiles: failed",
-		fmt.Sprintf(`runtime=%q, model=%q, reasoning_effort=%q`, general.Preferred.Runtime, general.Preferred.Model, general.Preferred.ReasoningEffort),
-		"affected categories: general preferred source=built-in, backend preferred source=built-in, qa preferred source=built-in, review fallback[1] source=built-in",
-		"classification: adapter_lineage_unknown",
-		"adapter evidence: command=\"codex-acp\", version=\"0.16.0\"",
-		"next: run `" + agent.CodexAdapterInstallCommand() + "`",
+	for _, failure := range []struct {
+		name       string
+		index      int
+		references string
+	}{
+		{"implementation", 0, "affected categories: general preferred source=built-in, backend preferred source=built-in, qa preferred source=built-in"},
+		{"review fallback is the fifth tuple", 4, "affected categories: review fallback[1] source=built-in"},
 	} {
-		if !strings.Contains(stdout.String(), want) {
-			t.Fatalf("expected stdout to contain %q, got %q", want, stdout.String())
-		}
-	}
-	if strings.Contains(stdout.String(), "legacy-model-default") || strings.Contains(stdout.String(), "model:") || strings.Contains(stdout.String(), "agent:") {
-		t.Fatalf("Doctor reported legacy configured-runtime readiness: %q", stdout.String())
-	}
-	if len(checker.adapterRuntimes) != 2 ||
-		checker.adapterRuntimes[0].ID != "claude" || checker.adapterRuntimes[0].Model != frontend.Preferred.Model || checker.adapterRuntimes[0].ReasoningEffort != frontend.Preferred.ReasoningEffort ||
-		checker.adapterRuntimes[1].ID != "codex" || checker.adapterRuntimes[1].Model != general.Preferred.Model || checker.adapterRuntimes[1].ReasoningEffort != general.Preferred.ReasoningEffort {
-		t.Fatalf("adapter checks did not use the effective required profiles in runtime order: %#v", checker.adapterRuntimes)
-	}
-	if stderr.Len() != 0 {
-		t.Fatalf("expected no stderr, got %q", stderr.String())
+		t.Run(failure.name, func(t *testing.T) {
+			config := roundconfig.Builtin()
+			general, _ := roundconfig.RecommendedProfile(roundconfig.CategoryGeneral)
+			frontend, _ := roundconfig.RecommendedProfile(roundconfig.CategoryFrontend)
+			config.Defaults.Agent = "codex"
+			config.Runtimes.Codex.Model = "legacy-model-default"
+			proofs, err := buildProfileProofReports(config, roundconfig.RequiredWorkCategories())
+			if err != nil {
+				t.Fatalf("build profile proof reports: %v", err)
+			}
+			legacy := &agent.AdapterLineageError{
+				Command: "codex-acp",
+				Package: "@zed-industries/codex-acp",
+				Version: "0.16.0",
+			}
+			applyProfileProofFailure(&proofs[failure.index], legacy)
+			readiness := profileProofResult{Proofs: proofs, Err: profileProofError{
+				Selection:      proofs[failure.index].Selection,
+				References:     proofs[failure.index].References,
+				Classification: proofs[failure.index].Classification,
+				NextAction:     proofs[failure.index].NextAction,
+				Err:            legacy,
+			}}
+			checker := newDoctorFakeHealthChecker(
+				CheckResult{Name: HealthCheckNode, Status: CheckStatusOK, Detail: "v25.6.1 >= " + setupNodeMinimumVersion},
+				CheckResult{Name: HealthCheckACPX, Status: CheckStatusOK, Detail: agent.MinimumACPXVersion + " >= " + agent.MinimumACPXVersion},
+				CheckResult{Name: HealthCheckCodex, Status: CheckStatusOK, Detail: "/home/roundfix/.local/bin/codex accepted"},
+			)
+			checker.adapterResults = map[string]CheckResult{
+				"claude": {
+					Name:   HealthCheckAdapter,
+					Status: CheckStatusOK,
+					Detail: "claude-agent-acp",
+				},
+				"codex": {
+					Name:   HealthCheckAdapter,
+					Status: CheckStatusOK,
+					Detail: "command=\"codex-acp\"; package=@zed-industries/codex-acp; version=0.16.0",
+				},
+			}
+			withDoctorFakeLoadedAndReadiness(t, checker, roundconfig.Loaded{
+				Config:  config,
+				GitRoot: "/repo/project",
+				HomeDir: "/home/roundfix-test",
+			}, func(context.Context, roundconfig.Config, []roundconfig.WorkCategory, string) profileProofResult {
+				return readiness
+			})
+			var stdout bytes.Buffer
+			var stderr bytes.Buffer
+
+			code := runCLI(t, []string{"doctor"}, &stdout, &stderr)
+
+			if code != exitRunFailed {
+				t.Fatalf("expected doctor adapter failure exit %d, got %d", exitRunFailed, code)
+			}
+			for _, want := range []string{
+				"adapter: ok (claude: claude-agent-acp | codex: command=\"codex-acp\"; package=@zed-industries/codex-acp; version=0.16.0)",
+				"profiles: failed",
+				fmt.Sprintf(`runtime=%q, model=%q, reasoning_effort=%q`, proofs[failure.index].Selection.Runtime, proofs[failure.index].Selection.Model, proofs[failure.index].Selection.ReasoningEffort),
+				failure.references,
+				"classification: adapter_lineage_unknown",
+				"adapter evidence: command=\"codex-acp\", version=\"0.16.0\"",
+				"next: run `" + agent.CodexAdapterInstallCommand() + "`",
+			} {
+				if !strings.Contains(stdout.String(), want) {
+					t.Fatalf("expected stdout to contain %q, got %q", want, stdout.String())
+				}
+			}
+			if strings.Contains(stdout.String(), "legacy-model-default") || strings.Contains(stdout.String(), "model:") || strings.Contains(stdout.String(), "agent:") {
+				t.Fatalf("Doctor reported legacy configured-runtime readiness: %q", stdout.String())
+			}
+			if len(checker.adapterRuntimes) != 2 ||
+				checker.adapterRuntimes[0].ID != "claude" || checker.adapterRuntimes[0].Model != frontend.Preferred.Model || checker.adapterRuntimes[0].ReasoningEffort != frontend.Preferred.ReasoningEffort ||
+				checker.adapterRuntimes[1].ID != "codex" || checker.adapterRuntimes[1].Model != general.Preferred.Model || checker.adapterRuntimes[1].ReasoningEffort != general.Preferred.ReasoningEffort {
+				t.Fatalf("adapter checks did not use the effective required profiles in runtime order: %#v", checker.adapterRuntimes)
+			}
+			if stderr.Len() != 0 {
+				t.Fatalf("expected no stderr, got %q", stderr.String())
+			}
+		})
 	}
 }
 

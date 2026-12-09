@@ -109,10 +109,10 @@
     "guide docs/user-guide/commands/upgrade.md": "sha256:66d3f31d0c37925b377198a2d357db9ed57accc9a8cf9f1d7d02207094d50031",
     "guide docs/user-guide/commands/watch.md": "sha256:decc0d2e07e312f51ac71a6fd4870d02baa285f3dbaab4c1b9dc763281a4b039",
     "guide docs/user-guide/commands/window.md": "sha256:014d27df6f10984a662548bd543b4d888a3547325487e9cbd574824454bfe004",
-    "guide docs/user-guide/configuration.md": "sha256:c28370962750b194ad1a42240d76e2f57dea82bad04dd8d88dc3e9512424c201",
+    "guide docs/user-guide/configuration.md": "sha256:efd3fe6eb01f98bf132f99213e32bd2d4973281beeb3c8240ec13ef6c2297726",
     "guide docs/user-guide/context-driven-development.md": "sha256:516d1a6e7ab742f1fc2ed2b75b2377a22314bd2bb04215601af784a397ada916",
     "guide docs/user-guide/release-runbook.md": "sha256:02d1379f518f4fdb5fb31e1e2e3c1ddd05c9088a15cb71294fe3d508419e3a81",
     "guide docs/user-guide/run-database-lifecycle.md": "sha256:b6be401ecef6c94df9d725cbd1da2d362c9b78f47a73766c142651f5582ca1b6",
-    "guide docs/user-guide/usage.md": "sha256:118d3de399340dc877b3c8c7a9d68dd70f06503e851b1a9054a1c1af01d02195"
+    "guide docs/user-guide/usage.md": "sha256:7bd07a1871b1739865a8d2c4ff449c16e840fbfcc1f9404fe06e83a2c9c3df8e"
   }
 }

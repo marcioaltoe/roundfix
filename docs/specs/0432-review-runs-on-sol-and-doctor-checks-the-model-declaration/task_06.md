@@ -1,7 +1,7 @@
 ---
 task: task_06
 spec: 0432-review-runs-on-sol-and-doctor-checks-the-model-declaration
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -140,3 +140,48 @@ selections keep their 2026-11-17 values; a follow-up Spec changes them.
 - `_prd.md` → Goals 1-2, User Stories 1-2, Core Features 1-5, Success Metric 1, Decisions (2026-12-07, decision 01a252e5).
 - `_techspec.md` → Build Order 1, API Contract 1, Data Models, Interfaces (invariants 1-3), Surface Transcript 1, Testing Approach.
 - [references/sources.md](references/sources.md); ADR-0461, ADR-0180, ADR-0069, ADR-0235.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-testing, testing-boss, tech-writer, evidence-gate, systematic-debugging, no-workarounds.
+
+Implemented the 2026-12-08 snapshot: implementation categories prefer the latest Sol (`gpt-6.2-sol/high`), frontend falls back to `gpt-6.2-sol/xhigh`, and chore prefers `gpt-6.1-terra/high`. Review keeps its two 2026-11-17 selections and rationales byte for byte. Added the no-Luna invariant and exact review-block transcript tests. Updated recommendation pins, five-tuple proof counts, the six-tuple optional-category case, and the legacy-adapter test to exercise implementation and review fallback as separate failing tuples without dropping its other assertions.
+
+The model reference now states the date, selections, rationales, catalog order, Baseline analysis selections and Standard-mode credit figures from the supplied sources; the 2026-11-17 text is retained under history. Configuration, usage and the canonical skill profile reference state the same snapshot. `make skills-sync` synchronized the embedded copy; the authorized record command generated one final Roundfix skill patch version, 0.1.297, and its digest. The Behavior Surface record was regenerated through its authorized record command. No Model Catalog or Baseline analysis source changes were needed: task_01 already supplied them.
+
+Acceptance evidence:
+
+- Snapshot output, unchanged review and no Luna outside review: the config package exercises `TestRecommendedProfileCoversEveryWorkCategory`, `TestRecommendedProfileRecommendsNoLuna` and all recommendation rows. The CLI transcript test compares every line of the final review block, empty stderr and exit 0; the general profiles-show test checks all categories.
+- Catalog membership and order: whole-package config and agent tests pass, including the existing catalog-order test and `TestRecommendedModelsAreInTheModelCatalog`.
+- Public guidance contracts: the whole docscontract package passes against the updated model reference, guides and skill reference. The whole skills package passes against the generated version record and synchronized copies.
+- Repository config: an explicit byte comparison against HEAD confirmed all nine non-chore profile blocks and chore's fallback block remain identical. The repository-profile test pins Delivery Base tuples by name for every retained profile and compares chore with the recommendation; all ten profiles are required.
+
+Focused implementation checks:
+
+- `go test ./internal/config ./internal/agent` — exit 0 (config 2.177s; agent 12.802s), after the final config-test edit.
+- `go test -tags docscontract ./internal/docscontract` — exit 0 (135.526s).
+- `go test ./skills` — exit 0 (3.338s), after final skill sync and version recording.
+- `go test ./internal/cli -run '^(TestRunDoctorProfileReadinessReportsLegacyAdapterThroughEffectiveProfile|TestCharacterizationDeclaredBreakDoctorProvesConfiguredOptionalCategory|TestProfilesShowPrintsTheReviewBlockOfTheSnapshot)$'` — exit 0 (0.777s), after the final CLI edit.
+- `go test -count=1 ./internal/cli` — exit 0 (237.295s), after the final CLI edit, with no repository mutation during the run.
+- `git diff --check` — exit 0. Scope inspection found no changes to docs/agents, decisions.json, the context-driven-development guide, dated measurements, earlier ADRs, the Task Graph or other Task files. Canonical and embedded Roundfix profile references and SKILL.md files match byte for byte.
+
+The initial diagnostic artifact was inspected and contained no command output. Its short-circuiting snapshot check failed because the previous turn had made no implementation changes. An early whole CLI run exposed the optional-category count and legacy-adapter expectation above, plus suite-guard reports caused by editing the repository while tests ran. Those expectations were repaired; a superseded run was stopped, and the final whole CLI run was started after the last implementation edit with the worktree held stable.
+
+`make baseline-digests` was not executed: automatic approval review rejected it because its possible derived Baseline writes exceed the Spec's explicitly sanctioned outputs. A retry explaining the repository's sanctioned-digest rule and the command's inspected output roots was also rejected. No indirect regeneration or manual digest edit was used. All other authorized regeneration commands exited 0. The sandbox's initial loopback initialization error required escalated shell calls for the reads and checks in this session.
+
+Decision needed: May the Supervisor authorize and run `make baseline-digests`, whose possible derived Baseline outputs automatic approval review judged outside this Task's sanctioned output list, to satisfy docs/agents/specific-repository.md's owned-skill regeneration rule?
+
+Task status is unchanged. Declared Task Verification and repository Verification remain with the Daemon; no commit, push, pull request or cross-project message was made.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/cli/doctor_characterization_test.go`
+- `internal/cli/doctor_test.go`
+- `internal/config/repository_profiles_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261209T130533Z_1104ab3f3d54a385`
+- Source commit: `4feb1fc102c8d3d52b855e427d30507c1d6b0430`
