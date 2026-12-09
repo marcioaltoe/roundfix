@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0471]
 created_at: 2026-09-29T00:00:00Z
-updated_at: 2026-09-29T00:00:00Z
+updated_at: 2026-12-09T15:00:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -45,3 +46,5 @@ written at the old shared location is neither read nor removed, so the first
 review in each checkout after the upgrade runs fresh. The delivery engine keeps
 reading the record from the command's own output, and a reader never takes a
 record from another checkout.
+
+**Amended by [ADR-0471](0471-a-pre-pr-review-entry-that-states-no-defect-is-a-review-note-and-a-leading-no-findings-verdict-may-carry-notes.md) (2026-12-09).** A no-findings verdict that is the first content line of the final message may be followed by Review Notes, which the record keeps and which do not block; a later line that names a source location without stating no defect still blocks, as does content before the verdict or a second verdict. An entry under a findings verdict that states no defect is a Review Note, not a finding. It holds from the version that delivers ADR-0471; until then the text above describes what Roundfix does.
