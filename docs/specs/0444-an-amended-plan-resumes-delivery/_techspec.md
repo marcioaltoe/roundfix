@@ -14,7 +14,7 @@ The work stays inside the Delivery Retry's Implement path, `(*Engine).Retry` in 
 
 - Identifier strategy: not applicable — no identifier is minted; the two new records are keyed by the queue item and by the Run ids and commits the Run Database and Git already hold. Source: `docs/agents/domain.md`, `docs/agents/spec-routing.md`.
 - Authentication and HTTP: not applicable — the work reads and writes the local Run Database and local Git worktrees, and the Plan Sync fetches the default branch with the remote and the Git access the queue's merge of the default branch already uses; no endpoint, credential or policy is added. Source: `docs/agents/cli.md`, `docs/agents/agent-instructions.md`.
-- Active ADR obligations: applicable — ADR-0485, ADR-0486 and ADR-0487 are this Spec's decisions; ADR-0170, ADR-0284 and ADR-0367 are amended in part and gain their header and notice; ADR-0477 and ADR-0483, decisions of the two Specs that merge first, bound the carry: the queue's carries at a stop, at a hold and before a Run keep the whole-set refusal and skip a left-out Run, and a Return Commit goes with the settled prefix; ADR-0192, ADR-0435, ADR-0422 and ADR-0417 bound the Plan Sync and the naming of a Plan Amendment; ADR-0245, ADR-0370, ADR-0237 and ADR-0472 keep their uncounted retries; ADR-0199 keeps the deadline and the Queue Token Ceiling fixed; ADR-0398 and ADR-0450 keep the way back of a parked item and the live Queue Owner a retry ends with; ADR-0423 and ADR-0424 stand unchanged beside ADR-0417; ADR-0233, ADR-0250, ADR-0256, ADR-0274, ADR-0279, ADR-0327, ADR-0334, ADR-0335, ADR-0345, ADR-0346, ADR-0365, ADR-0394, ADR-0395, ADR-0420, ADR-0426 and ADR-0452 are listed only because each cites one of these or the Idea cites it, and do not apply. ADR-0199: "The token ceiling is a Delivery Queue Limit with the deadline's boundary:". ADR-0450: "A Delivery Retry ends with a live Queue Owner". Source: `docs/agents/domain.md`.
+- Active ADR obligations: applicable — ADR-0485, ADR-0486 and ADR-0487 are this Spec's decisions; ADR-0170, ADR-0284 and ADR-0367 are amended in part and gain their header and notice; ADR-0477 and ADR-0483, decisions of the two Specs that merge first, bound the carry: the queue's carries at a stop, at a hold and before a Run keep the whole-set refusal and skip a left-out Run, and a Return Commit goes with the settled prefix; ADR-0192, ADR-0435, ADR-0422 and ADR-0417 bound the Plan Sync and the naming of a Plan Amendment; ADR-0245, ADR-0370, ADR-0237 and ADR-0472 keep their uncounted retries; ADR-0199 keeps the deadline and the Queue Token Ceiling fixed; ADR-0398 and ADR-0450 keep the way back of a parked item and the live Queue Owner a retry ends with; ADR-0139 allows one Active Run for a Spec, so a Fresh Retry is refused while a Run of the Spec is Active with a live owner; ADR-0423 and ADR-0424 stand unchanged beside ADR-0417; ADR-0233, ADR-0250, ADR-0256, ADR-0274, ADR-0279, ADR-0327, ADR-0334, ADR-0335, ADR-0345, ADR-0346, ADR-0365, ADR-0394, ADR-0395, ADR-0420, ADR-0426 and ADR-0452 are listed only because each cites one of these or the Idea cites it, and do not apply. ADR-0199: "The token ceiling is a Delivery Queue Limit with the deadline's boundary:". ADR-0450: "A Delivery Retry ends with a live Queue Owner". ADR-0139: "the Run Database rejects a second Active Run for the same work target". Source: `docs/agents/domain.md`.
 - Tooling authority: applicable — protected tooling mutation authorized: the Roundfix skill's `deliver` reference and its `SKILL.md` pair, the two Baseline-owned guides with the Setup Manifest, and the Baseline module sources, profile and golden guides they are generated from. The Spec-contained record is `approved`, granted 2026-12-09 by the Praetor's message `01a25bf8-806f-76a2-ab7d-0a3d55ee0bf3` within the maintainer's decision `01a25bd9-fda4`, as the PRD's `## Decisions` records, with the six sanctioned regenerations of the record in their order. Source: `docs/agents/agent-instructions.md`; Spec-contained authorization record: `docs/specs/0444-an-amended-plan-resumes-delivery/_authorization.md`; bounded files: `.agents/skills/roundfix/SKILL.md`, `skills/roundfix/SKILL.md`, `.agents/skills/roundfix/references/deliver.md`, `docs/agents/spec-routing.md`, `docs/agents/autonomous-work.md`, `docs/agents/setup-context.json`, `internal/baseline/assets/modules/spec-workflow.json`, `internal/baseline/assets/modules/autonomous-work.json`, `internal/baseline/assets/profiles/standard-typescript-monorepo.json`, `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md`, `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md`. The list bounds Governed Paths only, as `speccheck.GovernedPath` measured them on 2026-12-09 over every file the Build Order names; the ordinary paths each Task declares change as its requirements say.
 
 ## System Architecture
@@ -26,7 +26,7 @@ No package, layer or directory is new. Every component extends a file that alrea
 | Retry path | `internal/delivery/engine.go`, `(*Engine).Retry` | new order of the Implement path, the count decision before the limit check, the restore on refusal, new fields of `RetryResult` |
 | Prefix carry | `internal/cli/deliver_workflow.go`, `(*commandDeliveryWorkflow).CarryForward` | cuts each Run's ordered candidates at the first refused one instead of refusing the Run, and carries a Return Commit with the prefix |
 | Left-out Run record | `internal/store/delivery.go`, table `delivery_queue_left_out_runs` | written by an accepted retry, read by `deliveryCarryForwardRuns` and by `inspectSpecCarryForwards` |
-| Fresh Retry's Runs | `internal/cli/deliver_workflow.go`, beside `deliveryCarryForwardRuns` | reclaims the item's Active Runs whose owner is gone, then lists every Implement Run of the Spec |
+| Fresh Retry's Runs | `internal/cli/deliver_workflow.go`, beside `deliveryCarryForwardRuns` | refuses while a Run of the Spec is Active with an owner that is not proven gone; otherwise reclaims the item's Active Runs whose owner is gone, then lists every Implement Run of the Spec |
 | Plan Sync | `internal/cli/deliver_workflow.go`, beside `ResolveConflict` | gates on the Spec folder, then makes the merge `ResolveConflict` makes |
 | Plan change read | `internal/cli/deliver_workflow.go` | lists the commits that changed the Spec folder since the last Run started, and names the Plan Amendment commits with their Correction |
 | Retry count decision | `internal/delivery/engine.go`, `internal/store/delivery.go` | progress read from the Run journals; column `progress_since_unix` |
@@ -40,20 +40,22 @@ The Implement path of an accepted retry runs in this order. Steps 2 to 5 are new
 ```mermaid
 flowchart TD
   A[parked item, Implement path] --> B[count decision, then limit check]
-  B --> C[Plan Sync: fetch, merge when the Spec folder moved]
+  B --> L{--fresh?}
+  L -- no --> C[Plan Sync: fetch, merge when the Spec folder moved]
+  L -- yes --> I[refuse while a Run of the Spec has a live owner, reclaim the Runs whose owner is gone, list every Run]
+  I --> C
   C --> D[plan change read: commits since the last Run started]
   D --> E{no Run yet, synced, or plan changed?}
   E -- yes --> F[Delivery Revalidation]
   E -- no --> G
   F --> G{--fresh?}
   G -- no --> H[carry each Run's settled prefix]
-  G -- yes --> I[reclaim the Runs whose owner is gone, leave every Run out]
-  H --> J[store write: stage, count, left-out Runs, progress instant]
-  I --> J
+  G -- yes --> J[store write: stage, count, left-out Runs, progress instant]
+  H --> J
   J --> K[live Queue Owner proven, result printed]
 ```
 
-A refusal at C, F or H after the Plan Sync merged restores the head of step A. A failure to prove a live Queue Owner reverts the store write of J as today, with the two new records.
+A refusal at C, F or H after the Plan Sync merged restores the head of step A. A Fresh Retry refused at I has merged nothing and has nothing to restore. A failure to prove a live Queue Owner reverts the store write of J as today, with the two new records.
 
 ## Implementation Design
 
@@ -94,7 +96,7 @@ type RetryCount struct {
 }
 ```
 
-`ItemRecovery` gains `PlanSync`, `PlanChange`, `Progress`, `RunsToLeaveOut` and `RestoreItemBranch`, and its `CarryForward` returns the extended `CarriedRun`. `RunsToLeaveOut` is the read of a Fresh Retry that API Contract 2 states: it reclaims, then lists. A refusal the retry prints with a next action implements the `NextAction() string` method the Preflight printer already reads.
+`ItemRecovery` gains `PlanSync`, `PlanChange`, `Progress`, `RunsToLeaveOut` and `RestoreItemBranch`, and its `CarryForward` returns the extended `CarriedRun`. `RunsToLeaveOut` is the read of a Fresh Retry that API Contract 2 states: it refuses while a Run is live, then reclaims, then lists. A refusal the retry prints with a next action implements the `NextAction() string` method the Preflight printer already reads.
 
 ```go
 // internal/store
@@ -115,7 +117,7 @@ Invariants:
 
 ```text
 1. On a Delivery Retry, a Run's candidates are read in the order inspectCarryForwardsForRun returns them. The Tasks marked ready before the first candidate with a refusal reason are carried; that Task and every later candidate that is not completed on the Item Branch run again.
-2. A Run from which a retry cut a prefix, and every Implement Run of the Spec a Fresh Retry found, terminal or still Active after the reclaim of API Contract 2, is a left-out Run of the item. deliveryCarryForwardRuns and inspectSpecCarryForwards skip a left-out Run, so the queue's carries at a stop, at a hold and before a Run skip it too, also when they reclaim it later. The Reconcile Command reads no left-out record.
+2. A Run from which a retry cut a prefix, and every Implement Run of the Spec a Fresh Retry found after the refusal of invariant 13 and the reclaim of API Contract 2, is a left-out Run of the item. No Run is recorded left out while it is Active and its owner is not proven gone. deliveryCarryForwardRuns and inspectSpecCarryForwards skip a left-out Run, so the queue's carries at a stop, at a hold and before a Run skip it too. The Reconcile Command reads no left-out record.
 3. The Reconcile Command, the Implement Command's Preflight and the queue's carries at a stop, at a hold and before a Run, which enter through KeepSettledTasks, keep carryForwardRefusalReason and its whole-set text.
 4. A refusal that names no Task (a Run Worktree that is gone, a Spec Root outside the item worktree, a Run without a starting commit, a checkout that is not clean or moved) refuses the retry. So does a malformed Return Commit that names no Task the prefix can be cut at (invariant 12).
 5. The Plan Sync runs only when rev-list <item head>..<fetched default head> -- <Spec folder> is not empty, on a clean item worktree, and its commit carries the Roundfix-Delivery: derived-merge trailer.
@@ -126,6 +128,7 @@ Invariants:
 10. The engine and the store apply one count decision: the limit refuses only a retry that would be counted.
 11. deliver limits writes delivery_queues.max_retries and nothing else.
 12. On a Delivery Retry the set of ADR-0483's rule is the carried prefix. A Return Commit of the Run is cherry-picked, in the order the Run Branch holds it, when its Task's settlement commit is in the carried prefix or its Task is completed on the Item Branch; the Item Branch then records that Task failed and the next Run attempts it. A Return Commit whose Task is the first refused Task or a later one, and is not completed on the Item Branch, is not carried, as that Task's settlement commit is not. A malformed Return Commit (it changes another path, or its task file blob is not failed) refuses the Task it names: when that Task's settlement commit is a candidate of the Run, the prefix is cut there unless an earlier candidate was refused first; otherwise the retry is refused under invariant 4. After an accepted retry, no Task that a Return Commit of a Run it carried from names is completed on the Item Branch without that Return Commit.
+13. A Fresh Retry is refused while an Implement Run of the Spec in the repository is Active and store.OwnerGone does not prove its owner gone. RunsToLeaveOut makes that read first and returns the refusal before it reclaims or lists anything, and the engine calls it after the limit check and before the Plan Sync, so the refused retry reclaimed no Run, merged nothing, restored nothing and wrote no record. The stage check stays first, as at the Delivery Base: the retry of an item that is not parked is refused for its stage with the flag as without it, before any Run is read.
 ```
 
 The Baseline text of Build Order step 4, as the two guides render it:
@@ -147,7 +150,7 @@ When a Run ends with Tasks already settled, hand them back with Task Carry-Forwa
 ### API Contracts
 
 1. API Contract: `roundfix deliver retry <slug>`, prefix carry. For each Run it carries from, stdout holds `Carried forward from Run <id>: <tasks>` when it carried, then `Not carried from Run <id>: <reason>` when a proof refused a Task, and `Runs again from Run <id>: <tasks>` when a Task of the Run runs again. `<reason>` is the reason a refusal gives today without the whole-set prefix, with `; amended by <commits>` under the rule `carryForwardAmendments` already applies; for a malformed Return Commit it is the reason the carry of Spec 0440 gives, which names the commit. A Task carried with its Return Commit (invariant 12) is listed in `Carried forward` and again, as `<task> (returned)`, before the refused Task in `Runs again`, which is printed for it also when no proof refused a Task. The refusal's five-step recovery text is removed with the refusal it answered.
-2. API Contract: `roundfix deliver retry <slug> --fresh`. It performs no Task Carry-Forward. Before it records what it leaves out, it reclaims each Active Implement Run of the Spec whose `LocalBranch` is the Item Branch and whose owner process `store.OwnerGone` proves gone, with the reclaim the queue's carry makes since Spec 0441, so that Run is terminal and reads as interrupted. It then prints `Fresh Retry: left out Run <id>` for each Implement Run of the Spec in the repository, terminal or still Active because its owner is alive or cannot be proven gone, or `Fresh Retry: no Run of <slug> to leave out`, and records each as a left-out Run. The carry before a Run of Spec 0441 therefore finds no Run of the item from before the Fresh Retry to carry from, whenever that Run ends or is reclaimed. A later refusal or revert of the retry does not undo the reclaim, which records that a process is gone, as the reclaim of a plain retry's carry does. The flag is accepted on every path of the retry. A refusal of invariant 4 gains the next action `run roundfix deliver retry <slug> --fresh; the Tasks settled only in the Runs it leaves out run again`.
+2. API Contract: `roundfix deliver retry <slug> --fresh`. It performs no Task Carry-Forward. The stage check comes first, as at the Delivery Base: an item that is not parked, which is the stage of an item whose Run the Queue Owner is running, is refused with `item has stage "<stage>" and blocker "<blocker>"; want stage "parked"`, with the flag as without it. After the limit check and before the Plan Sync, a Fresh Retry reads the Active Implement Runs of the Spec in the repository. When `store.OwnerGone` does not prove the owner of one gone, because the process is alive or cannot be checked, the retry is refused with the reason `retry Delivery Queue item "<slug>": Run <run> is still Active and its owner is not proven gone; a Fresh Retry leaves out no Run that may still be running` and the next action `stop the Run with roundfix stop <run>, or with roundfix deliver stop when the Queue Owner is running it, then run roundfix deliver retry <slug> --fresh`, where `<run>` is the earliest created of those Runs; Surface Transcript 9 shows it. That refusal reclaims no Run, merges nothing and records nothing. Otherwise the Fresh Retry reclaims each Active Implement Run of the Spec whose `LocalBranch` is the Item Branch and whose owner process `store.OwnerGone` proves gone, with the reclaim the queue's carry makes since Spec 0441, so that Run is terminal and reads as interrupted. It then prints `Fresh Retry: left out Run <id>` for each Implement Run of the Spec in the repository, or `Fresh Retry: no Run of <slug> to leave out`, and records each as a left-out Run. None of them can still settle a Task, so the carry before a Run of Spec 0441 finds no Run of the item from before the Fresh Retry to carry from. A later refusal or revert of the retry does not undo the reclaim, which records that a process is gone, as the reclaim of a plain retry's carry does. The flag is accepted on every path of the retry. A refusal of invariant 4 gains the next action `run roundfix deliver retry <slug> --fresh; the Tasks settled only in the Runs it leaves out run again`.
 3. API Contract: Plan Sync. An accepted retry that merged prints `Plan Sync: merged <default branch> at <commit> into <item branch>`. A conflict outside the declared derived paths refuses with the reason `Plan Sync conflict: <paths>` and the next action a `pull-request-conflict` park gives today. An item worktree that is not clean refuses before the merge.
 4. API Contract: Plan Amendment and Delivery Revalidation. An accepted retry prints one `Plan Amendment:` line per commit of invariant 8, covered or not, and `Revalidated the plan of <slug> before the Run.` when invariant 7 ran it. Findings refuse with the reason `revalidation failed: <codes>` that the retry of an item without a Run gives today. The next action is `amend the plan on the Item Branch in <worktree>, commit, then run roundfix deliver retry <slug>`; when the Plan Sync brought the failing plan it is `merge <default branch> into the Item Branch in <worktree>, amend the plan there, commit, then run roundfix deliver retry <slug>`.
 5. API Contract: the count line. Every accepted retry ends its own lines with `Retries of <slug>: <count> of <limit>; this retry was counted` or `…; this retry was not counted: <reason>`, with `<count> with no limit` when the queue has none. The reasons are `the item was parked <class>`, `the merge was made outside the queue`, and `Run <id> settled <n> Task(s) for the first time`. A park class wins over progress.
@@ -157,7 +160,7 @@ When a Run ends with Tasks already settled, hand them back with Task Carry-Forwa
 
 ### Surface Transcripts
 
-The lines of transcripts 1 to 6 and 8 are designed here and do not exist at the Delivery Base; the Preflight form of transcript 7 and the sections of `Retry refused` were copied from the product at the plan branch's head.
+The lines of transcripts 1 to 6, 8 and 9 are designed here and do not exist at the Delivery Base; the Preflight form of transcript 7 and the sections of `Retry refused` were copied from the product at the plan branch's head.
 
 1. Surface Transcript: a retry after the second Task's plan was amended on the Item Branch.
 
@@ -289,6 +292,28 @@ The lines of transcripts 1 to 6 and 8 are designed here and do not exist at the 
    exit: 0
    ```
 
+9. Surface Transcript: a Fresh Retry refused while a Run of the Spec is Active with a live owner.
+
+   ```transcript
+   $ roundfix deliver retry <slug> --fresh
+   stdout:
+   stderr:
+   Retry refused
+
+   Reason:
+     retry Delivery Queue item "<slug>": Run <run> is still Active and its owner is not proven gone; a Fresh Retry leaves out no Run that may still be running
+
+   Item:
+     stage: parked; blocker: <blocker>
+
+   No side effects:
+     Roundfix did not change the Delivery Queue item, start a queue owner, commit, or push.
+
+   Next:
+     stop the Run with roundfix stop <run>, or with roundfix deliver stop when the Queue Owner is running it, then run roundfix deliver retry <slug> --fresh
+   exit: 2
+   ```
+
 ## Coverage Map
 
 - Goal 1 → Retry path, Plan change read, Baseline rule
@@ -308,7 +333,7 @@ The lines of transcripts 1 to 6 and 8 are designed here and do not exist at the 
 - Core Feature 2 → Retry printers (API Contract 1)
 - Core Feature 3 → Retry path (invariant 4), Retry printers (API Contracts 2 and 6)
 - Core Feature 4 → Retry path (`--fresh`), Left-out Run record (API Contract 2)
-- Core Feature 5 → Fresh Retry's Runs (API Contract 2), Left-out Run record (invariant 2)
+- Core Feature 5 → Fresh Retry's Runs (API Contract 2, invariant 13, Surface Transcript 9), Left-out Run record (invariant 2)
 - Core Feature 6 → Plan change read (invariant 8)
 - Core Feature 7 → Retry path (invariant 7, API Contract 4)
 - Core Feature 8 → Plan change read, Retry printers (API Contract 4)
@@ -351,10 +376,11 @@ Deviations from the PRD:
 8. The `Next:` section of `Retry refused` — command: `sed -n 361,374p internal/cli/deliver.go`; result: `printDeliverRetryRefusal` prints `Reason:`, `Item:` and `No side effects:` and never reads `NextAction()`.
 9. The reclaim a Fresh Retry makes — command: `grep -n -e 'reclaimOrphanedActiveRun' -e 'OwnerGone' internal/cli/deliver_workflow.go internal/delivery/engine.go`; result: one match, `store.OwnerGone` in `RunSlots`, whose comment says it never reclaims a Run; the retry path reclaims nothing at this plan's head, and Spec 0441 adds the reclaim to `CarryForward`, which a Fresh Retry does not call.
 10. The Return Commit in the prefix — command: `grep -rn -e 'Roundfix-Returned-Task' -e 'ReturnCommit' -e 'Return Commit' internal --include='*.go'`; result: no match at this plan's head; Spec 0440 adds the commit and its read in `carryForwardTaskCommits` for a set carried whole, and no plan states the rule for a prefix.
+11. The refusal of a Fresh Retry while a Run is live — command: `grep -n -e 'OwnerGone' -e 'ProcessAlive' internal/delivery/engine.go internal/cli/deliver_workflow.go`; result: one match, the `store.OwnerGone` of `RunSlots` that item 9 names; `(*Engine).Retry` reads no Run's owner, and its only refusal that meets a Run still running is the stage check, `retry Delivery Queue item %q: item has stage %q and blocker %q; want stage %q`, which refuses every item that is not parked.
 
 ## ADR Alternatives
 
-- ADR-0485: the design takes its decision and none of its rejected alternatives: the prefix follows settlement order and not the Task Graph's edges, the Reconcile Command, the Preflight and the queue's three carries keep the whole-set refusal, and a Fresh Retry leaves out every Run of the Spec and not one named Run.
+- ADR-0485: the design takes its decision and none of its rejected alternatives: the prefix follows settlement order and not the Task Graph's edges, the Reconcile Command, the Preflight and the queue's three carries keep the whole-set refusal, and a Fresh Retry leaves out every Run of the Spec and not one named Run, and is refused while one of them is Active with a live owner instead of leaving it out.
 - ADR-0477: the design changes none of the carries that decision adds at a stop, at a hold and before a Run: they keep the whole-set refusal and their accepted outcomes. They read `deliveryCarryForwardRuns`, so they skip a left-out Run, and a Fresh Retry makes that decision's reclaim itself before it records what it leaves out. No rejected alternative is taken.
 - ADR-0483: the design takes its carry rule with the carried prefix as the set: a Return Commit goes with its Task's settlement commit, and the returned Task is work to attempt. A malformed Return Commit still refuses; on the Delivery Retry the refusal cuts the prefix at the Task it names, as ADR-0485 decides for every refusal that names a Task. The carry writes no status, which that decision rejected.
 - ADR-0486: the design takes its decision and none of its rejected alternatives: no pull request on the default branch first, no explicit sync flag, no merge at every retry, and no refusal for an amendment without a Correction.
@@ -372,7 +398,8 @@ Deviations from the PRD:
 - ADR-0472: its uncounted retry from the `held` Park Class is kept; the store and the engine apply it before the progress decision.
 - ADR-0199: the deadline and the Queue Token Ceiling stay fixed at the start of the queue; only the retry limit is written by `deliver limits`.
 - ADR-0398: every parked item keeps its way back; the Plan Sync and the Fresh Retry add no park and no stage.
-- ADR-0450: a retry still ends with a proven live Queue Owner or parks the item as it was; the revert also removes the left-out Runs and restores the progress instant. Neither rejected alternative is taken.
+- ADR-0450: a retry still ends with a proven live Queue Owner or parks the item as it was; the revert also removes the left-out Runs and restores the progress instant. Neither rejected alternative is taken. That decision states the owner a retry ends with and no refusal for a Run still running; the stage check that refuses an item that is not parked is older and unchanged.
+- ADR-0139: the design adds no second Active Run for a Spec and changes neither the lock nor its key: a Fresh Retry is refused while a Run of the Spec is Active with a live owner, where leaving that Run out would send the Queue Owner to the lock with the Run's later work already set aside.
 - ADR-0423: an undeclared Plan Amendment commit still parks the item at its merge in a repository that requires a Defect Class; the retry only names it earlier, and no rejected alternative is taken.
 - ADR-0424: the retry names the `roundfix corrections declare` command and the `C<n>` name of the Correction that covers a commit; it adds no command to that group.
 - ADR-0233: not applicable — the design changes nothing about how a skill version raise is regenerated at the merge; each step raises the version with the record command as it stands.
@@ -403,10 +430,10 @@ Deviations from the PRD:
 
 No new seam. Each part attaches where its neighbour is tested today.
 
-- Engine, with fakes and a real store (`internal/delivery`): `fakeItemRecovery` and `seedParkedRetryItem` gain the new methods and fields. Tests cover the order of the Implement path, the restore after each refusal, the count decision with each uncounted class, the limit check against a counted and an uncounted retry, and the revert.
+- Engine, with fakes and a real store (`internal/delivery`): `fakeItemRecovery` and `seedParkedRetryItem` gain the new methods and fields. Tests cover the order of the Implement path, the stage check before a Fresh Retry reads any Run, the read of `RunsToLeaveOut` before the Plan Sync and its refusal with nothing written, the restore after each refusal, the count decision with each uncounted class, the limit check against a counted and an uncounted retry, and the revert.
 - Store (`internal/store`): the migration from the previous schema, the left-out Runs and the progress instant in one transaction, the revert, and `SetDeliveryQueueMaxRetries` with and without a queue and with a recorded owner.
-- Workflow, with real Git and a real Run Database (`internal/cli`): `createDeliveryRetryRun` builds an ended Run with settled Tasks in order; `newConflictFixture` builds the default branch, the Item Branch and the declared derived paths. Tests cover the prefix with each kind of refused proof, a Return Commit written on the fixture's Run Branch in the form Spec 0440 gives it (carried with a Task of the prefix, left behind with a refused Task, malformed with and without a Task to cut at), a Fresh Retry over an Active Run whose owner is gone and over one whose owner is the test process, followed by `KeepSettledTasks`, which must carry nothing from either, a left-out Run in the next retry and in `inspectSpecCarryForwards`, the Plan Sync gate, its conflict and its restore, the Plan Amendment set of invariant 8, and `reconcile --carry-forward` on a Run with one refused Task, which must refuse the whole set as before. `TestRetriedItemRunsWithItsCompletedTasksCarried` is the model for the Tasks the new Run executes.
-- Command (`runCLI`): every line of the eight Surface Transcripts, the unchanged bytes of a refusal without a next action, the help text and the status line.
+- Workflow, with real Git and a real Run Database (`internal/cli`): `createDeliveryRetryRun` builds an ended Run with settled Tasks in order; `newConflictFixture` builds the default branch, the Item Branch and the declared derived paths. Tests cover the prefix with each kind of refused proof, a Return Commit written on the fixture's Run Branch in the form Spec 0440 gives it (carried with a Task of the prefix, left behind with a refused Task, malformed with and without a Task to cut at), a Fresh Retry over an Active Run whose owner is gone, followed by `KeepSettledTasks`, which must carry nothing from it, a Fresh Retry over an Active Run whose owner is the test process, which must be refused with the Run still Active, nothing reclaimed and nothing recorded, and accepted once that owner is gone, a left-out Run in the next retry and in `inspectSpecCarryForwards`, the Plan Sync gate, its conflict and its restore, the Plan Amendment set of invariant 8, and `reconcile --carry-forward` on a Run with one refused Task, which must refuse the whole set as before. `TestRetriedItemRunsWithItsCompletedTasksCarried` is the model for the Tasks the new Run executes.
+- Command (`runCLI`): every line of the nine Surface Transcripts, the unchanged bytes of a refusal without a next action, the help text and the status line.
 - `deliver_retry_amendment_test.go` and `TestItemRecoveryRefusalNamesTheRunsAlreadyCarried` pin the behavior this Spec changes; the step that changes it rewrites them, and the QA gate records the whole-set refusal at the Delivery Base as the characterization of Success Metric 1.
 - Baseline (`internal/baseline`): a test of the new rule's place and force beside `open_authoring_question_clauses_test.go`, and the new clause's force in `clause_characterization_test.go`.
 - The QA gate proves the Success Metrics through the built binary. A test builds a binary only through `testfixture.ProductBinary`.
@@ -415,7 +442,7 @@ No new seam. Each part attaches where its neighbour is tested today.
 
 The Spec requires Spec `0438-the-queue-parks-an-item-the-review-reads-no-defect-notes-and-an-idle-turn-ends` and Spec `0441-a-paused-item-loses-no-settled-task`: `_tasks.md` names both under `requires`. Spec 0438 adds the `held` Park Class at the two count sites step 3 changes, and Spec 0441 adds the queue's carries at a stop, at a hold and before a Run, which read `deliveryCarryForwardRuns` and so obey invariant 2 without a change of their own. Spec 0441 in turn requires Spec `0439-runs-finish-clean-and-fast` and Spec `0440-runs-close-clean-on-the-first-attempt`, so the Return Commit of ADR-0483 and its read in `carryForwardTaskCommits` are on the Delivery Base without a `requires` entry of this Spec.
 
-1. The prefix carry and the Fresh Retry: invariants 1 to 4 and 12, the left-out Run record with its migration, `RetryOptions`, API Contracts 1, 2 and the `Next:` section of 6, Surface Transcript 2, the headers and notices of ADR-0170 and ADR-0284, and the `deliver` reference, user guide and glossary entries of **Fresh Retry**, **Task Carry-Forward** and **Delivery Retry**.
+1. The prefix carry and the Fresh Retry: invariants 1 to 4, 12 and 13, the left-out Run record with its migration, `RetryOptions`, API Contracts 1, 2 and the `Next:` section of 6, Surface Transcripts 2 and 9, the headers and notices of ADR-0170 and ADR-0284, and the `deliver` reference, user guide and glossary entries of **Fresh Retry**, **Task Carry-Forward** and **Delivery Retry**.
 2. The Plan Sync, the Plan Amendment and the revalidation before the Run: invariants 5 to 8, API Contracts 3, 4 and 8, Surface Transcripts 1, 3, 4 and 8, the header and notice of ADR-0367, and the entries of **Plan Sync**, **Plan Amendment** and **Delivery Revalidation** (depends on: 1, which changes the same path of `(*Engine).Retry`, `RetryResult`, the printers and the same documents).
 3. The retry count and `deliver limits`: invariants 9 to 11, the progress instant with its migration, API Contracts 5, 6 for the limit and 7, Surface Transcripts 5 to 7, the Skill Coverage Map entry of `command deliver limits`, and the entries of **Delivery Queue Limit** and **Delivery Queue** (depends on: 1, 2, which change `engine.go`, `internal/store/delivery.go`, `deliver.go` and the same documents).
 4. The Baseline rule: `rule.spec.plan-amendment` with one mandatory clause, listed last in `guide.spec-routing`, and the reworded sentence of `clause.autonomous.loop-01-qa-once`, followed by the three Baseline regenerations of the authorization record in their order (depends on: 2, which delivers the route the rule states).
@@ -436,7 +463,9 @@ Steps 1 to 3 each end with `make skills-sync`, the skill version record and the 
 - Spec 0441 changes the definition of **Task Carry-Forward**, the `deliver` reference and the `SKILL.md` pair too. This Spec is delivered after it and writes on its text.
 - Spec 0441's invariant 3 lets no Run start while an earlier Run of the item holds a settled Task that is neither completed on the Item Branch nor refused. A left-out Run is the one exception this Spec adds, on purpose: the Supervisor set that work aside with a Fresh Retry, or a retry cut it. A test of Spec 0441 that pins the invariant over every Run is narrowed to the Runs that are not left out by the step that adds the record.
 - The Return Commit is read through the code Spec 0440 delivers. The fixtures of step 1 write one by hand with that Spec's message form and trailers; if Spec 0440 lands another form, the step follows the form on the Delivery Base and keeps invariant 12.
-- An Active Run whose owner is alive when a Fresh Retry leaves it out keeps running. Nothing it settles later is carried; `Fresh Retry: left out Run <id>` names it, and `roundfix cancel` remains the way to end it.
+- The refusal of invariant 13 reads `store.OwnerGone`, which does not answer gone for an owner it cannot check: a process identity it cannot read or compare, or a Run without a recorded owner. Such a Run refuses every Fresh Retry until `roundfix stop <run>` ends it. That is the safe side, and the refusal names the Run.
+- `roundfix deliver stop` ends only the Queue Owner's process tree, and the Queue Owner parks an item only after the `roundfix implement` process of its Run returned. On a parked item the Run that meets the refusal is therefore one the Queue Owner is not running, started by hand or left by an owner that died, and `roundfix stop <run>` ends it; the next action names it first and keeps `roundfix deliver stop` for a Run the Queue Owner is running.
+- A plain retry reads no Run's owner, as at the Delivery Base, and this Spec does not change that: it carries nothing from a Run that is still Active, and the lock of ADR-0139 is what the next Run meets.
 
 ## Glossary
 
@@ -447,7 +476,7 @@ Steps 1 to 3 each end with `make skills-sync`, the skill version record and the 
 
 - The prefix is cut in the delivery caller, on the ordered candidates `inspectCarryForwardsForRun` already returns, so the Reconcile Command and the Preflight share the proof code and keep their rule. See ADR-0485.
 - A Run that lost its suffix and every Run a Fresh Retry found are kept in one record, and the selector of the queue's carry and the Preflight's inspection both read it. A watermark by time was rejected, because the Fresh Retry must name each Run.
-- A Fresh Retry reclaims the item's Active Runs whose owner is gone and then leaves out every Implement Run of the Spec, terminal or still Active. Listing terminal Runs only was rejected in the Praetor's plan review of 2026-12-09: the carry before a Run of Spec 0441 would reclaim a dead owner's Run afterwards and carry its Tasks. A Run whose owner is alive is left out by its id as well, so nothing depends on when it ends.
+- A Fresh Retry is refused while an Implement Run of the Spec is Active and its owner is not proven gone; otherwise it reclaims the item's Active Runs whose owner is gone and then leaves out every Implement Run of the Spec. Listing terminal Runs only was rejected in the Praetor's plan review of 2026-12-09: the carry before a Run of Spec 0441 would reclaim a dead owner's Run afterwards and carry its Tasks. Leaving out a Run whose owner is alive was rejected by the Praetor's closure `01a25c67-3061` of the same day: that Run would keep running beside the Run the retry returns the item for, and what it settled later would be lost without a notice. The read comes before the Plan Sync, so a refused Fresh Retry never merges into or resets the Item Branch while a Run may be writing. The stage check already refuses the retry of an item whose Run the Queue Owner is running; it is kept, with a test, and gains no next action.
 - A Return Commit goes with the prefix, with the carried prefix as the set of ADR-0483's rule, and a malformed one is a refusal of the Task it names: it cuts the prefix there, and refuses the retry only when the Run holds no settlement commit of that Task to cut at. Refusing the retry for every malformed Return Commit was rejected, because the Tasks settled before the returned one do not depend on it, which is the reason ADR-0485 gives for the prefix.
 - The Plan Sync reuses the merge `ResolveConflict` makes, with its derived-path regeneration, its abort and its delivery trailer, behind a gate on the Spec folder. See ADR-0486.
 - A refused retry restores the Item Branch only when it made a Plan Sync. Without one a refusal leaves what it leaves today, so the carry of an earlier Run that a later refusal follows is kept as the PRD's Core Feature 3 asks.

@@ -2,7 +2,7 @@
 status: accepted
 knowledge: true
 created_at: 2026-12-09T17:45:00Z
-updated_at: 2026-12-09T19:45:00Z
+updated_at: 2026-12-09T20:15:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -49,7 +49,11 @@ stays out of the carry of every later Delivery Retry of the item and of the
 three carries the queue makes by itself. Before it records those Runs, it
 reclaims each Active Run of the item whose owner process is proven gone, which
 the carry before a Run would otherwise reclaim as an Interrupted Run and carry
-from. A Run still Active with a live owner is left out as well.
+from. A Fresh Retry leaves out no Run that may still be running: while a Run
+of the Spec is Active and its owner process is not proven gone, the Fresh
+Retry is refused before it reclaims or records anything, names that Run and
+says to stop it first. ADR-0139 allows one Active Run for a Spec, and a Run
+left out while it runs would lose what it settles later without a notice.
 
 This amends ADR-0170 and ADR-0284 for the Delivery Retry.
 
@@ -76,5 +80,8 @@ Text alone and still makes its work wrong.
 - A Fresh Retry that leaves out only the Runs that had ended: rejected,
   because a Run still Active with a dead owner is reclaimed and carried by the
   carry before the next Run, which undoes the Fresh Retry.
+- Leaving out a Run that is still Active with a live owner: rejected,
+  because that Run keeps running beside the Run the retry returns the item
+  for, and the Tasks it settles later are lost without a notice.
 - Refusing the retry for every malformed Return Commit: rejected, because
   the Tasks settled before the returned one are not built on it.
