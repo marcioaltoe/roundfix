@@ -23,11 +23,12 @@ Executes `qa-gate` as this Spec's authored terminal gate after every other Task 
 7. MUST show invariant 2: `roundfix reconcile <run> --carry-forward` and the Implement Command's Preflight refuse an Interrupted Run as on the Delivery Base, with `TestReconcileCarryForwardRefusesAnInterruptedRun` and the unchanged accepted outcomes of the worktree package compared with the Delivery Base.
 8. MUST hold, against the Delivery Base, the bytes of `Makefile`, `go.mod`, `.roundfixrc.yml`, `CHANGELOG.md`, the CI workflows under `.github/workflows/` and every file under `internal/baseline/assets/`, and show that the Governed Paths the Spec changed are exactly those of its `_authorization.md`.
 9. MUST run the glossary check of `docs/agents/domain.md` over the terms this Spec adds and changes: **Hold Request**, **Interrupted Run**, **Task Carry-Forward** and **Park Class**.
+10. MUST prove Success Metric 13 with `TestQueueCarryCarriesAReturnCommitFromAnInterruptedRun`, `TestQueueCarryRepeatsOverAReturnedTaskWithoutHarm` and `TestQueueCarryOfAStoppedRunLeavesAnEarlierReturnedTaskAsWorkToAttempt` of task_01 and `TestDeliverStopNamesAReturnedTaskAsTheResumeTask` of task_02: a returned Task is recorded `failed` on the Item Branch with its Return Commit after the carry at a stop, at a hold and before a Run, is named as the resume Task, and a second carry from the same Run changes nothing and refuses nothing (ADR-0483).
 
 ## Acceptance Criteria
 
 - [ ] Surface Transcripts 1 to 7 reproduce as Requirement 2 says.
-- [ ] Success Metrics 1 to 12 hold with the evidence each requirement names.
+- [ ] Success Metrics 1 to 13 hold with the evidence each requirement names.
 - [ ] The outside-evidence row holds and records its source.
 - [ ] Invariant 2, the byte invariants, the Governed Path scope and the glossary check hold.
 - [ ] The dated QA report is written in the Spec folder.
@@ -38,6 +39,6 @@ Executes `qa-gate` as this Spec's authored terminal gate after every other Task 
 
 ## References
 
-- `_prd.md` → Goals, User Stories 1-7, Core Features 1-14, Success Metrics 1-12.
+- `_prd.md` → Goals, User Stories 1-7, Core Features 1-14, Success Metrics 1-13.
 - `_techspec.md` → Surface Transcripts 1-7, API Contracts 1-10, invariants 1-8, Testing Approach, Build Order 5.
-- ADR-0476, ADR-0477, ADR-0472, ADR-0450, ADR-0373, ADR-0384.
+- ADR-0476, ADR-0477, ADR-0472, ADR-0450, ADR-0373, ADR-0384, ADR-0483.

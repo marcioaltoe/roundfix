@@ -88,7 +88,7 @@ Roundfix is internal tooling. The judge rated `market_question` no (0.10). No we
 | Task Carry-Forward (ADR-0284, ADR-0450) | Reused with its proofs. F3 makes it part of the explicit hold. F6 widens the outcomes it accepts, if the Rule Challenge says change. |
 | Machine Verification Capacity (ADR-0384) | Untouched. A hold frees the unit because the held Run ends. Tuning `max_verifying` per machine is Alternative 3, outside this Spec. |
 | Spec 0439 (time ledger, ownerless queues, orphan sessions, reuse of proven work) | 0439 finds and reports dead owners and reuses profile proofs and identical-tree Verifications. 0441 keeps Task work across a stop or an owner death. 0439's ledger can count the minutes F3–F6 save. |
-| Spec 0440 (plan, turn and QA quality) | No overlap. |
+| Spec 0440 (plan, turn and QA quality) | Overlap in the carry rule. ADR-0483 of Spec 0440 B records a returned Task in a Return Commit that Task Carry-Forward carries. The carries this Idea adds at a stop, at a hold and from a dead owner's Run go through that one rule, so a returned Task reaches the Item Branch as work to attempt. 0441 requires 0440 B and is delivered after it. Corrected on 2026-12-09 after the Praetor's plan review, ai-memory `01a25c45-ba19`; the cell read "No overlap". |
 
 ### Sources that share this context
 

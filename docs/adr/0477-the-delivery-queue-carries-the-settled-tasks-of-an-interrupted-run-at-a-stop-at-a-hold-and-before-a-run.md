@@ -2,7 +2,7 @@
 status: accepted
 knowledge: true
 created_at: 2026-12-09T18:00:00Z
-updated_at: 2026-12-09T18:00:00Z
+updated_at: 2026-12-09T19:50:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -62,6 +62,15 @@ Queue Owner now carries without a Delivery Retry; every such carry still
 follows a command that stopped, held or started the queue, and none happens on
 a timer. A Task whose settlement was cut short by the kill has no settlement
 event or no single commit, fails its proof and runs again.
+
+The four carries share one carry rule, so each carries a Return Commit as
+ADR-0483 decided: a returned Task reaches the Item Branch recorded `failed`,
+as work the next Run attempts, and a malformed Return Commit refuses the set.
+Because the queue now carries from one Run more than once, a returned Task the
+Item Branch already holds from that Run is nothing to carry, as a Task
+completed there is (ADR-0170): the Daemon wrote its status and a carry brought
+it. Without that, the second carry would find the Task's own file moved and
+refuse the whole set at every owner start.
 
 This amends ADR-0450, which kept every Failed Run other than the QA-Only Failed
 Run out of a Delivery Retry.
