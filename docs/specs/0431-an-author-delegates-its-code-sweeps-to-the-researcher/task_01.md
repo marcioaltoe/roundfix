@@ -14,6 +14,8 @@ This Task delivers `_techspec.md` → Build Order 1: the new Author Subagent bod
 
 ## Requirements
 
+This Task changes none of the thirteen Governed Paths of `_authorization.md`; Tasks 02 to 04 change them. Its declared paths are product code, its tests, ADRs, the glossary and the `.claude/agents/` files that `_authorization.md` → Sanctioned regeneration lists, so the tooling mutation allowlist of the implement-task skill does not bound it: its scope is the paths under `## Context`.
+
 1. MUST write the author body of `_techspec.md` → Interfaces, Author body: items 1 and 2 unchanged, items 3 to 6 as given, for every Author Subagent the generator writes.
 2. MUST add `reader` to the generator's authoring keys and generate the Reader Subagent file of `_techspec.md` → Interfaces, with the marker `skills.authoring.claude.reader`, `model` and `effort` as declared and the tools line exactly `Read, Grep, Glob` whatever the entry declares.
 3. MUST keep `_techspec.md` → Invariants 1 to 4 and 6: no generated file carries a `maxTurns` line; without a `reader` entry no Reader Subagent is written and a left-over generated one is removed; a second installation changes no file; no existing test function is renamed or removed.
