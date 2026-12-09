@@ -1,7 +1,7 @@
 ---
 spec: 0440-runs-close-clean-on-the-first-attempt
 created: 2026-12-09
-status: proposed
+status: promoted
 leverage: compounding
 ---
 
