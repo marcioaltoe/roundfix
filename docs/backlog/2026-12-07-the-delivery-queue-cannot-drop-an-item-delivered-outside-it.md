@@ -22,3 +22,7 @@ One of two, chosen when the Spec is planned:
 - (b) a command removes an item already delivered from the queue and records the reason.
 
 A resume never starts a Run for a Spec whose archive record is on the delivery target.
+
+## Addendum 2026-12-08
+
+The Praetor asked again (`01a2582f-6525-7e20-a212-9571022234c2`, 2026-12-08, no urgency, after Specs 0431–0435). The item's worktree now points at a repository that no longer exists. Option (a) may run in `roundfix gc`, and (b) may be `roundfix deliver forget <slug>`. Either way, `roundfix deliver status` stops printing the `Decision needed` line of an item with no owner whose Spec is archived, because the line wakes the coordinator's rounds for nothing.
