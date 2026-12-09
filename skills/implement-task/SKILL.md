@@ -4,10 +4,10 @@ description: Execute one task file from docs/specs/<slug>/ end-to-end — ground
 metadata:
   category: implementation
   tags: [workflow, coding, agents, testing]
-  version: 0.0.8
+  version: 0.0.11
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/skills
-version: 0.0.8
+version: 0.0.11
 ---
 
 # Implement task
@@ -34,15 +34,18 @@ owners.
   when the user has authorized a commit.
 - In a Roundfix Daemon-assigned turn, the Daemon is the sole Task-status
   writer. The Agent must not edit status, run the declared `## Verification`
-  commands, claim a terminal verdict, or commit. It may run focused checks,
-  records implementation and focused-check evidence in `## Result`, and hands
-  back implementation-ready work. The Daemon then runs the complete declared
-  Verification verbatim before settlement.
+  commands, claim a terminal verdict, or commit. It runs focused checks while
+  working and, before it hands back, runs whole each test unit that section 7
+  names. It records implementation and focused-check evidence in `## Result`
+  and hands back implementation-ready work. The Daemon then runs the complete
+  declared Verification verbatim before settlement.
 - A Daemon Verification command failure releases Verification Capacity before
   one Verification Feedback repair turn in the same Agent Session. The Agent
-  repairs the implementation, updates `## Result`, runs focused checks when
-  useful, and hands back again without running declared Verification or
-  settling status.
+  repairs the implementation. After its last edit to the implementation, it
+  reruns whole the test unit of each failed command, such as the package or
+  the test file that holds the failing test, and makes no further change to
+  the implementation after that run. It then updates `## Result` and hands
+  back again without running declared Verification or settling status.
 
 For a Daemon-assigned Task that arrives `in_progress`, start the Task fresh.
 The work-target lock proves that no live Agent owns it. Do not ask how to
@@ -63,14 +66,22 @@ before changing the Task status to `in_progress` in standalone execution:
    `docs/agents/` source path for every row. Stop without changing Task status
    when any row, reason, or source is missing.
 3. Determine whether the assigned Task creates, edits, renames, moves, or
-   deletes repository-tooling configuration, scripts, ignore files, plugin
-   declarations, or version pins. Tooling authorization is not implied by Task
-   assignment, setup approval, or a generic implementation request.
+   deletes a Governed Path: repository-tooling configuration, scripts, ignore
+   files, plugin declarations, or version pins, or a path an earlier
+   authorization bounded. Only such a Task is a tooling Task. A Task whose
+   paths include no Governed Path is not a tooling Task, even when the Spec's
+   authorization record lists Governed Paths for its other Tasks. Tooling
+   authorization is not implied by Task assignment, setup approval, or a
+   generic implementation request.
 4. Before a tooling Task can start, require express maintainer authorization
    and an exact bounded repository-relative file list in the PRD and every
-   present TechSpec. The mutation allowlist is those exact paths plus the
-   assigned Task file itself. Missing or conflicting authorization leaves the
-   Task pending and stops execution.
+   present TechSpec. That list is the Governed Path grant: it bounds Governed
+   Path mutations only. The ordinary paths the Task's requirements name, such
+   as sources, tests, guides and records, are outside it: change them as the
+   Task asks, and in a Run the Daemon records an undeclared one in the Task
+   file under `## Recorded paths`. Missing or conflicting authorization leaves
+   the Task pending and stops execution.
+
 5. Run `git status --short` and capture the pre-existing changed paths before
    work begins. They remain user-owned and cannot be counted as this Task's
    changes.
@@ -128,10 +139,12 @@ Agent's own claim; the Daemon never checks it or uses it to settle the Task.
 - A command a requirement names, such as a generator or the owned-skill record command, is part of the work even when Verification runs the same test; its output is never written by hand.
 - Tests first at the seams the TechSpec names (they are pre-agreed; a new seam needs the user's sign-off). Typecheck and run the focused tests frequently; save the full suite for the gate.
 - Root cause only — no lint/type suppressions, no swallowed errors, no timing hacks. A workaround closes the task and opens a bug.
-- For an authorized tooling Task, compare the target path with the mutation
-  allowlist before every mutation. Never edit `_tasks.md` or any other Task
-  file. If a required path is absent from the authorization, stop and request
-  a revised Spec instead of widening the list.
+- For an authorized tooling Task, compare the target path with the Governed
+  Path grant before every Governed Path mutation. Never edit `_tasks.md` or
+  any other Task file. If a Governed Path the work needs is absent from the
+  grant, or you cannot tell whether a path the grant does not list is
+  governed, stop and request a revised Spec instead of widening the list. An
+  ordinary path never needs one.
 
 ## 4. Standalone verify — the gate
 
@@ -144,10 +157,11 @@ In standalone execution, evidence comes before terminal status in this order:
 For every authorized tooling Task, run a changed-file postflight after the last
 edit. Compare the captured baseline with `git status --short` and
 `git diff --name-only`, accounting for staged, unstaged, and untracked paths.
-Every newly changed path must be either one exact authorized path or the
-assigned Task file. If any other path appears, make no further mutation, set
-`status: failed`, record the out-of-scope paths in `## Result`, and leave the
-worktree intact for recovery.
+Every newly changed Governed Path must be one exact authorized path; the
+assigned Task file and the ordinary paths pass. If a Governed Path outside the
+grant appears, make no further mutation, set `status: failed`, record the
+out-of-grant Governed Paths in `## Result`, and leave the worktree intact for
+recovery.
 
 A narrow verification never supports a broad claim. If any standalone check
 fails after honest root-cause attempts: set `status: failed`, record what was
@@ -171,13 +185,23 @@ Never touch `_tasks.md` — it owns graph topology, not progress.
 
 1. Read the assigned Task, PRD, TechSpec, `CONTEXT.md`, active ADRs, and bounded
    context paths before editing.
-2. Implement only the assigned slice. Never edit `_tasks.md`, another Task
-   file, or a path outside an authorized tooling allowlist.
-3. Run focused implementation checks while working when useful, limited to the
-   packages the change touches. Do not run any command from the Task's
-   `## Verification` section, the repository's selected Verification, its
-   incremental Verification, or the full test suite: the Daemon runs the
-   declared Verification and the repository Verification at settlement.
+2. Implement only the assigned slice. Never edit `_tasks.md` or another Task
+   file, and never change a Governed Path outside an authorized tooling grant.
+   Change the ordinary paths the Task's requirements name; the Daemon records
+   an undeclared one under `## Recorded paths`.
+3. Run focused checks while working when useful. Before handing back, run each
+   test unit the change touches whole, and each test unit whose tests pin a
+   text, name or value the change moves, which a search of the tests finds. A
+   test unit is what the repository's test runner runs whole: a Go package,
+   such as `go test ./internal/cli` with no `-run` filter, or a test file for a
+   runner that takes files. A test-name filter may speed the loop but never
+   closes it: the last run of each such unit before handback selects every
+   test in it. Record each unit and its outcome in `## Result`. Do not run any
+   command from the Task's `## Verification` section, the repository's
+   selected Verification, its incremental Verification, or the full test
+   suite: the Daemon runs the declared Verification and the repository
+   Verification at settlement.
+
 4. Append or update `## Result` with the implementation and focused-check
    evidence for every acceptance criterion. Do not use Daemon Verification
    evidence that has not run yet.
@@ -196,6 +220,9 @@ Never touch `_tasks.md` — it owns graph topology, not progress.
 - Editing other tasks' files or statuses.
 - In a Daemon-assigned turn, running declared Verification, editing Task
   status, claiming a terminal verdict, or committing.
+
+- In a Daemon-assigned turn, handing back on a test-name-filtered run, or on
+  the run before the last edit, instead of the whole test units of section 7.
 
 ## Fixture values
 

@@ -990,13 +990,18 @@ func TestProjectConstraintImplementationGate(t *testing.T) {
 		"before changing the Task status to `in_progress`",
 		"Tooling authorization is not implied by Task assignment",
 		"exact bounded repository-relative file list",
-		"assigned Task file itself",
+		"it bounds Governed Path mutations only",
+		"A Task whose paths include no Governed Path is not a tooling Task",
 		"capture the pre-existing changed paths",
-		"before every mutation",
+		"before every Governed Path mutation",
 		"changed-file postflight",
 		"`git status --short` and `git diff --name-only`",
+		"Every newly changed Governed Path",
 		"set `status: failed`",
 		"Never edit `_tasks.md` or any other Task file",
+		"Before handing back, run each test unit",
+		"never closes it",
+		"reruns whole the test unit of each failed command",
 	})
 }
 
@@ -1187,9 +1192,9 @@ func TestToolingAuthorizationJourney(t *testing.T) {
 	})
 	t.Run("execution contract", func(t *testing.T) {
 		testWorkflowProjectConstraintContract(t, "implement-task", []string{
-			"mutation allowlist",
-			"before every mutation",
-			"Every newly changed path",
+			"Governed Path grant",
+			"before every Governed Path mutation",
+			"Every newly changed Governed Path",
 			"set `status: failed`",
 		})
 	})
