@@ -1235,6 +1235,52 @@ func collectPostgreSQLImplementationEvidence(root *os.Root) ([]CapabilityEvidenc
 	return evidence, nil
 }
 
+// HTTPCandidateSource is one source file that counted toward the bounds.
+type HTTPCandidateSource struct {
+	Path  string
+	Bytes int
+}
+
+// HTTPCandidateBoundError reports route sources above a collection bound.
+type HTTPCandidateBoundError struct {
+	Root          string
+	Files         int
+	Bytes         int
+	FilesExceeded bool
+	BytesExceeded bool
+	Largest       []HTTPCandidateSource
+	NextAction    string
+}
+
+const httpCandidateBoundNextAction = "look at the files this refusal names: every source file under packages/backend that holds a route call counts, except a file in a directory named tests, test, __tests__ or e2e and a file named *.test.* or *.spec.*; shrink or split the route sources, or move test code under one of those names, and rerun the command"
+
+func (err *HTTPCandidateBoundError) Error() string {
+	bounds := []string{}
+	if err.FilesExceeded {
+		bounds = append(bounds, fmt.Sprintf("HTTP candidate source count exceeds %d", maxHTTPSourceFiles))
+	}
+	if err.BytesExceeded {
+		bounds = append(bounds, fmt.Sprintf("HTTP candidate source bytes exceed %d", maxHTTPSourceBytes))
+	}
+	sources := make([]string, 0, len(err.Largest))
+	for _, source := range err.Largest {
+		sources = append(sources, fmt.Sprintf("%s (%d bytes)", source.Path, source.Bytes))
+	}
+	return fmt.Sprintf("%s: %d files and %d bytes of route sources under %s; largest: %s", strings.Join(bounds, " and "), err.Files, err.Bytes, err.Root, strings.Join(sources, ", "))
+}
+
+func httpTestDirectory(name string) bool {
+	switch name {
+	case "tests", "test", "__tests__", "e2e":
+		return true
+	}
+	return false
+}
+
+func httpTestFile(name string) bool {
+	return strings.Contains(name, ".test.") || strings.Contains(name, ".spec.")
+}
+
 func collectHTTPRouteCandidates(
 	ctx context.Context,
 	root *os.Root,
@@ -1258,6 +1304,7 @@ func collectHTTPRouteCandidates(
 	candidates := make([]HTTPRouteCandidate, 0)
 	sourceFiles := 0
 	totalBytes := 0
+	largest := make([]HTTPCandidateSource, 0, 6)
 	err = fs.WalkDir(root.FS(), "packages/backend", func(filePath string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
@@ -1266,6 +1313,9 @@ func collectHTTPRouteCandidates(
 			return err
 		}
 		if entry.IsDir() {
+			if httpTestDirectory(entry.Name()) {
+				return fs.SkipDir
+			}
 			switch entry.Name() {
 			case "node_modules", ".git", "dist", "build", "coverage":
 				return fs.SkipDir
@@ -1273,7 +1323,7 @@ func collectHTTPRouteCandidates(
 				return nil
 			}
 		}
-		if entry.Type()&fs.ModeSymlink != 0 || !httpSourceExtension(filepath.Ext(filePath)) {
+		if httpTestFile(entry.Name()) || entry.Type()&fs.ModeSymlink != 0 || !httpSourceExtension(filepath.Ext(filePath)) {
 			return nil
 		}
 		data, state, detail := readBoundedRegularFile(root, filePath, maxCapabilityFileBytes)
@@ -1288,19 +1338,35 @@ func collectHTTPRouteCandidates(
 			return nil
 		}
 		sourceFiles++
-		if sourceFiles > maxHTTPSourceFiles {
-			return fmt.Errorf("HTTP candidate source count exceeds %d", maxHTTPSourceFiles)
-		}
 		totalBytes += len(data)
-		if totalBytes > maxHTTPSourceBytes {
-			return fmt.Errorf("HTTP candidate source bytes exceed %d", maxHTTPSourceBytes)
+		largest = append(largest, HTTPCandidateSource{Path: filePath, Bytes: len(data)})
+		sort.Slice(largest, func(i, j int) bool {
+			if largest[i].Bytes != largest[j].Bytes {
+				return largest[i].Bytes > largest[j].Bytes
+			}
+			return largest[i].Path < largest[j].Path
+		})
+		if len(largest) > 5 {
+			largest = largest[:5]
 		}
-		candidates = append(candidates, fileCandidates...)
+		if sourceFiles > maxHTTPSourceFiles || totalBytes > maxHTTPSourceBytes {
+			candidates = nil
+		} else {
+			candidates = append(candidates, fileCandidates...)
+		}
 		return nil
 	})
 	if err != nil {
 		return nil, fmt.Errorf("collect bounded HTTP route candidates: %w", err)
 	}
+	if sourceFiles > maxHTTPSourceFiles || totalBytes > maxHTTPSourceBytes {
+		return nil, fmt.Errorf("collect bounded HTTP route candidates: %w", &HTTPCandidateBoundError{
+			Root: "packages/backend", Files: sourceFiles, Bytes: totalBytes,
+			FilesExceeded: sourceFiles > maxHTTPSourceFiles, BytesExceeded: totalBytes > maxHTTPSourceBytes,
+			Largest: largest, NextAction: httpCandidateBoundNextAction,
+		})
+	}
+
 	sort.Slice(candidates, func(i, j int) bool {
 		if candidates[i].SourcePath != candidates[j].SourcePath {
 			return candidates[i].SourcePath < candidates[j].SourcePath

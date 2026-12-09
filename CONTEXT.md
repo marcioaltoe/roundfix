@@ -1879,6 +1879,11 @@ The Context-Driven Baseline records these decisions in the repositories it confi
 The repository-owned choice of REST or POST-only application API semantics together with explicit protocol or operational exceptions and their owners.
 _Avoid_: HTTP profile, universal REST rule, inferred route style
 
+**HTTP Route Candidate**:
+A route call the Baseline observes in a source file of a repository's backend package: the file, its digest, the path and the methods. It is a fact beside the HTTP Contract Decision and carries no policy. Test directories (`tests`, `test`, `__tests__`, `e2e`) and test files (`*.test.*`, `*.spec.*`) yield none ([ADR-0466](docs/adr/0466-the-http-route-candidate-collection-stays-bounded-reads-no-test-and-names-the-files-that-exceed-a-bound.md)).
+_Avoid_: route, endpoint, HTTP source
+
+
 **Better Auth Base Path**:
 The path under which a repository mounts Better Auth's routes, the value of Better Auth's `basePath` option, recorded as the optional `auth.base_path` decision. When it is recorded, the provider's route exception and the matching HTTP Contract Decision exception cover that path followed by `/*`; when it is absent, the recorded exception stands, and Better Auth's own default is `/api/auth` ([ADR-0263](docs/adr/0263-the-better-auth-base-path-is-a-repository-decision-a-baseline-update-records.md)).
 _Avoid_: Auth prefix, API prefix, auth scope

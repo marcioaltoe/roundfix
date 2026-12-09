@@ -687,3 +687,13 @@ formatter and Verification commands as recommendations but never runs them.
 For the adoption, automation, Decision Document, cross-clone, migration,
 recovery, and security procedures, read
 [CONTEXT-driven development](../context-driven-development.md#adopt-or-update-the-context-driven-baseline).
+
+When `baseline update` or `baseline plan` refuses with
+`collect bounded HTTP route candidates`, the message names the exceeded bound,
+the measured files and bytes, and the five largest sources with their sizes.
+The bounds are 256 files and 2,097,152 bytes and cannot be raised. Under the
+backend package, directories named `tests`, `test`, `__tests__` or `e2e` and
+files named `*.test.*` or `*.spec.*` count toward no bound.
+The Next action names `packages/backend`: inspect the named files, shrink or
+split route sources, or move test code under one of those skipped names, then
+rerun the command.

@@ -778,7 +778,7 @@ func writeBaselineUpdateOperationFailure(
 	}
 	return writeBaselineUpdateFailure(
 		result, err, "invalid",
-		"repair the repository or manifest input and rerun roundfix baseline update",
+		baselineBoundNextAction(err, "repair the repository or manifest input and rerun roundfix baseline update"),
 		exitPreflight, jsonOutput, stdout, stderr,
 	)
 }

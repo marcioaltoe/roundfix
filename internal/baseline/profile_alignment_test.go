@@ -533,6 +533,18 @@ func TestHTTPRouteCandidateLimitRejectsTooManyRelevantSources(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "HTTP candidate source count exceeds 256") {
 		t.Fatalf("HTTP relevant-source limit error = %v", err)
 	}
+	var bound *HTTPCandidateBoundError
+	if !errors.As(err, &bound) {
+		t.Fatalf("typed bound: %v", err)
+	}
+	expectedBytes := 0
+	for index := range maxHTTPSourceFiles + 1 {
+		expectedBytes += len(fmt.Sprintf(`app.get("/route-%03d", handler)`, index))
+	}
+	if bound.Files != maxHTTPSourceFiles+1 || bound.Bytes != expectedBytes || !bound.FilesExceeded || bound.BytesExceeded || len(bound.Largest) != 5 || bound.NextAction != httpCandidateBoundNextAction {
+		t.Fatalf("bound: %+v", bound)
+	}
+
 }
 
 func TestPostgreSQLEvidenceSeparatesImplementationAndContract(t *testing.T) {
@@ -1669,5 +1681,79 @@ func writeProfileAlignmentExecutable(t *testing.T, root, name, content string) {
 	target := filepath.Join(root, name)
 	if err := os.WriteFile(target, []byte(content), 0o755); err != nil {
 		t.Fatalf("write executable %s: %v", name, err)
+	}
+}
+
+func TestHTTPRouteCandidatesResolveARepositoryOfTheMeasuredShape(t *testing.T) {
+	t.Parallel()
+	repository := newAlignedTypeScriptRepository(t)
+	sizes := []int{77000, 62000, 61000, 55000}
+	for i, size := range sizes {
+		writeSizedHTTPSource(t, repository, fmt.Sprintf("packages/backend/tests/integration/test-%03d.ts", i), size)
+	}
+	remaining := 2247791 - 255000
+	for i := 0; i < 170; i++ {
+		size := remaining / (170 - i)
+		remaining -= size
+		writeSizedHTTPSource(t, repository, fmt.Sprintf("packages/backend/src/route-%03d.ts", i), size)
+	}
+	alignment, err := ResolveProfileAlignment(context.Background(), repository, ProfileAlignmentRequest{ProfileID: "standard-typescript-monorepo", Decisions: standardTypeScriptDecisions("make verify")}, loadProfileAlignmentCatalog(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(alignment.HTTPCandidates) != 170 {
+		t.Fatalf("candidates = %d, want 170", len(alignment.HTTPCandidates))
+	}
+}
+
+func writeSizedHTTPSource(t *testing.T, repository, path string, size int) {
+	t.Helper()
+	call := `app.get("/orders", handler);`
+	writeProfileAlignmentFile(t, repository, path, call+strings.Repeat(" ", size-len(call)))
+}
+
+func TestHTTPRouteCandidatesSkipTestPaths(t *testing.T) {
+	t.Parallel()
+	repository := newAlignedTypeScriptRepository(t)
+	for _, path := range []string{"tests/integration/a.ts", "test/a.ts", "src/__tests__/a.ts", "e2e/a.ts", "src/orders.test.ts", "src/orders.spec.ts", "src/deep/tests/a.ts", "src/deep/test/a.ts", "src/deep/e2e/a.ts"} {
+		writeSizedHTTPSource(t, repository, "packages/backend/"+path, 400000)
+	}
+	writeSizedHTTPSource(t, repository, "packages/backend/src/real.ts", 100)
+	alignment, err := ResolveProfileAlignment(context.Background(), repository, ProfileAlignmentRequest{ProfileID: "standard-typescript-monorepo", Decisions: standardTypeScriptDecisions("make verify")}, loadProfileAlignmentCatalog(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(alignment.HTTPCandidates) != 1 || alignment.HTTPCandidates[0].SourcePath != "packages/backend/src/real.ts" {
+		t.Fatalf("candidates: %+v", alignment.HTTPCandidates)
+	}
+}
+
+func TestHTTPRouteCandidateByteBoundNamesTheLargestSources(t *testing.T) {
+	t.Parallel()
+	repository := newAlignedTypeScriptRepository(t)
+	total := 0
+	for i, size := range []int{450000, 420000, 390000, 360000, 330000, 300000, 270000} {
+		total += size
+		writeSizedHTTPSource(t, repository, fmt.Sprintf("packages/backend/src/source-%d.ts", i), size)
+	}
+	_, err := ResolveProfileAlignment(context.Background(), repository, ProfileAlignmentRequest{ProfileID: "standard-typescript-monorepo", Decisions: standardTypeScriptDecisions("make verify")}, loadProfileAlignmentCatalog(t))
+	var bound *HTTPCandidateBoundError
+	if !errors.As(err, &bound) {
+		t.Fatalf("bound error: %v", err)
+	}
+	if bound.Files != 7 || bound.Bytes != total || !bound.BytesExceeded || bound.FilesExceeded || bound.Root != "packages/backend" || bound.NextAction != httpCandidateBoundNextAction || len(bound.Largest) != 5 {
+		t.Fatalf("bound: %+v", bound)
+	}
+	for i, source := range bound.Largest {
+		path := fmt.Sprintf("packages/backend/src/source-%d.ts", i)
+		size := 450000 - i*30000
+		if source.Path != path || source.Bytes != size || !strings.Contains(err.Error(), fmt.Sprintf("%s (%d bytes)", path, size)) {
+			t.Fatalf("source: %+v; error: %v", source, err)
+		}
+	}
+	for _, i := range []int{5, 6} {
+		if strings.Contains(err.Error(), fmt.Sprintf("source-%d.ts", i)) {
+			t.Fatal(err)
+		}
 	}
 }
