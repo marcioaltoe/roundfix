@@ -2,7 +2,7 @@
 status: accepted
 knowledge: true
 created_at: 2026-12-09T03:10:00Z
-updated_at: 2026-12-09T03:10:00Z
+updated_at: 2026-12-09T03:55:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -64,7 +64,12 @@ A declaration without an owner and a deadline, which only a PRD older than
 this decision may hold, is archived as an `unproven` entry as before and is
 not a Post-Merge Check. No Archive Record already written changes.
 
-This amends ADR-0088, ADR-0167, ADR-0240 and ADR-0247.
+This amends ADR-0088, ADR-0167, ADR-0240 and ADR-0247. It also amends ADR-0104
+on one point: an outside-evidence criterion declared with an owner and a
+deadline is recorded as a Post-Merge Check of the Archive Record and not as a
+blocked row, and it no longer holds Pull Request preparation. Every Spec still
+rests one acceptance row on outside evidence, and every other blocked
+outside-evidence row keeps its rule.
 
 ## Considered Options
 
