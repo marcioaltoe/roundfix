@@ -1,0 +1,1 @@
+Passed: test-path absence in resolved plan; update invalid; plan preflight; identical Next action; zero file changes; release exactly five largest paths in order.

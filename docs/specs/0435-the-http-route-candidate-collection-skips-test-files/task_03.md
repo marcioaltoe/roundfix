@@ -1,7 +1,7 @@
 ---
 task: task_03
 spec: 0435-the-http-route-candidate-collection-skips-test-files
-status: pending
+status: completed
 type: qa
 complexity: high
 ---

@@ -1,0 +1,18 @@
+command: ./bin/roundfix release plan --from v0.4.0
+exit: 0
+stdout:
+Decision: ready
+Base: v0.4.0 (35c37f534605)
+Target: HEAD (1511111f6745)
+Impact: patch
+Breaking: false
+Proposed version: v0.4.1
+Approval required: no
+Next action: release may proceed for v0.4.1 after independent release verification.
+skills: failed: inspect skills lock "/tmp/qa435-tests-txc6898a/skills-lock.json": statat skills-lock.json: no such file or directory; next: complete the skills and guides check in the release runbook before the release Pull Request
+baseline: current: the repository already matches the current Baseline catalog
+skill-coverage: not_declared: the repository has no Skill Coverage Map
+Determining commits:
+- 1511111f6745 fix: exercise baseline check [impact=patch, type=fix]
+
+stderr:

@@ -1,0 +1,45 @@
+import subprocess,tempfile,os,json,hashlib
+from pathlib import Path
+root=Path.cwd(); ev=next(root.glob('docs/specs/0435*/qa/evidence/qa-report-2026-12-09-01'))
+cache={n:subprocess.check_output(['go','env',n],text=True).strip() for n in ['GOMODCACHE','GOCACHE']}
+home=tempfile.mkdtemp(prefix='qa435-home-'); env=os.environ|cache|{'HOME':home}
+dec=['preservation.mode=greenfield','language.generated=English','language.reader=English','verification.gate=make verify','verification.incremental=make verify-incremental','branch.prefix=ma/','spec.scaffold=true','domain.layout=single-context','triage.external=false','autonomous.enabled=false','secondbrain.enabled=false','repository.extension.enabled=false','identifier.strategy={"kind":"uuid-v7"}','http.contract={"mode":"REST"}','auth.provider={"kind":"better-auth","routeException":{"scope":"/api/auth/*","methods":["GET","POST"],"owner":"Better Auth","reason":"Provider protocol routes require GET and POST semantics."}}']
+for kind in ['tests','sources']:
+ repo=Path(tempfile.mkdtemp(prefix='qa435-'+kind+'-'))
+ def put(n,s):
+  p=repo/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s)
+ put('.agents/skills/context7/SKILL.md','# context7\n');put('.agents/skills/exa-web-search/SKILL.md','# exa\n');put('DATABASE.md','PostgreSQL is the repository database contract.\n')
+ put('package.json',json.dumps({'name':'root','packageManager':'bun@1.3.0','dependencies':{x:'latest' for x in ['hono','typescript','zod','react','vitest','oxlint','oxfmt','turbo','vite','better-auth','drizzle-orm','postgres','@logtape/logtape','shadcn','tailwindcss','@tanstack/react-query','@tanstack/react-router']}}))
+ put('packages/backend/package.json','{"name":"backend"}');put('packages/frontend/package.json','{"name":"frontend"}');put('Makefile','verify:\n\t@true\nverify-incremental:\n\t@true\n');put('packages/backend/src/app.ts',"app.get('/health', handler)\n")
+ names=['tests/a.ts','test/a.ts','__tests__/a.ts','e2e/a.ts','src/a.test.ts','src/a.spec.ts','nested/tests/a.ts'] if kind=='tests' else ['src/bound-%d.ts'%i for i in range(7)]
+
+ subprocess.run(['git','init','-q',str(repo)],check=True)
+ subprocess.run(['git','-C',str(repo),'add','.'],check=True)
+ subprocess.run(['git','-C',str(repo),'-c','user.name=QA','-c','user.email=qa@example.test','-c','commit.gpgsign=false','commit','-qm','seed'],check=True)
+ args=['baseline','plan','--repo',str(repo),'--profile','standard-typescript-monorepo','--format=json']
+ for d in dec:args+=['--decision',d]
+ r=subprocess.run([str(root/'bin/roundfix')]+args,env=env,text=True,capture_output=True)
+ (ev/(kind+'-adoption.txt')).write_text(r.stdout+r.stderr)
+ if r.returncode: print('adoption failed',r.stdout[-1500:],r.stderr);continue
+ plan=json.loads(r.stdout); print('plan keys',list(plan),flush=True)
+ pf=repo.parent/(repo.name+'-plan.json');pf.write_text(r.stdout)
+ r=subprocess.run([str(root/'bin/roundfix'),'baseline','apply','--repo',str(repo),'--plan',str(pf),'--confirm-plan',plan['planDigest']],env=env,text=True,capture_output=True)
+ print('apply',r.returncode,r.stderr[:200],flush=True)
+ subprocess.run(['git','-C',str(repo),'add','.'],check=True)
+ subprocess.run(['git','-C',str(repo),'-c','user.name=QA','-c','user.email=qa@example.test','-c','commit.gpgsign=false','commit','-qm','adopt'],check=True)
+ subprocess.run(['git','-C',str(repo),'tag','v0.4.0'],check=True)
+ put('release-fix.txt','fix\n')
+ subprocess.run(['git','-C',str(repo),'add','release-fix.txt'],check=True)
+ subprocess.run(['git','-C',str(repo),'-c','user.name=QA','-c','user.email=qa@example.test','-c','commit.gpgsign=false','commit','-qm','fix: exercise baseline check'],check=True)
+ put('.git/info/exclude','packages/backend/\n')
+ for i,n in enumerate(names):put('packages/backend/'+n,"app.get('/bound', handler)\n"+' '*(330000-i*1000))
+ def snapshot():
+  return {str(p.relative_to(repo)):hashlib.sha256(p.read_bytes()).hexdigest() for p in repo.rglob('*') if p.is_file() and '.git' not in p.relative_to(repo).parts}
+ before=snapshot()
+ for name,a in [('plan',args),('update-text',['baseline','update','--repo',str(repo)]),('update-json',['baseline','update','--repo',str(repo),'--format=json']),('release',['release','plan','--from','v0.4.0'])]:
+  r=subprocess.run([str(root/'bin/roundfix')]+a,env=env,cwd=repo,text=True,capture_output=True)
+  (ev/(kind+'-'+name+'.txt')).write_text('command: ./bin/roundfix '+ ' '.join(a)+'\nexit: '+str(r.returncode)+'\nstdout:\n'+r.stdout+'\nstderr:\n'+r.stderr)
+  print(kind,name,r.returncode,r.stdout[:130],r.stderr[:130],flush=True)
+
+ (ev/(kind+'-unchanged.txt')).write_text('repository unchanged after public commands: '+str(before==snapshot())+'\n')
+ assert before==snapshot()

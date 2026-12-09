@@ -1,0 +1,18 @@
+command: ./bin/roundfix release plan --from v0.4.0
+exit: 0
+stdout:
+Decision: ready
+Base: v0.4.0 (9d6182eb3943)
+Target: HEAD (352ddb2c450d)
+Impact: patch
+Breaking: false
+Proposed version: v0.4.1
+Approval required: no
+Next action: release may proceed for v0.4.1 after independent release verification.
+skills: failed: inspect skills lock "/tmp/qa435-sources-l0zj1ax9/skills-lock.json": statat skills-lock.json: no such file or directory; next: complete the skills and guides check in the release runbook before the release Pull Request
+baseline: failed: collect bounded HTTP route candidates: HTTP candidate source bytes exceed 2097152: 8 files and 2289217 bytes of route sources under packages/backend; largest: packages/backend/src/bound-0.ts (330027 bytes), packages/backend/src/bound-1.ts (329027 bytes), packages/backend/src/bound-2.ts (328027 bytes), packages/backend/src/bound-3.ts (327027 bytes), packages/backend/src/bound-4.ts (326027 bytes); next: complete the skills and guides check in the release runbook before the release Pull Request
+skill-coverage: not_declared: the repository has no Skill Coverage Map
+Determining commits:
+- 352ddb2c450d fix: exercise baseline check [impact=patch, type=fix]
+
+stderr:
