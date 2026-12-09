@@ -570,7 +570,7 @@ func printBaselinePlanFailure(
 		State:              "failed",
 		Category:           "preflight",
 		Message:            err.Error(),
-		NextAction:         "correct the repository or command input and rerun roundfix baseline plan",
+		NextAction:         baselineBoundNextAction(err, "correct the repository or command input and rerun roundfix baseline plan"),
 		VerifiedPostimages: []baseline.Postimage{},
 		Warnings:           []baseline.Finding{},
 		Recommendations:    []string{},
@@ -991,4 +991,12 @@ func findBaselineRepositoryRoot(workDir string) (string, error) {
 
 func isBaselineProfileExecutionError(err error) bool {
 	return errors.Is(err, fs.ErrPermission) || errors.Is(err, fs.ErrExist)
+}
+
+func baselineBoundNextAction(err error, fallback string) string {
+	var bound *baseline.HTTPCandidateBoundError
+	if errors.As(err, &bound) {
+		return bound.NextAction
+	}
+	return fallback
 }

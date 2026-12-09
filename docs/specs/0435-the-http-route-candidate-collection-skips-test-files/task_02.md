@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0435-the-http-route-candidate-collection-skips-test-files
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -67,3 +67,25 @@ complexity: medium
 - `_prd.md` → Goal 2, Core Feature 3, Success Metric 4, Skills.
 - `_techspec.md` → System Architecture (Update and plan failure writers, Release plan Baseline check); Interfaces (`baselineBoundNextAction`, the Next action); API Contracts 1, 2 and 3; Surface Transcripts; Testing Approach (command tests); Build Order 3.
 - ADR-0466.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-error-handling, golang-testing, testing-boss, tech-writer, evidence-gate, agentic-cli-design, no-workarounds, systematic-debugging.
+
+Implemented `baselineBoundNextAction` using `errors.As` and applied it to the update BuildPlan failure writer and plan failure JSON. Existing categories, exit handling and fallback actions remain in place. Release check production code is unchanged.
+
+Acceptance evidence:
+- Update: the new parallel command test exercises text and JSON, invalid category, preflight exit, the wrapped diagnostic and skipped-path Next action, and compares repository trees before and after.
+- Plan: the new parallel command test exercises the explicit TypeScript profile and decisions and checks preflight category and the bound Next action in JSON.
+- Release: the new parallel command test checks the baseline line for the refusal, all five largest source names and the unchanged release runbook action.
+- Other plan errors: the focused failure-writer test checks the exact prior fallback action and preflight exit.
+- Documentation: the baseline guide describes the prefix, measures, largest files, fixed bounds, skipped paths and corrective action. All command baseline coverage reviews record the PRD rationale. Behavior Surface records were generated, not edited by hand.
+
+Focused check: `go test ./internal/cli -run 'TestBaseline(UpdateGives|PlanJSONGives|UpdateKeeps)|TestReleasePlanBaselineCheckNames' -count=1` exited 0. The initial run exposed fixture profile selection and clean-worktree requirements; the corrected fixture explicitly selects the profile and excludes only its generated sources locally. Each test owns its temporary repository; generated large sources are never committed.
+
+Required record step: `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage` exited 0 and refreshed the Behavior Surface record. `git diff --check` exited 0. Declared Verification and repository Verification remain with the Daemon. No status change, commit, push or cross-project message was made.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261209T003752Z_d8d2105fec87f2ff`
+- Source commit: `db4fdc0785ab4b8fb9677f078429d794ddcdb624`

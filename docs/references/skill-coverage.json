@@ -41,7 +41,8 @@
         "internal/cli/baseline_starters.go",
         "internal/cli/baseline_update.go",
         "internal/cli/baseline_update_history.go"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
       "id": "command baseline assets sync",
@@ -59,7 +60,8 @@
         "internal/cli/baseline_starters.go",
         "internal/cli/baseline_update.go",
         "internal/cli/baseline_update_history.go"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
       "id": "command baseline capabilities check",
@@ -77,7 +79,8 @@
         "internal/cli/baseline_starters.go",
         "internal/cli/baseline_update.go",
         "internal/cli/baseline_update_history.go"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
       "id": "command baseline plan",
@@ -95,7 +98,8 @@
         "internal/cli/baseline_starters.go",
         "internal/cli/baseline_update.go",
         "internal/cli/baseline_update_history.go"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
       "id": "command baseline profile init",
@@ -113,7 +117,8 @@
         "internal/cli/baseline_starters.go",
         "internal/cli/baseline_update.go",
         "internal/cli/baseline_update_history.go"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
       "id": "command baseline profile show",
@@ -131,7 +136,8 @@
         "internal/cli/baseline_starters.go",
         "internal/cli/baseline_update.go",
         "internal/cli/baseline_update_history.go"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
       "id": "command baseline profile validate",
@@ -149,7 +155,8 @@
         "internal/cli/baseline_starters.go",
         "internal/cli/baseline_update.go",
         "internal/cli/baseline_update_history.go"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
       "id": "command baseline skills reconcile",
@@ -167,7 +174,8 @@
         "internal/cli/baseline_starters.go",
         "internal/cli/baseline_update.go",
         "internal/cli/baseline_update_history.go"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
       "id": "command baseline skills restore",
@@ -185,7 +193,8 @@
         "internal/cli/baseline_starters.go",
         "internal/cli/baseline_update.go",
         "internal/cli/baseline_update_history.go"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
       "id": "command baseline starters",
@@ -203,7 +212,8 @@
         "internal/cli/baseline_starters.go",
         "internal/cli/baseline_update.go",
         "internal/cli/baseline_update_history.go"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
       "id": "command baseline update",
@@ -221,7 +231,8 @@
         "internal/cli/baseline_starters.go",
         "internal/cli/baseline_update.go",
         "internal/cli/baseline_update_history.go"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
       "id": "command cancel",
