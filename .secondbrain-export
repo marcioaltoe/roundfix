@@ -346,6 +346,7 @@ docs/adr/0467-a-qa-report-holds-the-rows-its-run-can-reach-and-a-criterion-prove
 docs/adr/0468-the-daemon-writes-the-machine-facts-it-proved-as-rows-of-the-qa-report.md
 docs/adr/0469-a-repository-declares-what-its-qa-gate-needs-and-the-daemon-checks-it-before-the-qa-agent-session.md
 docs/adr/0470-a-tooling-grant-bounds-only-governed-paths-and-a-task-agent-hands-back-after-whole-test-units.md
+docs/adr/0474-ci-verifies-on-linux-while-github-cannot-allocate-macos-runners.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).
