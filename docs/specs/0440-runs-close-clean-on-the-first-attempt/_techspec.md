@@ -201,6 +201,7 @@ Deviations from the PRD:
 - ADR-0038: kept. It rejected repeating until success and a configurable count; the Result Gap uses the one repair, and a returned Task gets no repair in the Run that returns it.
 - ADR-0182: kept. The Result Gap is one more Settlement Check on the route it defines.
 - ADR-0361: kept. It rejected a second repair turn for one check; the Result Gap returns in the same single repair, and the secret scan stays a check of every attempt.
+- ADR-0473: not applicable — it decides the Idle Turn and the reading of the QA report's decision lines, which this design does not change; it is accounted for only because it cites ADR-0458.
 - ADR-0458: kept. It rejected failing the Task or parking the Run on a Decision Needed Line; a line with no Result Gap still does neither.
 - ADR-0317: kept. A Result Status Note is not a Result Gap, and its dismissal rule does not change.
 - ADR-0057: kept. The Daemon writes the returned Task's status and commits it; the carry writes none.
