@@ -16,6 +16,8 @@ after Tasks 02 and 03, and writes the glossary entries the PRD declares.
 
 ## Requirements
 
+The amendments of 2026-12-08 that the plan of Spec 0434 recorded (its Codex-harness decision record, numbered after this Spec's ADRs) amended ADR-0401 (the harness `codex` in the Authoring Model Declaration) and ADR-0430 (a fallback for `research`, `haiku` at `medium`, and for the reader entry, `sonnet` at `low`). Spec 0434 delivers those amendments and depends on Spec 0431. Spec 0431 delivers the state before them: Claude Code only, and the reader entry without a fallback. The difference between this Task and the current text of ADR-0401 and ADR-0430 is not a conflict, because it is the decided delivery order; do not stop for it.
+
 1. MUST describe, in the Roundfix skill's setup reference, the
    `authoring-models` difference items and the `claude-auto-compact` line with
    their next actions as API Contracts 2 and 3 state them, and that neither

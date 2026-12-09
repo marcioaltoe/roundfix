@@ -219,6 +219,7 @@ Deviations from the PRD:
 - ADR-0436: unchanged. The author still returns its questions to the session; the single continuation bounds how the session carries the answers back, never whether the author asks.
 - ADR-0441: unchanged. The research tools stay as recommended, and no web tool enters a generator's fixed list.
 - ADR-0460: the record this Spec writes in Build Order 1; it amends ADR-0401, ADR-0402, ADR-0415 and ADR-0430 and rejects a harness turn limit until the measurement asks for one.
+- ADR-0401 and ADR-0430, amended on 2026-12-08: The amendments of 2026-12-08 that the plan of Spec 0434 recorded (its Codex-harness decision record, numbered after this Spec's ADRs) amended ADR-0401 (the harness `codex` in the Authoring Model Declaration) and ADR-0430 (a fallback for `research`, `haiku` at `medium`, and for the reader entry, `sonnet` at `low`). Spec 0434 delivers those amendments and depends on Spec 0431. Spec 0431 delivers the state before them: Claude Code only, and the reader entry without a fallback. The difference between this Task and the current text of ADR-0401 and ADR-0430 is not a conflict, because it is the decided delivery order; do not stop for it.
 - ADR-0428: not applicable — a Spec that fell back keeps its fallback as today; the single continuation does not change it.
 - ADR-0405: not applicable — no user-level skill copy or its report changes.
 - ADR-0408: not applicable — no skill header is written or withheld differently; a published skill still receives none.

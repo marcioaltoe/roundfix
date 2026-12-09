@@ -14,6 +14,8 @@ This Task delivers `_techspec.md` → Build Order 1: the new Author Subagent bod
 
 ## Requirements
 
+The amendments of 2026-12-08 that the plan of Spec 0434 recorded (its Codex-harness decision record, numbered after this Spec's ADRs) amended ADR-0401 (the harness `codex` in the Authoring Model Declaration) and ADR-0430 (a fallback for `research`, `haiku` at `medium`, and for the reader entry, `sonnet` at `low`). Spec 0434 delivers those amendments and depends on Spec 0431. Spec 0431 delivers the state before them: Claude Code only, and the reader entry without a fallback. The difference between this Task and the current text of ADR-0401 and ADR-0430 is not a conflict, because it is the decided delivery order; do not stop for it.
+
 This Task changes none of the thirteen Governed Paths of `_authorization.md`; Tasks 02 to 04 change them. Its declared paths are product code, its tests, ADRs, the glossary and the `.claude/agents/` files that `_authorization.md` → Sanctioned regeneration lists, so the tooling mutation allowlist of the implement-task skill does not bound it: its scope is the paths under `## Context`.
 
 1. MUST write the author body of `_techspec.md` → Interfaces, Author body: items 1 and 2 unchanged, items 3 to 6 as given, for every Author Subagent the generator writes.
