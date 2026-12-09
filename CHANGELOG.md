@@ -16,6 +16,7 @@ All notable changes to Roundfix are documented in this file.
 
 ### Fixes
 
+- **A Task Agent is bounded only by Governed Paths and hands back after whole test units.** The `implement-task` and `write-tasks` skills read a Task's tooling authorization as the list of Governed Paths it may touch, not as the whole set of files the Task may change: ordinary paths a Task needs are recorded, not refused. Before handing back, the Agent reruns each whole test unit it touched, after the repair's last edit, rather than a name-filtered subset. Adopters receive the skills at their next `roundfix baseline update`. ADR-0470.
 - **The HTTP route candidate collection skips test files and names what exceeds its bound.** The collection reads no file under a `tests`, `test`, `__tests__` or `e2e` directory and no `*.test.*` or `*.spec.*` file. When route sources still exceed 256 files or 2,097,152 bytes, the refusal names the bound, the measured files and bytes and the five largest files, and `roundfix baseline update`, `roundfix baseline plan` and `roundfix release plan` show its Next action. ADR-0466.
 
 ### Performance
