@@ -342,6 +342,9 @@ docs/adr/0463-the-review-selection-is-the-latest-sol-at-low-effort.md
 docs/adr/0464-the-authoring-model-declaration-gains-the-codex-harness-compiled-into-codex-custom-agents.md
 docs/adr/0465-the-baseline-update-shows-where-declared-models-differ-from-the-recommendation-and-never-writes-them.md
 docs/adr/0466-the-http-route-candidate-collection-stays-bounded-reads-no-test-and-names-the-files-that-exceed-a-bound.md
+docs/adr/0467-a-qa-report-holds-the-rows-its-run-can-reach-and-a-criterion-proven-later-is-a-post-merge-check.md
+docs/adr/0468-the-daemon-writes-the-machine-facts-it-proved-as-rows-of-the-qa-report.md
+docs/adr/0469-a-repository-declares-what-its-qa-gate-needs-and-the-daemon-checks-it-before-the-qa-agent-session.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).

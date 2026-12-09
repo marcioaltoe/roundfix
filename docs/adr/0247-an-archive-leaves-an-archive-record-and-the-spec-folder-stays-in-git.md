@@ -1,9 +1,9 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0278]
+amended_by: [ADR-0278, ADR-0467]
 created_at: 2026-10-06T00:00:00Z
-updated_at: 2026-10-16T00:00:00Z
+updated_at: 2026-12-09T03:10:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -93,3 +93,5 @@ override archive leaves an Archive Record, with the override's reason when
 overridden, instead of keeping the Spec, its QA report and evidence.
 
 **Narrowed by [ADR-0278](0278-a-retirement-deletes-and-the-history-root-holds-only-archive-records.md) (2026-10-16).** The archive writes each promoted copy through the Legacy Link Rebase, so a destination or path inside the removed folder that is not promoted becomes a Git Locator and an outward destination keeps its target; the exact-archive proof compares each copy with that rewrite of its removed file instead of with the blob.
+
+**Amended by [ADR-0467](0467-a-qa-report-holds-the-rows-its-run-can-reach-and-a-criterion-proven-later-is-a-post-merge-check.md) (2026-12-09).** The record lists the Post-Merge Checks of its Spec, each with its criterion, its owner, its deadline and what satisfies it, whatever the verdict. A declaration without an owner and a deadline stays an `unproven` entry, and no record already written changes. It holds from the version that delivers ADR-0467; until then the text above describes what Roundfix does.

@@ -1,9 +1,9 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0240]
+amended_by: [ADR-0240, ADR-0467]
 created_at: 2026-08-08T00:00:00Z
-updated_at: 2026-10-06T00:00:00Z
+updated_at: 2026-12-09T03:55:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -35,3 +35,5 @@ and deferred as the structurally more expensive answer to the same problem; this
 decision is the cheap one that would have caught the measured failure.
 
 **Rows a Run sandbox cannot reach (2026-10-06).** Superseded in part by ADR-0240: an outside-evidence row blocked only because the Run sandbox denied network access, recorded as `blocked (environment: network denied: <host>)`, never decides a qualifying partial and no longer holds Pull Request preparation; the report records that it was not reached. Every other blocked outside-evidence row still holds it, and every other part of this decision stands.
+
+**Amended by [ADR-0467](0467-a-qa-report-holds-the-rows-its-run-can-reach-and-a-criterion-proven-later-is-a-post-merge-check.md) (2026-12-09).** An outside-evidence criterion that the PRD declares under Unreachable Acceptance with an owner and a deadline is recorded as a Post-Merge Check of the Archive Record: it is no row of the Run's matrix and no longer holds Pull Request preparation. Every Spec still rests at least one named acceptance row on outside evidence, and every other blocked outside-evidence row still holds it. It holds from the version that delivers ADR-0467; until then the text above describes what Roundfix does.
