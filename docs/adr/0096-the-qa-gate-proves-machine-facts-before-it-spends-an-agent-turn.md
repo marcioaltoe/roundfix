@@ -1,9 +1,9 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0468]
+amended_by: [ADR-0468, ADR-0482]
 created_at: 2026-08-06T21:23:58Z
-updated_at: 2026-12-09T03:10:00Z
+updated_at: 2026-12-09T18:30:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -31,3 +31,5 @@ minutes for seven Tasks plus the gate, and the two corrective Runs took 29 and
 read or an exit status already knew.
 
 **Amended by [ADR-0468](0468-the-daemon-writes-the-machine-facts-it-proved-as-rows-of-the-qa-report.md) (2026-12-09).** The facts the stage proves gain the Agent Selection of each Task and the Task commits of earlier Runs, and a proved fact reaches the QA Report as a Machine Fact Row that the Agent keeps. It holds from the version that delivers ADR-0468; until then the text above describes what Roundfix does.
+
+**Amended by [ADR-0482](0482-a-failing-integrated-repository-verification-before-the-qa-gate-returns-to-the-last-integrated-task.md) (2026-12-09).** The repository Verification of the integrated tree runs before the QA gate starts, as the Run's Integrated Repository Verification. The mechanical stage takes its pass as the repository verification fact and does not run the command again; a failure returns to the last integrated implementation Task and never reaches the stage. It holds from the version that delivers ADR-0482; until then the text above describes what Roundfix does.
