@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"roundfix/internal/gittest"
@@ -68,7 +69,7 @@ func TestTheAuthoringModelDeclarationRefusesWhatItDoesNotKnow(t *testing.T) {
 	cases := []struct{ name, text, message string }{
 		{"skills_key", "skills: {other: {}}", "skills.other is not a supported key; expected authoring"},
 		{"harness", "skills: {authoring: {codex: {}}}", "skills.authoring.codex is not a supported harness; this Roundfix supports claude"},
-		{"phase_key", "skills: {authoring: {claude: {other: {}}}}", "skills.authoring.claude.other is not a supported key; expected idea, prd, techspec, tasks or research"},
+		{"phase_key", "skills: {authoring: {claude: {other: {}}}}", "skills.authoring.claude.other is not a supported key; expected idea, prd, techspec, tasks, research or reader"},
 		{"phase_field", "skills: {authoring: {claude: {prd: {effort: high}}}}", "skills.authoring.claude.prd.effort is not a supported key; expected model, reasoning_effort or fallback"},
 		{"research_field", "skills: {authoring: {claude: {research: {effort: high}}}}", "skills.authoring.claude.research.effort is not a supported key; expected model, reasoning_effort or tools"},
 		{"empty_phase", "skills: {authoring: {claude: {prd: {}}}}", "skills.authoring.claude.prd declares nothing; set model, reasoning_effort or both"},
@@ -121,6 +122,37 @@ func TestUserConfigIgnoresTheAuthoringModelDeclaration(t *testing.T) {
 				}
 			} else if h == nil || h.PRD == nil || h.PRD.Model != "project" || h.Idea != nil || h.Research != nil {
 				t.Fatalf("declaration=%+v", h)
+			}
+		})
+	}
+}
+
+func TestTheReaderEntryHoldsOnlyAModelAndAnEffort(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct{ entry, problem string }{
+		{"model: haiku, reasoning_effort: low", ""},
+		{"fallback: {model: opus}", "skills.authoring.claude.reader.fallback is not a supported key; expected model or reasoning_effort"},
+		{"tools: [Read]", "skills.authoring.claude.reader.tools is not a supported key; expected model or reasoning_effort"},
+		{"other: value", "skills.authoring.claude.reader.other is not a supported key; expected model or reasoning_effort"},
+		{"", "skills.authoring.claude.reader declares nothing; set model, reasoning_effort or both"},
+	} {
+		t.Run(tc.entry, func(t *testing.T) {
+			t.Parallel()
+			root := t.TempDir()
+			gittest.MarkRepository(t, root)
+			mustWrite(t, filepath.Join(root, ".roundfixrc.yml"), "skills: {authoring: {claude: {reader: {"+tc.entry+"}}}}")
+			loaded, err := Load(LoadOptions{HomeDir: t.TempDir(), WorkDir: root})
+			if tc.problem != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.problem) {
+					t.Fatalf("error=%v want=%s", err, tc.problem)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := loaded.Config.Skills.Authoring.Claude.Reader; got == nil || got.Model != "haiku" || got.ReasoningEffort != "low" {
+				t.Fatalf("reader=%+v", got)
 			}
 		})
 	}

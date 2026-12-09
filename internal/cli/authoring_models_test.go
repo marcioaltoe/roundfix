@@ -414,3 +414,28 @@ func assertAuthoringJSON(t *testing.T, payload []byte, want string) {
 		t.Fatalf("authoring=%s want=%s", report.Skills.Authoring, want)
 	}
 }
+
+func TestSurfaceTranscript2InstallGeneratesTheReaderSubagent(t *testing.T) {
+	t.Parallel()
+	_, root := withCLIWorkspace(t)
+	writeAuthoringCommandFile(t, root, ".roundfixrc.yml", "skills: {authoring: {claude: {prd: {model: opus, reasoning_effort: high}, reader: {model: haiku, reasoning_effort: low}}}}")
+	var stdout, stderr bytes.Buffer
+	code := runCLI(t, []string{"skills", "install", "--target", "project"}, &stdout, &stderr)
+	want := strings.ReplaceAll(authoringInstallTranscript(t, root), "xhigh", "high")
+	want = strings.ReplaceAll(want, "roundfix-researcher.md", "roundfix-reader.md")
+	if code != 0 || stdout.String() != want || stderr.Len() != 0 {
+		t.Fatalf("exit=%d stdout=%s stderr=%s want=%s", code, &stdout, &stderr, want)
+	}
+}
+
+func TestSurfaceTranscript3InstallRefusesAReaderFallback(t *testing.T) {
+	t.Parallel()
+	_, root := withCLIWorkspace(t)
+	writeAuthoringCommandFile(t, root, ".roundfixrc.yml", "skills: {authoring: {claude: {reader: {model: haiku, fallback: {model: opus}}}}}")
+	var stdout, stderr bytes.Buffer
+	code := runCLI(t, []string{"skills", "install", "--target", "project"}, &stdout, &stderr)
+	want := fmt.Sprintf("roundfix: skills install failed: parse config %q: skills.authoring.claude.reader.fallback is not a supported key; expected model or reasoning_effort\n", filepath.Join(root, ".roundfixrc.yml"))
+	if code != 2 || stdout.Len() != 0 || stderr.String() != want {
+		t.Fatalf("exit=%d stdout=%s stderr=%s want=%s", code, &stdout, &stderr, want)
+	}
+}

@@ -17,22 +17,22 @@ const authoringRecommendationBlock = `  skills:
       claude:
         idea:
           model: fable
-          reasoning_effort: xhigh
+          reasoning_effort: high
           fallback:
             model: opus
-            reasoning_effort: xhigh
+            reasoning_effort: high
         prd:
           model: fable
           reasoning_effort: high
           fallback:
             model: opus
-            reasoning_effort: xhigh
+            reasoning_effort: high
         techspec:
           model: fable
           reasoning_effort: high
           fallback:
             model: opus
-            reasoning_effort: xhigh
+            reasoning_effort: high
         tasks:
           model: opus
           reasoning_effort: high
@@ -43,6 +43,9 @@ const authoringRecommendationBlock = `  skills:
           model: sonnet
           reasoning_effort: medium
           tools: [WebSearch, WebFetch]
+        reader:
+          model: haiku
+          reasoning_effort: low
 `
 
 const authoringRecommendationDoctorLine = "authoring-models: warn (the authoring skills are installed without an Authoring Model Declaration: write-idea, write-prd, write-techspec, write-tasks; next: add the Recommended Authoring Declaration below to .roundfixrc.yml, then run roundfix skills install --target project)"

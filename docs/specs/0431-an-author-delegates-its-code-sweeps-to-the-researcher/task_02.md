@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0431-an-author-delegates-its-code-sweeps-to-the-researcher
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -64,3 +64,22 @@ This Task delivers `_techspec.md` → Build Order 2 for code and configuration: 
 - `_prd.md` → Goals; User Story 3; Core Features 4 and 5; Success Metrics 3 and 4; Decisions
 - `_techspec.md` → System Architecture; Interfaces (Reader entry); Data Models; API Contracts 1–3; Surface Transcripts 1–3; Invariants 2, 3 and 5; Testing Approach; Build Order 2
 - ADR-0402, ADR-0415, ADR-0430, ADR-0441
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, tech-writer, evidence-gate, roundfix.
+
+- Reader configuration now accepts model and effort, rejects fallback, tools and unknown keys, rejects an empty declaration, and maps to the generator. Added parallel validation cases and full install success/refusal transcript tests.
+- The recommendation renders reader last on haiku/low, uses high for Idea and the Opus authoring fallbacks, and returns a fresh reader copy. The repository declaration preserves profiles and additional research tools. Updated pinned CLI/config expectations and the configuration guide.
+- The repository documentation contract compares reader and includes the missing-reader subtest. Existing test functions remain.
+- Required generation: `go run -buildvcs=false ./cmd/roundfix skills install --target project` exited 0 and generated the reader after the other subagents; Idea now carries high effort. Generated files were not hand-edited.
+- Required recording: `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage` exited 0 and updated behavior-surfaces.json through its recorder.
+- Focused acceptance evidence: `go test ./internal/cli ./internal/config -run 'TestSurfaceTranscript[123]|TestTheReaderEntry|TestRecommendedAuthoring' -count=1` reported both packages ok. This exercises reader validation, install transcripts, Update Check recommendation and recommendation loading/rendering.
+- Focused equality evidence: `go test -tags docscontract ./internal/docscontract -run 'TestTheRecommendedAuthoringDeclarationMatchesThisRepository/' -count=1` reported ok, including repository, guide and missing-reader comparisons.
+- `git diff --check` reported no whitespace errors. Initial worktree status contained only the Daemon-owned task-file change. No cross-project messages, commits, task-status edits or manifest edits were made. Declared Verification remains for the Daemon.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261209T013524Z_7e47992b7aef021e`
+- Source commit: `bf1475746a377b046a190001567b1fa671807996`

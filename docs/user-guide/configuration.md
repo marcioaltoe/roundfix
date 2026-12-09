@@ -118,22 +118,22 @@ skills:
     claude:
       idea:
         model: fable
-        reasoning_effort: xhigh
+        reasoning_effort: high
         fallback:
           model: opus
-          reasoning_effort: xhigh
+          reasoning_effort: high
       prd:
         model: fable
         reasoning_effort: high
         fallback:
           model: opus
-          reasoning_effort: xhigh
+          reasoning_effort: high
       techspec:
         model: fable
         reasoning_effort: high
         fallback:
           model: opus
-          reasoning_effort: xhigh
+          reasoning_effort: high
       tasks:
         model: opus
         reasoning_effort: high
@@ -144,7 +144,12 @@ skills:
         model: sonnet
         reasoning_effort: medium
         tools: [WebSearch, WebFetch]
+      reader:
+        model: haiku
+        reasoning_effort: low
 ```
+
+The reader entry declares only a model and reasoning effort. It generates a Reader Subagent with Read, Grep and Glob to summarize named files; fallback and tools keys are refused.
 
 The block gives the Research Subagent the built-in web tools `WebSearch` and
 `WebFetch` and no MCP tool, because MCP tool names differ from one machine to

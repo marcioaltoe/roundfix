@@ -32,6 +32,9 @@ func authoringDeclaration(settings config.Skills) *roundskills.AuthoringDeclarat
 			declaration.Entries[phase.Key] = roundskills.AuthoringEntry{Model: entry.Model, Effort: entry.ReasoningEffort}
 		}
 	}
+	if h.Reader != nil {
+		declaration.Entries["reader"] = roundskills.AuthoringEntry{Model: h.Reader.Model, Effort: h.Reader.ReasoningEffort}
+	}
 	if h.Research != nil {
 		declaration.Entries["research"] = roundskills.AuthoringEntry{Model: h.Research.Model, Effort: h.Research.ReasoningEffort, Tools: append([]string{}, h.Research.Tools...)}
 	}

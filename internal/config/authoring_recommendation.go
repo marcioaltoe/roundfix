@@ -6,9 +6,10 @@ import (
 )
 
 var recommendedAuthoringDeclaration = AuthoringHarness{
-	Idea:     &AuthoringEntry{Model: "fable", ReasoningEffort: "xhigh", Fallback: &AuthoringFallback{Model: "opus", ReasoningEffort: "xhigh"}},
-	PRD:      &AuthoringEntry{Model: "fable", ReasoningEffort: "high", Fallback: &AuthoringFallback{Model: "opus", ReasoningEffort: "xhigh"}},
-	TechSpec: &AuthoringEntry{Model: "fable", ReasoningEffort: "high", Fallback: &AuthoringFallback{Model: "opus", ReasoningEffort: "xhigh"}},
+	Reader:   &AuthoringEntry{Model: "haiku", ReasoningEffort: "low"},
+	Idea:     &AuthoringEntry{Model: "fable", ReasoningEffort: "high", Fallback: &AuthoringFallback{Model: "opus", ReasoningEffort: "high"}},
+	PRD:      &AuthoringEntry{Model: "fable", ReasoningEffort: "high", Fallback: &AuthoringFallback{Model: "opus", ReasoningEffort: "high"}},
+	TechSpec: &AuthoringEntry{Model: "fable", ReasoningEffort: "high", Fallback: &AuthoringFallback{Model: "opus", ReasoningEffort: "high"}},
 	Tasks:    &AuthoringEntry{Model: "opus", ReasoningEffort: "high", Fallback: &AuthoringFallback{Model: "sonnet", ReasoningEffort: "high"}},
 	Research: &ResearchEntry{AuthoringEntry: AuthoringEntry{Model: "sonnet", ReasoningEffort: "medium"}, Tools: []string{"WebSearch", "WebFetch"}},
 }
@@ -19,13 +20,14 @@ var recommendedAuthoringDeclaration = AuthoringHarness{
 func RecommendedAuthoringDeclaration() AuthoringHarness {
 	idea, prd := *recommendedAuthoringDeclaration.Idea, *recommendedAuthoringDeclaration.PRD
 	techspec, tasks := *recommendedAuthoringDeclaration.TechSpec, *recommendedAuthoringDeclaration.Tasks
+	reader := *recommendedAuthoringDeclaration.Reader
 	research := *recommendedAuthoringDeclaration.Research
 	research.Tools = append([]string{}, research.Tools...)
 	for _, entry := range []*AuthoringEntry{&idea, &prd, &techspec, &tasks} {
 		fallback := *entry.Fallback
 		entry.Fallback = &fallback
 	}
-	return AuthoringHarness{Idea: &idea, PRD: &prd, TechSpec: &techspec, Tasks: &tasks, Research: &research}
+	return AuthoringHarness{Idea: &idea, PRD: &prd, TechSpec: &techspec, Tasks: &tasks, Research: &research, Reader: &reader}
 }
 
 // RecommendedAuthoringYAML renders the declaration for .roundfixrc.yml,
@@ -44,6 +46,7 @@ func RecommendedAuthoringYAML() string {
 		{"techspec", declaration.TechSpec},
 		{"tasks", declaration.Tasks},
 		{"research", &declaration.Research.AuthoringEntry},
+		{"reader", declaration.Reader},
 	} {
 		fmt.Fprintf(&block, "      %s:\n        model: %s\n        reasoning_effort: %s\n", phase.key, phase.entry.Model, phase.entry.ReasoningEffort)
 		if phase.key == "research" {

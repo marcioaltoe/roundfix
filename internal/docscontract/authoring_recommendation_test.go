@@ -24,6 +24,14 @@ func TestTheRecommendedAuthoringDeclarationMatchesThisRepository(t *testing.T) {
 	t.Parallel()
 
 	root := baselineDocumentationRepoRoot()
+	t.Run("a_declaration_without_the_reader_entry_fails", func(t *testing.T) {
+		t.Parallel()
+		declaration := config.RecommendedAuthoringDeclaration()
+		declaration.Reader = nil
+		if err := authoringRecommendationMismatch(&declaration); err == nil || !strings.Contains(err.Error(), "reader") {
+			t.Fatalf("missing reader: %v", err)
+		}
+	})
 
 	load := func(t *testing.T, root string) *config.AuthoringHarness {
 		t.Helper()
@@ -193,6 +201,7 @@ func authoringRecommendationMismatch(got *config.AuthoringHarness) error {
 		{"idea", got.Idea, want.Idea}, {"prd", got.PRD, want.PRD},
 		{"techspec", got.TechSpec, want.TechSpec}, {"tasks", got.Tasks, want.Tasks},
 		{"research", researchGot, &want.Research.AuthoringEntry},
+		{"reader", got.Reader, want.Reader},
 	}
 	for _, entry := range entries {
 		path := "skills.authoring.claude." + entry.key
