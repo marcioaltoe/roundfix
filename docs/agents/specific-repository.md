@@ -93,7 +93,7 @@ Project map: `cmd/roundfix/` is the thin CLI entry point; behavior lives in
 
 ## Continuous integration and gate time
 
-- **mandatory**: Continuous integration runs only for a pull request into main, with five parallel parts on `macos-26`: selected package tests, two CLI shards and the Full Contract Run in two contract parts. Every contract runs once, and the gathering `Verification gate` passes only when every part succeeds. Nothing verifies a push to main after merge. A release runs no test and first proves its Release Provenance ([ADR-0453](../adr/0453-two-time-rules-are-retired-until-the-gate-time-rule-is-written.md)).
+- **mandatory**: Continuous integration runs only for a pull request into main, with five parallel parts on `macos-26`, or on `ubuntu-latest` while the repository variable `ROUNDFIX_VERIFY_RUNNER` names it because GitHub cannot allocate macOS runners ([ADR-0474](../adr/0474-ci-verifies-on-linux-while-github-cannot-allocate-macos-runners.md)): selected package tests, two CLI shards and the Full Contract Run in two contract parts. Every contract runs once, and the gathering `Verification gate` passes only when every part succeeds. Nothing verifies a push to main after merge. A release runs no test and first proves its Release Provenance ([ADR-0453](../adr/0453-two-time-rules-are-retired-until-the-gate-time-rule-is-written.md)).
 
 - **mandatory**: The Gate Time Rule's numbers live in `docs/references/gate-time-targets.json`. A single run never fails for its time. Before each release read the windows with `make gate-times`; a gate over its number holds the release until its time returns or the maintainer decides on a Measured Dossier.
 
