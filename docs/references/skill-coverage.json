@@ -968,7 +968,8 @@
       ],
       "sources": [
         "docs/user-guide/commands/baseline.md"
-      ]
+      ],
+      "review": "2026-12-09 — unchanged: Spec 0435 adds the route-source bound refusal and its Next action to the baseline page; the Roundfix skill's baseline reference describes no HTTP route candidate collection, and an Agent follows the Next action the refusal prints."
     },
     {
       "id": "guide docs/user-guide/commands/cancel.md",

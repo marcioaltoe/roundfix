@@ -16,9 +16,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The runner is macos-26 unless the repository variable
+  # ROUNDFIX_VERIFY_RUNNER names ubuntu-latest, which a Supervisor sets while
+  # GitHub cannot allocate macOS runners and clears afterwards (ADR-0474).
   parts:
     name: Part (${{ matrix.part }})
-    runs-on: macos-26
+    runs-on: ${{ vars.ROUNDFIX_VERIFY_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -66,7 +69,7 @@ jobs:
 
   verify:
     name: Verification gate
-    runs-on: macos-26
+    runs-on: ${{ vars.ROUNDFIX_VERIFY_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     needs: parts
     if: ${{ always() }}
