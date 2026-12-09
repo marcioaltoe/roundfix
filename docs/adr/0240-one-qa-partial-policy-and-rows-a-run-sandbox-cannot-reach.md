@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0467]
 created_at: 2026-10-06T00:00:00Z
-updated_at: 2026-10-06T00:00:00Z
+updated_at: 2026-12-09T03:10:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -81,3 +82,5 @@ sandbox.
   could have reached as network-denied hides that row from the override.
   The named host and the archived report make the claim checkable after
   the fact.
+
+**Amended by [ADR-0467](0467-a-qa-report-holds-the-rows-its-run-can-reach-and-a-criterion-proven-later-is-a-post-merge-check.md) (2026-12-09).** The QA gate's verdict rule changes: the verdict is `pass` when every row of the matrix passed, the matrix holds no Pull Request row while no Pull Request is open and no row for a declared criterion, and a report that holds a `skipped` row settles nothing, whatever its verdict. The policy above still reads a report that carries a pre-PR Pull Request row or a declared-blocked row, and the two network rows keep their rule. It holds from the version that delivers ADR-0467; until then the text above describes what Roundfix does.

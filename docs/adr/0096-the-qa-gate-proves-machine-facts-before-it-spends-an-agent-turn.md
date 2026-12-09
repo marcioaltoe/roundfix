@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0468]
 created_at: 2026-08-06T21:23:58Z
-updated_at: 2026-08-11T21:35:56Z
+updated_at: 2026-12-09T03:10:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -28,3 +29,5 @@ Agent turn. Measured across Spec 0079's first three Runs, the first took 92
 minutes for seven Tasks plus the gate, and the two corrective Runs took 29 and
 30 minutes. Those Runs exposed three distinct defects; two were facts a Git
 read or an exit status already knew.
+
+**Amended by [ADR-0468](0468-the-daemon-writes-the-machine-facts-it-proved-as-rows-of-the-qa-report.md) (2026-12-09).** The facts the stage proves gain the Agent Selection of each Task and the Task commits of earlier Runs, and a proved fact reaches the QA Report as a Machine Fact Row that the Agent keeps. It holds from the version that delivers ADR-0468; until then the text above describes what Roundfix does.

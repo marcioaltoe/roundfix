@@ -1,8 +1,8 @@
 ---
 type: fix
-status: open
+status: promoted
 created: 2026-12-08
-spec: null
+spec: 0436-the-qa-verdict-covers-what-a-run-can-reach
 reason: null
 ---
 

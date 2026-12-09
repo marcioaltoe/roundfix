@@ -1,9 +1,9 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0240]
+amended_by: [ADR-0240, ADR-0467]
 created_at: 2026-09-29T00:00:00Z
-updated_at: 2026-10-06T00:00:00Z
+updated_at: 2026-12-09T03:10:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -41,3 +41,5 @@ environment block. A report written without a provenance column gains nothing
 from the exception.
 
 **One policy (2026-10-06).** Extended by ADR-0240: a partial whose only unmet row is the pre-PR Pull Request row qualifies without an Unreachable Acceptance declaration, and a provenance item that starts with the Pull Request row followed by a space, `:` or `(` names it. Every other part of this decision stands.
+
+**Amended by [ADR-0467](0467-a-qa-report-holds-the-rows-its-run-can-reach-and-a-criterion-proven-later-is-a-post-merge-check.md) (2026-12-09).** With no open Pull Request the gate writes no Pull Request row: the delivery proves the Pull Request's controls, and the merge closes it. The exception above still reads a report that carries the row, which a report written before that decision or by an older skill does. It holds from the version that delivers ADR-0467; until then the text above describes what Roundfix does.
