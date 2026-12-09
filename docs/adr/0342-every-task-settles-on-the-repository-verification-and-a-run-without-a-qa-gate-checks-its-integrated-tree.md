@@ -1,8 +1,9 @@
 ---
 status: accepted
+amended_by: [ADR-0482]
 knowledge: true
 created_at: 2026-10-27T15:00:00Z
-updated_at: 2026-10-27T15:00:00Z
+updated_at: 2026-12-09T18:30:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -80,3 +81,5 @@ fixtures inherit `make verify` without a Makefile, one of them by hanging in
 a repair turn. Those fixtures now state their repository Verification, so
 the cost is paid once, in test configuration, rather than by every adopter
 whose Run reports Clean on a red tree.
+
+**Amended by [ADR-0482](0482-a-failing-integrated-repository-verification-before-the-qa-gate-returns-to-the-last-integrated-task.md) (2026-12-09).** In a Task Graph with a QA gate, the repository Verification of the integrated tree is the Run's Integrated Repository Verification: the Daemon runs it once before the QA gate starts, and a failure is no longer the gate's precondition refusal. It records the last integrated implementation Task as `failed` and the Run ends `Unresolved`. A graph without a QA gate stays as decided here. It holds from the version that delivers ADR-0482; until then the text above describes what Roundfix does.
