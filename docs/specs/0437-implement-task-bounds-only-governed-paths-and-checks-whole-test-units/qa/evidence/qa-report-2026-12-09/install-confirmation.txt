@@ -1,3 +1,0 @@
-Independent disk read: byte-identical installed files
-implement-task/SKILL.md
-write-tasks/SKILL.md
