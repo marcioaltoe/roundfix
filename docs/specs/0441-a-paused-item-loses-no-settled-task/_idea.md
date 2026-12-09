@@ -1,7 +1,7 @@
 ---
 spec: 0441-a-paused-item-loses-no-settled-task
 created: 2026-12-09
-status: proposed
+status: promoted
 leverage: quick-win
 ---
 
