@@ -1,8 +1,8 @@
 ---
 type: fix
-status: open
+status: promoted
 created: 2026-12-01
-spec: null
+spec: 0444-an-amended-plan-resumes-delivery
 reason: null
 ---
 
