@@ -1449,6 +1449,14 @@
       {
         "version": "0.1.294",
         "digest": "c4785d180ac41f1afa904c2728b8cba6b018fc2d46ca1b216377dd5d30a0ded0"
+      },
+      {
+        "version": "0.1.295",
+        "digest": "e3b717c807c9127c7e79a9ddb2d15e7c30d38aa299f7d516009c626088babfa4"
+      },
+      {
+        "version": "0.1.296",
+        "digest": "7065fffd30840316ea1842cc3e0c2e34c7d6a49ca8a484e414cb6f3ba86c0504"
       }
     ],
     "setup-context-driven": [
@@ -1561,6 +1569,14 @@
       {
         "version": "0.0.18",
         "digest": "9b73ca49df6d582337a3134fbaedc730daffc1ff54cd35ee4327cbd3bb677ff8"
+      },
+      {
+        "version": "0.0.19",
+        "digest": "a543dad66bdb5f50b5ba12e923c6df99b6840b04bc9a5b2836ff9aa93f713904"
+      },
+      {
+        "version": "0.0.20",
+        "digest": "31bdd5ba793f415e0c48781e5ae18b56f5ed2bc431b007d921b903e198304c79"
       }
     ],
     "write-prd": [
@@ -1679,6 +1695,14 @@
       {
         "version": "0.0.30",
         "digest": "65410f4627788f5020f4b1427d8d430579e54cb504ed1de8adeac4a4a8f87c4b"
+      },
+      {
+        "version": "0.0.31",
+        "digest": "cb95276cb41899c26cc7ad73eec5eeae4f38c1e2f45d8ffb9b21e54c6f8500c2"
+      },
+      {
+        "version": "0.0.32",
+        "digest": "b1e6fef9801c4ce8f3f2c3b2aea7f1f2b1df72155ac67ba6b095d5ed38a25582"
       }
     ],
     "write-tasks": [
@@ -1845,6 +1869,14 @@
       {
         "version": "0.0.43",
         "digest": "6dd4b5be28f8efe27cabb8d8035f0ed889885d5db06bfcc70cba172b7c594fcf"
+      },
+      {
+        "version": "0.0.44",
+        "digest": "0a2c0b76a389a39143d79911b25ca58fee930fe3466fdeb9334b57bd8297b5f8"
+      },
+      {
+        "version": "0.0.45",
+        "digest": "9eaeea8edad848e4f6569ce5418db69fe2c5b106a0692f2218cf8918a439e3db"
       }
     ],
     "write-techspec": [
@@ -1959,6 +1991,14 @@
       {
         "version": "0.0.29",
         "digest": "43ebf6c474a0e3e8f559d59da29351c8c4c3c6dfaf281bd3aa5211b49a475deb"
+      },
+      {
+        "version": "0.0.30",
+        "digest": "c6889338ce3d18a2b4073734902d8b3cde3fc9d087b0469e3f53da8899368620"
+      },
+      {
+        "version": "0.0.31",
+        "digest": "17fb09f1b35ddaa19678b1cf67993e5b6ed3cc192f9407c7a3377e460a4f3fb9"
       }
     ]
   }

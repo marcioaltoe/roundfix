@@ -165,3 +165,39 @@ func TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase(t *testing.T) {
 		})
 	}
 }
+
+func TestTheAuthoringSkillsSendSweepsToTheResearcherByDefault(t *testing.T) {
+	t.Parallel()
+	for copy, source := range roundfixLayoutSources() {
+		for _, name := range []string{"write-idea", "write-prd", "write-techspec", "write-tasks"} {
+			data, err := fs.ReadFile(source, name+"/SKILL.md")
+			if err != nil {
+				t.Fatal(err)
+			}
+			section := roundfixWhitespace(roundfixSection(string(data), "Declared model"))
+			for _, phrase := range []string{"locating code, mapping a module, reading more than a few files, and searching", "one named path or run one command", "do the sweep yourself and say so in the report", "`roundfix-reader`"} {
+				if !strings.Contains(section, phrase) {
+					t.Errorf("%s/%s omits %q", copy, name, phrase)
+				}
+			}
+		}
+	}
+}
+
+func TestASessionContinuesAnAuthorSubagentAtMostOnce(t *testing.T) {
+	t.Parallel()
+	for copy, source := range roundfixLayoutSources() {
+		for _, path := range []string{"write-idea/SKILL.md", "write-prd/SKILL.md", "write-techspec/SKILL.md", "write-tasks/SKILL.md", "roundfix/references/modes.md"} {
+			data, err := fs.ReadFile(source, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			text := roundfixWhitespace(string(data))
+			for _, phrase := range []string{"same Author Subagent at most once", "start a fresh one", "`roundfix phase model`"} {
+				if !strings.Contains(text, phrase) {
+					t.Errorf("%s/%s omits %q", copy, path, phrase)
+				}
+			}
+		}
+	}
+}

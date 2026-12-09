@@ -108,22 +108,22 @@ Authoring models: the authoring skills are installed without a declaration: writ
       claude:
         idea:
           model: fable
-          reasoning_effort: xhigh
+          reasoning_effort: high
           fallback:
             model: opus
-            reasoning_effort: xhigh
+            reasoning_effort: high
         prd:
           model: fable
           reasoning_effort: high
           fallback:
             model: opus
-            reasoning_effort: xhigh
+            reasoning_effort: high
         techspec:
           model: fable
           reasoning_effort: high
           fallback:
             model: opus
-            reasoning_effort: xhigh
+            reasoning_effort: high
         tasks:
           model: opus
           reasoning_effort: high
@@ -134,6 +134,9 @@ Authoring models: the authoring skills are installed without a declaration: writ
           model: sonnet
           reasoning_effort: medium
           tools: [WebSearch, WebFetch]
+        reader:
+          model: haiku
+          reasoning_effort: low
 ```
 
 The line names only installed authoring skills not published under
@@ -240,7 +243,7 @@ document:
 | `authoringModels` | Present after `userSkills` when a key is declared, a problem exists, or an installed unpublished authoring skill has no declaration; omitted outside Git or when Project Config was not read |
 | `authoringModels.state` | `applied`, `unapplied`, or `undeclared` |
 | `authoringModels.harness` | `claude` |
-| `authoringModels.declared` | Declared keys in phase order, with `research` last; an empty array for leftover generated files or `undeclared` |
+| `authoringModels.declared` | Declared keys in phase order, with `reader` after `research`; an empty array for leftover generated files or `undeclared` |
 | `authoringModels.problems` | Problem texts in report order; always an array, empty when `applied` or `undeclared` |
 | `authoringModels.next` | `roundfix skills install --target project` when a problem is fixable by installation; omitted otherwise |
 | `authoringModels.installed` | Installed authoring skills the repository does not publish, in phase order; present only when `undeclared` |

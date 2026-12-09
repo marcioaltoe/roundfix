@@ -1,7 +1,7 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0408, ADR-0415, ADR-0427, ADR-0464]
+amended_by: [ADR-0408, ADR-0415, ADR-0427, ADR-0460, ADR-0464]
 created_at: 2026-11-14T11:00:00Z
 updated_at: 2026-12-08T02:14:00Z
 deprecated_at: null
@@ -138,3 +138,5 @@ first, naming `roundfix upgrade`.
   keeps `model` and `effort` out of every shipped `SKILL.md`.
 - A later decision adds the harnesses `opencode` and `codex` under the same
   keys, compiled into the agent files those harnesses read.
+
+Amended by ADR-0460 (2026-12-09): The generated author delegates sweeps by default, keeps the Author Reading Budget and uses the optional reader entry.

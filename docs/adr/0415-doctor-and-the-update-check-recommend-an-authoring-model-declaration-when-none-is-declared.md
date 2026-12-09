@@ -1,7 +1,7 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0430, ADR-0441, ADR-0462, ADR-0464]
+amended_by: [ADR-0430, ADR-0441, ADR-0460, ADR-0462, ADR-0464]
 created_at: 2026-11-17T13:30:00Z
 updated_at: 2026-12-08T01:20:00Z
 deprecated_at: null
@@ -131,3 +131,5 @@ recommendation in the same change, or the contract run stops it.
 - An adopter that pastes the block and installs gets the five generated
   subagents of ADR-0401 and a Research Subagent with no web tool until it
   lists one.
+
+Amended by ADR-0460 (2026-12-09): The recommendation adds reader at haiku/low and uses fable/high for idea, prd and techspec, with opus/high fallbacks; tasks uses opus/high and sonnet/high fallback.

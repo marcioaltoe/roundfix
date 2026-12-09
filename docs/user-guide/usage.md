@@ -1072,3 +1072,7 @@ Run `roundfix <command> --help` for the full flag list of any command, or read
 the [command reference](commands.md) for output shapes and boundaries. Local
 state locations (Run Database, Worktrees, Artifact Directory) are documented
 in [configuration](configuration.md#local-state).
+
+### Authoring research and reading
+
+An Author Subagent delegates code sweeps to `roundfix-researcher` by default. It may read one path or run one command itself when that answers the question. The Author Reading Budget instructs the author to keep its own reading calls to 20; it is an instruction, not an enforced limit. A session continues an Author Subagent at most once. The Reader Subagent, `roundfix-reader`, reads long logs and diffs for the session.

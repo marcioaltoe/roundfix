@@ -14,22 +14,22 @@ const recommendedAuthoringYAML = `skills:
     claude:
       idea:
         model: fable
-        reasoning_effort: xhigh
+        reasoning_effort: high
         fallback:
           model: opus
-          reasoning_effort: xhigh
+          reasoning_effort: high
       prd:
         model: fable
         reasoning_effort: high
         fallback:
           model: opus
-          reasoning_effort: xhigh
+          reasoning_effort: high
       techspec:
         model: fable
         reasoning_effort: high
         fallback:
           model: opus
-          reasoning_effort: xhigh
+          reasoning_effort: high
       tasks:
         model: opus
         reasoning_effort: high
@@ -40,6 +40,9 @@ const recommendedAuthoringYAML = `skills:
         model: sonnet
         reasoning_effort: medium
         tools: [WebSearch, WebFetch]
+      reader:
+        model: haiku
+        reasoning_effort: low
 `
 
 func TestRecommendedAuthoringDeclarationRendersValidProjectConfig(t *testing.T) {

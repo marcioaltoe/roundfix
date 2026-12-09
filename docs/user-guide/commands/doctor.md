@@ -165,7 +165,7 @@ authoring-models: ok (claude: <declared keys> applied)
 For an authoring skill the repository publishes, the declaration counts as
 applied when the installed skill holds no model and no effort.
 
-Declared keys are joined by `, ` in phase order, with `research` last.
+Declared keys are joined by `, ` in phase order, with `reader` after `research`.
 Problems use the [skills check problem order](skills.md) and are joined by
 `; `:
 
@@ -188,22 +188,22 @@ authoring-models: warn (the authoring skills are installed without an Authoring 
       claude:
         idea:
           model: fable
-          reasoning_effort: xhigh
+          reasoning_effort: high
           fallback:
             model: opus
-            reasoning_effort: xhigh
+            reasoning_effort: high
         prd:
           model: fable
           reasoning_effort: high
           fallback:
             model: opus
-            reasoning_effort: xhigh
+            reasoning_effort: high
         techspec:
           model: fable
           reasoning_effort: high
           fallback:
             model: opus
-            reasoning_effort: xhigh
+            reasoning_effort: high
         tasks:
           model: opus
           reasoning_effort: high
@@ -214,6 +214,9 @@ authoring-models: warn (the authoring skills are installed without an Authoring 
           model: sonnet
           reasoning_effort: medium
           tools: [WebSearch, WebFetch]
+        reader:
+          model: haiku
+          reasoning_effort: low
 ```
 
 The line names only installed authoring skills not published under

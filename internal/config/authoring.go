@@ -37,6 +37,7 @@ type AuthoringHarness struct {
 	TechSpec *AuthoringEntry `yaml:"techspec"`
 	Tasks    *AuthoringEntry `yaml:"tasks"`
 	Research *ResearchEntry  `yaml:"research"`
+	Reader   *AuthoringEntry `yaml:"reader"`
 }
 type AuthoringFallback struct {
 	Model           string `yaml:"model"`
@@ -107,8 +108,8 @@ func validateAuthoringMapping(node *yaml.Node, path string) error {
 				return fmt.Errorf("%s is not a supported harness; this Roundfix supports claude", child)
 			}
 		case "skills.authoring.claude":
-			if !slices.Contains([]string{"idea", "prd", "techspec", "tasks", "research"}, key) {
-				return fmt.Errorf("%s is not a supported key; expected idea, prd, techspec, tasks or research", child)
+			if !slices.Contains([]string{"idea", "prd", "techspec", "tasks", "research", "reader"}, key) {
+				return fmt.Errorf("%s is not a supported key; expected idea, prd, techspec, tasks, research or reader", child)
 			}
 			if err := validateAuthoringEntry(value, child, key == "research"); err != nil {
 				return err
@@ -143,6 +144,9 @@ func validateAuthoringEntry(node *yaml.Node, path string, research bool) error {
 	for i := 0; i < len(node.Content); i += 2 {
 		key, value := node.Content[i].Value, node.Content[i+1]
 		raw := authoringNodeValue(value)
+		if path == "skills.authoring.claude.reader" && key != "model" && key != "reasoning_effort" {
+			return fmt.Errorf("%s.%s is not a supported key; expected model or reasoning_effort", path, key)
+		}
 		switch key {
 		case "model":
 			if value.Kind != yaml.ScalarNode || value.Tag != "!!str" || !authoringModelName.MatchString(raw) {
@@ -246,5 +250,5 @@ func invalidAuthoringTool(value string) error {
 }
 
 func (h *AuthoringHarness) empty() bool {
-	return h != nil && h.Idea == nil && h.PRD == nil && h.TechSpec == nil && h.Tasks == nil && h.Research == nil
+	return h != nil && h.Idea == nil && h.PRD == nil && h.TechSpec == nil && h.Tasks == nil && h.Research == nil && h.Reader == nil
 }
