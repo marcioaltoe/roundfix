@@ -24,7 +24,7 @@ complexity: high
 8. MUST raise the two version keys of `.agents/skills/roundfix/SKILL.md` to the next patch version above the one at this Task's base, run `make skills-sync`, then `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`, then `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`, and keep the bytes each writes.
 9. MUST revise **Park Class** in `CONTEXT.md` through domain-modeling to name an item a Supervisor held with `roundfix deliver park`, citing ADR-0472.
 10. MUST NOT change a Governed Path other than these paths of the Spec's `_authorization.md`: `.agents/skills/roundfix/references/deliver.md`, `.agents/skills/roundfix/SKILL.md` and `skills/roundfix/SKILL.md`. That list bounds the Governed Paths and no other path; this Task also changes the ordinary paths its Context declares.
-11. MUST NOT let `deliver park` write while a Queue Owner proven running is recorded, and MUST NOT make a stop park an item.
+11. MUST NOT let `deliver park` write while a Queue Owner proven running is recorded or while the recorded owner is alive with an unreadable identity (ADR-0373), refusing the latter with the diagnostic and exit code Delivery Retry gives it, and MUST NOT make a stop park an item.
 
 ## Subtasks
 

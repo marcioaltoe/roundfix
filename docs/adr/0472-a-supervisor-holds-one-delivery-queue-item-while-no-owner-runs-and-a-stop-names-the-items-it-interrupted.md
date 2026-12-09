@@ -19,7 +19,9 @@ the next owner start and `roundfix deliver` had no way to hold one item.
 `roundfix deliver park <slug> --reason <text>` parks one item that is neither
 parked nor merged with the blocker `held: <text>`, in the new `held` Park Class,
 whose next action is `roundfix deliver retry <slug>`. It refuses while a Queue
-Owner proven running holds the queue and names `roundfix deliver stop`, because
+Owner proven running holds the queue and names `roundfix deliver stop`, and it
+refuses a recorded owner that is alive with an unreadable identity, which
+ADR-0373 counts as present, with the diagnostic Delivery Retry gives it, because
 the owner writes item stages from its own copy of the queue. The owner skips a
 held item like any parked one, and items that require it wait as before. A
 Delivery Retry of a held item resumes it as a retry from any other park does and

@@ -39,7 +39,7 @@ The three share one context, the Delivery Queue's unattended loop: each makes th
 1. Under a findings verdict, an entry that states no defect is a Review Note, not a finding; a review whose entries are all notes is `reviewed`.
 2. A no-findings verdict that is the first content line of the reviewer's final message may be followed by notes; a later line that names a source location without stating no defect, content before the verdict, and a second verdict still block.
 3. The Pre-PR Review Record keeps the notes under `notes`; notes are never validated, disposed or corrected.
-4. `roundfix deliver park <slug> --reason <text>` parks one item that is neither parked nor merged as `held: <text>` in the `held` Park Class, and refuses while a Queue Owner proven running holds the queue.
+4. `roundfix deliver park <slug> --reason <text>` parks one item that is neither parked nor merged as `held: <text>` in the `held` Park Class, and refuses while a Queue Owner proven running, or alive with an identity it cannot read, holds the queue.
 5. The owner skips a held item; `roundfix deliver retry <slug>` returns it without counting a retry.
 6. `roundfix deliver stop` names each item it left between `queued` and `merged` and how to hold it.
 7. A Task, Verification Feedback or QA turn with no line from the ACP Runtime for thirty minutes ends as an Idle Turn; the next Fallback Selection takes the work when there is one, and otherwise the Task settles failed as runtime infrastructure and the item parks `runtime-infrastructure: <scope> was idle for 30m0s`, whose retry is not counted.
