@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0473]
 created_at: 2026-12-05T19:30:00Z
-updated_at: 2026-12-05T19:30:00Z
+updated_at: 2026-12-09T15:00:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -13,6 +14,8 @@ The Agent of a Daemon-assigned Run sends no Cross-project Message. A decision
 its Task needs goes in the Task's `## Result` on a line
 `Decision needed: <question>`, which the Daemon journals at settlement and
 `roundfix deliver status` prints for the Supervisor.
+
+**Amended by [ADR-0473](0473-an-agent-turn-with-no-event-for-thirty-minutes-ends-as-an-idle-turn-and-the-daemon-reads-decision-lines-of-the-qa-report.md) (2026-12-09).** A QA gate's line `Decision needed: <question>` in its QA Report is journaled at the QA Task's settlement like a Task's, and `roundfix deliver status` prints the decision lines of every item between its Run and its merge. It holds from the version that delivers ADR-0473; until then the text above describes what Roundfix does.
 
 ## Context
 
