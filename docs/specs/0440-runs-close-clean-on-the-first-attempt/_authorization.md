@@ -1,5 +1,6 @@
 ---
-status: proposed
+status: approved
+granted: 2026-12-09
 action: add the Hand-Back Check as a Baseline decision in the catalog, its profiles and its guide template, and write it into the implement-task skill, the Baseline clauses and this repository's own declaration, write the Result Gap rule into the implement-task skill, and write the Roundfix skill text that describes the Hand-Back Check, the Result Gap and the Integrated Repository Verification before the QA gate
 consuming: 0440-runs-close-clean-on-the-first-attempt
 paths:
@@ -40,7 +41,15 @@ operations:
 
 # Authorization — Spec 0440
 
-Proposed, not granted. This record authorizes nothing until the Supervisor records the maintainer's grant: `status: approved`, the `granted` date and the decision quoted verbatim below this line. The PRD returns the grant as Reserved Question 1.
+Approved by the maintainer on 2026-12-09 15:09 BRT, relayed by the Praetor in ai-memory message `01a25bff-0baa-72c1-876e-6e03c3dad135`, answering the request `01a25bfa-77a5-7d60-af58-e44924efa2df`. Verbatim:
+
+```text
+resposta: Autorizar tudo (Recomendado)
+alcance: exatamente o alcance do pedido 01a25bfa-77a5: os 27 caminhos listados nele; as regenerações make skills-sync, -record-skill-versions, go test ./internal/baseline -run '^TestEveryBaselineModuleVersionIsRecorded$' -record-module-versions -count=1, make baseline-digests e -record-skill-coverage; operações implement, commit, push, pull_request e merge da Spec 0440-runs-close-clean-on-the-first-attempt, sem release. Nada em Makefile, CI, go.mod ou lint. Outro teste ou guia que fixe o texto (ex.: internal/cli/baseline_documentation_contract_test.go, skill setup-context-driven) volta como pedido próprio. Fila: 0438 → 0439 A → 0440 B.
+quando: 09/12/2026 15:09 BRT
+```
+
+The maintainer authorized the delivery queue, implementations and their merges on 2026-12-07 (DECISÃO DE MARCIO `01a2524d`) and Specs running one after another on the droplet on 2026-12-08 07:42 BRT (DECISÃO DE MARCIO `01a2553e`). No release is authorized here; a release goes by its own decision request.
 
 The paths above are the Governed Paths the Spec touches, measured by the TechSpec on 2026-12-09 with `speccheck.GovernedPath` in a `go test -overlay` probe that wrote nothing to the repository. The probe read every file the Build Order names and every file that the two record commands, `make baseline-digests` and the Managed Refresh rewrote on a scratch copy holding the catalog edit:
 
