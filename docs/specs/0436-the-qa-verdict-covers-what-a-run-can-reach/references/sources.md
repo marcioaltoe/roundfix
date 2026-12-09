@@ -15,6 +15,17 @@ alcance: o Roundfix escreve o plano (PRD, TechSpec, tasks) da Spec com R1 a R4 d
 quando: 08/12/2026 23:58 BRT
 ```
 
+The maintainer answered the PRD's two Reserved Questions and confirmed the reading of R1 in ai-memory message `01a258d5-966d-7d72-b30b-a47339fa4e54` from the Praetor, which the Supervisor session relayed, verbatim:
+
+```text
+DECISÃO DE MARCIO
+pedido: 01a258d0-f53d-7951-8197-c27e4d5a72ff
+pergunta: (1) Autoriza os caminhos protegidos além do qa-gate e da write-tasks: modelo de PRD e write-prd, archive-spec, skill roundfix e referências, trechos da write-techspec e da implement-task, código e testes do registro de arquivamento e do estágio mecânico, corpus do verificador e registro de cobertura, com as cópias em .agents/skills/? (2) As duas cláusulas do Baseline (docs/agents/autonomous-work.md "no open Pull Request"; docs/agents/spec-routing.md critério que precisa de rede ou de PR aberto): reescrever nesta Spec ou em outra? (3) Confirma a leitura da R1: a linha do PR sai da matriz e o merge a fecha; dono e prazo só para release, deploy e medição em produção?
+resposta: (1) "Todos, lista medida no PR (Recomendado)"; (2) "Reescrever nesta Spec (Recomendado)"; (3) "Confirmo (Recomendado)"
+alcance: Spec docs/specs/0436-the-qa-verdict-covers-what-a-run-can-reach. (1) Todos os caminhos listados entram no _authorization.md, citando esta resposta. A lista exata e medida vai com o TechSpec no PR do plano, e o Praetor confere que não passa do que foi listado. (2) As duas cláusulas são reescritas nesta Spec, mantendo a identidade, como 5ª Task. (3) A regra da R1 vai no PRD e nas ADRs 0467 a 0469. Nada de Makefile, CI, go.mod, .roundfixrc.yml, release nem tag.
+quando: 09/12/2026 00:50 BRT
+```
+
 ## 2. The four rules of the outline the decision names
 
 - R1. A row that can only be proven after the merge (Pull Request, release, deploy, production measurement) is marked as such by the authoring, leaves the Run's QA matrix and becomes a post-merge check with an owner and a deadline, visible in the coordinator's round; the Unreachable Acceptance covers release and production and spec check requires the mark; the Run's verdict is pass when everything reachable passes.
