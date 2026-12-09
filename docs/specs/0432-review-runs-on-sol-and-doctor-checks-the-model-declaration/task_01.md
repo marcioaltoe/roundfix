@@ -36,6 +36,23 @@ selections keep their 2026-11-17 values; a follow-up Spec changes them.
    `TestRecommendedProfileRecommendsNoLuna`, which asserts invariant 1 of the
    TechSpec: no category outside `review` names Luna, and `review` keeps its
    2026-11-17 selections. A test that uses a model name as fixture data keeps it.
+   Moving `implementation` and the `frontend` fallback to `gpt-6.2-sol` while
+   `review` keeps its `gpt-6.1-sol / high` fallback makes the built-in
+   profiles hold five distinct tuples instead of four: MUST update every
+   assertion that counts the distinct tuples of the built-in or proposed
+   profiles to five — in `internal/cli/doctor_test.go`,
+   `internal/cli/doctor_characterization_test.go` and `internal/cli/cli_test.go`
+   (the Setup, profile-proof, persistence and `profiles validate` tests) —
+   naming the `review` fallback as the fifth tuple, and keep every other line
+   those tests assert.
+5a. MUST change `TestRepositoryProfilesFollowTheRecommendedProfile` so it
+   asserts the profiles this Spec leaves in place instead of universal
+   adoption: `chore` equals the Recommended Profile; `review` equals the
+   2026-11-17 `review` selections; every other profile of `.roundfixrc.yml`
+   keeps, as a named value in the test, the exact preferred and fallback
+   tuples it holds on the Delivery Base, with a comment that the follow-up
+   Spec on `review` restores universal adoption. No profile of
+   `.roundfixrc.yml` other than `chore` changes.
 6. MUST add `TestProfilesShowPrintsTheReviewBlockOfTheSnapshot`, which asserts
    Surface Transcript 1 of the TechSpec line by line with its exit code.
 7. MUST update the model reference: the `Updated 2026-12-08.` line, the
