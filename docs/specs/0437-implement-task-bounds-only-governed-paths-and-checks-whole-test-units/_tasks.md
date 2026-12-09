@@ -1,7 +1,7 @@
 ---
 schema: spec-tasks/v1
 spec: 0437-implement-task-bounds-only-governed-paths-and-checks-whole-test-units
-requires: [0436-the-qa-verdict-covers-what-a-run-can-reach]
+requires: []
 qa: task_02
 graph:
   nodes:
@@ -24,4 +24,4 @@ Waves: 1 → task_01 · 2 → task_02
 
 The whole fix is Build Order step 1: the passages of two skills, the phrases one contract test pins in them, two version raises and the record. Each piece is too small to earn its own verification cycle, and the pieces share the version record and the contract test, so they are one Task. task_02 is Build Order step 2.
 
-`requires` names Spec 0436, which with Spec 0434 before it also changes the `write-tasks` skill and the owned skill version record; this Spec's version raise and record start from the tree they leave.
+`requires` is empty: by the maintainer's decision of 2026-12-09 08:04 BRT (01a25a79) this Spec is delivered first, before Specs 0432 to 0436. Specs 0434 and 0436 also change the `write-tasks` skill and the owned skill version record; they rebase on this Spec's change when they settle.
