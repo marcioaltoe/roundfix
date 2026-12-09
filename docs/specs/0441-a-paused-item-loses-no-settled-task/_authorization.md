@@ -1,5 +1,6 @@
 ---
-status: proposed
+status: approved
+granted: 2026-12-09
 action: keep the settled Tasks of a Delivery Queue item when roundfix deliver stop, a kill or a dead Queue Owner interrupts its Run, carry them onto the Item Branch at a stop, at a hold, at a Delivery Retry and before a Run, hold a running item at a Task boundary with roundfix deliver park, park a queue item whose Run ends Stopped as held, name the Task a stopped or held item resumes at, and write the Roundfix skill text that describes them
 consuming: 0441-a-paused-item-loses-no-settled-task
 paths:
@@ -16,7 +17,17 @@ operations:
 
 # Authorization — Spec 0441
 
-Proposed, not granted. This record authorizes nothing until the Supervisor records the maintainer's grant: `status: approved`, the `granted` date and the decision quoted verbatim below this line. The PRD returns the grant as Reserved Question 3.
+Approved by the Praetor within the maintainer's decisions of 2026-12-09, ai-memory message `01a25bec-6fed`, answering the request `01a25be5-c70e`. Verbatim:
+
+```text
+Autorizado para a 0441, dentro das DECISÕES DE MARCIO de 09/12 (11:27: consertar o Roundfix; fila 0438→0439A→0440B→0441→0444):
+- caminhos protegidos: `.agents/skills/roundfix/SKILL.md`, `skills/roundfix/SKILL.md`, `.agents/skills/roundfix/references/deliver.md`;
+- regenerações: `make skills-sync`, o teste com `-record-skill-versions` e o teste com `-record-skill-coverage`;
+- operações: implement, commit, push, pull_request e merge, sem release.
+Até o merge da 0441.
+```
+
+The maintainer authorized the delivery queue, implementations and their merges on 2026-12-07 (DECISÃO DE MARCIO `01a2524d`) and Specs running one after another on the droplet on 2026-12-08 07:42 BRT (DECISÃO DE MARCIO `01a2553e`). No release is authorized here; a release goes by its own decision request.
 
 The paths above are the PRD's reading of the Governed Paths the Spec touches: the Roundfix skill's `deliver` reference, which states the queue commands, and the `SKILL.md` pair whose version rises with it. The TechSpec measured them on 2026-12-09 with `speccheck.GovernedPath`, in a `go test -overlay` probe over every path its Build Order names, and found these three and no other. Ordinary paths that are not Governed Paths, such as Go sources and tests, the user guide, the skill mirror of the reference, `CONTEXT.md` and the decision records, are not bounded here.
 
