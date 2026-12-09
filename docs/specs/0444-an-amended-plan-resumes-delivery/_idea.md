@@ -1,7 +1,7 @@
 ---
 spec: 0444-an-amended-plan-resumes-delivery
 created: 2026-12-09
-status: proposed
+status: promoted
 leverage: quick-win
 ---
 
@@ -29,9 +29,9 @@ leverage: quick-win
 carry forward: carry-forward refused the whole set: Task task_01 declared input(s) moved: _prd.md, _techspec.md, task_01.md; amended by 72874e8, bd8cf1a
 ```
 
-The Supervisor wanted exactly that: `task_01` should run again. `implement` notes a Task that cannot be carried and goes on (`internal/cli/implement.go:758-771`). The Delivery Retry, by contrast, makes the refusal fatal (`internal/cli/deliver_workflow.go:424-432`). It offers only a five-step hand recipe: branch, reset, reconcile, cherry-pick, retry (`deliver_workflow.go:253-292`). The way out that day was a new queue. Source: `docs/backlog/2026-12-03-deliver-retry-cannot-drop-a-stopped-runs-tasks-whose-plan-was-revised.md`.
+The Supervisor wanted exactly that: `task_01` should run again. `implement` notes a Task that cannot be carried and goes on (`internal/cli/implement.go:758-771`). The Delivery Retry, by contrast, makes the refusal fatal (`internal/cli/deliver_workflow.go:424-432`). It offers only a five-step hand recipe: branch, reset, reconcile, cherry-pick, retry (`deliver_workflow.go:253-292`). The way out that day was a new queue. Source: `docs/specs/0444-an-amended-plan-resumes-delivery/references/2026-12-03-deliver-retry-cannot-drop-a-stopped-runs-tasks-whose-plan-was-revised.md`.
 
-**Scenario 2: the fix is on main, the Item Branch is not (Legatus 0001, 2026-12-01).** The item parked on `SC-TRANSCRIPT-UNGATED`. The Supervisor fixed the Spec with a pull request on main (`7f81fe2`) and ran `deliver retry`. The retry reused the Item Branch at `9d1e10d` without bringing in main. The new Run would have failed the same check. The Supervisor ran `deliver stop`, fast-forwarded the branch by hand, and ran `deliver resume`. In the code, the retry never merges or fast-forwards the default branch (`internal/delivery/engine.go:647-657`). Delivery Revalidation runs only when the item has no Run yet (`engine.go:787-802`). Source: `docs/backlog/2026-12-01-deliver-retry-after-a-spec-consistency-park-keeps-the-item-branch-behind-the-fix-on-main.md`.
+**Scenario 2: the fix is on main, the Item Branch is not (Legatus 0001, 2026-12-01).** The item parked on `SC-TRANSCRIPT-UNGATED`. The Supervisor fixed the Spec with a pull request on main (`7f81fe2`) and ran `deliver retry`. The retry reused the Item Branch at `9d1e10d` without bringing in main. The new Run would have failed the same check. The Supervisor ran `deliver stop`, fast-forwarded the branch by hand, and ran `deliver resume`. In the code, the retry never merges or fast-forwards the default branch (`internal/delivery/engine.go:647-657`). Delivery Revalidation runs only when the item has no Run yet (`engine.go:787-802`). Source: `docs/specs/0444-an-amended-plan-resumes-delivery/references/2026-12-01-deliver-retry-after-a-spec-consistency-park-keeps-the-item-branch-behind-the-fix-on-main.md`.
 
 **Scenario 3: four amendment pull requests in one day (Roundfix 0432, 2026-12-09, droplet).** The Supervisor amended the plan through #1026, #1028, #1032 and #1041. Measured from GitHub, creation to merge took 8, 17 and 66 minutes; #1041 was still open 50 minutes after creation, at 13:50 BRT (16:50 UTC). The repository has no rule that requires this route. `docs/agents/spec-routing.md:31` says the opposite for a changed Delegated Decision: once delivery has started, "leave the plan on the default branch as it is and make the change a correction of the Spec in delivery". The route comes from practice (the Praetor closes plan pull requests). Scenario 2 shows it does not reach the Item Branch without a hand step.
 
