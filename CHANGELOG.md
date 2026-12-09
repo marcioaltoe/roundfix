@@ -2,6 +2,26 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.156.0] - 2026-12-09
+
+### A machine restricts the runtimes its Runs select
+
+- **`runs.allowed_runtimes` in User Config.** A list of runtime names that Runs on this machine may select. Profile resolution drops every preferred or fallback selection whose runtime the list does not name, and the first allowed fallback becomes the preferred; preflight, `roundfix profiles validate` and every Run see the restricted profile. A category left with no allowed selection fails with `profile <category> has no selection whose runtime runs.allowed_runtimes allows (<list>)`, so `roundfix deliver start` and `roundfix implement` refuse before a Run exists. An unknown runtime name fails validation, and a Project Config value is ignored with a warning. Absent or empty, every runtime stays allowed.
+
+### An Author Subagent delegates its sweeps to the Research Subagent
+
+- **Delegation by default.** The generated Author Subagents and the four authoring skills send codebase, knowledge-base and web sweeps to the Research Subagent and write from what it returns, within an Author Reading Budget of 20 own reading calls per authoring. A session continues the same Author Subagent at most once; after that it starts a fresh one with the brief, the answers and the phase's files.
+- **The Reader Subagent.** The Authoring Model Declaration accepts `skills.authoring.claude.reader`, a model and an effort, and installation generates a subagent that reads the files its caller names, such as a log, command output or a diff, and returns a summary with the lines that support it. **Repositories that already declare the key need this version: earlier versions refuse it while parsing `.roundfixrc.yml`.**
+- **The Recommended Authoring Declaration for Claude Code** names models without a version: Idea, PRD and TechSpec on `fable` `high` with the fallback `opus` `high`; Tasks on `opus` `high`; research on `sonnet` `medium`; the reader on `haiku` `low`. ADR-0460.
+
+### Fixes
+
+- **The HTTP route candidate collection skips test files and names what exceeds its bound.** The collection reads no file under a `tests`, `test`, `__tests__` or `e2e` directory and no `*.test.*` or `*.spec.*` file. When route sources still exceed 256 files or 2,097,152 bytes, the refusal names the bound, the measured files and bytes and the five largest files, and `roundfix baseline update`, `roundfix baseline plan` and `roundfix release plan` show its Next action. ADR-0466.
+
+### Performance
+
+- **The Baseline asset sync starts far fewer Git processes**, and the repository's own verification spends less time and runs on Linux. No flag, output or exit code changes.
+
 ## [0.155.3] - 2026-12-06
 
 ### Fixes
