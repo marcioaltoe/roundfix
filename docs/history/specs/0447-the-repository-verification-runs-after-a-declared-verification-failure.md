@@ -18,6 +18,7 @@ sources:
   - 2026-12-10-a-task-repair-turn-does-not-run-the-repository-verification-before-handback.md
 regeneration: []
 promoted: []
+pull_request: "1064"
 type: fix
 ---
 
