@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0446-a-stray-git-directory-above-the-temporary-root-breaks-no-test
-status: pending
+status: completed
 type: qa
 complexity: medium
 ---

@@ -1,0 +1,2 @@
+gocache-bound: /tmp/roundfix-go-build-1000: removed 1387 idle entries (396177812 bytes)
+go build -buildvcs=false -ldflags "-X 'roundfix/internal/app.BuildCommit=6cec653e-dirty' -X 'roundfix/internal/app.BuildTime=2026-12-10 10:15:12 +0000'" -o bin/roundfix ./cmd/roundfix

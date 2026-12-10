@@ -1,0 +1,13 @@
+command: ./bin/roundfix --version
+exit: 0
+roundfix 0.156.0 (6cec653e-dirty, built 2026-12-10 10:15:12 +0000)
+
+command: git rev-parse --show-toplevel
+exit: 128
+fatal: not a git repository (or any of the parent directories): .git
+
+command: ./bin/roundfix qa-report accept /tmp/tmpgs3arxi8/scratch/qa/qa-report-2026-09-21.md
+exit: 0
+
+command: ./bin/roundfix qa-report accept /tmp/tmpgs3arxi8/scratch/qa/qa-report-2026-09-21.md
+exit: 0
