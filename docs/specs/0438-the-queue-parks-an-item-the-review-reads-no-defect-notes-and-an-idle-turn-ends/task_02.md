@@ -23,6 +23,7 @@ A Task, Verification Feedback or QA turn that receives no line from its ACP Runt
 7. MUST add **Idle Turn** to `CONTEXT.md` and revise **Decision Needed Line** to name the QA Report, through domain-modeling, citing ADR-0473.
 8. MUST NOT add a configuration key, an idle limit for a pre-PR review, a sealed prompt or a Baseline analysis, or change the Roundfix skill or the user guide; Task 03 documents this Task's behavior.
 9. MUST NOT change a Governed Path.
+10. MUST hold the two form rules that `make verify-changed` enforces: every new test function begins with `t.Parallel()`, or with a `// Sequential: <reason>` comment when it cannot run in parallel; and the **Idle Turn** entry of `CONTEXT.md` ends with exactly one `_Avoid_:` line written as a plain comma-separated list. Run `go test -count=1 -tags docscontract -run '^(TestGlossaryAvoidLinesArePlainLists|TestEveryTestInAParallelTestPackageRunsInParallel)$' ./internal/docscontract ./internal/testfixture` after the last edit, before handback.
 
 ## Subtasks
 
@@ -74,7 +75,7 @@ A Task, Verification Feedback or QA turn that receives no line from its ACP Runt
 - `f="$(mktemp)"; go test -count=1 -v ./internal/daemon > "$f" 2>&1; s=$?; test "$s" -eq 0 || { tail -80 "$f"; exit 1; }; for t in TestIdleTurnFallsBackToTheNextSelection TestIdleTurnWithoutAFallbackSettlesRuntimeInfrastructure TestQAIdleTurnResetsTheUnfinishedVerdict TestQASettlementJournalsTheQAReportDecisionLines; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t"; exit 1; }; done` — expected: exit 0.
 - `f="$(mktemp)"; go test -count=1 -v ./internal/spec > "$f" 2>&1; s=$?; test "$s" -eq 0 || { tail -80 "$f"; exit 1; }; grep -q -- "--- PASS: TestQAReportDecisionsNeeded " "$f"` — expected: exit 0.
 - `f="$(mktemp)"; go test -count=1 -v ./internal/cli > "$f" 2>&1; s=$?; test "$s" -eq 0 || { tail -80 "$f"; exit 1; }; for t in TestDeliverWorkflowReadsAnExhaustedIdleTurnAsRuntimeInfrastructure TestDeliverStatusPrintsQADecisionLinesWhileReviewing; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t"; exit 1; }; done` — expected: exit 0.
-- `grep -F -- '**Idle Turn**' < CONTEXT.md | grep -qE '^([-*+] )?\*\*Idle Turn\*\*(:| —( |$))' && grep -F -- '**Decision Needed Line**' < CONTEXT.md | grep -qE '^([-*+] )?\*\*Decision Needed Line\*\*(:| —( |$))' && grep -A1 -E '^[*][*]Decision.Needed.Line[*][*]:' CONTEXT.md | grep -q 'QA Report'` — expected: exit 0.
+- `grep -F -- '**Idle Turn**' < CONTEXT.md | grep -qE '^([-*+] )?\*\*Idle Turn\*\*(:| —( |$))' && grep -F -- '**Decision Needed Line**' < CONTEXT.md | grep -qE '^([-*+] )?\*\*Decision Needed Line\*\*(:| —( |$))' && grep -A1 -E '^[*][*]Decision.Needed.Line[*][*]:' CONTEXT.md | grep -q 'QA Report' && out="$(go test -count=1 -tags docscontract -v -run '^(TestGlossaryAvoidLinesArePlainLists|TestEveryTestInAParallelTestPackageRunsInParallel)$' ./internal/docscontract ./internal/testfixture 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- "--- PASS: TestGlossaryAvoidLinesArePlainLists " && printf '%s\n' "$out" | grep -q -- "--- PASS: TestEveryTestInAParallelTestPackageRunsInParallel "` — expected: exit 0; the glossary entries exist, the Avoid lines are plain lists and every new test declares Parallel or Sequential.
 
 ## References
 
