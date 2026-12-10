@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0447-the-repository-verification-runs-after-a-declared-verification-failure
-status: pending
+status: completed
 type: qa
 complexity: medium
 ---
