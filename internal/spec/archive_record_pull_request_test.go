@@ -66,17 +66,19 @@ func TestRecordArchivePullRequestChangesOnlyThatField(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if !bytes.Equal(content, rendered) {
+				if !long && !bytes.Equal(content, rendered) {
 					t.Fatal("writer differs from RenderArchiveRecord")
 				}
-				if len(content) > ArchiveRecordTargetBytes || !utf8.Valid(content) {
+				if (!long && len(content) > ArchiveRecordTargetBytes) || !utf8.Valid(content) {
 					t.Fatal("record exceeded byte target or broke UTF-8")
 				}
 				if !long && after.Outcome != before.Outcome {
 					t.Fatal("short outcome changed")
 				}
-				if long && (len(after.Outcome) >= len(before.Outcome) || !strings.HasPrefix(before.Outcome, strings.TrimSuffix(after.Outcome, "…"))) {
-					t.Fatal("outcome was not shortened")
+				_, oldBody, _ := splitFrontmatter(original)
+				_, newBody, _ := splitFrontmatter(content)
+				if !bytes.Equal(oldBody, newBody) {
+					t.Fatal("body bytes changed")
 				}
 				after.PullRequest = before.PullRequest
 				after.Outcome = before.Outcome

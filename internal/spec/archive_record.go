@@ -19,6 +19,7 @@ import (
 
 const ArchiveRecordSchema = "roundfix/archive-record/v1"
 const ArchiveRecordTargetBytes = 2048
+const ArchiveRecordOutcomeFloorBytes = 512
 
 // LegacyNotRecorded marks an override field absent from the legacy folder.
 const LegacyNotRecorded = "legacy: not recorded"
@@ -715,7 +716,7 @@ func RenderArchiveRecord(r ArchiveRecord) ([]byte, error) {
 	}
 	prefix := "---\n" + b.String() + "---\n\n# " + r.Title + "\n\n"
 	outcome := r.Outcome
-	available := ArchiveRecordTargetBytes - len(prefix) - 1
+	available := max(ArchiveRecordTargetBytes-len(prefix)-1, ArchiveRecordOutcomeFloorBytes)
 	if len(outcome) > available && available >= 0 {
 		budget := available - len("…")
 		if budget < 0 {
