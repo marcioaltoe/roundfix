@@ -1,6 +1,0 @@
-commit_range: 70d5ba2e..6cec653e
-docs/specs/0446-a-stray-git-directory-above-the-temporary-root-breaks-no-test/task_01.md
-internal/spec/live_citations.go
-internal/spec/qa_evidence_binding.go
-internal/spec/qa_evidence_links.go
-internal/spec/stray_git_directory_test.go
