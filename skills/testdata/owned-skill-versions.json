@@ -1473,6 +1473,10 @@
       {
         "version": "0.1.297",
         "digest": "d4920462e994cfc34f75bf4c12bbf24299b1c7c0aadb63cc3a08d165ae5ab80b"
+      },
+      {
+        "version": "0.1.298",
+        "digest": "beb4e6a3365f153c0e36a945f766e50050feba269024fd0eef9ec7fe3789938e"
       }
     ],
     "setup-context-driven": [

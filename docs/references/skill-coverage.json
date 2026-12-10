@@ -377,7 +377,7 @@
         "internal/cli/doctor_storage.go",
         "internal/cli/worktree_build_cache.go"
       ],
-      "review": "2026-11-20 — Spec 0415 task_01 reads the required external skills of Doctor through Catalog.RequiredSkills; no check name, status, message, next action, output line or exit code changes"
+      "review": "2026-12-10 — Spec 0432 task_04 reviews Doctor declaration differences and Claude auto-compact guidance against the setup reference"
     },
     {
       "id": "command events",

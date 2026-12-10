@@ -1,7 +1,7 @@
 ---
 task: task_04
 spec: 0432-review-runs-on-sol-and-doctor-checks-the-model-declaration
-status: pending
+status: completed
 type: docs
 complexity: low
 ---
@@ -77,3 +77,18 @@ The amendments of 2026-12-08 that the plan of Spec 0434 recorded (its Codex-harn
 - `_prd.md` → Core Feature 10, Glossary, User Stories 3-4.
 - `_techspec.md` → Build Order 4, API Contracts 2 and 3.
 - ADR-0462.
+
+## Result
+
+Skills loaded: implement-task, domain-modeling, tech-writer, evidence-gate
+
+- Both setup reference copies describe declaration differences and the auto-compact check and their actions; `make skills-sync` and `cmp` confirmed identical copies.
+- The glossary defines Recommended Auto-Compact Window and updates Recommended Authoring Declaration and Doctor Command, citing ADR-0462.
+- Recorded the skill version and refreshed the behavior surface fingerprints and Doctor coverage review. The record commands passed; `go test ./skills` passed. `go test -tags docscontract ./internal/docscontract` was started for the whole package and remained running at handoff; the Daemon owns declared Verification.
+
+Verification feedback repair: Added the required final `_Avoid_` list to the Recommended Auto-Compact Window glossary definition. After the edit, `go test -tags docscontract ./internal/docscontract` passed (119.984s).
+
+## Carry-forward provenance
+
+- Source Run: `run_20261210T004235Z_881daf0dd71840ee`
+- Source commit: `b63b9e439fdc650cd3d7ceb70cdd4c44e82f4ae8`
