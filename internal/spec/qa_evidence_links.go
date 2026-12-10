@@ -45,14 +45,8 @@ func UnresolvedEvidenceLinks(ctx context.Context, reportPath string) ([]Unresolv
 	if gitErr != nil {
 		// A broken worktree is not a plain directory. Preserve Git's error if
 		// any ancestor has Git metadata, or the failure is not "outside Git".
-		for dir := filepath.Dir(path); ; dir = filepath.Dir(dir) {
-			_, statErr := os.Lstat(filepath.Join(dir, ".git"))
-			if !errors.Is(statErr, os.ErrNotExist) {
-				return nil, fmt.Errorf("resolve QA Report Git root: %w", errors.Join(gitErr, statErr))
-			}
-			if filepath.Dir(dir) == dir {
-				break
-			}
+		if _, found, statErr := gitMetadataAbove(filepath.Dir(path)); found {
+			return nil, fmt.Errorf("resolve QA Report Git root: %w", errors.Join(gitErr, statErr))
 		}
 		if ctx.Err() != nil || !strings.Contains(gitErr.Error(), "not a git repository") {
 			return nil, fmt.Errorf("resolve QA Report Git root: %w", gitErr)

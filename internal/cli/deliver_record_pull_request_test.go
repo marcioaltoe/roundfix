@@ -259,8 +259,12 @@ func TestDeliveryRecordProofAllowsOnlyTheRenderedOutcomeShortening(t *testing.T)
 	if err != nil || !result.Exact {
 		t.Fatalf("shortened record=%+v err=%v", result, err)
 	}
-	if got := mustRead(t, filepath.Join(repo, path)); got != string(after) {
-		t.Fatal("unexpected shortening")
+	got := mustRead(t, filepath.Join(repo, path))
+	_, beforeBody, _ := strings.Cut(strings.TrimPrefix(string(before), "---\n"), "\n---\n")
+	_, gotBody, _ := strings.Cut(strings.TrimPrefix(got, "---\n"), "\n---\n")
+	written, err := spec.ParseArchiveRecord([]byte(got))
+	if err != nil || written.PullRequest != "7" || written.Outcome != old.Outcome || gotBody != beforeBody {
+		t.Fatalf("pull request write changed the body: err=%v pull_request=%q", err, written.PullRequest)
 	}
 }
 

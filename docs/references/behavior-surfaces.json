@@ -71,7 +71,7 @@
     "config keys": "sha256:e71b756d2b3de0a63fb6d3282fca1c88b0de0c29c7952b74759dcb5e45a97309",
     "exit codes": "sha256:f0dd69d1cc88884b819d234b8716fd430373beb3bfad775009b16d4345dcf596",
     "guide docs/user-guide/commands.md": "sha256:a25ae36d7b4847648f491a2ae8f86062e2bfaa48d6d4816643060dd2f70e5e87",
-    "guide docs/user-guide/commands/archive.md": "sha256:f96486598d76e1479ca16f370060fa7f29af9ed433d35b66a8ff00489f54df8d",
+    "guide docs/user-guide/commands/archive.md": "sha256:53aafac5535bc807a0fc8e06bff22b145d272ccfceedefcfea6b6c616eb2c478",
     "guide docs/user-guide/commands/attach.md": "sha256:a403aec8c685762bb1e359fdd093dbdca65969ee725747a11a7f71328d2642ee",
     "guide docs/user-guide/commands/baseline.md": "sha256:3922cfc9eba9e988936f20d9d422c2c7f9c95b4748d5eed3d8cc7545580b13d5",
     "guide docs/user-guide/commands/cancel.md": "sha256:0dc91c42c47a2540fbd47859636324ac742622f7b009c2df04f48ec6cb735df0",

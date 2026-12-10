@@ -52,7 +52,7 @@ the disposition, QA Report and verdict, source revision, and promoted files.
 Its optional `type` key is copied from the PRD's frontmatter `type`, the
 Spec's Delivery Type (`feat`, `fix`, `perf` or `refactor`); it is omitted when
 the PRD has no type.
-Its summary is the QA Report's Outcome paragraph or the PRD's title paragraph.
+Its summary is the QA Report's Outcome paragraph or the PRD's title paragraph. The summary keeps a budget of at least 512 bytes even when the front matter is long. `--pull-request` changes only the front matter and keeps every byte of the body.
 A summary paragraph that ends with a colon carries the list or paragraph that follows it, on the same line.
 After a successful archive, the command warns when `source_revision` is not an
 ancestor of the Default Branch Head. `roundfix archive <slug>` with

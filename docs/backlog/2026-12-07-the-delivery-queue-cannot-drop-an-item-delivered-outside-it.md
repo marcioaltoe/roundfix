@@ -26,3 +26,9 @@ A resume never starts a Run for a Spec whose archive record is on the delivery t
 ## Addendum 2026-12-08
 
 The Praetor asked again (`01a2582f-6525-7e20-a212-9571022234c2`, 2026-12-08, no urgency, after Specs 0431–0435). The item's worktree now points at a repository that no longer exists. Option (a) may run in `roundfix gc`, and (b) may be `roundfix deliver forget <slug>`. Either way, `roundfix deliver status` stops printing the `Decision needed` line of an item with no owner whose Spec is archived, because the line wakes the coordinator's rounds for nothing.
+
+## Addendum 2026-12-10
+
+The Fiscus met the same case with no Pull Request recorded (`01a25fa8-d1bd-7853-988d-f1386db295a8`, 2026-12-10, a suggestion, no decision asked). Its Spec 0116 was delivered from another machine (PR #590) and archived, while the queue on the mini kept the item parked in `delivery-error`, because the worktree bootstrap failed for want of an ignored environment file and no Pull Request was opened. `roundfix deliver retry` settles an item as merged outside the queue only when it has a recorded Pull Request, so without one a retry would try to deliver an archived Spec again. The item also left two worktrees whose `roundfix/deliver-0116-…` branches sit at the base commit.
+
+Suggested: the retry, or a command of its own such as `deliver drop <slug>`, removes the item when its Spec is archived on the target or when a merged Pull Request with the Spec's delivery title exists, records it as delivered elsewhere, and removes the item's worktrees and branches that hold no commit of their own. That cleanup overlaps the open entry `2026-12-09-run-and-delivery-worktrees-and-branches-stay-behind-after-merge.md`.

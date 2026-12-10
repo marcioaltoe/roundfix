@@ -13,7 +13,7 @@
         "internal/cli/folder_removal_recovery.go",
         "internal/cli/spec_folder_status.go"
       ],
-      "review": "2026-10-20 — Spec 0288 task_02 builds archive and cancel repository paths from one root spelling; no flag, help text, output line or exit code changes"
+      "review": "2026-12-10 — Spec 0445 task_01: unchanged skill; shortening and body preservation are rendering details stated by the guide, with no flag, output line or exit code changes"
     },
     {
       "id": "command attach",
@@ -950,7 +950,7 @@
       "sources": [
         "docs/user-guide/commands/archive.md"
       ],
-      "review": "2026-10-20 — Spec 0288 task_02 builds archive and cancel repository paths from one root spelling; no flag, help text, output line or exit code changes"
+      "review": "2026-12-10 — Spec 0445 task_01: unchanged skill; shortening and body preservation are rendering details stated by the guide, with no flag, output line or exit code changes"
     },
     {
       "id": "guide docs/user-guide/commands/attach.md",

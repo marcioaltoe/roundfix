@@ -355,6 +355,9 @@ docs/adr/0480-a-task-agent-runs-the-repositorys-hand-back-check-before-handing-b
 docs/adr/0481-a-result-gap-is-a-failed-settlement-check-and-fails-the-task-when-it-survives-the-repair.md
 docs/adr/0482-a-failing-integrated-repository-verification-before-the-qa-gate-returns-to-the-last-integrated-task.md
 docs/adr/0483-a-returned-task-is-recorded-by-a-return-commit-that-task-carry-forward-carries.md
+docs/adr/0488-an-archive-record-outcome-keeps-512-bytes-and-recording-the-pull-request-keeps-the-record-body.md
+docs/adr/0489-a-git-directory-without-head-above-a-folder-outside-git-is-not-git-metadata.md
+docs/adr/0490-the-repository-verification-at-settlement-runs-after-a-declared-verification-failure.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).

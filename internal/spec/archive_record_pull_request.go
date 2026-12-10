@@ -34,11 +34,21 @@ func RecordArchivePullRequest(recordPath, number string) (bool, error) {
 	if record.PullRequest != "" {
 		return false, fmt.Errorf("Archive Record already records pull request %s; cannot replace it with %s", record.PullRequest, number)
 	}
+	_, body, err := splitFrontmatter(content)
+	if err != nil {
+		return false, err
+	}
 	record.PullRequest = number
 	content, err = RenderArchiveRecord(record)
 	if err != nil {
 		return false, fmt.Errorf("render Archive Record: %w", err)
 	}
+	frontmatter, _, err := splitFrontmatter(content)
+	if err != nil {
+		return false, err
+	}
+	content = append(append([]byte("---\n"), frontmatter...), []byte("\n---\n")...)
+	content = append(content, body...)
 	if err := os.WriteFile(recordPath, content, 0644); err != nil {
 		return false, fmt.Errorf("write Archive Record: %w", err)
 	}
