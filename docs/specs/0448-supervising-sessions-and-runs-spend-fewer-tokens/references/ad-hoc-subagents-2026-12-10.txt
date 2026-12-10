@@ -1,0 +1,42 @@
+avulsos total 98.0M ponderados
+projeto | tipo | modelo | grupo | subagentes | chamadas | ponderado | ctx médio | ctx inicial médio
+indexus | general-purpose | sonnet-5-5 | correção | 11 | 765 | 19.9M | 173k | 58k
+quaestor-legacy | fork | opus-5-5 | escrita/plano | 12 | 552 | 18.2M | 240k | 302k
+roundfix | general-purpose | opus-5-5 | correção | 2 | 238 | 7.0M | 226k | 62k
+indexus | general-purpose | opus-5-5 | escrita/plano | 2 | 172 | 6.6M | 218k | 60k
+quaestor-legacy | general-purpose | opus-5-5 | revisão | 4 | 216 | 5.7M | 155k | 58k
+quaestor-legacy | general-purpose | opus-5-5 | escrita/plano | 2 | 165 | 5.1M | 194k | 59k
+roundfix | general-purpose | opus-5-5 | leitura de log/diff | 6 | 203 | 4.1M | 115k | 62k
+indexus | general-purpose | sonnet-5-5 | escrita/plano | 6 | 178 | 3.8M | 121k | 55k
+praetor | general-purpose | opus-5-5 | revisão | 3 | 132 | 3.5M | 150k | 60k
+quaestor | general-purpose | sonnet-5-5 | correção | 5 | 130 | 3.1M | 121k | 55k
+praetor | general-purpose | opus-5-5 | outros | 3 | 126 | 2.5M | 132k | 60k
+quaestor-legacy | general-purpose | opus-5-5 | correção | 1 | 80 | 2.4M | 210k | 59k
+roundfix | general-purpose | sonnet-5-5 | revisão | 2 | 93 | 2.1M | 143k | 63k
+indexus | general-purpose | sonnet-5-5 | revisão | 2 | 96 | 2.0M | 129k | 59k
+indexus | general-purpose | opus-5-5 | revisão | 1 | 47 | 1.6M | 187k | 59k
+fiscus | general-purpose | opus-5-5 | pesquisa | 1 | 44 | 1.3M | 180k | 68k
+indexus | fork | opus-5-5 | medição | 1 | 37 | 1.3M | 304k | 286k
+roundfix | general-purpose | sonnet-5-5 | correção | 2 | 73 | 1.2M | 100k | 63k
+indexus | general-purpose | sonnet-5-5 | leitura de log/diff | 1 | 53 | 1.1M | 133k | 58k
+praetor | general-purpose | opus-5-5 | correção | 3 | 54 | 1.0M | 97k | 60k
+indexus | fork | opus-5-5 | outros | 1 | 23 | 1.0M | 343k | 319k
+indexus | general-purpose | sonnet-5-5 | outros | 2 | 37 | 0.7M | 91k | 58k
+roundfix | general-purpose | opus-5-5 | revisão | 1 | 29 | 0.6M | 117k | 62k
+secondbrain | general-purpose | opus-5-5 | leitura de log/diff | 1 | 17 | 0.5M | 122k | 56k
+secondbrain | general-purpose | opus-5-5 | pesquisa | 1 | 15 | 0.4M | 112k | 56k
+indexus | general-purpose | sonnet-5-5 | pesquisa | 1 | 20 | 0.4M | 90k | 59k
+indexus | fork | opus-5-5 | escrita/plano | 1 | 2 | 0.3M | 240k | 239k
+praetor | general-purpose | opus-5-5 | leitura de log/diff | 1 | 17 | 0.3M | 88k | 60k
+== top 10
+roundfix | 09/12 10:59 BRT | general-purpose | opus-5-5 | Autoria do plano da Spec 0438 | 152 chamadas | 4.7M | ctx 244k
+indexus | 08/12 00:08 BRT | general-purpose | sonnet-5-5 | Fix lot 3 splitter defects | 132 chamadas | 4.6M | ctx 240k
+quaestor-legacy | 09/12 11:31 BRT | fork | opus-5-5 | Escrever a Spec 0152 (NFC-e) | 120 chamadas | 4.0M | ctx 261k
+indexus | 07/12 22:24 BRT | general-purpose | opus-5-5 | Author Spec 0094 validity plan | 93 chamadas | 3.7M | ctx 216k
+quaestor-legacy | 08/12 23:06 BRT | general-purpose | opus-5-5 | Autorar Specs 0148 e 0149 (planos A/B) | 108 chamadas | 3.7M | ctx 210k
+quaestor-legacy | 09/12 16:04 BRT | fork | opus-5-5 | Reescrever a 0153 pelas decisões | 98 chamadas | 3.3M | ctx 235k
+indexus | 07/12 22:25 BRT | general-purpose | opus-5-5 | Author Spec 0095 new sources plan | 79 chamadas | 2.9M | ctx 219k
+quaestor-legacy | 09/12 14:24 BRT | fork | opus-5-5 | Escrever a Spec perf da suíte | 88 chamadas | 2.9M | ctx 237k
+indexus | 08/12 03:10 BRT | general-purpose | sonnet-5-5 | Fix splitter for lot 5 documents | 78 chamadas | 2.7M | ctx 214k
+indexus | 08/12 01:11 BRT | general-purpose | sonnet-5-5 | Find why LC 123 units vanish | 111 chamadas | 2.5M | ctx 168k
+== contexto inicial: fork média 298k (n=15); general-purpose média 59k, mediana 59k (n=66)

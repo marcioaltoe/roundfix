@@ -44,3 +44,9 @@ linked to the third front (Spec 0440, Runs close clean on the first attempt).
 - `2026-11-24-a-specialized-agent-updates-the-baseline-skills-and-dependencies-and-branches-are-cleaned-to-main.md`
   asks for a checkout with only `main`, local and remote; this entry is the
   Run and delivery part of that cleanup.
+
+## Addendum 2026-12-10
+
+Fiscus, reported through ai-memory on 2026-12-10 about 18:55 BRT. Specs 0116 and 0130 were already archived on `main`, and three item worktrees remained: one in the queue `fiscus-2f7556b8` for 0116 and two in `wtq-ea1384aa` for 0130, each with its `roundfix/deliver-*` branch and no commit outside `main`. `roundfix reconcile` reported their Runs as released with action none, because it handles only Run Worktrees. `roundfix gc --dry-run` kept those Runs for "worktree present". No `roundfix deliver` subcommand releases an item worktree. The cleanup was done by hand with `git worktree remove`, without `--force`, and `git branch -d`.
+
+Wanted, added by this case: a Roundfix command, in `reconcile` or `deliver`, that releases the item worktree and branch of a Spec already archived on the delivery target, after proving both are clean and integrated. The old queue also kept 0116 parked as `run-unresolved` after its archive; that part belongs to `2026-12-07-the-delivery-queue-cannot-drop-an-item-delivered-outside-it.md`.

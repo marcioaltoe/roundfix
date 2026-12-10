@@ -358,6 +358,8 @@ docs/adr/0483-a-returned-task-is-recorded-by-a-return-commit-that-task-carry-for
 docs/adr/0488-an-archive-record-outcome-keeps-512-bytes-and-recording-the-pull-request-keeps-the-record-body.md
 docs/adr/0489-a-git-directory-without-head-above-a-folder-outside-git-is-not-git-metadata.md
 docs/adr/0490-the-repository-verification-at-settlement-runs-after-a-declared-verification-failure.md
+docs/adr/0491-a-supervisor-waits-on-a-delivery-queue-with-one-command-that-reports-each-decision-once.md
+docs/adr/0492-a-retry-proves-handed-back-work-again-without-an-agent-turn-when-only-the-environment-failed-its-verification.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).
