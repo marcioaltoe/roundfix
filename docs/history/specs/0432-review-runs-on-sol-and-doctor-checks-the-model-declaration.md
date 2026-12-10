@@ -39,6 +39,7 @@ promoted:
   - docs/references/sources.md
 relinked:
   - docs/specs/0433-the-review-selection-runs-on-sol-low/references/sources.md
+pull_request: "1049"
 type: feat
 ---
 
