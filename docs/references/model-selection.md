@@ -83,8 +83,8 @@ The maintainer chose Sol low for finding the most real defects.
 | `gpt-6.1-terra` at `high` | 0 | 7 (0 + 7) | 3 | 70% (7 of 10) | 1.36 | 48 |
 
 Totals over the eight Pull Requests: 46.79 credits and 824 seconds for Sol,
-11.24 and 386 for Terra at `medium`, 10.84 and 380 for Terra at `high`. Every
-candidate missed six of the eight known defects. Sol found the defects of
+11.24 and 386 for Terra at `medium`, 10.84 and 380 for Terra at `high`. Sol
+missed six of the eight known defects, and both Terra variants missed all eight. Sol found the defects of
 #759 and #742.
 
 The 17 real findings of Sol include its two hits. The question put to the

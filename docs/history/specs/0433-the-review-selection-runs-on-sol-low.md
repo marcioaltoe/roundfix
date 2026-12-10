@@ -40,7 +40,7 @@ type: feat
 
 # The review selection runs on Sol at low effort
 
-The Recommended Profile of 2026-12-08 keeps …
+The 2026-12-09 snapshot moves review to codex / gpt-6.2-sol / low, with codex / gpt-6.1-sol / high as its fallback, and leaves every other category unchanged.
 
 ## Supplied QA evidence
 
