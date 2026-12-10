@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0445-an-archive-record-keeps-its-outcome-when-its-pull-request-is-recorded
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -72,3 +72,32 @@ complexity: medium
 - `_techspec.md` → API Contracts 1, 2 and 3, Invariants 1, 2 and 3, Testing Approach, Build Order 1.
 - `references/2026-12-10-the-archive-record-outcome-is-cut-to-an-ellipsis-when-the-frontmatter-is-long.md`.
 - ADR-0488, ADR-0247, ADR-0278, ADR-0398.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, testing-boss, systematic-debugging, no-workarounds, tech-writer, evidence-gate.
+
+Implemented the 512-byte minimum outcome budget and preservation of the original bytes after the closing front matter line when recording a pull request. Added the three requested regression tests and changed the declared long-outcome assertion to body equality. The Delivery Queue validator and existing locator/target-size tests remain unchanged.
+
+ADR-0247 now names ADR-0488 with a dated notice; the archive guide states both rules. Updated both coverage reviews and ran the required coverage recorder successfully (exit 0); retained its generated behavior-surface bytes.
+
+Acceptance evidence:
+- Long front matter and oversized single sentence: new floor regression exercises whole three-sentence preservation, bounded target overflow, and ellipsis within the floor.
+- Ordinary rendering and locator protection: shortening logic remains unchanged inside the selected budget.
+- Body preservation: both new body tests exercise a cut outcome, second paragraph and fenced QA evidence; the CLI test calls the unchanged exact-record proof.
+- Documentation and records: coverage recorder passed; git diff --check passed.
+
+Focused checks: go test ./internal/spec ./internal/cli was launched whole. The spec package reported suiteguard changes from concurrent coverage generation and read-only shared Go cache failures in coverage package discovery. Reran whole packages with GOCACHE=/tmp/roundfix-0445-cache after generation; output is in /tmp/task-recheck.log, with the process still running at handback. Initial package output is in /tmp/task-tests-final.log. No declared Verification command was run. Tests were added after implementation, so no red-before-green evidence is claimed.
+
+Daemon owns verification and status; status was preserved.
+
+### Verification feedback repair (attempt 1)
+
+Inspected the supplied diagnostic artifact. Its failure identifies the three new tests as missing first-statement parallel declarations. Added t.Parallel() to all three; their temporary directories and record values are independent.
+
+After the final implementation edit, ran whole internal/spec, internal/cli and internal/testfixture packages. The default-cache run encountered read-only Go-cache errors. Repeated with GOCACHE=/tmp/roundfix-0445-cache. A separate whole-package run of internal/testfixture with that cache passed (exit 0), including its repository parallel-test contract. The spec package reported Git work-tree lookup failures in existing cancellation fixtures; no test expectations were weakened. The combined run's CLI portion was still running when evidence was recorded. Logs: /tmp/task-feedback-check.log, /tmp/task-feedback-writable.log, /tmp/task-parallel-writable.log. No implementation edits followed these checks. No configured verification command was rerun, and Task status remains Daemon-owned.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261210T080309Z_b18150306e05f50b`
+- Source commit: `81be69fbb52887d8d51050e0c360153fc31026cb`
