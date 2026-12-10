@@ -2,6 +2,7 @@ package config_test
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"roundfix/internal/agent"
@@ -10,19 +11,19 @@ import (
 
 func TestRecommendedProfileCoversEveryWorkCategory(t *testing.T) {
 	t.Parallel()
-	if config.ModelRecommendationSnapshotVersion != "2026-11-17" {
-		t.Fatalf("snapshot = %q, want 2026-11-17", config.ModelRecommendationSnapshotVersion)
+	if config.ModelRecommendationSnapshotVersion != "2026-12-08" {
+		t.Fatalf("snapshot = %q, want 2026-12-08", config.ModelRecommendationSnapshotVersion)
 	}
-	implementation := config.AgentSelectionProfile{Preferred: config.AgentSelection{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "high"}, Fallbacks: []config.AgentSelection{{Runtime: "claude", Model: "opus", ReasoningEffort: "high"}}}
+	implementation := config.AgentSelectionProfile{Preferred: config.AgentSelection{Runtime: "codex", Model: "gpt-6.2-sol", ReasoningEffort: "high"}, Fallbacks: []config.AgentSelection{{Runtime: "claude", Model: "opus", ReasoningEffort: "high"}}}
 	bounded := config.AgentSelection{Runtime: "codex", Model: "gpt-6-luna", ReasoningEffort: "max"}
 	want := map[config.WorkCategory]config.AgentSelectionProfile{
 		config.CategoryGeneral: implementation, config.CategoryBackend: implementation,
 		config.CategoryData: implementation, config.CategoryInfra: implementation,
 		config.CategoryTest: implementation, config.CategoryQA: implementation,
-		config.CategoryFrontend: {Preferred: config.AgentSelection{Runtime: "claude", Model: "opus", ReasoningEffort: "high"}, Fallbacks: []config.AgentSelection{{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "xhigh"}}},
+		config.CategoryFrontend: {Preferred: config.AgentSelection{Runtime: "claude", Model: "opus", ReasoningEffort: "high"}, Fallbacks: []config.AgentSelection{{Runtime: "codex", Model: "gpt-6.2-sol", ReasoningEffort: "xhigh"}}},
 		config.CategoryReview:   {Preferred: bounded, Fallbacks: []config.AgentSelection{{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "high"}}},
 		config.CategoryDocs:     {Preferred: config.AgentSelection{Runtime: "codex", Model: "gpt-6.1-terra", ReasoningEffort: "high"}, Fallbacks: []config.AgentSelection{{Runtime: "claude", Model: "sonnet", ReasoningEffort: "high"}}},
-		config.CategoryChore:    {Preferred: bounded, Fallbacks: []config.AgentSelection{{Runtime: "claude", Model: "sonnet", ReasoningEffort: "high"}}},
+		config.CategoryChore:    {Preferred: config.AgentSelection{Runtime: "codex", Model: "gpt-6.1-terra", ReasoningEffort: "high"}, Fallbacks: []config.AgentSelection{{Runtime: "claude", Model: "sonnet", ReasoningEffort: "high"}}},
 	}
 	for _, category := range config.AllWorkCategories() {
 		profile, ok := config.RecommendedProfile(category)
@@ -120,5 +121,27 @@ func TestRecommendedProfileUsesNoUltraEffort(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestRecommendedProfileRecommendsNoLuna(t *testing.T) {
+	t.Parallel()
+	review20261117 := config.AgentSelectionProfile{Preferred: config.AgentSelection{Runtime: "codex", Model: "gpt-6-luna", ReasoningEffort: "max"}, Fallbacks: []config.AgentSelection{{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "high"}}}
+	for _, category := range config.AllWorkCategories() {
+		profile, ok := config.RecommendedProfile(category)
+		if !ok {
+			t.Fatalf("missing profile %s", category)
+		}
+		if category == config.CategoryReview {
+			if !reflect.DeepEqual(profile, review20261117) {
+				t.Fatalf("review changed: %+v", profile)
+			}
+			continue
+		}
+		for _, selection := range append([]config.AgentSelection{profile.Preferred}, profile.Fallbacks...) {
+			if strings.Contains(strings.ToLower(selection.Model), "luna") {
+				t.Errorf("%s recommends Luna: %+v", category, selection)
+			}
+		}
 	}
 }

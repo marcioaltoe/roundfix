@@ -92,7 +92,7 @@ func TestTheChecksCountAPublishedSkillAsApplied(t *testing.T) {
 				if code != 0 || stderr.Len() != 0 {
 					t.Fatalf("exit=%d stdout=%s stderr=%s", code, &stdout, &stderr)
 				}
-				assertAuthoringLineAfter(t, stdout.String(), "skills:", "authoring-models: ok (claude: prd, techspec applied)", false)
+				assertAuthoringLineAfter(t, stdout.String(), "skills:", expectedAuthoringDifferenceLine(t, "", false), false)
 			case "update_check":
 				configureAuthoringUpdateFixture(t)
 				var report updateCheckReport
@@ -123,7 +123,7 @@ func TestTheChecksCountAPublishedSkillAsApplied(t *testing.T) {
 				configureAuthoringDoctorFixture(t)
 				var stdout, stderr bytes.Buffer
 				code := runCLI(t, []string{"doctor"}, &stdout, &stderr)
-				want := "authoring-models: warn (the installed files do not match the Authoring Model Declaration: " + problem + "; next: roundfix skills install --target project)"
+				want := expectedAuthoringDifferenceLine(t, problem, false)
 				if code != 0 || stderr.Len() != 0 {
 					t.Fatalf("exit=%d stderr=%s", code, &stderr)
 				}

@@ -43,6 +43,7 @@ const (
 	HealthCheckSkills               = "skills"
 	HealthCheckUserSkills           = "user-skills"
 	HealthCheckAuthoringModels      = "authoring-models"
+	HealthCheckClaudeAutoCompact    = "claude-auto-compact"
 	HealthCheckResidue              = "residue"
 	HealthCheckStorage              = "storage"
 	HealthCheckDiskSpace            = "disk-space"

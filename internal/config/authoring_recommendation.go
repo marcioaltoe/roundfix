@@ -5,6 +5,9 @@ import (
 	"strings"
 )
 
+// RecommendedAutoCompactWindow is the recommended maximum Claude token window.
+const RecommendedAutoCompactWindow = 300000
+
 var recommendedAuthoringDeclaration = AuthoringHarness{
 	Reader:   &AuthoringEntry{Model: "haiku", ReasoningEffort: "low"},
 	Idea:     &AuthoringEntry{Model: "fable", ReasoningEffort: "high", Fallback: &AuthoringFallback{Model: "opus", ReasoningEffort: "high"}},
@@ -57,4 +60,67 @@ func RecommendedAuthoringYAML() string {
 		}
 	}
 	return block.String()
+}
+
+// AuthoringDifference names one declared field that differs from the recommendation.
+type AuthoringDifference struct {
+	Phase       string
+	Field       string
+	Declared    string
+	Recommended string
+}
+
+// AuthoringDeclarationDifferences compares authoring selections in phase and field order.
+// Research tools and reader selections are deliberately outside this comparison.
+func AuthoringDeclarationDifferences(declared AuthoringHarness) []AuthoringDifference {
+	recommended := RecommendedAuthoringDeclaration()
+	var differences []AuthoringDifference
+	var research *AuthoringEntry
+	if declared.Research != nil {
+		research = &declared.Research.AuthoringEntry
+	}
+	for _, phase := range []struct {
+		name                  string
+		declared, recommended *AuthoringEntry
+	}{
+		{"idea", declared.Idea, recommended.Idea}, {"prd", declared.PRD, recommended.PRD},
+		{"techspec", declared.TechSpec, recommended.TechSpec}, {"tasks", declared.Tasks, recommended.Tasks},
+		{"research", research, &recommended.Research.AuthoringEntry},
+	} {
+		add := func(field, value, want string) {
+			differences = append(differences, AuthoringDifference{phase.name, field, value, want})
+		}
+		entry, want := phase.declared, phase.recommended
+		if entry == nil {
+			add("", "", want.Model+"/"+want.ReasoningEffort)
+			continue
+		}
+		if !strings.EqualFold(entry.Model, want.Model) {
+			add("model", entry.Model, want.Model)
+		}
+		if entry.ReasoningEffort != want.ReasoningEffort {
+			add("reasoning_effort", entry.ReasoningEffort, want.ReasoningEffort)
+		}
+		if phase.name == "research" {
+			continue
+		}
+		fallbackValue := func(f *AuthoringFallback) string {
+			if f == nil {
+				return ""
+			}
+			return f.Model + "/" + f.ReasoningEffort
+		}
+		gotFallback, wantFallback := fallbackValue(entry.Fallback), fallbackValue(want.Fallback)
+		equal := entry.Fallback == nil && want.Fallback == nil
+		if entry.Fallback != nil && want.Fallback != nil {
+			equal = strings.EqualFold(entry.Fallback.Model, want.Fallback.Model) && entry.Fallback.ReasoningEffort == want.Fallback.ReasoningEffort
+		}
+		if !equal {
+			if wantFallback == "" {
+				wantFallback = "none"
+			}
+			add("fallback", gotFallback, wantFallback)
+		}
+	}
+	return differences
 }

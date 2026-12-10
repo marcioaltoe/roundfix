@@ -158,6 +158,21 @@ After `skills:`, and after `user-skills:` when that line is present,
 Doctor compares the installed authoring skills and generated subagents with
 the Authoring Model Declaration. Matching files print:
 
+When `skills.authoring.claude` is declared, Doctor compares it with the
+Recommended Authoring Declaration. Difference items follow phase order `idea`,
+`prd`, `techspec`, `tasks`, `research`, then field order `model`,
+`reasoning_effort`, `fallback`. Model names compare without regard to case.
+A missing phase produces only `<phase> not declared, recommended <model>/<effort>`.
+Fallback items show model/effort pairs, or `not declared` for a missing fallback.
+Research tools are not compared; the existing missing-tools warning follows
+any difference items. Installed-file problems stay first. These warnings do
+not change Doctor's exit code or write Project Config.
+
+```text
+authoring-models: warn (claude: idea.reasoning_effort low, recommended high; next: set skills.authoring in .roundfixrc.yml to the recommended values, then run roundfix skills install --target project)
+```
+
+
 ```text
 authoring-models: ok (claude: <declared keys> applied)
 ```
@@ -588,3 +603,18 @@ hyphens and underscores. The named stems are `README`, `AGENTS`, `CLAUDE`,
 
 Each code prints at most 20 departure lines, followed by `<code>: <n> more`
 when any remain. The header counts every departure, including those omitted.
+
+When a Claude model is used, `claude-auto-compact` follows `authoring-models`.
+It reads `settings.json` in `$CLAUDE_HOME`, or `<home>/.claude` when that
+variable is unset, without changing any files. It checks authoring models
+and fallbacks and Claude selections in effective profiles. Family names match
+all corresponding Claude model settings; a top-level window supplies the
+value when no matching entry specifies one.
+
+The line is `ok` when every used window is an integer from 1 through 300000.
+It is `warn` when a window is unset, exceeds 300000, or is not a token count
+(including `"auto"`); run `/autocompact 300k` in Claude on each named model.
+An unreadable or invalid settings file also warns: repair the file, then run
+`roundfix doctor` again. An unknown home directory produces `skipped`.
+This check never changes Doctor's exit code. No line appears when no Claude
+model is used.

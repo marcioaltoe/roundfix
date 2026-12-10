@@ -6,6 +6,77 @@ advertisement, and a successful ACP selection are different facts.
 
 ## Current shipped snapshot
 
+Updated 2026-12-08.
+
+The binary's Recommended Profile is dated 2026-12-08. Each selection is shown
+as `runtime / model / effort`; the rationale is recorded beside it.
+
+| Agent Work Category | Preferred Selection | Preferred rationale | Fallback Selection | Fallback rationale |
+| --- | --- | --- | --- | --- |
+| `general` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `backend` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `frontend` | `claude / opus / high` | Design judgment; `opus` resolves to Opus 5.5. | `codex / gpt-6.2-sol / xhigh` | Changes runtime; the latest Sol handles connected visual work at extra-high effort. |
+| `data` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `infra` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `docs` | `codex / gpt-6.1-terra / high` | Clearer writing and more subscription usage suit documentation work. | `claude / sonnet / high` | Changes runtime; Sonnet 5.5 is the efficient Claude model. |
+| `test` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `chore` | `codex / gpt-6.1-terra / high` | The cheapest listed Codex model that is not Luna handles routine chores. | `claude / sonnet / high` | Changes runtime; Sonnet 5.5 is the efficient Claude model. |
+| `qa` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `review` | `codex / gpt-6-luna / max` | The current fast Codex model handles bounded work at its highest supported effort. | `codex / gpt-6.1-sol / high` | Stays on Codex, because every review selection must use the pre-PR review provider's runtime. |
+
+The snapshot follows the maintainer’s 2026-12-07 decision; no selection uses `ultra`.
+OpenAI and Anthropic models run only through the `codex` and `claude`
+subscriptions, never through OpenRouter (ADR-0235).
+
+The light tier's default selection is `openrouter/deepseek/deepseek-v4.1-flash`
+with no reasoning effort. Every light model passes the subscription rule; the
+`openrouter/` prefix is the selection namespace.
+
+### Model Catalog and picker efforts
+
+The Codex catalog, in order, is `gpt-6.2-sol`, `gpt-6.2-astra`,
+`gpt-6.1-sol`, `gpt-6-astra`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`,
+`gpt-5.6-sol`, `gpt-5.6-terra`, and `gpt-5.6-luna`. The older identifiers
+remain available. The Claude catalog is `opus`, `sonnet`, `fable`, `haiku`,
+and `default`; the aliases resolve to Opus 5.5, Sonnet 5.5, Fable 5.2 and
+Haiku 5.5.
+
+The picker reasoning efforts are `low`, `medium`, `high`, `xhigh`, and `max`
+for Codex; Claude also offers `default`. The adapter floors are `codex-acp`
+2.0.1 and `claude-agent-acp` 0.84.0. Baseline semantic analysis uses
+`gpt-6.2-sol` and then `gpt-6.1-sol`, both at `xhigh`.
+
+### Evidence and subscription rates
+
+The account listing and Codex rate card recorded on 2026-12-07
+place the latest Sol at the same rate as 6.1 Sol. Terra is the cheapest
+listed Codex model that is not Luna, and already serves documentation work.
+These selections follow the maintainer’s decision; no improvement in local
+Run quality or latency is claimed. Review keeps its 2026-11-17 selections
+and rationales until a follow-up Spec applies the maintainer’s measurement
+choice. Astra remains a catalog option at four times Sol’s rate.
+
+Standard-mode credits per million tokens, as recorded from the
+[Codex rate card](https://help.openai.com/en/articles/20001106-codex-rate-card):
+
+| Model | Input | Cached input | Output |
+| --- | ---: | ---: | ---: |
+| `gpt-6.2-astra` | 200 | 10 | 1,000 |
+| `gpt-6.2-sol` | 50 | 2.5 | 250 |
+| `gpt-6.1-sol` | 50 | 2.5 | 250 |
+| `gpt-6.1-terra` | 25 | 1.25 | 125 |
+| `gpt-6-astra` | 250 | 25 | 1,250 |
+| `gpt-6-sol` | 50 | 5 | 250 |
+| `gpt-6-luna` | 2.5 | 0.25 | 12.5 |
+| `gpt-5.6-luna` | 5 | 0.5 | 30 |
+
+These subscription credits are distinct from API token prices and establish
+neither a successful ACP selection nor measured Run performance.
+
+## Historical sections — not current selection advice
+
+### Shipped snapshot of 2026-11-17
+
 Updated 2026-11-17.
 
 The binary's Recommended Profile is dated 2026-11-17. Each selection is shown
@@ -74,7 +145,6 @@ evidence from [OpenAI for Sol](https://openai.com/index/introducing-gpt-6-1-sol/
 [Anthropic for Sonnet](https://www.anthropic.com/claude-sonnet-5-5); the dated
 figures are preserved below.
 
-## Historical sections — not current selection advice
 
 ### Shipped snapshot of 2026-09-30
 

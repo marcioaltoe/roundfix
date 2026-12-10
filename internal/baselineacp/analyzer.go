@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	PreferredModel          = "gpt-6.1-sol"
-	FallbackModel           = "gpt-5.6-sol"
+	PreferredModel          = "gpt-6.2-sol"
+	FallbackModel           = "gpt-6.1-sol"
 	RequiredReasoningEffort = "xhigh"
 )
 

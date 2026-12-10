@@ -340,3 +340,7 @@ citation rewrites, `record-links` and `live-links` repairs. The latter prints
 `live-links: rewrites <l> link(s) in <n> file(s)` in history text and the same
 line prefixed with `- ` in baseline text.
 No new reduced entry is written; retired text stays in Git.
+
+Doctor compares `skills.authoring.claude` with the Recommended Authoring Declaration. Difference items name a missing phase or its differing model, reasoning effort, or fallback, with declared and recommended values. Model names compare case-insensitively; research has no fallback comparison. Set `skills.authoring` in `.roundfixrc.yml` to the recommended values, then run `roundfix skills install --target project`. This warning does not fail Doctor or write a file.
+
+When Claude models are used, `claude-auto-compact` checks their settings. It reports `ok` when all windows are at or under 300000 tokens; warnings name unset, invalid, or larger values. Run `/autocompact 300k` in Claude on each named model. If the settings file cannot be read or parsed, repair it and run `roundfix doctor` again; an unknown home directory skips the check. This check does not fail Doctor or write a file.

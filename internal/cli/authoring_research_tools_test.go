@@ -38,13 +38,19 @@ func TestTheChecksNameTheRecommendedResearchToolsWhenResearchDeclaresNone(t *tes
 				wantJSON = `{"state":"unapplied","harness":"claude","declared":["prd","research"],"problems":[".claude/agents/roundfix-tasks-author.md has no declared entry"],"next":"roundfix skills install --target project"}`
 				wantText = "Authoring models: the installed files do not match the declaration: .claude/agents/roundfix-tasks-author.md has no declared entry; apply with roundfix skills install --target project.\n"
 			}
+			problem := ""
+			if tc.name == "a_problem_keeps_its_report" {
+				problem = ".claude/agents/roundfix-tasks-author.md has no declared entry"
+			}
+			wantDoctor = expectedAuthoringDifferenceLine(t, problem, tc.name == "no_tools_key" || tc.name == "a_problem_keeps_its_report") + "\n"
+
 			before, beforeHome := snapshotDoctorPath(t, root), snapshotDoctorPath(t, home)
 			configureAuthoringDoctorFixture(t)
 			var stdout, stderr bytes.Buffer
 			if code := runCLI(t, []string{"doctor"}, &stdout, &stderr); code != 0 || stderr.Len() != 0 {
 				t.Fatalf("doctor exit=%d stdout=%s stderr=%s", code, &stdout, &stderr)
 			}
-			assertAuthoringRecommendationPosition(t, stdout.String(), "skills:", "authoring-models:", wantDoctor, "baseline-rules:")
+			assertAuthoringRecommendationPosition(t, stdout.String(), "skills:", "authoring-models:", wantDoctor, "claude-auto-compact:")
 			configureAuthoringUpdateFixture(t)
 			raw := runUpdateCheckTest(t, "update", "check", "--format", "json")
 			var fields map[string]json.RawMessage

@@ -243,11 +243,12 @@ func TestRunDoctorProfileReadinessProvesEffectiveCategoriesAndReportsCounts(t *t
 			wantStdout: "node: ok (v25.6.1 >= " + setupNodeMinimumVersion + ")\n" +
 				"acpx: ok (" + agent.MinimumACPXVersion + " >= " + agent.MinimumACPXVersion + ")\n" +
 				doctorReadyAdapterLine +
-				"profiles: ok (4 distinct tuples; 10 category references)\n" +
+				"profiles: ok (5 distinct tuples; 10 category references)\n" +
 				doctorBuiltinRecommendationsLine() +
 				"pre-pr-review: ok (provider=codex; source=default)\n" +
 				doctorReadyReadinessLines +
 				"skills: ok (39 required: 14 Roundfix-owned, 25 external)\n" +
+				"claude-auto-compact: warn (opus not set; next: run /autocompact 300k in Claude on each model named)\n" +
 				"baseline-rules: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
 				"baseline-claude-link: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
 				"baseline-export: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
@@ -268,11 +269,12 @@ func TestRunDoctorProfileReadinessProvesEffectiveCategoriesAndReportsCounts(t *t
 			wantStdout: "node: ok (v25.6.1 >= " + setupNodeMinimumVersion + ")\n" +
 				"acpx: ok (" + agent.MinimumACPXVersion + " >= " + agent.MinimumACPXVersion + ")\n" +
 				doctorReadyAdapterLine +
-				"profiles: ok (4 distinct tuples; 10 category references)\n" +
+				"profiles: ok (5 distinct tuples; 10 category references)\n" +
 				doctorBuiltinRecommendationsLine() +
 				"pre-pr-review: ok (provider=codex; source=default)\n" +
 				doctorReadyReadinessLines +
 				"skills: ok (39 required: 14 Roundfix-owned, 25 external)\n" +
+				"claude-auto-compact: warn (opus not set; next: run /autocompact 300k in Claude on each model named)\n" +
 				"baseline-rules: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
 				"baseline-claude-link: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
 				"baseline-export: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
@@ -293,11 +295,12 @@ func TestRunDoctorProfileReadinessProvesEffectiveCategoriesAndReportsCounts(t *t
 			wantStdout: "node: ok (v25.6.1 >= " + setupNodeMinimumVersion + ")\n" +
 				"acpx: ok (" + agent.MinimumACPXVersion + " >= " + agent.MinimumACPXVersion + ")\n" +
 				doctorReadyAdapterLine +
-				"profiles: ok (4 distinct tuples; 10 category references)\n" +
+				"profiles: ok (5 distinct tuples; 10 category references)\n" +
 				doctorBuiltinRecommendationsLine() +
 				"pre-pr-review: ok (provider=codex; source=default)\n" +
 				doctorReadyReadinessLines +
 				"skills: ok (39 required: 14 Roundfix-owned, 25 external)\n" +
+				"claude-auto-compact: warn (opus not set; next: run /autocompact 300k in Claude on each model named)\n" +
 				"baseline-rules: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
 				"baseline-claude-link: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
 				"baseline-export: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
@@ -329,10 +332,10 @@ func TestRunDoctorProfileReadinessProvesEffectiveCategoriesAndReportsCounts(t *t
 			if stderr.Len() != 0 {
 				t.Fatalf("expected no stderr, got %q", stderr.String())
 			}
-			if len(runner.exactRequests) != 4 {
-				t.Fatalf("expected four distinct profile proofs, got %#v", runner.exactRequests)
+			if len(runner.exactRequests) != 5 {
+				t.Fatalf("expected five distinct profile proofs, got %#v", runner.exactRequests)
 			}
-			wantModels := []string{profile.Preferred.Model, profile.Fallbacks[0].Model, frontend.Fallbacks[0].Model, review.Preferred.Model}
+			wantModels := []string{profile.Preferred.Model, profile.Fallbacks[0].Model, frontend.Fallbacks[0].Model, review.Preferred.Model, review.Fallbacks[0].Model}
 			for index, wantModel := range wantModels {
 				if request := runner.exactRequests[index]; request.WorkDir != "/repo/project" || request.Runtime.Model != wantModel {
 					t.Fatalf("profile proof %d = %#v, want model %q in repository", index, request, wantModel)
@@ -827,10 +830,10 @@ func TestRunDoctorAdapterReadinessReportsRequiredProfileRuntimes(t *testing.T) {
 				t.Fatalf("exit code = %d, want %d; stdout=%q stderr=%q", code, test.wantCode, stdout.String(), stderr.String())
 			}
 			lines := strings.Split(strings.TrimSpace(stdout.String()), "\n")
-			if len(lines) != 20 || lines[2] != test.wantLine {
+			if len(lines) != 21 || lines[2] != test.wantLine {
 				t.Fatalf("unexpected Doctor output lines:\n%q\nwant adapter line %q at index 2", lines, test.wantLine)
 			}
-			wantLineNames := []string{"node", "acpx", "adapter", "profiles", HealthCheckRecommendations, HealthCheckPrePRReview, HealthCheckGH, HealthCheckGit, HealthCheckRemote, HealthCheckToolchain, HealthCheckEnvironment, "skills", HealthCheckBaselineRules, HealthCheckClaudeLink, HealthCheckBaselineExport, HealthCheckBaselineDocs, HealthCheckFlowPermissions, "residue", "storage", "codex"}
+			wantLineNames := []string{"node", "acpx", "adapter", "profiles", HealthCheckRecommendations, HealthCheckPrePRReview, HealthCheckGH, HealthCheckGit, HealthCheckRemote, HealthCheckToolchain, HealthCheckEnvironment, "skills", HealthCheckClaudeAutoCompact, HealthCheckBaselineRules, HealthCheckClaudeLink, HealthCheckBaselineExport, HealthCheckBaselineDocs, HealthCheckFlowPermissions, "residue", "storage", "codex"}
 			for index, name := range wantLineNames {
 				if !strings.HasPrefix(lines[index], name+": ") {
 					t.Fatalf("Doctor line %d = %q, want %q check", index, lines[index], name)
@@ -938,83 +941,94 @@ func TestRunDoctorAdapterReadinessIncludesFallbackOnlyRuntime(t *testing.T) {
 
 func TestRunDoctorProfileReadinessReportsLegacyAdapterThroughEffectiveProfile(t *testing.T) {
 	t.Parallel()
-	config := roundconfig.Builtin()
-	general, _ := roundconfig.RecommendedProfile(roundconfig.CategoryGeneral)
-	frontend, _ := roundconfig.RecommendedProfile(roundconfig.CategoryFrontend)
-	config.Defaults.Agent = "codex"
-	config.Runtimes.Codex.Model = "legacy-model-default"
-	proofs, err := buildProfileProofReports(config, roundconfig.RequiredWorkCategories())
-	if err != nil {
-		t.Fatalf("build profile proof reports: %v", err)
-	}
-	legacy := &agent.AdapterLineageError{
-		Command: "codex-acp",
-		Package: "@zed-industries/codex-acp",
-		Version: "0.16.0",
-	}
-	applyProfileProofFailure(&proofs[0], legacy)
-	readiness := profileProofResult{Proofs: proofs, Err: profileProofError{
-		Selection:      proofs[0].Selection,
-		References:     proofs[0].References,
-		Classification: proofs[0].Classification,
-		NextAction:     proofs[0].NextAction,
-		Err:            legacy,
-	}}
-	checker := newDoctorFakeHealthChecker(
-		CheckResult{Name: HealthCheckNode, Status: CheckStatusOK, Detail: "v25.6.1 >= " + setupNodeMinimumVersion},
-		CheckResult{Name: HealthCheckACPX, Status: CheckStatusOK, Detail: agent.MinimumACPXVersion + " >= " + agent.MinimumACPXVersion},
-		CheckResult{Name: HealthCheckCodex, Status: CheckStatusOK, Detail: "/home/roundfix/.local/bin/codex accepted"},
-	)
-	checker.adapterResults = map[string]CheckResult{
-		"claude": {
-			Name:   HealthCheckAdapter,
-			Status: CheckStatusOK,
-			Detail: "claude-agent-acp",
-		},
-		"codex": {
-			Name:   HealthCheckAdapter,
-			Status: CheckStatusOK,
-			Detail: "command=\"codex-acp\"; package=@zed-industries/codex-acp; version=0.16.0",
-		},
-	}
-	withDoctorFakeLoadedAndReadiness(t, checker, roundconfig.Loaded{
-		Config:  config,
-		GitRoot: "/repo/project",
-		HomeDir: "/home/roundfix-test",
-	}, func(context.Context, roundconfig.Config, []roundconfig.WorkCategory, string) profileProofResult {
-		return readiness
-	})
-	var stdout bytes.Buffer
-	var stderr bytes.Buffer
-
-	code := runCLI(t, []string{"doctor"}, &stdout, &stderr)
-
-	if code != exitRunFailed {
-		t.Fatalf("expected doctor adapter failure exit %d, got %d", exitRunFailed, code)
-	}
-	for _, want := range []string{
-		"adapter: ok (claude: claude-agent-acp | codex: command=\"codex-acp\"; package=@zed-industries/codex-acp; version=0.16.0)",
-		"profiles: failed",
-		fmt.Sprintf(`runtime=%q, model=%q, reasoning_effort=%q`, general.Preferred.Runtime, general.Preferred.Model, general.Preferred.ReasoningEffort),
-		"affected categories: general preferred source=built-in, backend preferred source=built-in, qa preferred source=built-in, review fallback[1] source=built-in",
-		"classification: adapter_lineage_unknown",
-		"adapter evidence: command=\"codex-acp\", version=\"0.16.0\"",
-		"next: run `" + agent.CodexAdapterInstallCommand() + "`",
+	for _, failure := range []struct {
+		name       string
+		index      int
+		references string
+	}{
+		{"implementation", 0, "affected categories: general preferred source=built-in, backend preferred source=built-in, qa preferred source=built-in"},
+		{"review fallback is the fifth tuple", 4, "affected categories: review fallback[1] source=built-in"},
 	} {
-		if !strings.Contains(stdout.String(), want) {
-			t.Fatalf("expected stdout to contain %q, got %q", want, stdout.String())
-		}
-	}
-	if strings.Contains(stdout.String(), "legacy-model-default") || strings.Contains(stdout.String(), "model:") || strings.Contains(stdout.String(), "agent:") {
-		t.Fatalf("Doctor reported legacy configured-runtime readiness: %q", stdout.String())
-	}
-	if len(checker.adapterRuntimes) != 2 ||
-		checker.adapterRuntimes[0].ID != "claude" || checker.adapterRuntimes[0].Model != frontend.Preferred.Model || checker.adapterRuntimes[0].ReasoningEffort != frontend.Preferred.ReasoningEffort ||
-		checker.adapterRuntimes[1].ID != "codex" || checker.adapterRuntimes[1].Model != general.Preferred.Model || checker.adapterRuntimes[1].ReasoningEffort != general.Preferred.ReasoningEffort {
-		t.Fatalf("adapter checks did not use the effective required profiles in runtime order: %#v", checker.adapterRuntimes)
-	}
-	if stderr.Len() != 0 {
-		t.Fatalf("expected no stderr, got %q", stderr.String())
+		t.Run(failure.name, func(t *testing.T) {
+			config := roundconfig.Builtin()
+			general, _ := roundconfig.RecommendedProfile(roundconfig.CategoryGeneral)
+			frontend, _ := roundconfig.RecommendedProfile(roundconfig.CategoryFrontend)
+			config.Defaults.Agent = "codex"
+			config.Runtimes.Codex.Model = "legacy-model-default"
+			proofs, err := buildProfileProofReports(config, roundconfig.RequiredWorkCategories())
+			if err != nil {
+				t.Fatalf("build profile proof reports: %v", err)
+			}
+			legacy := &agent.AdapterLineageError{
+				Command: "codex-acp",
+				Package: "@zed-industries/codex-acp",
+				Version: "0.16.0",
+			}
+			applyProfileProofFailure(&proofs[failure.index], legacy)
+			readiness := profileProofResult{Proofs: proofs, Err: profileProofError{
+				Selection:      proofs[failure.index].Selection,
+				References:     proofs[failure.index].References,
+				Classification: proofs[failure.index].Classification,
+				NextAction:     proofs[failure.index].NextAction,
+				Err:            legacy,
+			}}
+			checker := newDoctorFakeHealthChecker(
+				CheckResult{Name: HealthCheckNode, Status: CheckStatusOK, Detail: "v25.6.1 >= " + setupNodeMinimumVersion},
+				CheckResult{Name: HealthCheckACPX, Status: CheckStatusOK, Detail: agent.MinimumACPXVersion + " >= " + agent.MinimumACPXVersion},
+				CheckResult{Name: HealthCheckCodex, Status: CheckStatusOK, Detail: "/home/roundfix/.local/bin/codex accepted"},
+			)
+			checker.adapterResults = map[string]CheckResult{
+				"claude": {
+					Name:   HealthCheckAdapter,
+					Status: CheckStatusOK,
+					Detail: "claude-agent-acp",
+				},
+				"codex": {
+					Name:   HealthCheckAdapter,
+					Status: CheckStatusOK,
+					Detail: "command=\"codex-acp\"; package=@zed-industries/codex-acp; version=0.16.0",
+				},
+			}
+			withDoctorFakeLoadedAndReadiness(t, checker, roundconfig.Loaded{
+				Config:  config,
+				GitRoot: "/repo/project",
+				HomeDir: "/home/roundfix-test",
+			}, func(context.Context, roundconfig.Config, []roundconfig.WorkCategory, string) profileProofResult {
+				return readiness
+			})
+			var stdout bytes.Buffer
+			var stderr bytes.Buffer
+
+			code := runCLI(t, []string{"doctor"}, &stdout, &stderr)
+
+			if code != exitRunFailed {
+				t.Fatalf("expected doctor adapter failure exit %d, got %d", exitRunFailed, code)
+			}
+			for _, want := range []string{
+				"adapter: ok (claude: claude-agent-acp | codex: command=\"codex-acp\"; package=@zed-industries/codex-acp; version=0.16.0)",
+				"profiles: failed",
+				fmt.Sprintf(`runtime=%q, model=%q, reasoning_effort=%q`, proofs[failure.index].Selection.Runtime, proofs[failure.index].Selection.Model, proofs[failure.index].Selection.ReasoningEffort),
+				failure.references,
+				"classification: adapter_lineage_unknown",
+				"adapter evidence: command=\"codex-acp\", version=\"0.16.0\"",
+				"next: run `" + agent.CodexAdapterInstallCommand() + "`",
+			} {
+				if !strings.Contains(stdout.String(), want) {
+					t.Fatalf("expected stdout to contain %q, got %q", want, stdout.String())
+				}
+			}
+			if strings.Contains(stdout.String(), "legacy-model-default") || strings.Contains(stdout.String(), "model:") || strings.Contains(stdout.String(), "agent:") {
+				t.Fatalf("Doctor reported legacy configured-runtime readiness: %q", stdout.String())
+			}
+			if len(checker.adapterRuntimes) != 2 ||
+				checker.adapterRuntimes[0].ID != "claude" || checker.adapterRuntimes[0].Model != frontend.Preferred.Model || checker.adapterRuntimes[0].ReasoningEffort != frontend.Preferred.ReasoningEffort ||
+				checker.adapterRuntimes[1].ID != "codex" || checker.adapterRuntimes[1].Model != general.Preferred.Model || checker.adapterRuntimes[1].ReasoningEffort != general.Preferred.ReasoningEffort {
+				t.Fatalf("adapter checks did not use the effective required profiles in runtime order: %#v", checker.adapterRuntimes)
+			}
+			if stderr.Len() != 0 {
+				t.Fatalf("expected no stderr, got %q", stderr.String())
+			}
+		})
 	}
 }
 
@@ -1270,7 +1284,7 @@ func TestRunDoctorRepositorySkillReadiness(t *testing.T) {
 				t.Fatalf("exit code = %d, want %d; stderr=%q", code, test.wantCode, stderr.String())
 			}
 			lines := strings.Split(strings.TrimSpace(stdout.String()), "\n")
-			if len(lines) != 20 || lines[11] != test.wantLine {
+			if len(lines) != 21 || lines[11] != test.wantLine {
 				t.Fatalf("unexpected Doctor output lines:\n%q\nwant skills line %q at index 11", lines, test.wantLine)
 			}
 			if skillCalls != 1 || checker.nodeCalls != 1 || checker.acpxCalls != 1 || checker.adapterCalls != 2 || checker.codexCalls != 1 {
@@ -1512,6 +1526,7 @@ func TestRunDoctorMissingRepositoryRoot(t *testing.T) {
 		"pre-pr-review: ok (provider=codex; source=default)\n" +
 		doctorReadyReadinessLines +
 		"skills: failed (Repository Skill Set readiness requires a Git repository; next: run roundfix doctor from a Git repository)\n" +
+		"claude-auto-compact: skipped (the home directory is unknown)\n" +
 		"baseline-rules: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
 		"baseline-claude-link: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
 		"baseline-export: skipped (no Setup Manifest at docs/agents/setup-context.json)\n" +
@@ -1620,6 +1635,7 @@ func TestRunDoctorRealRepositoryCheckDoesNotMutateState(t *testing.T) {
 			len(external),
 		) +
 		authoringRecommendationDoctorLine + "\n" + authoringRecommendationBlock +
+		"claude-auto-compact: warn (opus not set; next: run /autocompact 300k in Claude on each model named)\n" +
 		"baseline-rules: warn (DR-BASELINE-RULES-UNREAD: read misplaced-rule Setup Manifest: baseline.preservation.managed-refresh.manifest.invalid; next: re-run roundfix doctor after fixing the Setup Manifest)\n" +
 		"baseline-claude-link: warn (DR-BASELINE-CLAUDE-LINK: AGENTS.md is not a regular file; next: make AGENTS.md the root instruction file, then run roundfix baseline update)\n" +
 		"baseline-export: skipped (the Secondbrain is turned off in the Setup Manifest)\n" +

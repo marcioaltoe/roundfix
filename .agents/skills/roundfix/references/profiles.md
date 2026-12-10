@@ -9,15 +9,21 @@ runtime-owned model configuration, credentials, or adapter settings.
 Required built-ins:
 
 - `general`, `backend`, and `qa`: preferred
-  `codex / gpt-6.1-sol / high`, fallback `claude / opus / high`.
+  `codex / gpt-6.2-sol / high`, fallback `claude / opus / high`.
 - `frontend`: preferred `claude / opus / high`, fallback
-  `codex / gpt-6.1-sol / xhigh`.
+  `codex / gpt-6.2-sol / xhigh`.
 - `review`: preferred `codex / gpt-6-luna / max`, fallback
   `codex / gpt-6.1-sol / high`.
 
+The snapshot recommends `codex / gpt-6.2-sol / high` with `claude / opus / high`
+for `data`, `infra`, and `test`, and `codex / gpt-6.1-terra / high` with
+`claude / sonnet / high` for `docs` and `chore`. Review retains its 2026-11-17
+selections until the follow-up Spec applies the maintainer’s measurement choice.
+
 Optional Task Type categories `data`, `infra`, `docs`, `test`, and `chore`
 inherit the effective `general` profile when absent. If configured, they must
-be complete. The Model Catalog recognizes `gpt-6.1-sol`, `gpt-6-astra`,
+be complete. The Model Catalog recognizes `gpt-6.2-sol`, `gpt-6.2-astra`,
+`gpt-6.1-sol`, `gpt-6-astra`,
 `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`,
 and `gpt-5.6-luna` as official Codex identifiers, plus the Claude identifiers the
 adapter advertises: `opus`, `sonnet`, `fable`, `haiku`, and `default`.
@@ -44,7 +50,7 @@ profiles:
   general:
     preferred:
       runtime: codex
-      model: gpt-6.1-sol
+      model: gpt-6.2-sol
       reasoning_effort: "high"
     fallbacks:
       - runtime: claude
@@ -53,7 +59,7 @@ profiles:
   backend:
     preferred:
       runtime: codex
-      model: gpt-6.1-sol
+      model: gpt-6.2-sol
       reasoning_effort: "high"
     fallbacks:
       - runtime: claude
@@ -66,12 +72,12 @@ profiles:
       reasoning_effort: "high"
     fallbacks:
       - runtime: codex
-        model: gpt-6.1-sol
+        model: gpt-6.2-sol
         reasoning_effort: "xhigh"
   qa:
     preferred:
       runtime: codex
-      model: gpt-6.1-sol
+      model: gpt-6.2-sol
       reasoning_effort: "high"
     fallbacks:
       - runtime: claude
@@ -100,7 +106,7 @@ roundfix profiles validate --json
 `profiles show` is read-only and returns `roundfix/profiles/v2` JSON with the
 effective source, inherited source, Preferred Selection, ordered fallbacks, and
 the Recommended Profile. Each of the ten Agent Work Categories has one dated
-`2026-11-17`: its Preferred Selection at rank 1 with role `preferred`, then its
+`2026-12-08`: its Preferred Selection at rank 1 with role `preferred`, then its
 Fallback Chain with role `fallback`. Rows include the selection, source date,
 and rationale. Interactive configure prints the same advisory rows. The
 Recommended Profile never selects, routes, proves availability, or writes config.

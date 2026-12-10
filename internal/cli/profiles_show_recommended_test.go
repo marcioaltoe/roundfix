@@ -115,3 +115,33 @@ func TestProfilesShowJSONIsSchemaV2WithoutBenchmarkFields(t *testing.T) {
 		}
 	}
 }
+
+func TestProfilesShowPrintsTheReviewBlockOfTheSnapshot(t *testing.T) {
+	t.Parallel()
+	withCLIWorkspace(t)
+	var stdout, stderr bytes.Buffer
+	code := runCLI(t, []string{"profiles", "show"}, &stdout, &stderr)
+	if code != 0 || stderr.String() != "" {
+		t.Fatalf("exit=%d stderr=%q", code, stderr.String())
+	}
+	start := strings.Index(stdout.String(), "Category: review\n")
+	if start < 0 {
+		t.Fatal("missing review block")
+	}
+	want := `Category: review
+Profile source: built-in
+Profile inherited from: —
+Preferred Selection: codex / gpt-6-luna / max
+Fallback Chain:
+  1. codex / gpt-6.1-sol / high
+Recommendation status: current
+Recommended profile (snapshot 2026-12-08):
+  1. preferred codex / gpt-6-luna / max
+     rationale: The current fast Codex model handles bounded work at its highest supported effort.
+  2. fallback codex / gpt-6.1-sol / high
+     rationale: Stays on Codex, because every review selection must use the pre-PR review provider's runtime.
+`
+	if got := stdout.String()[start:]; got != want {
+		t.Fatalf("review block:\n%s\nwant:\n%s", got, want)
+	}
+}

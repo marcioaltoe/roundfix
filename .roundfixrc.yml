@@ -60,8 +60,9 @@ defaults:
   # Empty uses Roundfix Home artifacts/<repo-id>; set a path to override.
   artifact_dir: ""
   auto_commit: true
-# Revised 2026-11-17: the profiles follow the maintainer-approved Recommended
-# Profile. Model identifiers and reasoning efforts are adapter options; the
+# Revised 2026-12-08: chore follows the Recommended Profile; other profiles
+# retain their 2026-11-17 selections pending the review follow-up Spec.
+# Model identifiers and reasoning efforts are adapter options; the
 # catalog in internal/agent/catalog.go follows the advertised identifiers.
 # Snapshot, published evidence and sources: docs/references/model-selection.md.
 #
@@ -79,8 +80,8 @@ defaults:
 # DOCS: codex `gpt-6.1-terra`/high for clearer writing and more subscription
 # usage; fallback claude `sonnet`/high (Sonnet 5.5) changes runtime.
 #
-# CHORE: codex `gpt-6-luna`/max for bounded work at its highest supported
-# effort; fallback claude `sonnet`/high (Sonnet 5.5) changes runtime.
+# CHORE: codex `gpt-6.1-terra`/high, the cheapest listed model outside Luna;
+# fallback claude `sonnet`/high (Sonnet 5.5) changes runtime.
 #
 # NOT USED IN RUNS: `gpt-6-astra` and Claude Fable 5.2; the maintainer keeps
 # the coding categories on Sol and Opus. No selection uses `ultra`.
@@ -173,8 +174,8 @@ profiles:
   chore:
     preferred:
       runtime: codex
-      model: gpt-6-luna
-      reasoning_effort: max
+      model: gpt-6.1-terra
+      reasoning_effort: high
     fallbacks:
       - runtime: claude
         model: sonnet

@@ -18,7 +18,7 @@ import (
 // TestCharacterizationDeclaredBreakDoctorProvesConfiguredOptionalCategory
 // records the third break this Spec declares. Until Task 04, a configured
 // `data` profile whose preferred Agent Selection was failing left the Doctor
-// Command printing `profiles: ok (5 distinct tuples; 10 category references)`
+// Command printing `profiles: ok (4 distinct tuples; 10 category references)`
 // and naming only claude and codex under adapter readiness — measured on
 // 2026-08-08, and the reason an OpenCode profile looked like it had never
 // registered. Readiness now covers every Agent Work Category the effective
@@ -39,23 +39,24 @@ func TestCharacterizationDeclaredBreakDoctorProvesConfiguredOptionalCategory(t *
 	if !strings.Contains(stdout, "opencode:") {
 		t.Fatalf("adapter readiness must name the configured optional category's ACP Runtime: %q", stdout)
 	}
-	if !strings.Contains(stdout, "profiles: ok (5 distinct tuples; 12 category references)") {
+	if !strings.Contains(stdout, "profiles: ok (6 distinct tuples; 12 category references)") {
 		t.Fatalf("profiles line must count the configured optional category: %q", stdout)
 	}
 }
 
 // TestCharacterizationInvariantDoctorCountsAreUnchangedWithoutOptionalCategories
 // Originally pinned three distinct tuples before Spec 0189. Its declared break
-// derives the five required profiles from RecommendedProfile: four distinct
-// tuples and ten references, with no optional category added.
+// derives the five required profiles from RecommendedProfile: five distinct
+// tuples and ten references, with no optional category added. Review’s retained
+// gpt-6.1-sol/high fallback is the fifth tuple in the 2026-12-08 snapshot.
 func TestCharacterizationInvariantDoctorCountsAreUnchangedWithoutOptionalCategories(t *testing.T) {
 	t.Parallel()
 	stdout, runner := runDoctorWithConfig(t, roundconfig.Builtin())
 
-	if len(runner.exactRequests) != 4 {
-		t.Fatalf("expected four distinct profile proofs, got %#v", runner.exactRequests)
+	if len(runner.exactRequests) != 5 {
+		t.Fatalf("expected five distinct profile proofs, got %#v", runner.exactRequests)
 	}
-	if !strings.Contains(stdout, "profiles: ok (4 distinct tuples; 10 category references)") {
+	if !strings.Contains(stdout, "profiles: ok (5 distinct tuples; 10 category references)") {
 		t.Fatalf("profiles line changed for a configuration with no optional category: %q", stdout)
 	}
 	if strings.Contains(stdout, "opencode:") {
@@ -82,7 +83,7 @@ func TestCharacterizationInvariantInheritedCategoryAddsNoTuple(t *testing.T) {
 	}
 
 	stdout, _ := runDoctorWithConfig(t, config)
-	if !strings.Contains(stdout, "profiles: ok (4 distinct tuples; 10 category references)") {
+	if !strings.Contains(stdout, "profiles: ok (5 distinct tuples; 10 category references)") {
 		t.Fatalf("an inherited category must add no reference: %q", stdout)
 	}
 }
