@@ -81,7 +81,7 @@ Unit tests at the existing seams `PlanArchiveRelink`, `UnresolvedEvidenceLinks` 
 
 ## Build Order
 
-1. The helper, the three checks that call it, the new test and the rename of the pull request record proof test.
+1. The helper, the three checks that call it and the new test.
 2. Final QA gate (depends on: 1).
 
 ## Risks & Considerations

@@ -58,7 +58,7 @@ Autonomous route: no person present; decisions taken from the Praetor's message 
 
 1. The three checks skip a `.git` directory without `HEAD` instead of setting a ceiling in the tests, so the fix holds for real reports too; ADR-0362's stricter test was measured on 2026-12-10 to let a corrupt repository through. See ADR-0489.
 2. One implementation Task and the QA gate: the three checks are the same loop in one package; no release.
-3. The same Task renames `TestDeliveryRecordProofAllowsOnlyTheRenderedOutcomeShortening`, whose name Spec 0445 made outdated, as the Praetor asked on 2026-12-10 06:03 BRT (ai-memory `01a25f30`); the Spec requires Spec 0445.
+3. Amended 2026-12-10: the rename of `TestDeliveryRecordProofAllowsOnlyTheRenderedOutcomeShortening` left this Spec, because the coverage record that names the test is a Governed Path this Spec's authorization does not grant; it returns to the backlog.
 
 ## Open Questions
 

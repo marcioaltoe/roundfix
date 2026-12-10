@@ -1,7 +1,7 @@
 ---
 status: approved
 granted: 2026-12-10
-action: make the archive and QA Report evidence checks skip a .git directory without HEAD above a folder outside Git, while a .git file or a .git directory with HEAD still refuses, and rename the pull request record proof test Spec 0445 left with an outdated name
+action: make the archive and QA Report evidence checks skip a .git directory without HEAD above a folder outside Git, while a .git file or a .git directory with HEAD still refuses
 consuming: 0446-a-stray-git-directory-above-the-temporary-root-breaks-no-test
 paths: []
 operations:
