@@ -1,7 +1,7 @@
 ---
 schema: spec-tasks/v1
 spec: 0446-a-stray-git-directory-above-the-temporary-root-breaks-no-test
-requires: [0445-an-archive-record-keeps-its-outcome-when-its-pull-request-is-recorded]
+requires: []
 qa: task_02
 graph:
   nodes:
@@ -22,4 +22,4 @@ graph:
 
 Waves: 1 → task_01 · 2 → task_02
 
-One implementation Task: the three checks are the same loop in one package, with one helper and one test; the rename of a pull request record test that Spec 0445 left with an outdated name, which the Praetor asked to join this Spec (ai-memory `01a25f30`), is too small for a Task of its own. `requires` names Spec 0445, whose delivery changes that test; the Spec waits for the Praetor's "fechado" and the queue order the Praetor sets.
+One implementation Task: the three checks are the same loop in one package, with one helper and one test. `requires` is empty; the Spec waits for the Praetor's "fechado" and the queue order the Praetor sets.
