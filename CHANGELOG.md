@@ -2,6 +2,19 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.157.0] - 2026-12-10
+
+### The recommended models leave Luna, and the Doctor Command checks the model declaration
+
+- **A new Recommended Profile snapshot (2026-12-09).** No category outside `review` is recommended on a Luna model, and `review` runs on `codex` / `gpt-6.2-sol` / `low`, with `codex` / `gpt-6.1-sol` / `high` as its fallback. Every other category keeps its selection.
+- **`roundfix doctor` warns about a drifted model declaration.** It points out, as warnings, an Authoring Model Declaration that differs from the Recommended Authoring Declaration and a Claude auto-compact window that is missing or above the Recommended Auto-Compact Window.
+
+### Fixes
+
+- **An Archive Record keeps its outcome when its pull request is recorded.** The archive no longer shortens a Spec's outcome to the bytes left by a front matter that grew with a QA Archive Override's approval and reason, so the pre-PR review no longer parks the item on a cut outcome.
+- **The repository Verification at settlement runs after a declared Verification failure.** When a Task's declared Verification fails, the Daemon still runs the repository Verification at settlement, so a break it alone catches is reported in the same attempt.
+- **A stray `.git` directory above the temporary root breaks no test.** Checks that read reports outside Git accept an empty `.git` directory above the temporary directory, and still refuse broken linked worktrees and corrupt `HEAD` metadata.
+
 ## [0.156.0] - 2026-12-09
 
 ### A machine restricts the runtimes its Runs select
