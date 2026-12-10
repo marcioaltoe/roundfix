@@ -368,6 +368,7 @@ type VerificationFeedback struct {
 }
 
 type VerificationFailureFeedback struct {
+	Origin          string
 	Command         string
 	DiagnosticPath  string
 	Failure         string
@@ -520,6 +521,9 @@ func BuildVerificationRepairPrompt(workItem string, feedback VerificationFeedbac
 	builder.WriteString(fmt.Sprintf("Attempt: %d\n", feedback.Attempt))
 	for _, failure := range failures {
 		builder.WriteString(fmt.Sprintf("Failed command: %s\n", failure.Command))
+		if failure.Origin != "" {
+			builder.WriteString(fmt.Sprintf("Origin: %s\n", failure.Origin))
+		}
 		builder.WriteString(fmt.Sprintf("Diagnostic artifact: %s\n", failure.DiagnosticPath))
 		builder.WriteString(fmt.Sprintf("Failure: %s\n\n", failure.Failure))
 		if failure.Repeated != nil {

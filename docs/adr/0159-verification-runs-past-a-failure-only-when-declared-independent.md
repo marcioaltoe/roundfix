@@ -2,7 +2,8 @@
 status: accepted
 knowledge: true
 created_at: 2026-09-24T00:00:00Z
-updated_at: 2026-09-24T00:00:00Z
+updated_at: 2026-12-10T00:00:00Z
+amended_by: [ADR-0490]
 deprecated_at: null
 superseded_by: null
 ---
@@ -34,3 +35,6 @@ the Task's commands are independent.
 
 - [ADR-0038: Daemon allows one Verification repair](0038-daemon-allows-one-verification-repair.md)
 - [Spec 0158 technical specification](../specs/0158-daemon-verification-and-access-readiness/_techspec.md)
+
+**Amended by [ADR-0490](0490-the-repository-verification-at-settlement-runs-after-a-declared-verification-failure.md)** — 2026-12-10.
+The repository Verification at settlement now runs after a declared failure.
