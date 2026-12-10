@@ -15,7 +15,7 @@ Supervisor's brief of the same day quotes them.
   disso." The same answer authorizes the protected paths of Spec 0432, the
   `review` and `chore` profiles of this repository's `.roundfixrc.yml`
   included. The whole message is quoted in Spec 0432's authorization record,
-  [`_authorization.md`](../../0432-review-runs-on-sol-and-doctor-checks-the-model-declaration/_authorization.md).
+  [`_authorization.md`](../../../history/specs/0432-review-runs-on-sol-and-doctor-checks-the-model-declaration.md).
 - **Decision `01a2531d`, 21:47 BRT.** Question, verbatim: "Roundfix, modelo da
   revisão de código (8 PRs com defeito conhecido): Sol low achou 2/8
   conhecidos + 17 reais, 16 ruídos, ~5,8 créditos e ~103 s por PR; Terra
@@ -38,7 +38,7 @@ class.
 ## Rates and efforts
 
 Spec 0432's
-[sources](../../0432-review-runs-on-sol-and-doctor-checks-the-model-declaration/references/sources.md)
+[sources](../../../references/sources.md)
 record the Codex rate card and the account's model list, read on 2026-12-07:
 `gpt-6.2-sol` and `gpt-6.1-sol` cost 50, 2.5 and 250 credits per million
 tokens of input, cached input and output, `gpt-6.1-terra` costs 25, 1.25 and
