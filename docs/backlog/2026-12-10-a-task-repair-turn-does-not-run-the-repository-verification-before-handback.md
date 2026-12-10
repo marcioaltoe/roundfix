@@ -55,3 +55,22 @@ to the backlog, open no Spec now.
 - `make verify-changed` holds contract tests (glossary format, the Sequential
   Test ceiling, Parallel declarations) that a package-level `go test` of the
   Task's packages does not run.
+
+## Addendum 2026-12-10: a plan amendment must not ask the Agent to run a Verification command
+
+The 0438 workaround, which put the form rules in task_02 and the contract
+tests in its declared Verification, reached a sixth park (Run
+`run_20261210T060121Z_cae2113f5e509a48`, 03:11 BRT). The amendment (#1052)
+also told the Agent in Requirement 10 to run `make verify-changed-contracts`
+before handback, while the implement-task skill forbids running a command from
+`## Verification`. The Agent stopped on the contradiction without implementing:
+"Should the child Agent run `make verify-changed-contracts` as an exception to
+the prohibition on running declared Verification commands, or leave that check
+to the Daemon?"
+
+Until this entry ships, the Supervisor checks every requirement of a plan
+amendment against the implement-task rules, besides running each new
+Verification line on both sides of the work: a form rule belongs in a
+requirement, and the command that checks it only in `## Verification`. The
+Spec that answers this entry decides who runs the repository Verification, so
+the two places cannot contradict each other.
