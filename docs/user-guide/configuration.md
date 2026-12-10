@@ -569,8 +569,8 @@ profiles:
   review:
     preferred:
       runtime: codex
-      model: gpt-6-luna
-      reasoning_effort: "max"
+      model: gpt-6.2-sol
+      reasoning_effort: "low"
     fallbacks:
       - runtime: codex
         model: gpt-6.1-sol
@@ -811,7 +811,7 @@ Built-in required profiles use these official identifiers:
   `codex / gpt-6.2-sol / high`, fallback `claude / opus / high`.
 - `frontend`: preferred `claude / opus / high`, fallback
   `codex / gpt-6.2-sol / xhigh`.
-- `review`: preferred `codex / gpt-6-luna / max`, fallback
+- `review`: preferred `codex / gpt-6.2-sol / low`, fallback
   `codex / gpt-6.1-sol / high`.
 
 The snapshot recommends `codex / gpt-6.2-sol / high` with `claude / opus / high`
@@ -892,7 +892,7 @@ load, proof, Session creation, or Run mutation. An explicitly empty
 multiple Task or QA categories, text and JSON output include a cross-category
 warning.
 
-The Recommended Profile shown by `profiles show` is dated `2026-12-08`.
+The Recommended Profile shown by `profiles show` is dated `2026-12-09`.
 Each of the ten categories has a Preferred Selection and Fallback Chain with
 a rationale for each selection. JSON schema `roundfix/profiles/v2` lists
 these rows in order with `preferred` and `fallback` roles, the selection,

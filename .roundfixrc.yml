@@ -73,8 +73,8 @@ defaults:
 # FRONTEND: claude `opus`/high (Opus 5.5) for design judgment; fallback codex
 # `gpt-6.1-sol`/xhigh changes runtime with extra effort for visual work.
 #
-# REVIEW: codex `gpt-6-luna`/max, the current fast model at its highest
-# supported effort for bounded review; fallback codex `gpt-6.1-sol`/high.
+# REVIEW: codex `gpt-6.2-sol`/low, chosen from the review measurement
+# of 2026-12-07; fallback codex `gpt-6.1-sol`/high.
 # Every review selection must use the pre-PR review provider's runtime.
 #
 # DOCS: codex `gpt-6.1-terra`/high for clearer writing and more subscription
@@ -138,8 +138,8 @@ profiles:
   review:
     preferred:
       runtime: codex
-      model: gpt-6-luna
-      reasoning_effort: max
+      model: gpt-6.2-sol
+      reasoning_effort: low
     fallbacks:
       - runtime: codex
         model: gpt-6.1-sol

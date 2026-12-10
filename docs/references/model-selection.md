@@ -6,6 +6,101 @@ advertisement, and a successful ACP selection are different facts.
 
 ## Current shipped snapshot
 
+Updated 2026-12-09.
+
+The binary's Recommended Profile is dated 2026-12-09. Each selection is shown
+as `runtime / model / effort`; the rationale is recorded beside it.
+
+| Agent Work Category | Preferred Selection | Preferred rationale | Fallback Selection | Fallback rationale |
+| --- | --- | --- | --- | --- |
+| `general` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `backend` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `frontend` | `claude / opus / high` | Design judgment; `opus` resolves to Opus 5.5. | `codex / gpt-6.2-sol / xhigh` | Changes runtime; the latest Sol handles connected visual work at extra-high effort. |
+| `data` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `infra` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `docs` | `codex / gpt-6.1-terra / high` | Clearer writing and more subscription usage suit documentation work. | `claude / sonnet / high` | Changes runtime; Sonnet 5.5 is the efficient Claude model. |
+| `test` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `chore` | `codex / gpt-6.1-terra / high` | The cheapest listed Codex model that is not Luna handles routine chores. | `claude / sonnet / high` | Changes runtime; Sonnet 5.5 is the efficient Claude model. |
+| `qa` | `codex / gpt-6.2-sol / high` | The latest Sol is the Codex workhorse at the same rate as its predecessor. | `claude / opus / high` | Changes runtime; `opus` resolves to Opus 5.5. |
+| `review` | `codex / gpt-6.2-sol / low` | The latest Sol at low effort found the most real defects in the review measurement of 2026-12-07. | `codex / gpt-6.1-sol / high` | Stays on Codex, because every review selection must use the pre-PR review provider's runtime. |
+
+The snapshot follows the maintainer’s 2026-12-07 decision; no selection uses `ultra`.
+OpenAI and Anthropic models run only through the `codex` and `claude`
+subscriptions, never through OpenRouter (ADR-0235).
+
+The light tier's default selection is `openrouter/deepseek/deepseek-v4.1-flash`
+with no reasoning effort. Every light model passes the subscription rule; the
+`openrouter/` prefix is the selection namespace.
+
+### Model Catalog and picker efforts
+
+The Codex catalog, in order, is `gpt-6.2-sol`, `gpt-6.2-astra`,
+`gpt-6.1-sol`, `gpt-6-astra`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`,
+`gpt-5.6-sol`, `gpt-5.6-terra`, and `gpt-5.6-luna`. The older identifiers
+remain available. The Claude catalog is `opus`, `sonnet`, `fable`, `haiku`,
+and `default`; the aliases resolve to Opus 5.5, Sonnet 5.5, Fable 5.2 and
+Haiku 5.5.
+
+The picker reasoning efforts are `low`, `medium`, `high`, `xhigh`, and `max`
+for Codex; Claude also offers `default`. The adapter floors are `codex-acp`
+2.0.1 and `claude-agent-acp` 0.84.0. Baseline semantic analysis uses
+`gpt-6.2-sol` and then `gpt-6.1-sol`, both at `xhigh`.
+
+### Evidence and subscription rates
+
+The account listing and Codex rate card recorded on 2026-12-07
+place the latest Sol at the same rate as 6.1 Sol. Terra is the cheapest
+listed Codex model that is not Luna, and already serves documentation work.
+These selections follow the maintainer’s decision; no improvement in local
+Run quality or latency is claimed for implementation. Astra remains a catalog option at four times Sol’s rate.
+
+Standard-mode credits per million tokens, as recorded from the
+[Codex rate card](https://help.openai.com/en/articles/20001106-codex-rate-card):
+
+| Model | Input | Cached input | Output |
+| --- | ---: | ---: | ---: |
+| `gpt-6.2-astra` | 200 | 10 | 1,000 |
+| `gpt-6.2-sol` | 50 | 2.5 | 250 |
+| `gpt-6.1-sol` | 50 | 2.5 | 250 |
+| `gpt-6.1-terra` | 25 | 1.25 | 125 |
+| `gpt-6-astra` | 250 | 25 | 1,250 |
+| `gpt-6-sol` | 50 | 5 | 250 |
+| `gpt-6-luna` | 2.5 | 0.25 | 12.5 |
+| `gpt-5.6-luna` | 5 | 0.5 | 30 |
+
+These subscription credits are distinct from API token prices and establish
+neither a successful ACP selection nor measured Run performance.
+
+### Review measurement — 2026-12-07
+
+Eight merged Pull Requests with known defects were reviewed at their merge commits.
+The maintainer chose Sol low for finding the most real defects.
+
+| Candidate | Known defects found, of 8 | Real findings (`HIT` + `VALID-OTHER`) | Noise | Precision | Credits per Pull Request | Seconds per Pull Request |
+| --- | --- | --- | --- | --- | --- | --- |
+| `gpt-6.2-sol` at `low` | 2 | 17 (2 + 15) | 16 | 52% (17 of 33) | 5.85 | 103 |
+| `gpt-6.1-terra` at `medium` | 0 | 5 (0 + 5) | 2 | 71% (5 of 7) | 1.41 | 48 |
+| `gpt-6.1-terra` at `high` | 0 | 7 (0 + 7) | 3 | 70% (7 of 10) | 1.36 | 48 |
+
+Totals over the eight Pull Requests: 46.79 credits and 824 seconds for Sol,
+11.24 and 386 for Terra at `medium`, 10.84 and 380 for Terra at `high`. Sol
+missed six of the eight known defects, and both Terra variants missed all eight. Sol found the defects of
+#759 and #742.
+
+The 17 real findings of Sol include its two hits. The question put to the
+maintainer said "2/8 conhecidos + 17 reais"; read as 17 further findings it
+overstates Sol by two, and the order of the three candidates is the same
+either way.
+
+This small retrospective sample is not a general quality guarantee. Three PRs
+exceeded the intended sample size; findings were classified by the Supervisor,
+and review self-validation dismissed none. Sol cost about four times Terra
+and roughly half its findings were noise.
+
+## Historical sections — not current selection advice
+
+### Shipped snapshot of 2026-12-08
+
 Updated 2026-12-08.
 
 The binary's Recommended Profile is dated 2026-12-08. Each selection is shown
@@ -73,7 +168,6 @@ Standard-mode credits per million tokens, as recorded from the
 These subscription credits are distinct from API token prices and establish
 neither a successful ACP selection nor measured Run performance.
 
-## Historical sections — not current selection advice
 
 ### Shipped snapshot of 2026-11-17
 
