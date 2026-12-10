@@ -55,6 +55,8 @@ In 92 Specs the Pull Request row is the only row that did not pass. 131 rows, in
 
 ## The recent cases of this repository
 
+- Spec 0433 (2026-12-10, droplet): the verdict was `fail` by finding F1, which was an environment cause: `profiles validate --category review` timed out preparing the Codex adapter inside the QA sandbox, without network or authentication. The Supervisor ran the same command with the Run binary outside the sandbox (exit 0 on both selections) and archived with a QA Archive Override; the supplied output sits in the Archive Record. Row R3 was blocked by a read-only Go cache in the QA sandbox, and row R9 is the Pull Request row.
+- Spec 0432 (2026-12-10, droplet): `partial`; row Q3, the same `profiles validate` proof, was blocked because the QA ran under a fresh HOME without Codex authentication, and row Q8 is the Pull Request row. The Supervisor supplied Q3 outside the sandbox and archived with a QA Archive Override.
 - Spec 0431: row 7, the governed-path audit, was skipped; row 8, the Task models, was not read; row 10 is the Pull Request row.
 - Spec 0430: rows 1 and 4 were skipped, row 4 being the Task models; row 2 needed access to another machine.
 - Spec 0429: rows were skipped by a QA setup error, and the Task models were supplied by the Supervisor from the Run store.
