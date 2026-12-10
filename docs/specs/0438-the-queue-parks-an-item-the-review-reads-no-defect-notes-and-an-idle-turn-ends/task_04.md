@@ -2,44 +2,89 @@
 task: task_04
 spec: 0438-the-queue-parks-an-item-the-review-reads-no-defect-notes-and-an-idle-turn-ends
 status: pending
-type: qa
+type: backend
 complexity: high
 ---
 
-# Task 04: Run the final QA gate
+# Task 04: A Supervisor holds one queue item with deliver park, and a stop names what it interrupted
 
 ## Overview
 
-Executes `qa-gate` as this Spec's authored terminal gate after every other Task settles, through the built `roundfix` binary and the test seams the Tasks named, and writes the dated QA report.
+`roundfix deliver park <slug> --reason <text>` parks one item of a stopped queue as `held: <text>` in the `held` Park Class, the owner skips it, and `roundfix deliver retry` returns it without counting a retry. `roundfix deliver stop` names each item it interrupted and how to hold it. The Roundfix skill's `deliver` reference and the user guide's `deliver` page describe the new command, the stop lines, and Task 02's idle park reason and QA decision lines.
 
 ## Requirements
 
-1. MUST build the product with `go build -buildvcs=false` and run each product row under a fresh temporary `HOME`, passing `GOMODCACHE` and `GOCACHE`, read before `HOME` changes, unchanged; test suites and the repository Verification keep the session's own `HOME` and `TMPDIR`.
-2. MUST reproduce each Surface Transcript of the TechSpec with only its declared variations: Surface Transcript 3, a park without a reason, through the built binary in a scratch Git repository the gate creates under a temporary directory; Surface Transcripts 1, 2, 4 and 5, which need a seeded queue item or a live Queue Owner, through the tests task_03 names, `TestDeliverPark0438SurfaceTranscript1`, `TestDeliverPark0438SurfaceTranscript2`, `TestDeliverPark0438SurfaceTranscript4` and `TestDeliverStop0438SurfaceTranscript5`, recording each test's output.
-3. MUST prove Success Metrics 1 and 2 with the tests task_01 names, and record the Pre-PR Review Record each writes: its `outcome`, its `findingItems` ids and its `notes`.
-4. MUST prove Success Metric 3: the held item keeps its retry count, branch, worktree and Run; status shows `Park: <slug> held: run roundfix deliver retry <slug> to return it to the queue`; the owner advances the next item and leaves the held one parked; a Delivery Retry returns it with its retry count unchanged; the park is refused with no write while a live owner is recorded.
-5. MUST prove Success Metric 4 with Surface Transcript 5.
-6. MUST prove Success Metric 5 with the tests task_02 names: the injected idle limit ends the turn with an Idle Turn error, a cancelled context still ends it as a stop, the next selection takes the work when there is one, and without one the Task settles failed and the delivery workflow reports `task_01 was idle for 30m0s` as runtime infrastructure.
-7. MUST prove Success Metric 6 with the tests task_02 names: the question in the QA Report reaches the settlement event and `roundfix deliver status` for an item at `reviewing`, and a decision line inside a fenced block or the frontmatter does not.
-8. MUST prove Success Metric 7, the outside-evidence row, against evidence this Spec did not author: `TestReviewBlocksEveryPreambleBesideNoFindings` and `TestReviewBlocksContentBesideANoFindingsVerdict` of `internal/cli` keep their bytes against the Delivery Base, compared with `git diff --exit-code` over their function bodies, and pass; each of their cases blocks with the reason the Supervisor recorded on the droplet in the adopted Backlog Entry `references/2026-12-09-the-delivery-queue-cannot-park-an-item-and-resumes-a-running-item-after-stop.md`, or with the reason it held at the Delivery Base. The row records that source.
-9. MUST hold, against the Delivery Base, the bytes of `Makefile`, `go.mod`, `.roundfixrc.yml`, the CI workflows under `.github/workflows/` and every file under `internal/baseline/assets/`, and show that the Governed Paths the Spec changed are exactly those of its `_authorization.md`.
-10. MUST run the glossary check of `docs/agents/domain.md` over the terms this Spec adds and changes: **Review Note**, **Idle Turn**, **Decision Needed Line** and **Park Class**.
+1. MUST answer the adopted Backlog Entry `references/2026-12-09-the-delivery-queue-cannot-park-an-item-and-resumes-a-running-item-after-stop.md` of 2026-12-09.
+2. MUST implement API Contract 4 of the TechSpec: the command, its refusals with exit `2` and no write (invariant 3), and the store's `HoldDeliveryQueueItem`, which writes `stage: parked` and `blocker: held: <reason>` in one transaction that re-reads the item and refuses when the stored owner PID is not the one the command proved not running, keeping the retry count, branch, worktree and Run (invariant 4).
+3. MUST implement API Contract 5: `BlockerHeld`, `ParkClassHeld` and its next action, `held` among the blockers whose Delivery Retry is not counted in both the engine and the store, and a retry that takes the path any other park takes from the item's state.
+4. MUST implement API Contract 6: the stop lines, the `deliver` usage lines, and the top-level usage line, and update the assertion of that line in `internal/cli/deliver_retry_test.go`.
+5. MUST assert each of Surface Transcripts 1 to 5 whole in its own test, every line of standard output and standard error in order and the exit code, with only the transcript's declared variations: `TestDeliverPark0438SurfaceTranscript1`, `TestDeliverPark0438SurfaceTranscript2`, `TestDeliverPark0438SurfaceTranscript3`, `TestDeliverPark0438SurfaceTranscript4` and `TestDeliverStop0438SurfaceTranscript5` of `internal/cli`, and add `TestDeliverRetryReturnsAHeldItemWithoutCountingIt` there, `TestClassifyParkNamesTheHeldClass` and `TestEngineSkipsAHeldItem` in `internal/delivery`, and `TestHoldDeliveryQueueItemKeepsTheItem` in `internal/store`, each in the new test file the Context declares for its package, covering Success Metrics 3 and 4.
+6. MUST describe in the canonical `deliver` reference under `.agents/skills/roundfix/references/` and in `docs/user-guide/commands/deliver.md`: `roundfix deliver park`, the `held` Park Class and its uncounted retry, the stop lines, the park `runtime-infrastructure: <scope> was idle for 30m0s` after an Idle Turn, and the QA Report's decision lines printed for every item between its Run and its merge.
+7. MUST add the surface `command deliver park` to `docs/references/skill-coverage.json` with the skill and sources of the other `deliver` commands.
+8. MUST raise the two version keys of `.agents/skills/roundfix/SKILL.md` to the next patch version above the one at this Task's base, run `make skills-sync`, then `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`, then `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`, and keep the bytes each writes.
+9. MUST revise **Park Class** in `CONTEXT.md` through domain-modeling to name an item a Supervisor held with `roundfix deliver park`, citing ADR-0472.
+10. MUST NOT change a Governed Path other than these paths of the Spec's `_authorization.md`: `.agents/skills/roundfix/references/deliver.md`, `.agents/skills/roundfix/SKILL.md` and `skills/roundfix/SKILL.md`. That list bounds the Governed Paths and no other path; this Task also changes the ordinary paths its Context declares.
+11. MUST NOT let `deliver park` write while a Queue Owner proven running is recorded or while the recorded owner is alive with an unreadable identity (ADR-0373), refusing the latter with the diagnostic and exit code Delivery Retry gives it, and MUST NOT make a stop park an item.
+
+## Subtasks
+
+- [ ] Write the transcript and unit tests and see them fail.
+- [ ] Add the store write, the blocker, the Park Class and the uncounted retry.
+- [ ] Add `deliver park`, the stop lines and both usage texts.
+- [ ] Document the command, the stop lines, the idle park and the QA decision lines; add the coverage surface; raise the version; sync and record.
+- [ ] Revise **Park Class** in `CONTEXT.md`.
 
 ## Acceptance Criteria
 
-- [ ] Surface Transcripts 1 to 5 reproduce as Requirement 2 says.
-- [ ] Success Metrics 1 to 6 hold with the evidence each requirement names.
-- [ ] The outside-evidence row on the hidden-finding guard tests holds and records its source.
-- [ ] The byte invariants, the Governed Path scope and the glossary check hold.
-- [ ] The dated QA report is written in the Spec folder.
+- [ ] On a stopped queue, `roundfix deliver park` holds a `running` item; status shows it in the `held` class; the owner skips it; `roundfix deliver retry` returns it with its retry count unchanged.
+- [ ] The park is refused, with no write, while a live owner holds the queue, without `--reason`, and for an item already parked or merged.
+- [ ] `roundfix deliver stop` names each item it left between `queued` and `merged`.
+- [ ] The reference, its mirror, the guide and the coverage map describe the command; the version record and the Behavior Surface record are current.
+
+## Context
+
+- instruction: `docs/adr/0472-a-supervisor-holds-one-delivery-queue-item-while-no-owner-runs-and-a-stop-names-the-items-it-interrupted.md`
+- instruction: `docs/adr/0395-a-queue-item-stops-only-for-its-own-work.md`
+- instruction: `docs/adr/0450-a-delivery-retry-ends-with-a-live-queue-owner-and-status-reports-a-queue-nobody-advances.md`
+- instruction: `docs/agents/cli.md`
+- instruction: `docs/agents/domain.md`
+- interface: `internal/store/delivery.go`
+- creates: `internal/store/delivery_hold_test.go`
+- interface: `internal/delivery/engine.go`
+- interface: `internal/delivery/park_class.go`
+- interface: `internal/delivery/park_class_test.go`
+- creates: `internal/delivery/held_park_test.go`
+- interface: `internal/cli/deliver.go`
+- interface: `internal/cli/cli.go`
+- interface: `internal/cli/deliver_retry_test.go`
+- creates: `internal/cli/deliver_park_test.go`
+- interface: `.agents/skills/roundfix/references/deliver.md`
+- interface: `skills/roundfix/references/deliver.md`
+- interface: `.agents/skills/roundfix/SKILL.md`
+- interface: `skills/roundfix/SKILL.md`
+- interface: `skills/testdata/owned-skill-versions.json`
+- interface: `docs/user-guide/commands/deliver.md`
+- interface: `docs/references/skill-coverage.json`
+- interface: `docs/references/behavior-surfaces.json`
+- interface: `CONTEXT.md`
+
+## Consumers
+
+- The Delivery Queue item record and its retry count — consumers: `./internal/store`, `./internal/delivery`
+- The Park Class and its next action, read by status and the follow-up views — consumers: `./internal/delivery`, `./internal/cli`
+- The output of `roundfix deliver park`, `roundfix deliver stop`, `roundfix deliver status` and both usage texts — consumers: `./internal/cli`
+- The Roundfix skill text, its version record, the Skill Coverage Map and the Behavior Surface record — consumers: `./skills`, `./internal/docscontract`
 
 ## Verification
 
-- `newest="$(find 'docs/specs/0438-the-queue-parks-an-item-the-review-reads-no-defect-notes-and-an-idle-turn-ends/qa' -type f -name "qa-report-*.md" -print 2>/dev/null | awk "{ report=\$0; name=\$0; parts=split(name, path, \"/\"); name=path[parts]; name=substr(name, 11, length(name)-13); date=substr(name, 1, 10); suffix=substr(name, 11); shape=(length(date) == 10 && substr(date, 5, 1) == \"-\" && substr(date, 8, 1) == \"-\"); for (i=1; i <= 10 && shape; i++) { if (i != 5 && i != 8 && index(\"0123456789\", substr(date, i, 1)) == 0) shape=0 } year=substr(date, 1, 4)+0; month=substr(date, 6, 2)+0; day=substr(date, 9, 2)+0; leap=(year%400 == 0 || (year%4 == 0 && year%100 != 0)); days=(month == 2 ? 28+leap : ((month == 4 || month == 6 || month == 9 || month == 11) ? 30 : 31)); dated=(shape && month >= 1 && month <= 12 && day >= 1 && day <= days); if (!dated) date=\"\"; if (suffix == \"\") { sequenced=1; sequence=-1 } else { sequenced=(length(suffix) > 1 && substr(suffix, 1, 1) == \"-\"); for (i=2; i <= length(suffix) && sequenced; i++) { if (index(\"0123456789\", substr(suffix, i, 1)) == 0) sequenced=0 } sequence=(sequenced ? substr(suffix, 2)+0 : 0) } if (dated && sequenced) printf \"%s\\t%s\\t%s\\t%s\\t%s\\n\", dated, date, sequenced, sequence, report }" | sort -k1,1n -k2,2 -k3,3n -k4,4n -k5,5 | tail -1 | cut -f5-)"; test -n "$newest" || exit 1; awk "BEGIN { whitespace=\" \t\r\n\f\v\" } NR == 1 && \$0 == \"---\" { frontmatter=1; next } frontmatter && \$0 == \"---\" { closed=1; exit } frontmatter && index(\$0, \"verdict:\") == 1 { verdict=substr(\$0, 9); while (length(verdict) > 0 && index(whitespace, substr(verdict, 1, 1)) > 0) verdict=substr(verdict, 2); while (length(verdict) > 0 && index(whitespace, substr(verdict, length(verdict), 1)) > 0) verdict=substr(verdict, 1, length(verdict)-1); verdicts++ } END { exit(closed && verdicts == 1 && length(verdict) > 0 ? 0 : 1) }" "$newest"`
+- `f="$(mktemp)"; go test -count=1 -v ./internal/cli > "$f" 2>&1; s=$?; test "$s" -eq 0 || { tail -80 "$f"; exit 1; }; for t in TestDeliverPark0438SurfaceTranscript1 TestDeliverPark0438SurfaceTranscript2 TestDeliverPark0438SurfaceTranscript3 TestDeliverPark0438SurfaceTranscript4 TestDeliverStop0438SurfaceTranscript5 TestDeliverRetryReturnsAHeldItemWithoutCountingIt; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t"; exit 1; }; done` — expected: exit 0.
+- `f="$(mktemp)"; go test -count=1 -v ./internal/delivery ./internal/store > "$f" 2>&1; s=$?; test "$s" -eq 0 || { tail -80 "$f"; exit 1; }; for t in TestClassifyParkNamesTheHeldClass TestEngineSkipsAHeldItem TestHoldDeliveryQueueItemKeepsTheItem; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t"; exit 1; }; done` — expected: exit 0.
+- `cmp .agents/skills/roundfix/references/deliver.md skills/roundfix/references/deliver.md || exit 1; cmp .agents/skills/roundfix/SKILL.md skills/roundfix/SKILL.md || exit 1; tr -s '[:space:]' ' ' < .agents/skills/roundfix/references/deliver.md | grep -qF -- 'roundfix deliver park' || exit 1; tr -s '[:space:]' ' ' < docs/user-guide/commands/deliver.md | grep -qF -- 'roundfix deliver park' || exit 1; tr -s '[:space:]' ' ' < .agents/skills/roundfix/references/deliver.md | grep -qF -- 'was idle for 30m0s' || exit 1; tr -s '[:space:]' ' ' < docs/user-guide/commands/deliver.md | grep -qF -- 'was idle for 30m0s' || exit 1; tr -s '[:space:]' ' ' < .agents/skills/roundfix/references/deliver.md | grep -qF -- 'QA Report' || exit 1; tr -s '[:space:]' ' ' < docs/user-guide/commands/deliver.md | grep -qF -- 'QA Report' || exit 1; grep -qF -- 'held' .agents/skills/roundfix/references/deliver.md || exit 1; grep -qF -- 'held' docs/user-guide/commands/deliver.md || exit 1; grep -qF '"command deliver park"' docs/references/skill-coverage.json && grep -qF '"command deliver park"' docs/references/behavior-surfaces.json && go test -count=1 ./skills && go test -count=1 -tags docscontract ./internal/docscontract` — expected: exit 0.
+- `grep -F -- '**Park Class**' < CONTEXT.md | grep -qE '^([-*+] )?\*\*Park Class\*\*(:| —( |$))' && grep -A1 -E '^[*][*]Park.Class[*][*]:' CONTEXT.md | grep -q 'deliver park'` — expected: exit 0.
 
 ## References
 
-- `_prd.md` → Goals, Core Features 1-9, Success Metrics 1-7, Acceptance evidence.
-- `_techspec.md` → Surface Transcripts 1-5, API Contracts 1-9, invariants 1-7, Testing Approach, Build Order 4.
-- `references/2026-12-08-the-pre-pr-review-counts-a-no-defect-note-as-a-finding.md`, `references/2026-12-09-the-delivery-queue-cannot-park-an-item-and-resumes-a-running-item-after-stop.md`, `references/2026-12-08-a-run-agent-turn-has-no-idle-timeout-and-qa-decision-lines-are-not-read.md`.
-- ADR-0471, ADR-0472, ADR-0473, ADR-0174, ADR-0458.
+- `_prd.md` → Goals (second), Core Features 4, 5, 6 and 9, Success Metrics 3 and 4.
+- `_techspec.md` → API Contracts 4, 5 and 6, Surface Transcripts 1, 2, 3, 4 and 5, Interfaces (`HoldDeliveryQueueItem`), Data Models (Delivery Queue item), invariants 3 and 4, Testing Approach, Build Order 3.
+- `references/2026-12-09-the-delivery-queue-cannot-park-an-item-and-resumes-a-running-item-after-stop.md`.
+- ADR-0472, ADR-0395, ADR-0450, ADR-0279, ADR-0365.
