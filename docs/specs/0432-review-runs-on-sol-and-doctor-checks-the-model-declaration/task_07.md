@@ -66,7 +66,7 @@ this test.
 ## Verification
 
 - `out="$(go test -count=1 -v ./internal/cli 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- "--- PASS: TestDoctorTranscriptNamesTheDifferingFieldAndTheLargeWindow "` — expected: exit 0.
-- `out="$(go test -count=1 -v -run '^TestEveryTestInAParallelTestPackageRunsInParallel$' ./internal/testfixture 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- "--- PASS: TestEveryTestInAParallelTestPackageRunsInParallel "` — expected: exit 0; `internal/cli` is within its Sequential Test ceiling.
+- `out="$(go test -count=1 -tags docscontract -v -run '^TestEveryTestInAParallelTestPackageRunsInParallel$' ./internal/testfixture 2>&1)" || { printf '%s\n' "$out"; exit 1; }; printf '%s\n' "$out" | grep -q -- "--- PASS: TestEveryTestInAParallelTestPackageRunsInParallel "` — expected: exit 0; `internal/cli` is within its Sequential Test ceiling.
 
 ## References
 
