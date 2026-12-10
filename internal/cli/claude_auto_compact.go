@@ -119,7 +119,7 @@ func claudeAutoCompactFindings(models []string, settings []byte) ([]string, erro
 	return result, nil
 }
 
-func doctorClaudeAutoCompactResult(loaded roundconfig.Loaded) (CheckResult, bool) {
+func doctorClaudeAutoCompactResult(loaded roundconfig.Loaded, claudeHome string) (CheckResult, bool) {
 	models := usedClaudeModels(loaded.Config)
 	result := CheckResult{Name: HealthCheckClaudeAutoCompact, Status: CheckStatusSkipped, Detail: "the home directory is unknown"}
 	if len(models) == 0 {
@@ -128,7 +128,7 @@ func doctorClaudeAutoCompactResult(loaded roundconfig.Loaded) (CheckResult, bool
 	if loaded.HomeDir == "" {
 		return result, true
 	}
-	folder := os.Getenv("CLAUDE_HOME")
+	folder := claudeHome
 	if folder == "" {
 		folder = filepath.Join(loaded.HomeDir, ".claude")
 	}

@@ -128,7 +128,13 @@ func runDoctorCommand(ctx context.Context, args []string, stdout, stderr io.Writ
 	if state, report := loadedAuthoringState(loaded); report {
 		results = append(results, doctorAuthoringModelsResult(state))
 	}
-	if result, report := doctorClaudeAutoCompactResult(loaded); report {
+	claudeHome := ""
+	for _, entry := range environment.environ {
+		if value, ok := strings.CutPrefix(entry, "CLAUDE_HOME="); ok {
+			claudeHome = value
+		}
+	}
+	if result, report := doctorClaudeAutoCompactResult(loaded, claudeHome); report {
 		results = append(results, result)
 	}
 	results = append(results, doctorBaselineRulesResult(repositoryRoot))

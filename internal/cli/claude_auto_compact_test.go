@@ -65,10 +65,9 @@ func TestDoctorReportsClaudeAutoCompactWindows(t *testing.T) {
 	}
 }
 
-// Sequential: changes the process CLAUDE_HOME environment with t.Setenv.
 func TestClaudeAutoCompactSettingsStates(t *testing.T) {
+	t.Parallel()
 	home := t.TempDir()
-	t.Setenv("CLAUDE_HOME", home)
 	cfg := roundconfig.Builtin()
 	models := usedClaudeModels(cfg)
 	if len(models) == 0 {
@@ -89,18 +88,18 @@ func TestClaudeAutoCompactSettingsStates(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			result, report := doctorClaudeAutoCompactResult(roundconfig.Loaded{Config: cfg, HomeDir: home})
+			result, report := doctorClaudeAutoCompactResult(roundconfig.Loaded{Config: cfg, HomeDir: home}, home)
 			if !report || result.Status != tc.status {
 				t.Fatalf("got %+v, %v", result, report)
 			}
 		})
 	}
-	result, report := doctorClaudeAutoCompactResult(roundconfig.Loaded{Config: cfg})
+	result, report := doctorClaudeAutoCompactResult(roundconfig.Loaded{Config: cfg}, home)
 	if !report || result.Status != CheckStatusSkipped {
 		t.Fatalf("unknown home: %+v", result)
 	}
 	cfg.Profiles = roundconfig.Profiles{}
-	if _, report := doctorClaudeAutoCompactResult(roundconfig.Loaded{Config: cfg, HomeDir: home}); report {
+	if _, report := doctorClaudeAutoCompactResult(roundconfig.Loaded{Config: cfg, HomeDir: home}, home); report {
 		t.Fatal("reported without Claude models")
 	}
 }

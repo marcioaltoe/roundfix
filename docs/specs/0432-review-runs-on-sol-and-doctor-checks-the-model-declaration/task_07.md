@@ -1,7 +1,7 @@
 ---
 task: task_07
 spec: 0432-review-runs-on-sol-and-doctor-checks-the-model-declaration
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -71,3 +71,25 @@ this test.
 
 - `_prd.md` → Goals 3 and 4, Success Metrics 2 and 3.
 - `_techspec.md` → Build Order 3, Surface Transcript 2, Interfaces (invariant 7).
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-testing, testing-boss, evidence-gate, tech-writer.
+
+- Added `TestDoctorTranscriptNamesTheDifferingFieldAndTheLargeWindow` with a new workspace, the recommended declaration changed only at PRD reasoning effort, installed project skills, and the stated Claude settings. It asserts the two adjacent transcript warning lines (the authored `<problems>` placeholder remains variable), empty stderr and exit 1. Home and repository snapshots and a separate settings-byte comparison prove preservation after Doctor.
+- Moved Claude-home lookup to Doctor's caller-supplied command environment; the settings reader receives that home explicitly and retains the loaded user-home fallback. `TestClaudeAutoCompactSettingsStates` now uses `t.Parallel()` with no `t.Setenv`, removing one sequential test. The ceiling map is unchanged; its declared contract check remains for the Daemon.
+- Focused check: `go test ./internal/cli -run '^TestDoctorTranscriptNamesTheDifferingFieldAndTheLargeWindow$' -count=1` returned exit 0 (`150.063s`).
+- Whole changed test unit after the final implementation edit: `go test ./internal/cli` returned exit 0 (`431.498s`).
+- No declared Verification command ran. Task status and Task Graph were left unchanged. The task file already had a status-only working-tree change when this turn started; it was preserved.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/cli/claude_auto_compact.go`
+- `internal/cli/claude_auto_compact_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261210T004235Z_881daf0dd71840ee`
+- Source commit: `a973b4427d6407759d266dbb07bf892a59bc0c63`
