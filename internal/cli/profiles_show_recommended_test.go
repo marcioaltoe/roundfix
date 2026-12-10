@@ -131,13 +131,13 @@ func TestProfilesShowPrintsTheReviewBlockOfTheSnapshot(t *testing.T) {
 	want := `Category: review
 Profile source: built-in
 Profile inherited from: —
-Preferred Selection: codex / gpt-6-luna / max
+Preferred Selection: codex / gpt-6.2-sol / low
 Fallback Chain:
   1. codex / gpt-6.1-sol / high
 Recommendation status: current
-Recommended profile (snapshot 2026-12-08):
-  1. preferred codex / gpt-6-luna / max
-     rationale: The current fast Codex model handles bounded work at its highest supported effort.
+Recommended profile (snapshot 2026-12-09):
+  1. preferred codex / gpt-6.2-sol / low
+     rationale: The latest Sol at low effort found the most real defects in the review measurement of 2026-12-07.
   2. fallback codex / gpt-6.1-sol / high
      rationale: Stays on Codex, because every review selection must use the pre-PR review provider's runtime.
 `

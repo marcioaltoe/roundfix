@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0433-the-review-selection-runs-on-sol-low
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -118,3 +118,33 @@ Every other category keeps the snapshot of 2026-12-08 that Spec 0432 left.
 - `_prd.md` → Goals 1-4, User Stories 1-2, Core Features 1-7, Success Metrics 1-3, Decisions (decisions 01a252e5 and 01a2531d).
 - `_techspec.md` → Build Order 1, API Contract 1, Data Models, Interfaces (invariants 1-7), Surface Transcript 1, Testing Approach.
 - [references/review-measurement.md](references/review-measurement.md), [references/sources.md](references/sources.md); ADR-0463, ADR-0461, ADR-0180, ADR-0235, ADR-0416.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+Implemented the 2026-12-09 snapshot: review prefers codex / gpt-6.2-sol / low with codex / gpt-6.1-sol / high as fallback. Its rationale names the measurement; the unused fast-work rationale constant was removed. Other category selections and rationale bytes were preserved. The no-Luna invariant now covers review, and the CLI transcript pins every review-block line and exit 0.
+
+Updated the two catalog descriptions without moving identifiers. Updated public guidance and review YAML examples, retained the December 8 snapshot under history, and included the measurement summary and limitations. Raised the Roundfix skill once to 0.1.299, synchronized its mirror and regenerated the version and coverage records. The repository configuration diff changes only review and its descriptive comment.
+
+Acceptance evidence:
+- Default review output and absence of recommended Luna: whole CLI package passed (363.528s); whole config package passed (1.656s), including category and no-Luna assertions.
+- Other categories: unchanged recommendation entries in the diff; whole config package passed.
+- Catalog descriptions and ordering: whole agent package passed (11.059s).
+- Snapshot documentation and records: whole docscontract package passed with docscontract tag (143.884s); whole skills package passed after final recording (1.803s).
+- Repository review configuration: whole config package passed, including the repository-profile assertion. Updated its additional review pin in internal/config/repository_profiles_test.go; all other retained profile expectations remain unchanged.
+
+Commands used GOCACHE=/tmp/433-go-cache because the default cache is read-only. Required regenerations succeeded: make skills-sync; go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions; go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage. Whole test units run: go test ./internal/config ./internal/agent (pass), go test ./internal/config ./internal/agent ./internal/cli ./skills (initial mixed results; CLI passed), go test -tags docscontract ./internal/docscontract (pass), go test ./skills (final pass). Initial config failure exposed the additional repository-profile pin; initial agent/skills checks overlapped reference edits, and subsequent settled-tree whole-package checks passed. The skill record was regenerated again after the final reference edit before the final whole skills run.
+
+git diff --check passed. internal/cli/cli_test.go remains untouched. No Task status change, commit, push, cross-project message, or declared Verification command was performed. Daemon Verification and settlement remain pending.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/config/repository_profiles_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261210T063738Z_e7878b065b19f55b`
+- Source commit: `257deaf447feba0efde9205c2898e76c23b2c230`

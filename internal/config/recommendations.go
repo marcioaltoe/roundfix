@@ -3,7 +3,7 @@ package config
 // The dated Recommended Profile is advisory. Published evidence and sources
 // live in docs/references/model-selection.md.
 const (
-	ModelRecommendationSnapshotVersion = "2026-12-08"
+	ModelRecommendationSnapshotVersion = "2026-12-09"
 	ModelRecommendationSnapshotDate    = ModelRecommendationSnapshotVersion
 )
 
@@ -47,11 +47,11 @@ var recommendedProfilesByCategory = map[WorkCategory]recommendedProfileEntry{
 	},
 	CategoryReview: {
 		profile: AgentSelectionProfile{
-			Preferred: AgentSelection{Runtime: "codex", Model: "gpt-6-luna", ReasoningEffort: "max"},
+			Preferred: AgentSelection{Runtime: "codex", Model: "gpt-6.2-sol", ReasoningEffort: "low"},
 			Fallbacks: []AgentSelection{{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "high"}},
 		},
 		rationales: []string{
-			fastWorkRationale,
+			"The latest Sol at low effort found the most real defects in the review measurement of 2026-12-07.",
 			"Stays on Codex, because every review selection must use the pre-PR review provider's runtime.",
 		},
 	},
@@ -76,8 +76,6 @@ var recommendedProfilesByCategory = map[WorkCategory]recommendedProfileEntry{
 		},
 	},
 }
-
-const fastWorkRationale = "The current fast Codex model handles bounded work at its highest supported effort."
 
 func implementationRecommendation() recommendedProfileEntry {
 	return recommendedProfileEntry{

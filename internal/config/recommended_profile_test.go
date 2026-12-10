@@ -11,11 +11,11 @@ import (
 
 func TestRecommendedProfileCoversEveryWorkCategory(t *testing.T) {
 	t.Parallel()
-	if config.ModelRecommendationSnapshotVersion != "2026-12-08" {
-		t.Fatalf("snapshot = %q, want 2026-12-08", config.ModelRecommendationSnapshotVersion)
+	if config.ModelRecommendationSnapshotVersion != "2026-12-09" {
+		t.Fatalf("snapshot = %q, want 2026-12-09", config.ModelRecommendationSnapshotVersion)
 	}
 	implementation := config.AgentSelectionProfile{Preferred: config.AgentSelection{Runtime: "codex", Model: "gpt-6.2-sol", ReasoningEffort: "high"}, Fallbacks: []config.AgentSelection{{Runtime: "claude", Model: "opus", ReasoningEffort: "high"}}}
-	bounded := config.AgentSelection{Runtime: "codex", Model: "gpt-6-luna", ReasoningEffort: "max"}
+	bounded := config.AgentSelection{Runtime: "codex", Model: "gpt-6.2-sol", ReasoningEffort: "low"}
 	want := map[config.WorkCategory]config.AgentSelectionProfile{
 		config.CategoryGeneral: implementation, config.CategoryBackend: implementation,
 		config.CategoryData: implementation, config.CategoryInfra: implementation,
@@ -126,17 +126,10 @@ func TestRecommendedProfileUsesNoUltraEffort(t *testing.T) {
 
 func TestRecommendedProfileRecommendsNoLuna(t *testing.T) {
 	t.Parallel()
-	review20261117 := config.AgentSelectionProfile{Preferred: config.AgentSelection{Runtime: "codex", Model: "gpt-6-luna", ReasoningEffort: "max"}, Fallbacks: []config.AgentSelection{{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "high"}}}
 	for _, category := range config.AllWorkCategories() {
 		profile, ok := config.RecommendedProfile(category)
 		if !ok {
 			t.Fatalf("missing profile %s", category)
-		}
-		if category == config.CategoryReview {
-			if !reflect.DeepEqual(profile, review20261117) {
-				t.Fatalf("review changed: %+v", profile)
-			}
-			continue
 		}
 		for _, selection := range append([]config.AgentSelection{profile.Preferred}, profile.Fallbacks...) {
 			if strings.Contains(strings.ToLower(selection.Model), "luna") {

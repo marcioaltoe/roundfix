@@ -27,12 +27,12 @@ func TestRepositoryProfilesFollowTheRecommendedProfile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Delivery Base tuples remain explicit until the follow-up Spec on review restores universal adoption.
+	// Delivery Base tuples remain explicit for categories outside this review-only change.
 	implementationOnDeliveryBase := AgentSelectionProfile{Preferred: AgentSelection{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "high"}, Fallbacks: []AgentSelection{{Runtime: "claude", Model: "opus", ReasoningEffort: "high"}}}
 	frontendOnDeliveryBase := AgentSelectionProfile{Preferred: AgentSelection{Runtime: "claude", Model: "opus", ReasoningEffort: "high"}, Fallbacks: []AgentSelection{{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "xhigh"}}}
-	review20261117 := AgentSelectionProfile{Preferred: AgentSelection{Runtime: "codex", Model: "gpt-6-luna", ReasoningEffort: "max"}, Fallbacks: []AgentSelection{{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "high"}}}
+	review20261209 := AgentSelectionProfile{Preferred: AgentSelection{Runtime: "codex", Model: "gpt-6.2-sol", ReasoningEffort: "low"}, Fallbacks: []AgentSelection{{Runtime: "codex", Model: "gpt-6.1-sol", ReasoningEffort: "high"}}}
 	docsOnDeliveryBase := AgentSelectionProfile{Preferred: AgentSelection{Runtime: "codex", Model: "gpt-6.1-terra", ReasoningEffort: "high"}, Fallbacks: []AgentSelection{{Runtime: "claude", Model: "sonnet", ReasoningEffort: "high"}}}
-	expected := map[WorkCategory]AgentSelectionProfile{CategoryGeneral: implementationOnDeliveryBase, CategoryBackend: implementationOnDeliveryBase, CategoryData: implementationOnDeliveryBase, CategoryInfra: implementationOnDeliveryBase, CategoryTest: implementationOnDeliveryBase, CategoryQA: implementationOnDeliveryBase, CategoryFrontend: frontendOnDeliveryBase, CategoryReview: review20261117, CategoryDocs: docsOnDeliveryBase}
+	expected := map[WorkCategory]AgentSelectionProfile{CategoryGeneral: implementationOnDeliveryBase, CategoryBackend: implementationOnDeliveryBase, CategoryData: implementationOnDeliveryBase, CategoryInfra: implementationOnDeliveryBase, CategoryTest: implementationOnDeliveryBase, CategoryQA: implementationOnDeliveryBase, CategoryFrontend: frontendOnDeliveryBase, CategoryReview: review20261209, CategoryDocs: docsOnDeliveryBase}
 	expected[CategoryChore], _ = RecommendedProfile(CategoryChore)
 	configured := 0
 	for _, category := range AllWorkCategories() {
