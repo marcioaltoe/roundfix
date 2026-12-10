@@ -103,7 +103,7 @@ Codex version: codex-cli 0.174.0
 Measured: 2026-12-10
 Reading setting: not measured
 
-Measured by the Supervisor on the droplet, outside the Agent sandbox, because `codex exec` cannot start inside it (`failed to initialize in-process app-server client: Read-only file system (os error 30)`). Each run used a scratch Git repository under a fresh temporary directory, removed at exit, the existing sign-in, and a project trusted for that invocation only. Raw commands and output: [`docs/specs/0434-baseline-update-suggests-models-and-codex-authoring-agents/references/2026-12-10-codex-agent-file-characterization.md`](../specs/0434-baseline-update-suggests-models-and-codex-authoring-agents/references/2026-12-10-codex-agent-file-characterization.md).
+Measured by the Supervisor on the droplet, outside the Agent sandbox, because `codex exec` cannot start inside it (`failed to initialize in-process app-server client: Read-only file system (os error 30)`). Each run used a scratch Git repository under a fresh temporary directory, removed at exit, the existing sign-in, and a project trusted for that invocation only. Raw commands and output are kept with Spec 0434's references, in the file `2026-12-10-codex-agent-file-characterization.md`, while the Spec is planned again.
 
 | Fact | Result | Command |
 | --- | --- | --- |
