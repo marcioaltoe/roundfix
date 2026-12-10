@@ -177,6 +177,8 @@ See ADR-0464 and ADR-0465. The maintainer's decisions ask for these changes, so 
 
 Corrected on the Praetor's review 01a25369-673e of 2026-12-07, which decided nothing new: ADR-0464 names every decision it amends, ADR-0407, ADR-0428 and ADR-0429 included; it fixes the marker of a Codex agent file; a reading setting waits for the Praetor's check before the reading agents are generated; and the plan states that `requires` makes the Run wait for Specs 0431, 0432 and 0433.
 
+- 2026-12-10: Does the Codex premise of Build Order step 1 hold? — No. The Supervisor measured it on codex-cli 0.174.0 outside the Agent sandbox (`docs/references/model-selection.md` → Codex agent files): a file under `.codex/agents/` is not an agent and a hyphenated name is refused. By the maintainer's decision of 2026-12-10 16:00 BRT (ai-memory `01a26150`), relayed by the Praetor, the measurement is recorded and this plan is rewritten before the Spec is queued again, with the Claude part and the recommendation only or with another Codex design; the Spec 0436 stays behind it until the new plan says otherwise.
+
 ## Open Questions
 
 None.

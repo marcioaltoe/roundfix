@@ -97,6 +97,24 @@ exceeded the intended sample size; findings were classified by the Supervisor,
 and review self-validation dismissed none. Sol cost about four times Terra
 and roughly half its findings were noise.
 
+## Codex agent files
+
+Codex version: codex-cli 0.174.0
+Measured: 2026-12-10
+Reading setting: not measured
+
+Measured by the Supervisor on the droplet, outside the Agent sandbox, because `codex exec` cannot start inside it (`failed to initialize in-process app-server client: Read-only file system (os error 30)`). Each run used a scratch Git repository under a fresh temporary directory, removed at exit, the existing sign-in, and a project trusted for that invocation only. Raw commands and output: [`docs/specs/0434-baseline-update-suggests-models-and-codex-authoring-agents/references/2026-12-10-codex-agent-file-characterization.md`](../specs/0434-baseline-update-suggests-models-and-codex-authoring-agents/references/2026-12-10-codex-agent-file-characterization.md).
+
+| Fact | Result | Command |
+| --- | --- | --- |
+| (a) a session starts a project agent by its hyphenated `name` from a file under `.codex/agents/` whose first line is the marker comment | fails | `codex exec --json` asking the session to start the agent; a hyphenated name is refused with `agent_name must use only lowercase letters, digits, and underscores`; an underscored file alone is `unknown agent_type`; a `[agents.<name>]` registration in the project's `.codex/config.toml` is not applied |
+| (b) the agent runs on the model and effort of its file | holds only with a registration passed to the invocation | `codex exec --json -c agents.<name>.config_file="<file>" -c agents.<name>.description="…"`: the child ran with `agent_role` set, the file's model `gpt-6-luna`, effort `low` and its `developer_instructions` |
+| (c) a reading agent returns a file of the checkout under a reading setting | not measured | (a) failed |
+| (d) under that setting the agent runs no command, writes no file and starts no agent | not measured | (a) failed |
+| (e) how the measurement was driven | recorded | `codex exec --json`, one turn per run |
+
+Decision needed: Spec 0434 assumed that Codex reads `.codex/agents/<name>.toml` when a session starts. On codex-cli 0.174.0 it does not, and a hyphenated name is refused. By the maintainer's decision of 2026-12-10 16:00 BRT the Spec returns to planning: either the Claude part and the recommendation only, or another Codex design, such as a registration passed to the invocation.
+
 ## Historical sections — not current selection advice
 
 ### Shipped snapshot of 2026-12-08
