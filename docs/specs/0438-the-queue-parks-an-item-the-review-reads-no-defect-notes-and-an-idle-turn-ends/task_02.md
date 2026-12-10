@@ -23,7 +23,7 @@ A Task, Verification Feedback or QA turn that receives no line from its ACP Runt
 7. MUST add **Idle Turn** to `CONTEXT.md` and revise **Decision Needed Line** to name the QA Report, through domain-modeling, citing ADR-0473.
 8. MUST NOT add a configuration key, an idle limit for a pre-PR review, a sealed prompt or a Baseline analysis, or change the Roundfix skill or the user guide; Task 03 documents this Task's behavior.
 9. MUST NOT change a Governed Path.
-10. MUST hold the form rules that `make verify-changed` enforces: every new test function begins with `t.Parallel()`, or with a `// Sequential: <reason>` comment when it cannot run in parallel; and the **Idle Turn** entry of `CONTEXT.md` follows the order of its neighbours: the definition first, then one `_In code_:` line, then exactly one `_Avoid_:` line written as a plain comma-separated list. Run `make verify-changed-contracts` after the last edit, before handback; it runs every Repository Contract Test that the settlement selects for the Task's changed paths.
+10. MUST hold the form rules that `make verify-changed` enforces: every new test function begins with `t.Parallel()`, or with a `// Sequential: <reason>` comment when it cannot run in parallel; and the **Idle Turn** entry of `CONTEXT.md` follows the order of its neighbours: the definition first, then one `_In code_:` line, then exactly one `_Avoid_:` line written as a plain comma-separated list.
 
 ## Subtasks
 
