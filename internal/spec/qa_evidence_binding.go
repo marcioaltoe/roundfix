@@ -62,14 +62,8 @@ func FindBorrowedEvidence(ctx context.Context, reportPath string, options Borrow
 	}
 	output, gitErr := archiveGitRead(ctx, filepath.Dir(path), "rev-parse", "--show-toplevel")
 	if gitErr != nil {
-		for dir := filepath.Dir(path); ; dir = filepath.Dir(dir) {
-			_, statErr := os.Lstat(filepath.Join(dir, ".git"))
-			if !errors.Is(statErr, os.ErrNotExist) {
-				return nil, fmt.Errorf("resolve QA Report Git root: %w", errors.Join(gitErr, statErr))
-			}
-			if filepath.Dir(dir) == dir {
-				break
-			}
+		if _, found, statErr := gitMetadataAbove(filepath.Dir(path)); found {
+			return nil, fmt.Errorf("resolve QA Report Git root: %w", errors.Join(gitErr, statErr))
 		}
 		if ctx.Err() != nil || !strings.Contains(gitErr.Error(), "not a git repository") {
 			return nil, fmt.Errorf("resolve QA Report Git root: %w", gitErr)

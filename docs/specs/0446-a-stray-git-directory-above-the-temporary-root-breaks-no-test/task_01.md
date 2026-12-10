@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0446-a-stray-git-directory-above-the-temporary-root-breaks-no-test
-status: pending
+status: completed
 type: backend
 complexity: low
 ---
@@ -57,3 +57,23 @@ complexity: low
 - `_techspec.md` → API Contract 1, Invariants 1 to 3, Testing Approach, Build Order 1.
 - `references/2026-12-10-the-qa-report-git-root-search-breaks-on-a-stray-git-directory-above-it.md`.
 - ADR-0489, ADR-0362.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-error-handling, golang-testing, no-workarounds, systematic-debugging, testing-boss, evidence-gate, tech-writer.
+
+Added the shared metadata walk and replaced all three fallback walks, preserving Git commands and refusal text. Added the four-case regression through all three public checks.
+
+- Criterion 1: the new regression exercises empty and info-only ancestor directories, an empty archive plan, disk link classification, and no borrowed evidence.
+- Criterion 2: the same regression checks refusal for a missing gitdir target and corrupt HEAD.
+- Red evidence: go test ./internal/spec -run '^TestAStrayGitDirectoryAboveIsNotGitMetadata$' -count=1 failed for both stray-directory cases in all three checks before implementation.
+- Whole package evidence: go test ./internal/spec encountered two coverage checks blocked by a read-only default Go cache. GOCACHE=/tmp/roundfix-task01-cache go test ./internal/spec then exited 0.
+- Criterion 3: the declared TMPDIR reproduction remains for Daemon Verification; it was not executed in this turn.
+
+Task status and Verification commands remain owned by the Daemon. No commit or cross-project message was made.
+
+### Verification feedback repair
+
+Inspected the attempt-1 diagnostic artifact. The repository parallel-test contract identified the new regression's missing first-statement Parallel call. Added t.Parallel() to the isolated test without changing its assertions or production behavior.
+
+Fresh whole-unit check after that edit: GOCACHE=/tmp/roundfix-task01-cache go test ./internal/spec ./internal/testfixture exited 0. This covers the regression's four metadata cases and the repository parallel-test contract. Declared Verification and configured make gates were not rerun; the Daemon owns their next execution. No status change or commit.

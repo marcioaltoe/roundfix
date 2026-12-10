@@ -87,14 +87,8 @@ func archiveGitWorkTree(ctx context.Context, root string) (bool, error) {
 	if err == nil {
 		return strings.TrimSpace(string(output)) == "true", nil
 	}
-	for dir := filepath.Clean(root); ; dir = filepath.Dir(dir) {
-		_, statErr := os.Lstat(filepath.Join(dir, ".git"))
-		if !errors.Is(statErr, os.ErrNotExist) {
-			return false, fmt.Errorf("inspect archive Git work tree: %w", errors.Join(err, statErr))
-		}
-		if filepath.Dir(dir) == dir {
-			break
-		}
+	if _, found, statErr := gitMetadataAbove(filepath.Clean(root)); found {
+		return false, fmt.Errorf("inspect archive Git work tree: %w", errors.Join(err, statErr))
 	}
 	if ctx.Err() == nil && strings.Contains(err.Error(), "not a git repository") {
 		return false, nil
@@ -294,4 +288,27 @@ func PlanArchiveRelink(ctx context.Context, repositoryRoot, specRootRel, archive
 		plan.Unrelinked = append(plan.Unrelinked, archiveContentCitations(content, path, targets, folderRel)...)
 	}
 	return plan, nil
+}
+
+// gitMetadataAbove finds metadata that cannot safely be treated as outside Git.
+func gitMetadataAbove(start string) (entry string, found bool, err error) {
+	for dir := filepath.Clean(start); ; dir = filepath.Dir(dir) {
+		entry := filepath.Join(dir, ".git")
+		info, err := os.Lstat(entry)
+		if err != nil {
+			if !errors.Is(err, os.ErrNotExist) {
+				return entry, true, err
+			}
+		} else if info.Mode().IsRegular() {
+			return entry, true, nil
+		} else if info.IsDir() {
+			_, headErr := os.Lstat(filepath.Join(entry, "HEAD"))
+			if !errors.Is(headErr, os.ErrNotExist) {
+				return entry, true, headErr
+			}
+		}
+		if filepath.Dir(dir) == dir {
+			return "", false, nil
+		}
+	}
 }
