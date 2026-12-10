@@ -19,6 +19,7 @@ sources:
   - 2026-12-10-the-qa-report-git-root-search-breaks-on-a-stray-git-directory-above-it.md
 regeneration: []
 promoted: []
+pull_request: "1063"
 type: fix
 ---
 
