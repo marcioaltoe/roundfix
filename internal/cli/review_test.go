@@ -951,7 +951,7 @@ func TestReviewReadsFindingsNoneAsNoFindings(t *testing.T) {
 		{name: "no findings", answer: "Findings: no findings", wantCode: exitOK, wantOutcome: reviewOutcomeReviewed},
 		{name: "plain preamble before none", answer: "I reviewed the candidate.\nFindings: none", wantCode: exitPreflight, wantOutcome: reviewOutcomeBlocked},
 		{name: "structured content before none", answer: "## Correctness\n1. internal/cli/review.go:42: finding\nFindings: none", wantCode: exitPreflight, wantOutcome: reviewOutcomeBlocked},
-		{name: "text follows none", answer: "Findings: none\n- review.txt:2: finding follows", wantCode: exitRunFailed, wantOutcome: reviewOutcomeFindings},
+		{name: "text follows none", answer: "Findings: none\n- review.txt:2: finding follows", wantCode: exitPreflight, wantOutcome: reviewOutcomeBlocked},
 	}
 
 	for _, test := range tests {

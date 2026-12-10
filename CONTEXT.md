@@ -1883,6 +1883,10 @@ _Avoid_: Byte invariant, golden pin, frozen file check
 The command that obtains the Pre-PR Review Provider's review of the current candidate before a pull request opens, reads the verdict from the reviewer's final message and keeps the Pre-PR Review Record. A finding parks delivery only after it is validated.
 _Avoid_: Review Run, PR feedback Watch, review command alias
 
+**Review Note**:
+An entry of a reviewer's final message recorded without counting it as a finding: a no-defect entry under a findings verdict, or permitted content after a leading no-findings verdict. Notes are never validated, disposed or sent to correction ([ADR-0471](docs/adr/0471-a-pre-pr-review-entry-that-states-no-defect-is-a-review-note-and-a-leading-no-findings-verdict-may-carry-notes.md)).
+_Avoid_: Finding, Result Status Note
+
 ## Adopter decisions
 
 The Context-Driven Baseline records these decisions in the repositories it configures. They describe those repositories, not Roundfix, whose own stack and identifiers follow its ADRs.

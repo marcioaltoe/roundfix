@@ -124,6 +124,7 @@ func reviewSegmentHeader(index, total int, base, head, candidateBase, candidateH
 func classifyReviewSegmentAnswers(record reviewRecord, answers []reviewSegmentAnswer, codePromptCount int) (reviewRecord, int) {
 	var findings []reviewFinding
 	var texts []string
+	var notes []string
 	permissionRefused := false
 	for i, answer := range answers {
 		classified, code := classifyReviewCommandResult(record, answer.result, answer.err)
@@ -135,6 +136,7 @@ func classifyReviewSegmentAnswers(record reviewRecord, answers []reviewSegmentAn
 			classified.PermissionRefused = permissionRefused
 			return classified, code
 		}
+		notes = append(notes, classified.Notes...)
 		for _, finding := range classified.FindingItems {
 			finding.ID = fmt.Sprintf("F%d", len(findings)+1)
 			if i >= codePromptCount {
@@ -146,6 +148,7 @@ func classifyReviewSegmentAnswers(record reviewRecord, answers []reviewSegmentAn
 			texts = append(texts, "- "+finding.Text)
 		}
 	}
+	record.Notes = notes
 	record.PermissionRefused = permissionRefused
 	record.Validation = &reviewValidation{Conventions: deliveryConventionsVersion, Validator: "not-needed"}
 	record.FindingItems, record.Findings = findings, strings.Join(texts, "\n")

@@ -130,9 +130,17 @@ instead of being treated as an omission.
 Roundfix classifies the reviewer's answer by substance rather than exact
 formatting. It recognizes a `No findings` verdict after case folding,
 surrounding Markdown emphasis, and trailing punctuation are normalized, or a
-`Findings:` verdict with its findings text. A pass must be the whole answer:
-after normalization, the answer is `No findings`, or its only content line is
-`Findings:` with only `none`, `n/a`, or `no findings` after the colon. Any other
+`Findings:` verdict with its findings text. A leading, sole no-findings verdict (`No findings`, or `Findings:` with
+`none`, `n/a`, or `no findings`) may carry later Review Notes in the record's
+`notes` field. A later source location with a line number still blocks unless
+the line begins with a no-defect phrase. Content before the verdict blocks.
+Under a findings verdict, an entry beginning with `no defect`, `not a defect`,
+`no issue`, `no finding`, `no problem`, `no change needed`, or `no action needed`
+(after removing emphasis and backticks and folding case), either at its start
+or after a leading location token and `: `, ` — `, ` – `, or ` - `, is a
+Review Note. Notes are never validated, disposed, or sent to correction;
+remaining findings are numbered from F1, and an all-notes review passes.
+Any other
 headerless answer blocks as ambiguous. A line that normalizes to `Findings`
 after an optional trailing ASCII or fullwidth colon is removed starts the
 findings body. A verdict-shaped line after that header is findings text and does

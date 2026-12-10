@@ -14,6 +14,7 @@ import (
 	"os"
 	gitpath "path"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -142,6 +143,7 @@ type reviewRecord struct {
 	Provider              string                     `json:"provider"`
 	Source                string                     `json:"source"`
 	Outcome               reviewOutcome              `json:"outcome"`
+	Notes                 []string                   `json:"notes,omitempty"`
 	Findings              string                     `json:"findings,omitempty"`
 	FindingItems          []reviewFinding            `json:"findingItems,omitempty"`
 	Dispositions          []reviewFindingDisposition `json:"dispositions,omitempty"`
@@ -2266,6 +2268,9 @@ func reviewPreparationCanRetry(err error) bool {
 }
 
 func classifyReviewCommandResult(record reviewRecord, result agent.ExecuteResult, runErr error) (classified reviewRecord, code int) {
+	record.Notes = nil
+	record.FindingItems = nil
+	record.Findings = ""
 	record.PermissionRefused = result.PermissionRefused
 	defer func() { appendReviewPermissionRefusalReason(&classified) }()
 	var specReadErr reviewSpecReadError
@@ -2352,7 +2357,7 @@ func classifyReviewCommandResult(record reviewRecord, result agent.ExecuteResult
 		record.Reason = "unclassifiable agent output: neither a no-findings nor findings verdict is present"
 		return record, exitPreflight
 	case len(noFindingsLines) > 0:
-		if len(noFindingsLines) != 1 || !reviewVerdictIsOnlyContentLine(lines, noFindingsLines[0]) {
+		if len(noFindingsLines) != 1 || !reviewNotesAfterVerdict(&record, lines, noFindingsLines[0]) {
 			record.Reason = "unclassifiable agent output: no-findings verdict does not account for other content"
 			return record, exitPreflight
 		}
@@ -2367,8 +2372,8 @@ func classifyReviewCommandResult(record reviewRecord, result agent.ExecuteResult
 			findingsParts = append(findingsParts, strings.Join(lines[findingsLine+1:], "\n"))
 		}
 		findings := strings.TrimSpace(strings.Join(findingsParts, "\n"))
-		if findingsVerdictMeansNoFindings(findingsOnVerdictLine, lines[findingsLine+1:]) {
-			if !reviewVerdictIsOnlyContentLine(lines, findingsLine) {
+		if findingsVerdictMeansNoFindings(findingsOnVerdictLine, nil) {
+			if !reviewNotesAfterVerdict(&record, lines, findingsLine) {
 				record.Reason = "unclassifiable agent output: no-findings verdict does not account for other content"
 				return record, exitPreflight
 			}
@@ -2377,8 +2382,24 @@ func classifyReviewCommandResult(record reviewRecord, result agent.ExecuteResult
 		}
 		if findings != "" {
 			record.Outcome = reviewOutcomeFindings
+			var texts []string
+			for _, item := range splitReviewFindings(findings) {
+				if isReviewNote(item.Text) {
+					record.Notes = append(record.Notes, item.Text)
+					continue
+				}
+				item.ID = fmt.Sprintf("F%d", len(record.FindingItems)+1)
+				record.FindingItems = append(record.FindingItems, item)
+				texts = append(texts, "- "+item.Text)
+			}
 			record.Findings = findings
-			record.FindingItems = splitReviewFindings(findings)
+			if len(record.Notes) > 0 {
+				record.Findings = strings.Join(texts, "\n")
+			}
+			if len(record.FindingItems) == 0 {
+				record.Outcome = reviewOutcomeReviewed
+				return record, exitOK
+			}
 			return record, exitRunFailed
 		}
 		record.Reason = "findings verdict has no findings text"
@@ -2410,15 +2431,6 @@ func appendReviewPermissionRefusalReason(record *reviewRecord) {
 	if record.PermissionRefused && record.Outcome == reviewOutcomeBlocked && !strings.HasSuffix(record.Reason, reviewPermissionRefusedSuffix) {
 		record.Reason += reviewPermissionRefusedSuffix
 	}
-}
-
-func reviewVerdictIsOnlyContentLine(lines []string, verdictLine int) bool {
-	for index, line := range lines {
-		if index != verdictLine && strings.TrimSpace(line) != "" {
-			return false
-		}
-	}
-	return true
 }
 
 func findingsVerdictMeansNoFindings(inlineFindings string, followingLines []string) bool {
@@ -2612,4 +2624,51 @@ func removeReviewAnswer(artifactDir string, checkoutRoot string) error {
 
 func printReviewCommandFailure(err error, stderr io.Writer) {
 	fmt.Fprintf(stderr, "roundfix: review blocked: %v\n", err)
+}
+
+var reviewNoteLocation = regexp.MustCompile(`[^\s]+\.[a-zA-Z0-9]+(?::[0-9]+(?:-[0-9]+)?|#L[0-9]+)`)
+
+func isReviewNote(text string) bool {
+	text = strings.ToLower(strings.TrimSpace(strings.NewReplacer("*", "", "_", "", "`", "").Replace(text)))
+	begins := func(value string) bool {
+		for _, phrase := range []string{"no defect", "not a defect", "no issue", "no finding", "no problem", "no change needed", "no action needed"} {
+			if strings.HasPrefix(value, phrase) {
+				return true
+			}
+		}
+		return false
+	}
+	if begins(text) {
+		return true
+	}
+	for _, separator := range []string{": ", " — ", " – ", " - "} {
+		if location, rest, ok := strings.Cut(text, separator); ok && !strings.ContainsAny(location, " \t") && begins(strings.TrimSpace(rest)) {
+			return true
+		}
+	}
+	return false
+}
+
+func reviewNotesAfterVerdict(record *reviewRecord, lines []string, verdict int) bool {
+	for _, line := range lines[:verdict] {
+		if strings.TrimSpace(line) != "" {
+			return false
+		}
+	}
+	var notes []string
+	for _, line := range lines[verdict+1:] {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		if _, ok := parseFindingsVerdictLine(line); ok {
+			return false
+		}
+		if isNoFindingsVerdictLine(line) || (reviewNoteLocation.MatchString(line) && !isReviewNote(line)) {
+			return false
+		}
+		notes = append(notes, line)
+	}
+	record.Notes = append(record.Notes, notes...)
+	return true
 }
