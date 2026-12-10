@@ -220,6 +220,7 @@ type verificationAttemptRequest struct {
 	TemporaryRetryAvailable bool
 	Commands                []string
 	Checks                  []verificationCheck
+	RepositoryCommand       string
 	Independent             bool
 	FailureClassification   runevent.VerificationClassification
 	FailureReason           runevent.VerificationReason
@@ -422,6 +423,9 @@ func (engine *Engine) runVerificationAttempt(ctx context.Context, req verificati
 	var temporaryMetadata verificationFailureMetadata
 	reachedCommands := make([]string, 0, len(req.Commands))
 	for commandIndex, command := range req.Commands {
+		if len(failures) > 0 && !req.Independent && command != req.RepositoryCommand {
+			continue
+		}
 		reachedCommands = append(reachedCommands, command)
 		if err := req.Publish(ctx, req.summary(runevent.VerificationPhaseStarted, command), req.payload(runevent.VerificationPhaseStarted, command)); err != nil {
 			return verificationAttemptOutcome{}, err
@@ -432,7 +436,7 @@ func (engine *Engine) runVerificationAttempt(ctx context.Context, req verificati
 			if req.Retry > 0 {
 				outputPath = VerificationRetryOutputPath(req.ArtifactDir, req.RunID, req.BatchNumber, req.Attempt, req.Retry)
 			}
-			if req.Independent {
+			if req.Independent || req.RepositoryCommand != "" {
 				outputPath = verificationCommandOutputPath(outputPath, commandIndex+1)
 			}
 		}
@@ -458,7 +462,7 @@ func (engine *Engine) runVerificationAttempt(ctx context.Context, req verificati
 				fmt.Fprintf(engine.deps.Progress, "Verification failed (%s); diagnostics: %s\n", req.identity(), commandErr.OutputPath)
 				failure := verificationAttemptFailure{CommandFailure: commandErr, Metadata: metadata}
 				failures = append(failures, failure)
-				if temporary || !req.Independent {
+				if temporary || (!req.Independent && (req.RepositoryCommand == "" || command == req.RepositoryCommand)) {
 					temporaryFailure = temporaryErr
 					temporaryMetadata = metadata
 					break

@@ -1288,7 +1288,7 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 	if failure == "" {
 		retryUsed := false
 		verificationTask := taskWithRequiredRepositoryVerification(task, requiredRepositoryVerification)
-		verification, verifyErr := engine.verifyTask(ctx, plan, verificationTask, ordinal, 1, &retryUsed, before)
+		verification, verifyErr := engine.verifyTaskWithRepository(ctx, plan, verificationTask, ordinal, 1, &retryUsed, requiredRepositoryVerification, before)
 		if verifyErr != nil {
 			return "", "", verifyErr
 		}
@@ -1302,7 +1302,7 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 				}
 				if failure == "" {
 					verificationTask = taskWithRequiredRepositoryVerification(task, requiredRepositoryVerification)
-					final, verifyErr := engine.verifyTask(ctx, plan, verificationTask, ordinal, 2, &retryUsed, before)
+					final, verifyErr := engine.verifyTaskWithRepository(ctx, plan, verificationTask, ordinal, 2, &retryUsed, requiredRepositoryVerification, before)
 					if verifyErr != nil {
 						return "", "", verifyErr
 					}
@@ -1850,6 +1850,10 @@ func (engine *Engine) runTaskAgent(ctx context.Context, plan TaskPlan, task *spe
 // Command failures return a typed outcome for the repair loop; the returned
 // error is reserved for Stop Requests and infrastructure failures.
 func (engine *Engine) verifyTask(ctx context.Context, plan TaskPlan, task spec.Task, ordinal int, attempt int, retryUsed *bool, beforeSnapshots ...[]string) (verificationAttemptOutcome, error) {
+	return engine.verifyTaskWithRepository(ctx, plan, task, ordinal, attempt, retryUsed, "", beforeSnapshots...)
+}
+
+func (engine *Engine) verifyTaskWithRepository(ctx context.Context, plan TaskPlan, task spec.Task, ordinal int, attempt int, retryUsed *bool, requiredRepositoryVerification string, beforeSnapshots ...[]string) (verificationAttemptOutcome, error) {
 	if retryUsed == nil {
 		return verificationAttemptOutcome{}, fmt.Errorf("verify run %q Task %s: temporary retry state is required", plan.RunID, task.ID)
 	}
@@ -1867,6 +1871,7 @@ func (engine *Engine) verifyTask(ctx context.Context, plan TaskPlan, task spec.T
 		Capacity:                plan.VerificationConcurrency,
 		TemporaryRetryAvailable: !*retryUsed,
 		Commands:                task.Verification,
+		RepositoryCommand:       requiredRepositoryVerification,
 		Independent:             task.VerificationMode == spec.VerificationModeIndependent,
 		ClassifyFailure: func(ctx context.Context, command string, diagnosticPath string) (verificationFailureMetadata, error) {
 			return engine.classifyRepeatedFailure(ctx, plan.RunID, task.ID, command, diagnosticPath)
@@ -2270,7 +2275,18 @@ func (engine *Engine) repairTaskVerification(ctx context.Context, plan TaskPlan,
 		if failure.CommandFailure == nil {
 			continue
 		}
+		origin := ""
+		for _, command := range task.Verification {
+			if command == failure.CommandFailure.Command {
+				origin = "declared Verification"
+				break
+			}
+		}
+		if origin == "" && failure.CommandFailure.Command == strings.TrimSpace(plan.RepositoryVerification) {
+			origin = "repository Verification"
+		}
 		feedbackFailures = append(feedbackFailures, agent.VerificationFailureFeedback{
+			Origin:          origin,
 			Command:         failure.CommandFailure.Command,
 			DiagnosticPath:  failure.CommandFailure.OutputPath,
 			Failure:         fmt.Sprintf("verification failed: %v", failure.CommandFailure),

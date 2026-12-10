@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0447-the-repository-verification-runs-after-a-declared-verification-failure
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -69,3 +69,23 @@ When a declared Verification command fails on a Task that is not independent, th
 - `_techspec.md` → API Contracts 1, 2 and 3, Invariants 1 to 3, Testing Approach, Build Order 1.
 - `references/2026-12-10-a-task-repair-turn-does-not-run-the-repository-verification-before-handback.md`.
 - ADR-0490, ADR-0159, ADR-0038, ADR-0342.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, golang-structs-interfaces, no-workarounds, systematic-debugging, tech-writer, testing-boss, evidence-gate.
+
+Implemented the repository-command exception to ordered Verification: deterministic declared failures skip intervening commands and reach the repository command, retaining indexed diagnostics. Both settlement attempts carry the required command through a repository-aware helper; the existing verifyTask entry point preserves callers without a required command. Temporary failures still stop the loop. Repair feedback labels declared and repository failures, with declared membership taking precedence. ADR-0159 records ADR-0490 and its dated amendment.
+
+Acceptance evidence:
+- Combined failures and one repair: TestADeclaredFailureStillRunsTheRepositoryVerification passes in the daemon package, checking command order and both origin lines.
+- Temporary and independent behavior: TestATemporaryDeclaredFailureSkipsTheRepositoryVerification passes; the whole daemon package passes, including unchanged independent tests.
+- Existing-test scope: only TestSettlementChecksRunAfterAFailedCommand's command expectation changed. The repository settlement fixture tests are unchanged.
+- ADR amendment: inspected amended_by, updated_at and dated ADR-0490 link in ADR-0159; git diff --check exits 0.
+
+Focused checks: GOCACHE=/tmp/roundfix-task-cache go test ./internal/agent passed (8.828s); the whole daemon package passed (40.260s). The default-cache check was blocked by a read-only cache; rerunning with a writable cache resolved it. The first prompt test run exposed a missing diagnostic path in the new fixture, corrected before the final whole agent-package run. The new tests were not run before production edits, so no pre-implementation red-test evidence is claimed. Declared Verification and selected repository Verification were not run; settlement remains Daemon-owned. Task status was preserved as received.
+
+### Verification Feedback repair — attempt 1
+
+Inspected the Daemon's diagnostic artifact. The parallel-test contract identified the two new daemon tests as missing first-statement `t.Parallel()`. Added it to both tests; their fixtures are isolated and no shared state requires sequential execution. No production behavior or existing test assertion changed in this repair.
+
+After the last implementation edit, `GOCACHE=/tmp/roundfix-task-cache go test ./internal/daemon ./internal/testfixture` exited 0 for both whole packages, covering the new regressions and the repository parallel-test contract. `git diff --check` exited 0. Did not rerun declared Verification or configured repository Verification; the Daemon owns the next sequence and Task status.

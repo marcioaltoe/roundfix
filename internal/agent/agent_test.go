@@ -1290,3 +1290,13 @@ func countLinesWithPrefix(lines []string, prefix string) int {
 	}
 	return count
 }
+
+func TestBuildVerificationRepairPromptNamesTheOrigin(t *testing.T) {
+	prompt, err := BuildVerificationRepairPrompt("task_01", VerificationFeedback{Attempt: 1, Failures: []VerificationFailureFeedback{{Command: "first", DiagnosticPath: "first.log", Origin: "declared Verification", Failure: "failed"}, {Command: "second", DiagnosticPath: "second.log", Failure: "failed"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(prompt, "Failed command: first\nOrigin: declared Verification\n") || strings.Count(prompt, "Origin:") != 1 {
+		t.Fatalf("prompt=%s", prompt)
+	}
+}

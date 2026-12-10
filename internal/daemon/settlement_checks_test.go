@@ -146,7 +146,7 @@ func TestSettlementChecksRunAfterAFailedCommand(t *testing.T) {
 	if !strings.Contains(prompt, "Failed command: declared check") || !strings.Contains(prompt, "Failed command: settlement check: authorization") {
 		t.Fatalf("Feedback = %s", prompt)
 	}
-	if !reflect.DeepEqual(verifier.commands, []string{"declared check", "declared check"}) {
+	if !reflect.DeepEqual(verifier.commands, []string{"declared check", settlementRepositoryCommand, "declared check", settlementRepositoryCommand}) {
 		t.Fatalf("commands = %v", verifier.commands)
 	}
 }
