@@ -41,7 +41,7 @@ func RecordArchivePullRequest(recordPath, number string) (bool, error)
 
 ### Data Models
 
-No new field. The Archive Record keeps schema `roundfix/archive-record/v1`; a record may now exceed 2048 bytes, by less than 512, only when its front matter leaves less than 512 bytes for the outcome.
+No new field. The floor also applies to the record of a cancelled Spec, which `roundfix cancel` writes with the same `RenderArchiveRecord` from the PRD's opening paragraph (ADR-0262), and to the records the History Sanitize Command writes. The Archive Record keeps schema `roundfix/archive-record/v1`; a record may now exceed 2048 bytes, by less than 512, only when its front matter leaves less than 512 bytes for the outcome.
 
 ### API Contracts
 
@@ -81,7 +81,7 @@ Deviations from the PRD: None.
 - ADR-0467: not applicable — its Post-Merge Checks lengthen the front matter; the floor keeps the outcome of those records too, and the two Specs change different lines of ADR-0247.
 - ADR-0248: not applicable — it cites ADR-0247 for the record's existence or location, which this Spec does not change; only the outcome's budget and the pull request write change.
 - ADR-0260: not applicable — it cites ADR-0247 for the record's existence or location, which this Spec does not change; only the outcome's budget and the pull request write change.
-- ADR-0262: not applicable — it cites ADR-0247 for the record's existence or location, which this Spec does not change; only the outcome's budget and the pull request write change.
+- ADR-0262: the cancelled Spec's record keeps its fields and its outcome from the PRD's opening; it gains the same 512-byte floor, because `cancel` renders through `RenderArchiveRecord`, and no record already written changes.
 - ADR-0269: not applicable — it cites ADR-0247 for the record's existence or location, which this Spec does not change; only the outcome's budget and the pull request write change.
 - ADR-0308: not applicable — it cites ADR-0247 for the record's existence or location, which this Spec does not change; only the outcome's budget and the pull request write change.
 - ADR-0345: not applicable — it cites ADR-0247 for the record's existence or location, which this Spec does not change; only the outcome's budget and the pull request write change.
