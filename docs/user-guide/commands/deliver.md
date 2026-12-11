@@ -4,6 +4,7 @@
 roundfix deliver plan [--json] [<slug>...]
 roundfix deliver start [--max-duration <duration>] [--max-retries <n>] [--max-tokens <n>] <slug>...
 roundfix deliver status
+roundfix deliver wait [--json]
 roundfix deliver resume
 roundfix deliver retry <slug>
 roundfix deliver stop
@@ -1008,3 +1009,40 @@ Corrections: <slug> undeclared: <signs>; declare with roundfix corrections decla
 ```
 
 A sign is named as `finding F<n>@<7 hex>`, `commit <7 hex> "<subject>"` or `Corrective Task <id>`. Subjects are data: one line, at most 72 characters, ending in `…` when cut. Status prints no line when the default head, key, signs or record cannot be read. With the key off or absent, the merge step records the signs but never parks, never fails and prints nothing; status prints its existing output. If the signs cannot be read, the record says `unavailable`; a failed write is dropped. An unreadable Project Config at a resolved default head remains a step error.
+
+
+### Queue Wait
+
+`roundfix deliver wait [--json]` waits silently for a parked or merged item,
+a journaled Decision Needed Line, or a changed Pending Question. Task progress,
+stage changes and capacity waits do not wake it. Start it as one background
+command and let its result wake the Supervisor.
+
+Text output lists events, then the queue state, then every item not merged:
+
+```text
+Event: <slug> parked <park-class>: <blocker>; next: <command>
+Event: <slug> merged <merge-commit>; next: none
+Event: <slug> decision-needed <task>: <question>; next: roundfix deliver status
+Event: <slug> question: <question>; next: <answer command>
+Queue: <live|ended|owner-gone|none>[; next: <command>]
+Item: <slug> <stage>[ <blocker>]
+```
+
+`owner-gone` includes `; next: roundfix deliver resume`. `ended` means no item
+can advance; all items are parked or merged. With no Delivery Queue it prints
+`Queue: none` immediately. Events since the last reported state return
+immediately and are not repeated. Two concurrent waits share one record.
+A change undone between waits is represented by its current state.
+
+`--json` prints one object with `schema: "roundfix-deliver-wait/v1"`, `queue`,
+`events` (each with `item`, `kind`, `park_class`, `detail`, `next`) and `items`
+(each with `item`, `stage`, `blocker`). Both arrays are present even when empty.
+Exit codes: `0` for returned events or a queue state; `1` for an unreadable or
+unwritable Run Database or state file; `2` for usage errors; `130` for an
+interruption before output, which records nothing as reported.
+
+The state is kept per repository in
+`<home>/.roundfix/queue-wait/<repository key>.json`, with a `.lock` sibling.
+Comparison, output and atomic state replacement share the lock; state is
+recorded only after output is written.

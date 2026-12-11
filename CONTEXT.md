@@ -1913,3 +1913,12 @@ _Avoid_: Log reader, output summarizer
 The limit of 20 reading or searching tool calls an Author Subagent makes during one authoring; artifact writes and required Roundfix commands are excluded. Beyond it the author delegates or reports why it cannot ([ADR-0460](docs/adr/0460-an-author-subagent-delegates-its-sweeps-to-the-research-subagent.md)).
 _In code_: Author Reading Budget
 _Avoid_: Turn limit, reading quota
+
+**Queue Wait**:
+The silent wait on a Delivery Queue that returns when an item parks or merges,
+a Decision Needed Line appears or the Pending Question changes, and reports
+each observed event once across waits. It also returns when the queue is
+absent, has ended or has lost its owner ([ADR-0491](docs/adr/0491-a-supervisor-waits-on-a-delivery-queue-with-one-command-that-reports-each-decision-once.md)).
+_In code_: `WaitSnapshot`, `DiffQueueWait`
+
+_Avoid_: queue watcher, polling supervisor

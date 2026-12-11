@@ -25,6 +25,7 @@ const deliverUsage = `Usage:
   roundfix deliver plan [--json] [<slug>...]
   roundfix deliver start <slug>...
   roundfix deliver status
+  roundfix deliver wait [--json]
   roundfix deliver resume
   roundfix deliver retry <slug>
   roundfix deliver stop
@@ -37,6 +38,7 @@ Commands:
   plan    Report which Specs are approved to run
   start   Validate and record a new queue, then start its detached owner
   status  Print every queued Spec's stage, blocker and item worktree
+  wait    Wait silently for a decision or queue outcome
   resume  Start a detached owner for the persisted queue
   retry   Return one parked Spec to the queue and reach its owner
   stop    Prove and terminate the persisted queue owner
@@ -84,6 +86,8 @@ func runDeliverCommand(
 		return runDeliverPlan(ctx, subcommandArgs, stdout, stderr, environment)
 	case "start":
 		return runDeliverStart(ctx, subcommandArgs, stdout, stderr, environment)
+	case "wait":
+		return runDeliverWait(ctx, subcommandArgs, stdout, stderr, environment)
 	case "status":
 		return runDeliverStatus(ctx, subcommandArgs, stdout, stderr, environment)
 	case "resume":

@@ -1,7 +1,7 @@
 ---
 task: task_03
 spec: 0448-supervising-sessions-and-runs-spend-fewer-tokens
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -81,3 +81,55 @@ complexity: high
 - `_prd.md` → Goals (first), User Stories 1 and 2, Core Feature 3, Core Feature 4, User Experience (Waiting on a queue), Success Metric 1, Glossary (**Queue Wait**).
 - `_techspec.md` → System Architecture 1, Interfaces (`DiffQueueWait`, `DecisionLine`, invariants 1 and 2), Data Models (Queue Wait state file), API Contract 1, Surface Transcript 1, Surface Transcript 2, Testing Approach (Queue Wait), Build Order 1b, Build Order 1c, Coverage Map, Risks & Considerations (Undone changes), Decisions.
 - ADR-0491, ADR-0414, ADR-0384.
+
+## Result
+
+Skills loaded: implement-task, brainstorming, coding-guidelines, agentic-cli-design, golang-cli, golang-concurrency, golang-context, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, domain-modeling, tech-writer, evidence-gate, systematic-debugging, no-workarounds.
+
+Implemented the Queue Wait slice for Daemon verification. Task status remains Daemon-owned; no commit, push, PR, cross-project message or Task Graph edit was made.
+
+- Event reporting: the command reads the queue and structured decision lines, compares with `DiffQueueWait`, and prints events followed by queue state and all items not merged. Data-version checks avoid rereading unchanged queue rows; owner liveness is checked even without a database change. Eight existing 250ms `attachSleep` ticks provide the required two-second polling interval. The focused Queue Wait tests exercised parks, changed Pending Questions, merges, journaled decisions, stage progress without output, and subsequent waits without repeated events.
+- Transcript acceptance: `TestDeliverWaitReproducesSurfaceTranscriptNoQueue` and `TestDeliverWaitReproducesSurfaceTranscriptUsageError` assert complete stdout, stderr and exit codes. An absent database also reports `Queue: none`. The pinned deliver help and root-help subcommand list include `wait`.
+- Interruption acceptance: `TestDeliverWaitInterruptedExits130AndRecordsNothing` seeds a reported snapshot, interrupts after a new park arrives, checks byte-identical state and empty output, and confirms the next wait reports the unreported park. `TestDeliverWaitDoesNotRecordUnwrittenOutput` additionally proves that an output-write failure creates no snapshot.
+- Concurrent-wait acceptance: `TestDeliverWaitConcurrentWaitsReportEachEventOnce` exercises independent commands sharing the repository state file and asserts exactly one parked event and one question event between them. Nonblocking OS advisory locks serialize comparison, output and atomic snapshot replacement; cancellation releases the descriptor, and process death releases the OS lock. The lock file remains present to preserve a stable lock inode.
+- Queue states and JSON: the named ended/owner-gone test exercises immediate terminal outcomes. The JSON test pins the complete schema object, including explicit empty fields and the remaining item. The silent-wait test asserts empty streams before an event.
+- Documentation acceptance: the deliver guide and skill reference describe the command, ordered lines, schema `roundfix-deliver-wait/v1`, all exit codes and state semantics. The index names the command. The coverage map includes `command deliver wait`, bound to the new implementation file and its guide; the generated surface record contains it. The Queue Wait glossary entry follows domain-modeling and cites ADR-0491.
+- Skill acceptance: both version keys rose from 0.1.300 to 0.1.301. The skill and reference source/mirror pairs compare byte-identically, and the owned-skill record holds the new version. Required regeneration ran in order: `make skills-sync`; `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`; `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`. The coverage record command was repeated after correcting root command discovery. `make baseline-digests` also ran as repository guidance requires and finished with no retained changes.
+- Authority acceptance: changed governed paths are limited to the authorized Roundfix `SKILL.md` pair and canonical deliver reference. Its generated reference mirror is ordinary, as the authorization records. No database schema, queue journal, verification configuration or status rendering changed. Additional ordinary paths needed by the command are `internal/cli/cli.go`, `internal/cli/deliver_retry_test.go`, `internal/cli/deliver_wait_lock_unix.go` and `internal/cli/deliver_wait_lock_windows.go`.
+
+Focused implementation evidence (Go commands used `GOCACHE=/tmp/roundfix-task03-cache` because the default cache is read-only in this sandbox):
+
+- `go test ./internal/cli -run '^TestDeliverWait' -count=1`: passed (0.970s), including all nine required named Queue Wait tests and additional decision/output-failure coverage.
+- Final whole unit `go test ./internal/cli`: passed (342.377s), after the final implementation and pinned-help edits. Log: `/tmp/task03-cli-rechecked.log`.
+- Whole unit `go test ./skills`: passed (2.604s). Log: `/tmp/task03-skills.log`.
+- Final whole unit `go test -tags docscontract ./internal/docscontract`: passed (138.965s). Log: `/tmp/task03-docs-rechecked.log`.
+- `GOOS=windows go build ./internal/cli`: exit 0, covering the Windows lock implementation. The whole CLI package compiled the Unix implementation on the host.
+- Source/mirror comparisons and `git diff --check`: exit 0.
+
+The first focused checks exposed absent-database handling and a missing-snapshot error retained into text rendering; both were corrected. The initial documentation run exposed the required glossary Avoid line and an overbroad new coverage source binding that incorrectly implicated another active Spec; the final whole documentation run passed after correcting them. An earlier whole CLI run used the old root-help expectation and overlapped edits; the final stable-tree run above supersedes it. Declared Task Verification and repository Verification were left to the Daemon.
+
+### Verification feedback repair — attempt 1
+
+Inspected the Daemon's command-002 diagnostic artifact. The command index used the shortened label `deliver wait`, while this Task requires the full command name. Changed that row to `roundfix deliver wait` and regenerated the index fingerprint in `docs/references/behavior-surfaces.json` through the sanctioned record command. No CLI implementation, skill text, Task status or other Task file changed during this repair.
+
+After the final documentation edit:
+
+- `GOCACHE=/tmp/roundfix-task03-cache go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`: passed (0.240s); retained the generated fingerprint.
+- Whole affected unit `GOCACHE=/tmp/roundfix-task03-cache go test -tags docscontract ./internal/docscontract`: passed (125.452s). Log: `/tmp/task03-feedback-docs-whole.log`.
+- `git diff --check`: exit 0.
+
+The declared Verification command was not rerun. Handing the repair back for the Daemon's configured Verification sequence; no commit, push or PR was made.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/cli/cli.go`
+- `internal/cli/deliver_retry_test.go`
+- `internal/cli/deliver_wait_lock_unix.go`
+- `internal/cli/deliver_wait_lock_windows.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261211T165013Z_06d55148be1da3f8`
+- Source commit: `6df092b142bab0290df4ce870dbf2e07e5f1ba42`
