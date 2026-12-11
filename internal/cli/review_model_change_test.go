@@ -44,6 +44,10 @@ func reportedModelNotice(was, now string) string {
 	return fmt.Sprintf("Warning: This session was recorded with model `%s` but is resuming with `%s`. Consider switching back to `%s` as it may affect Codex performance.\n\n", was, now, was)
 }
 
+// codexBudgetWarning is the Codex CLI warning for an instruction file cut by
+// the project instruction budget, as the ACP adapter renders it.
+const codexBudgetWarning = "Warning: Loaded only 1204 of 33972 bytes from `/repo/AGENTS.md` in environment `local` under the 32768-byte project instruction budget. Trim your project instructions to fit the budget. If you need to keep them all, increase `project_doc_max_bytes`."
+
 func newModelNoticeRunner(answers ...string) *modelNoticeReviewRunner {
 	r := &modelNoticeReviewRunner{}
 	for _, answer := range answers {
@@ -133,12 +137,22 @@ func TestReviewRoundTwoOpensANewSessionWhenTheConfiguredModelChanged(t *testing.
 	if !strings.Contains(r.runs[1].Prompt, "--- BEGIN ROUND 2 DELTA DIFF ---") || !strings.Contains(r.runs[1].Prompt, "fixed by "+head) || strings.Contains(r.runs[1].Prompt, "--- BEGIN CANDIDATE DIFF ---") {
 		t.Fatalf("round 2 prompt=%q", r.runs[1].Prompt)
 	}
-	t.Run("the_classifier_still_refuses_the_reported_answer", func(t *testing.T) {
-		only := newSessionReviewRunner(reportedModelNotice("gpt-6-luna", "gpt-6.1-sol") + "No findings.")
+	t.Run("the_classifier_accepts_the_reported_answer_after_codex_warnings", func(t *testing.T) {
+		// The answer of the Fiscus Spec 0131 pre-PR review on 2026-12-11: two
+		// Codex CLI warnings preceded the verdict and the review was blocked.
+		only := newSessionReviewRunner(codexBudgetWarning + "\n\n" + reportedModelNotice("gpt-6-luna", "gpt-6.1-sol") + "No findings.")
 		other := newReviewCommandFixture(t, "codex", only)
 		code, record, _ := runLineageReview(t, other)
-		if code != exitPreflight || record.Outcome != reviewOutcomeBlocked || record.Reason != "unclassifiable agent output: no-findings verdict does not account for other content" {
+		if code != exitOK || record.Outcome != reviewOutcomeReviewed || record.Reason != "" {
 			t.Fatalf("exit=%d outcome=%s reason=%q", code, record.Outcome, record.Reason)
+		}
+	})
+	t.Run("the_findings_text_leaves_out_the_codex_warnings", func(t *testing.T) {
+		only := newSessionReviewRunner(reportedModelNotice("gpt-6-luna", "gpt-6.1-sol") + sessionReviewFinding)
+		other := newReviewCommandFixture(t, "codex", only)
+		code, record, _ := runLineageReview(t, other)
+		if code != exitRunFailed || record.Outcome != reviewOutcomeFindings || strings.Contains(record.Findings, "Warning") || !strings.Contains(record.Findings, "review.txt:2 Failure: candidate defect") {
+			t.Fatalf("exit=%d outcome=%s findings=%q", code, record.Outcome, record.Findings)
 		}
 	})
 }

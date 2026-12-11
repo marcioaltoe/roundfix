@@ -176,6 +176,11 @@ review blocks with exit `2` and the reason starts with `review prompt too
 long:` followed by that line. The line comes from the final answer, whether
 the runner returned an error or a parsed result.
 
+Before it classifies the answer, Roundfix drops the Codex CLI warnings that
+precede it: a resumed session that changed model, and project instructions cut
+or skipped by the `project_doc_max_bytes` budget. Any other text before the
+verdict still blocks the review.
+
 For `claude`, Roundfix estimates the whole prompt at two bytes per token and
 records the estimate in `estimatedPromptTokens`. An estimate above 500,000
 tokens refuses the review before readiness and any provider call, with a
