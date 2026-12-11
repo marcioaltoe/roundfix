@@ -48,6 +48,10 @@ func reportedModelNotice(was, now string) string {
 // the project instruction budget, as the ACP adapter renders it.
 const codexBudgetWarning = "Warning: Loaded only 1204 of 33972 bytes from `/repo/AGENTS.md` in environment `local` under the 32768-byte project instruction budget. Trim your project instructions to fit the budget. If you need to keep them all, increase `project_doc_max_bytes`."
 
+// fiscus0131ReviewAnswer is the literal answer of the Fiscus Spec 0131
+// pre-PR review on 2026-12-11 (384 bytes, no trailing newline).
+const fiscus0131ReviewAnswer = "Warning: Combined user instructions use 32923 bytes, above the 32768-byte `project_doc_max_bytes` setting. The total includes global and thread instructions. The limit applies only to project files.\n\nWarning: This session was recorded with model `gpt-6-luna` but is resuming with `gpt-6.1-sol`. Consider switching back to `gpt-6-luna` as it may affect Codex performance.\n\nNo findings."
+
 func newModelNoticeRunner(answers ...string) *modelNoticeReviewRunner {
 	r := &modelNoticeReviewRunner{}
 	for _, answer := range answers {
@@ -138,9 +142,8 @@ func TestReviewRoundTwoOpensANewSessionWhenTheConfiguredModelChanged(t *testing.
 		t.Fatalf("round 2 prompt=%q", r.runs[1].Prompt)
 	}
 	t.Run("the_classifier_accepts_the_reported_answer_after_codex_warnings", func(t *testing.T) {
-		// The answer of the Fiscus Spec 0131 pre-PR review on 2026-12-11: two
-		// Codex CLI warnings preceded the verdict and the review was blocked.
-		only := newSessionReviewRunner(codexBudgetWarning + "\n\n" + reportedModelNotice("gpt-6-luna", "gpt-6.1-sol") + "No findings.")
+		// Two Codex CLI warnings preceded the verdict and the review was blocked.
+		only := newSessionReviewRunner(fiscus0131ReviewAnswer)
 		other := newReviewCommandFixture(t, "codex", only)
 		code, record, _ := runLineageReview(t, other)
 		if code != exitOK || record.Outcome != reviewOutcomeReviewed || record.Reason != "" {
