@@ -25,8 +25,12 @@ Read on the checkout of 2026-12-11, not on 0.157.0, and not reproduced:
 - The park names the step that failed and its cause, and advises nothing about a Pull Request that does not exist.
 - The archive failure behind it is diagnosed from the item's worktree and fixed.
 
-## Related
+## Later the same day: the merge outside the queue was not recognised
 
-A Spec merged outside the queue is handled: prerequisites are read from the archives on the fetched default branch, parked dependents are queued again, and `deliver retry` marks such an item `merged` (`internal/delivery/engine.go:595`, `:2167`).
+The item was merged outside the queue (Pull Request #515 of Indexus, squash `33d62b64`). `deliver retry` sent it to `gating` instead of `merged`, and it parked as `delivery-error` because `roundfix archive --pull-request` refused to change an Archive Record already on `origin/main`. Its dependants `0114` and `0117` stayed parked while another item ran.
 
-Source: the Praetor, 2026-12-11 13:33 BRT (ai-memory message `01a265f3-afba-7450-9593-5edb42b9be93`).
+The worktree diagnosis taken before the push (clean status, no moved head) does not support the archive cause above for the `review-stale` park; that cause is open.
+
+As read, not reproduced: the retry's delivery proof reads the local default branch without a fetch (`internal/worktree/merged_head.go`, `resolveDefaultBranchHead`), while the prerequisite check fetches and reads the remote one (`internal/cli/deliver_workflow.go`, `UnmetPrerequisites`). A local default branch behind the remote would explain the retry. Expected: the retry fetches before it observes a merge, or says that the local default branch is behind.
+
+Source: the Praetor, 2026-12-11 13:33 BRT (ai-memory message `01a265f3-afba-7450-9593-5edb42b9be93`). Second report: ai-memory message `01a2660d-1a3d-7ec1-9552-9cd6798c5912`.
