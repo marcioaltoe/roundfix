@@ -1,5 +1,6 @@
 ---
-status: proposed
+status: approved
+granted: 2026-12-11
 action: write the Authoring Write Guard's entry into this repository's Claude Code settings file, write the rule that a session with Author Subagents writes no Authoring Artifact into the owned authoring skills, the implement-task skill and the Roundfix skill, name the guard's command in the Roundfix skill, write the rule into the Baseline's root block for the Spec workflow and into its spec-workflow and autonomous-work modules, and regenerate the files derived from them and this repository's guides
 consuming: 0450-spec-artifacts-are-written-by-their-author-subagent
 paths:
@@ -46,18 +47,13 @@ operations:
 
 # Authorization — Spec 0450
 
-This record is proposed. It grants nothing: no Governed Path changes and no delivery operation starts under it.
-
-No decision of the maintainer names these paths or these operations yet. The decision of 2026-12-11 in ai-memory message `01a264d7`, "Spec nova que impõe", decides that the rule is enforced; it names no Governed Path and no operation, so it is not a grant. The Praetor's closing in message `01a2656d` is not the maintainer's answer.
+Granted on 2026-12-11 13:05 BRT by the maintainer's express authorization, DECISÃO DE MARCIO in ai-memory message `01a265da-211a-7353-9adb-54aa27b33e24`, answering request `01a26599-9dbb-7be0-b53e-693ffafd1161`, relayed by the Praetor. The answer, verbatim: "Autorizar as duas (Recomendado)". It grants the paths and operations above and the commands under `## Sanctioned regeneration`, on derived files only. It grants no release and no tag. A path outside this list needs a new decision.
 
 ## How the list was measured
 
 The `paths` list is the list of the TechSpec phase of 2026-12-11. It holds every Governed Path among the files the TechSpec's Build Order names and the files its regeneration commands rewrite. Each file was classified by reading the patterns and the bounded list of `internal/speccheck/governed.go`.
 
-Two measurements that `docs/agents/specific-repository.md` asks for are still owed, because this machine's verification capacity was held when the list was written. The supervising session runs both before it asks the maintainer, and a Governed Path either one finds outside the list joins it before the ask:
-
-- the `speccheck.GovernedPath` probe under `go test -overlay` over every file the Tasks declare;
-- a run of the regeneration commands below on a scratch copy, to confirm their outputs.
+Both measurements that `docs/agents/specific-repository.md` asks for were run on 2026-12-11 at `ab9f872c`, before the ask: the `speccheck.GovernedPath` probe under `go test -overlay` returned true for all thirty-three paths, and a scratch run of the regeneration commands changed no Governed Path outside the list. `.claude/settings.json` was not written in that run, because the guard's writer does not exist yet. The run also found that `internal/baseline/catalog_test.go` pins the sentence of `clause.autonomous.supervisor-prohibition`: a Task that changes that guidance updates the test.
 
 Nine paths joined the list of the PRD phase, which held twenty-four:
 
@@ -71,7 +67,7 @@ Files the work changes that are not Governed Paths, listed so that nobody looks 
 
 ## Sanctioned regeneration
 
-Proposed with the rest. Each block lists the outputs this Spec's edits cause.
+Granted with the rest. Each block lists the outputs this Spec's edits cause.
 
 ```yaml
 command: make skills-sync
@@ -134,13 +130,12 @@ outputs:
   - internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json
 ```
 
-The scratch run decides whether `internal/baseline/testdata/plan-characterization/unsatisfied-blocking-capabilities.golden.json` joins the outputs above: one earlier Spec listed it for this command and another did not. It is not a Governed Path.
+The scratch run showed that `unsatisfied-blocking-capabilities.golden.json` is not an output of `make baseline-digests` for these edits.
 
 ```yaml
 command: go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage
 outputs:
   - docs/references/behavior-surfaces.json
-  - docs/references/skill-coverage.json
 ```
 
 ```yaml
