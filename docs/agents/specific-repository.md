@@ -129,3 +129,12 @@ Moved from the global user instructions by Marcio's decision of 11/12/2026 (ai-m
 ## Anti-patterns (immediate rejection)
 
 1. Introducing Cobra, testify, or any dependency the stdlib covers.
+
+## Session model and Spec authoring
+
+Marcio's decision of 2026-12-11 08:35 BRT (ai-memory message `01a264d4`):
+project sessions run on Sonnet (`"model": "sonnet"` in `.claude/settings.json`),
+while the Praetor, the Jarvis and the Censor stay on the global model.
+
+- Idea, PRD, TechSpec and Tasks are not written by the Sonnet session: the session asks Marcio the questions and gathers the decisions; writing the files goes to the phase's Author Subagent (`.claude/agents/roundfix-<phase>-author.md`), on the model declared in `skills.authoring`; where the repository does not have it yet, to the Agent tool with model `opus`. The subagent loads the `write-*` skill with the full context.
+- Plan review belongs to the Praetor.
