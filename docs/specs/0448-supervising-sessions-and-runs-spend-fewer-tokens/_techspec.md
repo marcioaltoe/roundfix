@@ -50,6 +50,14 @@ type WaitMark struct {
 	DecisionCursor int64 // last reported daemon.task event of RunID
 }
 
+type DecisionLine struct {
+	Item     string // Spec slug of the queue item
+	RunID    string // the item's Run that journaled the Decision Needed Line
+	Cursor   int64  // the daemon.task event that carries it
+	TaskID   string
+	Question string
+}
+
 type WaitSnapshot struct {
 	Items    map[string]WaitMark
 	Question string // item and text of the last reported Pending Question
