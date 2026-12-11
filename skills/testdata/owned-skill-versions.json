@@ -1497,6 +1497,10 @@
       {
         "version": "0.1.303",
         "digest": "6fa91f16e6d60bbeb5090758065317eda655a1f0b2131a9631ba7a9bff8abbd6"
+      },
+      {
+        "version": "0.1.304",
+        "digest": "1db238f83d4724b0eaddf62f5b29d47b819d5c7a42ed431d4c79a283bd5f83e7"
       }
     ],
     "setup-context-driven": [

@@ -133,10 +133,10 @@ func TestTheRoundfixSkillRecordsEachPhaseAndStatesThePhaseBoundary(t *testing.T)
 		}, phrase: "End the session only when the user asks or the work stops because nothing remains or what remains waits on the user", want: 1},
 		{name: "a_wake_up_returns_to_the_session", place: func(text string) string {
 			return roundfixNumberedItem(roundfixSection(text, "--follow-up"), 8)
-		}, phrase: "A scheduled wake-up returns to the same session with its whole context.", want: 1},
+		}, phrase: "A scheduled wake-up returns to the same session with its whole context; never use one to watch a Delivery Queue or Run.", want: 1},
 		{name: "a_fix_stays_in_the_session", place: func(text string) string {
 			return roundfixNumberedItem(roundfixSection(text, "--follow-up"), 8)
-		}, phrase: "A fix or a refactor is authored in the session", want: 1},
+		}, phrase: "A fix or a refactor runs each Authoring Phase in its Author Subagent with its declared model.", want: 1},
 		{name: "the_turn_still_arms_or_says", place: func(text string) string {
 			return roundfixNumberedItem(roundfixSection(text, "--follow-up"), 8)
 		}, phrase: "arm a detached Run, the Delivery Queue or a scheduled wake-up, or say plainly that work stops and what remains", want: 1},

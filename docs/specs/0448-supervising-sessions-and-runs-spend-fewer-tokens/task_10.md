@@ -1,7 +1,7 @@
 ---
 task: task_10
 spec: 0448-supervising-sessions-and-runs-spend-fewer-tokens
-status: pending
+status: completed
 type: docs
 complexity: medium
 ---
@@ -87,3 +87,23 @@ The Roundfix skill gains a `Supervising sessions` section, and the Baseline's au
 - `_prd.md` → Goals (first to third), User Stories 1, 3, 4 and 7, Core Feature 5, Core Feature 6, Core Feature 7, Core Feature 8, Non-Goals / Out of Scope, Success Metric 2, Success Metric 3, Decisions (2026-12-10, the window stays at 300,000; the Author Subagents keep their models; Success Metric 2 takes a fall below the measured 256,000 average).
 - `_techspec.md` → System Architecture 4, Coverage Map (Deviations from the PRD), Testing Approach (Guidance), Build Order 4, Risks & Considerations (Pinned clause text, Derived files), Decisions.
 - ADR-0414, ADR-0460, ADR-0462, ADR-0491.
+
+## Result
+
+Skills loaded: implement-task, tech-writer, golang-testing, testing-boss, setup-context-driven, roundfix, evidence-gate, systematic-debugging.
+
+- Added the three supervising rules to the skill and Baseline clause, expanded the reference guidance, and added `TestTheSupervisingSessionGuidanceStatesTheThreeRules`. Updated the existing phase-boundary assertions for the changed wording. Before the change the supervising section was absent. `GOCACHE=/tmp/task10-gocache go test -tags docscontract ./internal/docscontract` passed, as did `GOCACHE=/tmp/task10-gocache go test ./skills`.
+- Ran all six sanctioned regeneration commands in the specified order. A scratch clone first measured their changed paths; the managed refresh changed only the two granted managed files. The generated guide and formatter golden contain the clause. `GOCACHE=/tmp/task10-gocache go test ./internal/baseline` passed; comparison with HEAD confirmed the Supervisor prohibition unchanged. An earlier Baseline run's tests passed but its boundary guard failed because a test was edited during the run; the stable-worktree rerun passed.
+- The references direct Queue and Run monitoring to blocking commands and name the section; the skills package passes. The skill entry is 20,498 bytes in each copy. The setup reference still states the 300,000-token window.
+- Scratch output inspection and `git status --short` showed the changed governed paths within the grant; the version records, snapshots and pinned Go test are ordinary paths. `git diff --check` passed. The Daemon owns the declared Verification and Task status.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `skills/phase_boundary_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261211T165013Z_06d55148be1da3f8`
+- Source commit: `63ac12fd990405558eec1b41b6c9a231dea9c85b`

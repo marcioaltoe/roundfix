@@ -1042,3 +1042,43 @@ func checkLanguageRuleDocumentation(docs []documentedText, instruction string) e
 	}
 	return nil
 }
+
+func TestTheSupervisingSessionGuidanceStatesTheThreeRules(t *testing.T) {
+	root := baselineDocumentationRepoRoot()
+	skill := readContractDocument(t, filepath.Join(root, ".agents/skills/roundfix/SKILL.md"))
+	_, section, ok := strings.Cut(skill, "\n## Supervising sessions\n")
+	if !ok {
+		t.Fatal("missing Supervising sessions section")
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	data := readContractDocument(t, filepath.Join(root, "internal/baseline/assets/modules/autonomous-work.json"))
+	var doc any
+	if err := json.Unmarshal([]byte(data), &doc); err != nil {
+		t.Fatal(err)
+	}
+	var guidance string
+	var visit func(any)
+	visit = func(v any) {
+		switch v := v.(type) {
+		case map[string]any:
+			if v["id"] == "clause.autonomous.delegate-through-roundfix" {
+				guidance, _ = v["guidance"].(string)
+			}
+			for _, child := range v {
+				visit(child)
+			}
+		case []any:
+			for _, child := range v {
+				visit(child)
+			}
+		}
+	}
+	visit(doc)
+	for name, text := range map[string]string{"skill section": section, "baseline clause": guidance} {
+		for _, phrase := range []string{"roundfix deliver wait", "Reader Subagent", "Author Subagent"} {
+			if !strings.Contains(text, phrase) {
+				t.Errorf("%s missing %q", name, phrase)
+			}
+		}
+	}
+}

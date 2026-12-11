@@ -5,10 +5,10 @@ metadata:
   category: code-review
   opencode/slash: "true"
   tags: [code-review, coderabbit, roundfix, doctor, gc, retention, github, qa, agents]
-  version: 0.1.303
+  version: 0.1.304
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/roundfix
-version: 0.1.303
+version: 0.1.304
 ---
 
 # Roundfix
@@ -18,6 +18,10 @@ Roundfix until clean, execute a Spec's Task Graph, diagnose runtime health,
 reclaim Run storage with the GC Command, archive a completed Spec, or handle
 one bounded daemon-assigned Batch of Review Issues or Task. Supervisors and
 scripts use the Run Event Stream for JSONL progress on one explicit Run.
+
+## Supervising sessions
+
+Use `roundfix deliver wait` or one Run follow command, without timer watchers. Save long output to a file for a Reader Subagent. Give no subagent the full conversation; use the Author Subagent for each phase and brief repair and review agents. See [spec delivery](references/spec-delivery.md); this ends or restarts no session, Reader callers pass no model or effort, and Authors keep their declared models.
 
 ## Modes
 
