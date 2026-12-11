@@ -360,6 +360,7 @@ docs/adr/0489-a-git-directory-without-head-above-a-folder-outside-git-is-not-git
 docs/adr/0490-the-repository-verification-at-settlement-runs-after-a-declared-verification-failure.md
 docs/adr/0491-a-supervisor-waits-on-a-delivery-queue-with-one-command-that-reports-each-decision-once.md
 docs/adr/0492-a-retry-proves-handed-back-work-again-without-an-agent-turn-when-only-the-environment-failed-its-verification.md
+docs/adr/0495-the-baseline-publishes-the-skills-each-module-requires-as-one-list-that-a-command-prints-and-each-release-ships.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).

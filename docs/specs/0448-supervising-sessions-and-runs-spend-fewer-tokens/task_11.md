@@ -2,87 +2,47 @@
 task: task_11
 spec: 0448-supervising-sessions-and-runs-spend-fewer-tokens
 status: pending
-type: docs
-complexity: medium
+type: qa
+complexity: high
 ---
 
-# Task 11: The Roundfix skill and the Baseline tell a supervising session how to wait, keep its context small and delegate
+# Task 11: Run the final QA gate
 
 ## Overview
 
-The Roundfix skill gains a `Supervising sessions` section, and the Baseline's autonomous-work Supervisor clause is extended, with three rules: wait on a Delivery Queue with the Queue Wait and on a single Run by following the Run Event Stream to its outcome, each as one blocking command, arming no watcher that wakes the model on a timer; save a long log, command output or diff to a file and have the Reader Subagent summarize it; and never start a subagent that inherits the whole conversation, run an Authoring Phase only in its Author Subagent, and give a repair or review subagent a short brief. The derived Baseline files and this repository's guide follow through the sanctioned regenerations and the Managed Refresh, and a contract test holds the three rules in both texts.
+Execute the `qa-gate` skill as this Spec's authored terminal gate after every implementation Task settles. The gate proves through the built product and the Spec's tests that a Queue Wait returns each decision event once and nothing else, that a retry proves handed-back work again without an Agent turn when only the environment failed its Verification, that the Run report and the queue status show the Turn Usage of each stage with the pre-PR review apart, and that the Roundfix skill and the Baseline carry the guidance for supervising sessions.
 
 ## Requirements
 
-1. MUST add a section headed `## Supervising sessions` to the Roundfix skill's `SKILL.md` that states the three rules of the Overview, PRD Core Features 5, 7 and 8, and contains the exact phrases `roundfix deliver wait`, `Reader Subagent` and `Author Subagent`. It states that the guidance ends and restarts no session (ADR-0414), that callers pass neither model nor effort to the Reader Subagent (ADR-0460), and that the Author Subagents keep their declared models. New text goes under its own heading; no text inside a `### QA settlement` section changes.
-2. MUST change the monitoring text of the skill's `spec-delivery`, `modes` and `implement` references where it tells a session to poll, sleep or arm a watcher on a timer, so that each waits with one blocking command — `roundfix deliver wait` for a Delivery Queue, `roundfix events <run-id> --follow` to the outcome for a single Run — and each names the `Supervising sessions` section of `SKILL.md`. In `SKILL.md`, raise its two `version` keys to the next patch version above the one at this Task's base, the same value in both keys.
-3. MUST extend the guidance of the existing clause `clause.autonomous.delegate-through-roundfix` in `internal/baseline/assets/modules/autonomous-work.json` with the three rules, written as what the Supervisor does and containing the exact phrases `roundfix deliver wait`, `Reader Subagent` and `Author Subagent`. The clause keeps its id and its enforcement; no clause is added or removed, and `clause.autonomous.supervisor-prohibition` stays byte-identical (TechSpec Coverage Map, Deviations from the PRD).
-4. MUST run the regeneration commands of `_authorization.md` this Task needs, in this order, keeping the bytes each writes: `make skills-sync`; `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`; `go test ./internal/baseline -run '^TestEveryBaselineModuleVersionIsRecorded$' -record-module-versions -count=1`; `make baseline-digests`; the Managed Refresh with `go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --no-history --yes --format text`; then `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`.
-5. MUST measure the files those commands and the Managed Refresh rewrite again on this Task's base, because the TechSpec measured them with an approximate edit. When one of them, or a test or guide that pins the changed text, is a Governed Path outside the `paths:` of `_authorization.md`, the Task MUST NOT edit it: it restores that file, writes a Decision Needed Line that names the path and hands back.
-6. MUST add a contract test with the `docscontract` build tag, `TestTheSupervisingSessionGuidanceStatesTheThreeRules`, that reads the `Supervising sessions` section of `SKILL.md` and the guidance of `clause.autonomous.delegate-through-roundfix` and fails when either lacks one of the three phrases of Requirements 1 and 3. The existing `TestTheSkillCoverageMapIsCurrent`, `TestEveryBaselineModuleVersionIsRecorded` and `TestEveryOwnedSkillVersionIsRecorded` keep passing with the records this Task updates. No existing test is renamed or removed.
-7. MUST NOT change the Recommended Auto-Compact Window, the Doctor Command, the skill's `setup` reference or ADR-0462; MUST NOT write, repair or propose a diff for the user's Claude settings; MUST NOT change the models or efforts of the Author, Research or Reader Subagents or any watcher script outside Roundfix (PRD Core Feature 6, Non-Goals). MUST NOT change a Governed Path the Spec's `_authorization.md` does not list. The grant bounds Governed Paths and no ordinary path: the Governed Paths the Task changes are those the Acceptance Criteria list, and the ordinary paths of the Context change freely.
+1. MUST build the product binary from the audited head and reproduce Surface Transcript 1 and Surface Transcript 2 of the TechSpec through it: every line of standard output and standard error, in order, and the exit codes 0 and 2, with only each transcript's declared controlled variations. Surface Transcript 1 runs in a throwaway Git repository under a fresh temporary `HOME`; the commands under that `HOME` receive `GOMODCACHE` and `GOCACHE` read before `HOME` changes, as the qa-gate skill's section "A fresh home keeps the host toolchains" lists them, and those two locations are the exception to reading the real home directory.
+2. MUST show, from the tests task_01, task_02 and task_03 name and a run of them on the audited head, that a Queue Wait returns on each event kind of API Contract 1 with its `Event:`, `Queue:` and `Item:` lines and the `roundfix-deliver-wait/v1` JSON form; stays blocked and silent on Task progress, a stage change and a capacity wait; reports no event twice; reports `ended`, `owner-gone` and `none`; reports each event once between two concurrent waits; and that a wait interrupted before its output exits 130 and records nothing, 130 being 128 plus SIGINT's number 2 as the GNU Bash Reference Manual's section 3.7.5 "Exit Status" states (PRD Core Features 1 to 4).
+3. MUST show, from the tests task_04 and task_05 name and a run of them on the audited head, that a Verification Rerun settles a passing Task with zero Agent prompts, parks a repeated environment failure with `verification-rerun-environment: <task>` under Park Class `environment`, leaves a failure caused by the work and a Task that is not a candidate to today's retry with its Agent turn, never classifies a failure by a model, and that a rerun waiting for the Machine Verification Capacity is listed as a waiter and neither fails nor parks (API Contract 2, PRD Core Features 9 to 11).
+4. MUST show, from the tests task_07 and task_08 name and a run of them on the audited head, that `roundfix runs show`, the Implement summary and `roundfix deliver status` print one usage line per stage, `Verification Rerun <task>: no Agent turn` and the `Pre-PR review` line after the total, that an unreported prompt is never printed as zero, and that the queue's token total is the same before and after a pre-PR review usage is journaled (API Contract 3, PRD Core Features 12 and 13, Success Metric 6).
+5. MUST show that the `Supervising sessions` section of the Roundfix skill and this repository's `docs/agents/autonomous-work.md` state the three rules of PRD Core Features 5, 7 and 8, that no reference of the Roundfix skill tells a session to poll or arm a watcher on a timer, and that the built binary's Doctor Command still recommends an auto-compact window of 300,000 tokens and writes no Claude setting (PRD Core Feature 6).
+6. MUST compare with the Delivery Base, the merge base of the audited head with the default branch, and find byte-identical: the guidance of `clause.autonomous.supervisor-prohibition`, the skill's `setup` reference, ADR-0462 and `docs/references/coverage-record.json`; and find no Governed Path the delivery changed outside the `paths:` of the Spec's `_authorization.md`.
+7. MUST show that the new ADR amends ADR-0198, that ADR-0198 carries its `Amended by` notice and that `.secondbrain-export` lists it (PRD Core Feature 14).
+8. MUST record Success Metrics 1, 2, 3 and 5 under the PRD's Unreachable Acceptance as post-merge checks with their `satisfied-by`, and never mark them passed.
+9. MUST run the glossary check of `docs/agents/domain.md` over the terms this Spec adds and changes: **Queue Wait**, **Verification Rerun** and the changed **Turn Usage**.
 
 ## Subtasks
 
-- [ ] Write the `Supervising sessions` section of the Roundfix skill.
-- [ ] Change the monitoring text of the `spec-delivery`, `modes` and `implement` references.
-- [ ] Extend the Supervisor clause of the autonomous-work module.
-- [ ] Run the regenerations and the Managed Refresh in order, measuring every path they rewrite.
-- [ ] Add the contract test of the three rules.
+- [ ] Build the binary and reproduce Surface Transcripts 1 and 2.
+- [ ] Check the Queue Wait, the Verification Rerun and the stage lines from their tests.
+- [ ] Check the guidance and the Doctor line.
+- [ ] Run the byte invariants against the Delivery Base, the Governed Path audit and the glossary check.
+- [ ] Record the post-merge Success Metrics and write the QA Report.
 
 ## Acceptance Criteria
 
-- [ ] The `Supervising sessions` section of the Roundfix skill and the clause `clause.autonomous.delegate-through-roundfix` each state the three rules, and the contract test fails when either loses one of its three phrases.
-- [ ] This repository's `docs/agents/autonomous-work.md` and the formatter golden carry the extended clause, produced by `make baseline-digests` and the Managed Refresh, and `clause.autonomous.supervisor-prohibition` is byte-identical to the Delivery Base.
-- [ ] No reference of the Roundfix skill tells a session to poll, sleep or arm a watcher on a timer to follow a Delivery Queue or a Run.
-- [ ] The Doctor Command still recommends a window of 300,000 tokens.
-- [ ] Every Governed Path the Task changes is one of the Spec's `_authorization.md`: the Roundfix skill's `SKILL.md` pair and its `spec-delivery`, `modes` and `implement` references; `internal/baseline/assets/modules/autonomous-work.json`; `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md`; `internal/baseline/assets/profiles/standard-typescript-monorepo.json`; `docs/agents/autonomous-work.md`; and `docs/agents/setup-context.json`.
-
-## Context
-
-- instruction: `docs/agents/specific-repository.md`
-- instruction: `docs/adr/0460-an-author-subagent-delegates-its-sweeps-to-the-research-subagent.md`
-- creates: `internal/docscontract/supervising_sessions_test.go`
-- interface: `.agents/skills/roundfix/SKILL.md`
-- interface: `skills/roundfix/SKILL.md`
-- interface: `.agents/skills/roundfix/references/spec-delivery.md`
-- interface: `skills/roundfix/references/spec-delivery.md`
-- interface: `.agents/skills/roundfix/references/modes.md`
-- interface: `skills/roundfix/references/modes.md`
-- interface: `.agents/skills/roundfix/references/implement.md`
-- interface: `skills/roundfix/references/implement.md`
-- interface: `skills/testdata/owned-skill-versions.json`
-- interface: `internal/baseline/assets/modules/autonomous-work.json`
-- interface: `internal/baseline/module-versions.json`
-- interface: `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md`
-- interface: `internal/baseline/assets/profiles/standard-typescript-monorepo.json`
-- interface: `internal/baseline/testdata/catalog.diagnostics.golden.json`
-- interface: `internal/baseline/testdata/catalog.digest`
-- interface: `internal/baseline/testdata/catalog.normalized.json`
-- interface: `internal/baseline/testdata/plan-characterization/advisory-only-divergences.golden.json`
-- interface: `internal/baseline/testdata/plan-characterization/clean-adoption.golden.json`
-- interface: `internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json`
-- interface: `internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json`
-- interface: `docs/agents/autonomous-work.md`
-- interface: `docs/agents/setup-context.json`
-- interface: `.secondbrain-export`
-- interface: `docs/references/behavior-surfaces.json`
-- interface: `docs/references/skill-coverage.json`
-
-## Consumers
-
-- The guidance of `clause.autonomous.delegate-through-roundfix`, the module record, the profile digest pin and the catalog snapshots and plan goldens — consumers: `./internal/baseline`
-- The Roundfix skill text, its version record, the surface record and the skill coverage map — consumers: `./skills`, `./internal/docscontract`
+- [ ] Every row of the QA matrix passes, or is recorded under the PRD's Unreachable Acceptance as a post-merge check.
+- [ ] No row reads or writes the machine's Roundfix Home or the user's own configuration.
 
 ## Verification
 
-- `for q in "roundfix deliver wait" "Reader Subagent" "Author Subagent"; do tr -s '[:space:]' ' ' < docs/agents/autonomous-work.md | grep -qF -- "$q" || { printf 'missing phrase in %s: %s\n' docs/agents/autonomous-work.md "$q" >&2; exit 1; }; tr -s '[:space:]' ' ' < internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md | grep -qF -- "$q" || { printf 'missing phrase in golden: %s\n' "$q" >&2; exit 1; }; done; f="$(mktemp)"; go test -count=1 -v ./internal/baseline > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; grep -q -- "--- PASS: TestEveryBaselineModuleVersionIsRecorded " "$f"` — expected: exit 0.
-- `grep -qE '^## Supervising sessions$' .agents/skills/roundfix/SKILL.md || exit 1; for p in spec-delivery.md modes.md implement.md; do tr -s '[:space:]' ' ' < "skills/roundfix/references/$p" | grep -qF -- "Supervising sessions" || { printf 'missing phrase in %s: %s\n' "skills/roundfix/references/$p" "Supervising sessions" >&2; exit 1; }; cmp ".agents/skills/roundfix/references/$p" "skills/roundfix/references/$p" || exit 1; done; cmp .agents/skills/roundfix/SKILL.md skills/roundfix/SKILL.md` — expected: exit 0.
-- `f="$(mktemp)"; go test -count=1 -v -tags docscontract ./internal/docscontract > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestTheSupervisingSessionGuidanceStatesTheThreeRules TestTheSkillCoverageMapIsCurrent; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
-- `grep -qE '^## Supervising sessions$' skills/roundfix/SKILL.md || exit 1; f="$(mktemp)"; go test -count=1 -v ./skills > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; grep -q -- "--- PASS: TestEveryOwnedSkillVersionIsRecorded " "$f"` — expected: exit 0.
+- `newest="$(find 'docs/specs/0448-supervising-sessions-and-runs-spend-fewer-tokens/qa' -type f -name "qa-report-*.md" -print 2>/dev/null | awk "{ report=\$0; name=\$0; parts=split(name, path, \"/\"); name=path[parts]; name=substr(name, 11, length(name)-13); date=substr(name, 1, 10); suffix=substr(name, 11); shape=(length(date) == 10 && substr(date, 5, 1) == \"-\" && substr(date, 8, 1) == \"-\"); for (i=1; i <= 10 && shape; i++) { if (i != 5 && i != 8 && index(\"0123456789\", substr(date, i, 1)) == 0) shape=0 } year=substr(date, 1, 4)+0; month=substr(date, 6, 2)+0; day=substr(date, 9, 2)+0; leap=(year%400 == 0 || (year%4 == 0 && year%100 != 0)); days=(month == 2 ? 28+leap : ((month == 4 || month == 6 || month == 9 || month == 11) ? 30 : 31)); dated=(shape && month >= 1 && month <= 12 && day >= 1 && day <= days); if (!dated) date=\"\"; if (suffix == \"\") { sequenced=1; sequence=-1 } else { sequenced=(length(suffix) > 1 && substr(suffix, 1, 1) == \"-\"); for (i=2; i <= length(suffix) && sequenced; i++) { if (index(\"0123456789\", substr(suffix, i, 1)) == 0) sequenced=0 } sequence=(sequenced ? substr(suffix, 2)+0 : 0) } if (dated && sequenced) printf \"%s\\t%s\\t%s\\t%s\\t%s\\n\", dated, date, sequenced, sequence, report }" | sort -k1,1n -k2,2 -k3,3n -k4,4n -k5,5 | tail -1 | cut -f5-)"; test -n "$newest" || exit 1; awk "BEGIN { whitespace=\" \t\r\n\f\v\" } NR == 1 && \$0 == \"---\" { frontmatter=1; next } frontmatter && \$0 == \"---\" { closed=1; exit } frontmatter && index(\$0, \"verdict:\") == 1 { verdict=substr(\$0, 9); while (length(verdict) > 0 && index(whitespace, substr(verdict, 1, 1)) > 0) verdict=substr(verdict, 2); while (length(verdict) > 0 && index(whitespace, substr(verdict, length(verdict), 1)) > 0) verdict=substr(verdict, 1, length(verdict)-1); verdicts++ } END { exit(closed && verdicts == 1 && length(verdict) > 0 ? 0 : 1) }" "$newest"`
 
 ## References
 
-- `_prd.md` → Goals (first to third), User Stories 1, 3, 4 and 7, Core Feature 5, Core Feature 6, Core Feature 7, Core Feature 8, Non-Goals / Out of Scope, Success Metric 2, Success Metric 3, Decisions (2026-12-10, the window stays at 300,000; the Author Subagents keep their models; Success Metric 2 takes a fall below the measured 256,000 average).
-- `_techspec.md` → System Architecture 4, Coverage Map (Deviations from the PRD), Testing Approach (Guidance), Build Order 4, Risks & Considerations (Pinned clause text, Derived files), Decisions.
-- ADR-0414, ADR-0460, ADR-0462, ADR-0491.
+- `_prd.md` → Goals, User Stories 1 to 7, Core Feature 1, Core Feature 2, Core Feature 3, Core Feature 4, Core Feature 5, Core Feature 6, Core Feature 7, Core Feature 8, Core Feature 9, Core Feature 10, Core Feature 11, Core Feature 12, Core Feature 13, Core Feature 14, Success Metric 1, Success Metric 2, Success Metric 3, Success Metric 4, Success Metric 5, Success Metric 6, Unreachable Acceptance, Glossary.
+- `_techspec.md` → Surface Transcript 1, Surface Transcript 2, API Contracts 1 to 3, Implementation Design (invariants 1 to 5), Coverage Map, Testing Approach, Risks & Considerations.
+- ADR-0491, ADR-0492, ADR-0198, ADR-0199, ADR-0462, ADR-0414, ADR-0460.
