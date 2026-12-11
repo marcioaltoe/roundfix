@@ -1,11 +1,12 @@
 ---
 status: proposed
-action: write the Authoring Write Guard's entry into this repository's Claude Code settings file, write the rule that a session with Author Subagents writes no Authoring Artifact into the owned authoring skills, the implement-task skill and the Roundfix skill, into the Baseline's root block for the Spec workflow and its autonomous-work module, into the files derived from them and into this repository's guides
+action: write the Authoring Write Guard's entry into this repository's Claude Code settings file, write the rule that a session with Author Subagents writes no Authoring Artifact into the owned authoring skills, the implement-task skill and the Roundfix skill, name the guard's command in the Roundfix skill, write the rule into the Baseline's root block for the Spec workflow and into its spec-workflow and autonomous-work modules, and regenerate the files derived from them and this repository's guides
 consuming: 0450-spec-artifacts-are-written-by-their-author-subagent
 paths:
   - .claude/settings.json
   - .agents/skills/write-idea/SKILL.md
   - .agents/skills/write-prd/SKILL.md
+  - .agents/skills/write-prd/references/clarification-record.md
   - .agents/skills/write-techspec/SKILL.md
   - .agents/skills/write-tasks/SKILL.md
   - .agents/skills/implement-task/SKILL.md
@@ -15,6 +16,8 @@ paths:
   - .agents/skills/roundfix/references/settle.md
   - .agents/skills/roundfix/references/deliver.md
   - .agents/skills/roundfix/references/spec-delivery.md
+  - .agents/skills/roundfix/references/spec.md
+  - .agents/skills/roundfix/references/setup.md
   - skills/write-idea/SKILL.md
   - skills/write-prd/SKILL.md
   - skills/write-techspec/SKILL.md
@@ -22,7 +25,13 @@ paths:
   - skills/implement-task/SKILL.md
   - skills/roundfix/SKILL.md
   - internal/baseline/assets/templates/root/spec-workflow.md
+  - internal/baseline/assets/templates/index.json
+  - internal/baseline/assets/modules/spec-workflow.json
   - internal/baseline/assets/modules/autonomous-work.json
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/AGENTS.md
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  - internal/baseline/assets/profiles/standard-typescript-monorepo.json
   - docs/agents/spec-routing.md
   - docs/agents/autonomous-work.md
   - docs/agents/specific-repository.md
@@ -41,17 +50,35 @@ This record is proposed. It grants nothing: no Governed Path changes and no deli
 
 No decision of the maintainer names these paths or these operations yet. The decision of 2026-12-11 in ai-memory message `01a264d7`, "Spec nova que impõe", decides that the rule is enforced; it names no Governed Path and no operation, so it is not a grant. The Praetor's closing in message `01a2656d` is not the maintainer's answer.
 
-The `paths` list is the list of the PRD stage, taken from the research of that phase. It is not measured. The TechSpec measures the final list as `docs/agents/specific-repository.md` requires, over every file its Build Order names and every file the regeneration commands rewrite, and replaces this list before the supervising session asks the maintainer. Known to be missing from it: the Baseline files derived from the root block and from the guides that change, such as formatter goldens and profile digests, and the Baseline source of the Spec routing guide.
+## How the list was measured
+
+The `paths` list is the list of the TechSpec phase of 2026-12-11. It holds every Governed Path among the files the TechSpec's Build Order names and the files its regeneration commands rewrite. Each file was classified by reading the patterns and the bounded list of `internal/speccheck/governed.go`.
+
+Two measurements that `docs/agents/specific-repository.md` asks for are still owed, because this machine's verification capacity was held when the list was written. The supervising session runs both before it asks the maintainer, and a Governed Path either one finds outside the list joins it before the ask:
+
+- the `speccheck.GovernedPath` probe under `go test -overlay` over every file the Tasks declare;
+- a run of the regeneration commands below on a scratch copy, to confirm their outputs.
+
+Nine paths joined the list of the PRD phase, which held twenty-four:
+
+- `.agents/skills/write-prd/references/clarification-record.md`, `.agents/skills/roundfix/references/spec.md`: each tells a session to write into an Authoring Artifact.
+- `.agents/skills/roundfix/references/setup.md`: the reference that documents `roundfix skills install` and the Doctor Command, and that will document the guard's command.
+- `internal/baseline/assets/modules/spec-workflow.json`: it holds the version of the root block and the text of the Spec routing guide.
+- `internal/baseline/assets/templates/index.json`: it holds the version of the root block's template.
+- the three formatter goldens and `internal/baseline/assets/profiles/standard-typescript-monorepo.json`, which holds the digest of those goldens: derived from the root block and the two guides.
+
+Files the work changes that are not Governed Paths, listed so that nobody looks for them above: the mirrors under `skills/<name>/references/`, `skills/testdata/owned-skill-versions.json`, `internal/baseline/module-versions.json`, the files under `internal/baseline/testdata/`, `AGENTS.md`, `CONTEXT.md`, `docs/user-guide/**`, `docs/references/behavior-surfaces.json`, `docs/references/skill-coverage.json`, and the Go sources and tests. No test is added to `internal/cli/cli_test.go` or to another bounded test file.
 
 ## Sanctioned regeneration
 
-Proposed with the rest. The commands that record a Baseline module version and rebuild the Baseline digests join this section when the TechSpec has measured their outputs.
+Proposed with the rest. Each block lists the outputs this Spec's edits cause.
 
 ```yaml
 command: make skills-sync
 outputs:
   - skills/write-idea/SKILL.md
   - skills/write-prd/SKILL.md
+  - skills/write-prd/references/clarification-record.md
   - skills/write-techspec/SKILL.md
   - skills/write-tasks/SKILL.md
   - skills/implement-task/SKILL.md
@@ -61,10 +88,79 @@ outputs:
   - skills/roundfix/references/settle.md
   - skills/roundfix/references/deliver.md
   - skills/roundfix/references/spec-delivery.md
+  - skills/roundfix/references/spec.md
+  - skills/roundfix/references/setup.md
+```
+
+```yaml
+command: go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions
+outputs:
+  - .agents/skills/write-idea/SKILL.md
+  - .agents/skills/write-prd/SKILL.md
+  - .agents/skills/write-techspec/SKILL.md
+  - .agents/skills/write-tasks/SKILL.md
+  - .agents/skills/implement-task/SKILL.md
+  - .agents/skills/roundfix/SKILL.md
+  - skills/write-idea/SKILL.md
+  - skills/write-prd/SKILL.md
+  - skills/write-techspec/SKILL.md
+  - skills/write-tasks/SKILL.md
+  - skills/implement-task/SKILL.md
+  - skills/roundfix/SKILL.md
+  - skills/testdata/owned-skill-versions.json
+```
+
+```yaml
+command: go test ./internal/baseline -run '^TestEveryBaselineModuleVersionIsRecorded$' -record-module-versions -count=1
+outputs:
+  - internal/baseline/module-versions.json
+  - internal/baseline/assets/modules/spec-workflow.json
+  - internal/baseline/assets/modules/autonomous-work.json
+```
+
+```yaml
+command: make baseline-digests
+outputs:
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/AGENTS.md
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md
+  - internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+  - internal/baseline/assets/profiles/standard-typescript-monorepo.json
+  - internal/baseline/testdata/catalog.diagnostics.golden.json
+  - internal/baseline/testdata/catalog.digest
+  - internal/baseline/testdata/catalog.normalized.json
+  - internal/baseline/testdata/plan-characterization/advisory-only-divergences.golden.json
+  - internal/baseline/testdata/plan-characterization/clean-adoption.golden.json
+  - internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json
+  - internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json
+```
+
+The scratch run decides whether `internal/baseline/testdata/plan-characterization/unsatisfied-blocking-capabilities.golden.json` joins the outputs above: one earlier Spec listed it for this command and another did not. It is not a Governed Path.
+
+```yaml
+command: go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage
+outputs:
+  - docs/references/behavior-surfaces.json
+  - docs/references/skill-coverage.json
+```
+
+```yaml
+command: go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --no-history --yes --format text
+outputs:
+  - AGENTS.md
+  - docs/agents/spec-routing.md
+  - docs/agents/autonomous-work.md
+  - docs/agents/setup-context.json
+```
+
+```yaml
+command: go run -buildvcs=false ./cmd/roundfix skills install --target project
+outputs:
+  - .claude/settings.json
 ```
 
 ## Limits
 
 - No release. The release ships once, after Spec 0448, this Spec and Spec 0451 are merged, and it is asked for separately.
-- No Harness Permission File other than this repository's shared Claude Code settings file, and in that file only the entry of ADR-0493.
+- No Harness Permission File other than this repository's shared Claude Code settings file, and in that file only the entry of ADR-0493, written by the built installation after the Run Exemption Proof of the TechSpec passed.
 - No change to Project Config, to the declared models, efforts or fallbacks, or to a third-party skill.
+- No Governed test file: the bounded tests under `internal/cli/`, `internal/baseline/`, `internal/docscontract/`, `internal/speccheck/` and `skills/` keep their bytes.
