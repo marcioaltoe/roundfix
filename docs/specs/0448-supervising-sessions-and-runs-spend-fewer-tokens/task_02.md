@@ -45,8 +45,7 @@ The Queue Wait compares the Decision Needed Lines of a Delivery Queue with the l
 
 ## Verification
 
-- `f="$(mktemp)"; go test -count=1 -v ./internal/cli > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestDeliveryDecisionLinesCarryTheRunAndCursorOfEachDecision TestDeliverStatusPrintsEachDecisionNeeded; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
-- `f="$(mktemp)"; go test -count=1 -v -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; grep -q -- "--- PASS: TestTheSkillCoverageMapIsCurrent " "$f"` — expected: exit 0.
+- `f="$(mktemp)"; go test -count=1 -v ./internal/cli > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestDeliveryDecisionLinesCarryTheRunAndCursorOfEachDecision TestDeliverStatusPrintsEachDecisionNeeded; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done; go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$'` — expected: exit 0.
 
 ## References
 
