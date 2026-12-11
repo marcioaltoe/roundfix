@@ -1,7 +1,7 @@
 ---
 task: task_08
 spec: 0448-supervising-sessions-and-runs-spend-fewer-tokens
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -54,3 +54,39 @@ complexity: high
 - `_prd.md` → Goals (fifth), User Story 6, Core Feature 12, User Experience (Reports), Success Metric 6.
 - `_techspec.md` → System Architecture 3, Data Models, API Contract 3, Coverage Map, Testing Approach (Turn Usage), Build Order 3, Risks & Considerations (Stage lines need events), Decisions.
 - ADR-0198, ADR-0199.
+
+## Result
+
+Skills loaded: implement-task, brainstorming, coding-guidelines, golang-cli, golang-error-handling, golang-structs-interfaces, golang-safety, golang-testing, testing-boss, tech-writer, evidence-gate, systematic-debugging, no-workarounds.
+
+Implemented the three text renderers' stage breakdown from retained usage events. The projection reuses the store's token accumulator and checks prompt counts, reported counts and token sums against durable totals before displaying stages. Older or incomplete journals retain the previous scope report in `runs show` and the existing totals in summaries. The JSON report and Run Database schema are unchanged.
+
+- Prompt partition: the six required tests in `internal/cli/token_usage_stage_test.go` passed in the focused renderer run (`go test ./internal/cli -run 'Test(RunsShowPrintsOneUsageLinePerStage|ImplementSummaryPrintsOneUsageLinePerStage|DeliverStatusPrintsOneUsageLinePerStageAndThePrePRReview|AVerificationRerunPrintsAStageWithNoAgentTurn|AnUnreportedStagePrintsUnreportedNeverZero|AUsageWithoutStagesPrintsTheTotalsByScopeKind)$' -count=1`, exit 0). Task, repair, review and QA lines account for four reported prompts and one unreported prompt, totaling 110 tokens; Task groups two prompts on one line.
+- Verification Rerun: the required rerun test exercises all three renderers and deduplicates the two lifecycle events into `Verification Rerun task_01: no Agent turn`; the total stays 110 tokens from four of five prompts.
+- Pre-PR review: each renderer places review usage after the total and states the unreported prompt count. Review rounds aggregate separately. `TestStageUsageAccountsForReviewRoundsAndQueueRetries` passed in the additional focused compatibility run, alongside the existing usage-line test and the Run/Implement summary and QA matrix tests (exit 0). A replaced queue Run retains its stage usage: the queue total is 117 tokens across two Runs while the review stays separately reported as 900 tokens from one of three prompts, two unreported.
+- Legacy/retention fallback: the required fallback test prunes the journal using the real retention API, then covers both absent events and a historical event without `stage`, asserting the original scope lines and durable total.
+
+Existing tests pinning the intentionally changed text keep their names and other behavioral assertions; their expected summaries now include the stage lines. Read-only store helpers were added in `internal/store/token_usage_stage.go` to reuse aggregation and enumerate all linked queue Runs, including earlier retries. No Governed Path was changed. Documentation and skill guidance remain task_09's slice.
+
+Focused-check environment: the first sandboxed test invocation could not write the existing Go build cache (`read-only file system`). The same focused check succeeded with approved execution using that cache; no cache configuration was changed.
+
+A first whole-unit run exposed the expected old transcript failures, including the queue token-ceiling transcript, whose expectation now includes the Run header and stage line. Its suite guard also correctly rejected edits made while that run was active; subsequent evidence must come from a run with no concurrent worktree edits. The macOS compile `GOOS=darwin go build ./internal/cli ./internal/store` exited 0.
+
+Whole-unit check: final `go test ./internal/cli ./internal/store` exited 0 after the last implementation/test edit, with `ok roundfix/internal/cli 345.351s` and `ok roundfix/internal/store (cached)`. No worktree edits occurred during that run. This whole-unit result covers all six required renderer tests and the unchanged `TestDeliverStatusPrintsTheUsageLine`. The last focused run also exited 0 for those six tests, `TestStageUsageAccountsForReviewRoundsAndQueueRetries`, `TestImplementTokenSummaryCoversSetupIntegrationAndPush`, `TestDeliverStatusPrintsTheTokenCeilingQuestion` and `TestDeliverStatusPrintsTheUsageLine`; the successful-push assertion was adjusted to keep checking its position immediately after the existing total. `git diff --check` exited 0. Declared Task Verification and repository Verification are reserved for the Daemon. Task status was left under Daemon ownership; no commit, push or pull request was made.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/cli/deliver_quaestor_built_binary_test.go`
+- `internal/cli/deliver_token_ceiling_test.go`
+- `internal/cli/implement_test.go`
+- `internal/cli/implement_tokens_test.go`
+- `internal/cli/implement_unix_test.go`
+- `internal/cli/shared_cache_trim_test.go`
+- `internal/store/token_usage_stage.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261211T165013Z_06d55148be1da3f8`
+- Source commit: `d12592a823a38d63838d6f6a5a410b7753a2dd38`

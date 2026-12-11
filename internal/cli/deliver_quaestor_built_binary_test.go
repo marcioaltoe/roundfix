@@ -76,7 +76,7 @@ func TestTheBuiltBinaryReportsTheQueueQuaestorMeasured(t *testing.T) {
 			t.Fatal(err)
 		}
 		out, diag, code := runRoundfixBinaryMacro(t, binary, repo, home, t.TempDir(), "", nil, "deliver", "status")
-		want := slug + "\trunning\t-\t<item worktree>\nOwner: Delivery Queue has no recorded owner and 1 item(s) can still advance; run roundfix deliver resume\nRun: " + slug + " no Active Run\nLimits: deadline none, retries per item none, concurrency 1, review concurrency 2, tokens none\nUsage: 16587262 tokens from 9 of 9 prompt(s) across 1 Run(s); cost not reported\n"
+		want := slug + "\trunning\t-\t<item worktree>\nOwner: Delivery Queue has no recorded owner and 1 item(s) can still advance; run roundfix deliver resume\nRun: " + slug + " no Active Run\nRun " + run.ID + ":\nTask: 16587262 from 9 of 9 prompt(s); cost not reported\nLimits: deadline none, retries per item none, concurrency 1, review concurrency 2, tokens none\nUsage: 16587262 tokens from 9 of 9 prompt(s) across 1 Run(s); cost not reported\n"
 		if code != 0 || out != want || diag != "" {
 			t.Fatalf("exit=%d stdout=%q stderr=%q want=%q", code, out, diag, want)
 		}

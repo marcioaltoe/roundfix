@@ -632,8 +632,28 @@ func runDeliverStatus(ctx context.Context, args []string, stdout, stderr io.Writ
 		return printDeliverFailure("status", err, stderr)
 	}
 	printMachineVerificationStatus(ctx, loaded, stdout, stderr)
+	ids, err := runStore.DeliveryQueueRunIDs(ctx, loaded.GitRoot)
+	if err != nil {
+		return printDeliverFailure("status", err, stderr)
+	}
+	var reviews strings.Builder
+	for _, id := range ids {
+		usage, err := runStore.RunTokenUsage(ctx, id)
+		if err != nil {
+			return printDeliverFailure("status", err, stderr)
+		}
+		details, err := readUsageDetails(ctx, runStore, id, usage.Total)
+		if err != nil {
+			return printDeliverFailure("status", err, stderr)
+		}
+		if details.stages != "" {
+			fmt.Fprintf(stdout, "Run %s:\n%s", id, details.stages)
+		}
+		reviews.WriteString(details.review)
+	}
 	printDeliveryLimits(stdout, queue.Limits, loaded.Config.Delivery.ReviewConcurrency)
 	printDeliveryUsage(stdout, report.Total)
+	fmt.Fprint(stdout, reviews.String())
 	if question, found := delivery.PendingQuestionFor(queue); found {
 		fmt.Fprintf(stdout, "Pending question: %s parked %s\n", question.SpecSlug, question.Blocker)
 		fmt.Fprintf(stdout, "Answer: %s\n", question.Answer)

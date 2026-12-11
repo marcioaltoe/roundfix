@@ -278,7 +278,7 @@ func TestRunImplementVerificationCapacityAndDaemonStatusIntegratedFlow(t *testin
 	wantStdout := "task_01 completed — Build the first capacity slice\n" +
 		"task_02 completed — Build the second capacity slice\n" +
 		"Clean: all 2 Task(s) completed.\n" +
-		"Tokens: none reported by 2 prompt(s); cost not reported\n"
+		"Task: none reported by 2 prompt(s); cost not reported\nTokens: none reported by 2 prompt(s); cost not reported\n"
 	if result.stdout != wantStdout {
 		t.Fatalf("normal Implement stdout changed\nwant: %q\n got: %q", wantStdout, result.stdout)
 	}
@@ -428,7 +428,7 @@ func TestRunImplementQueuedCancellationStartsNoChildAndKeepsResumableTasks(t *te
 	wantStdout := "task_01 pending — Queue the first cancellation gate\n" +
 		"task_02 pending — Queue the second cancellation gate\n" +
 		"Stopped: 0 completed, 0 failed, 0 skipped, 2 pending.\n" +
-		"Tokens: none reported by 2 prompt(s); cost not reported\n"
+		"Task: none reported by 2 prompt(s); cost not reported\nTokens: none reported by 2 prompt(s); cost not reported\n"
 	if result.stdout != wantStdout {
 		t.Fatalf("queued cancellation stdout changed\nwant: %q\n got: %q", wantStdout, result.stdout)
 	}

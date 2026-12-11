@@ -75,18 +75,26 @@ func runRunsShowCommand(ctx context.Context, args []string, stdout, stderr io.Wr
 		return exitOK
 	}
 	fmt.Fprintf(stdout, "Run %s: %s %s %s\n", run.ID, run.Kind, run.SpecSlug, run.State)
-	for _, scope := range report.Scopes {
-		selections := make([]string, 0, len(scope.Selections))
-		for _, selection := range scope.Selections {
-			selections = append(selections, selection.Runtime+"/"+selection.Model+"/"+selection.ReasoningEffort)
+	details, err := readUsageDetails(ctx, reader, run.ID, report.Total)
+	if err != nil {
+		return fail(err)
+	}
+	fmt.Fprint(stdout, details.stages)
+	if !details.hasStages {
+		for _, scope := range report.Scopes {
+			selections := make([]string, 0, len(scope.Selections))
+			for _, selection := range scope.Selections {
+				selections = append(selections, selection.Runtime+"/"+selection.Model+"/"+selection.ReasoningEffort)
+			}
+			tokens, cost := formatTokenTotals(scope.TokenTotals)
+			if scope.Tokens != nil {
+				number := fmt.Sprintf("%d", *scope.Tokens)
+				tokens = strings.Replace(tokens, number, number+" tokens ("+strings.Join(scope.Bases, ", ")+")", 1)
+			}
+			fmt.Fprintf(stdout, "%s\t%s\t%s\t%s\n", scope.ScopeID, strings.Join(selections, ", "), tokens, cost)
 		}
-		tokens, cost := formatTokenTotals(scope.TokenTotals)
-		if scope.Tokens != nil {
-			number := fmt.Sprintf("%d", *scope.Tokens)
-			tokens = strings.Replace(tokens, number, number+" tokens ("+strings.Join(scope.Bases, ", ")+")", 1)
-		}
-		fmt.Fprintf(stdout, "%s\t%s\t%s\t%s\n", scope.ScopeID, strings.Join(selections, ", "), tokens, cost)
 	}
 	printTokenTotals(stdout, report.Total)
+	fmt.Fprint(stdout, details.review)
 	return exitOK
 }

@@ -55,9 +55,8 @@ func TestRunsShowPrintsEachScopeAndTheTotal(t *testing.T) {
 	var out, diag bytes.Buffer
 	code := runCLI(t, []string{"runs", "show", run.ID}, &out, &diag)
 	want := fmt.Sprintf("Run %s: %s %s %s\n", run.ID, run.Kind, run.SpecSlug, run.State) +
-		"task_01\tcodex/gpt-6.1-sol/high\t5639755 tokens (request-sum) from 1 of 1 prompt(s)\tcost not reported\n" +
-		"task_02\tclaude/opus/high\t4019995 tokens (turn) from 1 of 1 prompt(s)\tcost 3.55 USD from 1 of 1 Agent Session(s)\n" +
-		"qa\tcodex/gpt-6.1-sol/high\tnone reported by 1 prompt(s)\tcost not reported\n" +
+		"Task: 9659750 from 2 of 2 prompt(s); cost 3.55 USD from 1 of 2 Agent Session(s)\n" +
+		"QA: none reported by 1 prompt(s); cost not reported\n" +
 		"Tokens: 9659750 from 2 of 3 prompt(s); cost 3.55 USD from 1 of 3 Agent Session(s)\n"
 	if code != 0 || diag.Len() != 0 || out.String() != want {
 		t.Fatalf("exit=%d stderr=%s\nstdout=%q\nwant=%q", code, &diag, out.String(), want)
