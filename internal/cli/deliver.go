@@ -614,7 +614,7 @@ func runDeliverStatus(ctx context.Context, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return printDeliverFailure("status", err, stderr)
 	}
-	for _, line := range decisionLines {
+	for _, line := range renderDeliveryDecisionLines(decisionLines) {
 		fmt.Fprintln(stdout, line)
 	}
 	for _, item := range queue.Items {
