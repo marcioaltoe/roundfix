@@ -556,6 +556,10 @@ _Avoid_: Dynamic fallback, silent model switch, catalog probe winner
 The defect a Task declares its Verification must catch, named in the Task's own `## Negative Control` section and recorded beside its outcome. It is authored rather than synthesised, because manufacturing one means mutating the repository under test. A Task declaring none is recorded as having none, which is a weaker gate stated honestly.
 _Avoid_: Failing test, mutation, sanity check
 
+**Verification Rerun**:
+A Delivery Retry that proves handed-back Task or QA work again on its kept worktree without an Agent turn after Verification failed solely for a recorded environment cause ([ADR-0492](docs/adr/0492-a-retry-proves-handed-back-work-again-without-an-agent-turn-when-only-the-environment-failed-its-verification.md)).
+_Avoid_: Agent retry, repair turn
+
 **Vacuous Verification**:
 The Run Event classification (`verification_vacuous`) recorded when a Task's Verification command exits zero against the tree as it stands before the Agent runs. A command that passes before the work happened cannot be evidence that the work happened, so the Task is refused at dispatch with the offending command named and no Agent turn spent.
 A Task whose status is already `completed` is never probed, by the Daemon or by `roundfix spec check --run-verification`: its command passing is the postcondition its work proved, and the check reports it `not probed`.

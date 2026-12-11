@@ -48,6 +48,8 @@ reason `temporary_verification_failure`, retained `diagnostic_path`, and
 whether the exclusive retry remains available. Requested JSONL remains on
 stdout; follow progress and operational diagnostics remain on stderr.
 
+A settled `daemon.task` payload carries `failure_kind: "verification"` when the Agent handed back its work and the last Verification verdict failed. The field is absent otherwise and in older Runs. A `daemon.verification` event from a Verification Rerun carries `rerun: true` and the next attempt number.
+
 An Unobserved Verification adds classification `verification_unknown` with
 `command`, `reason`, and `diagnostic_path` on both its `failed` and `verdict`
 records. `reason` carries the runner cause or `reason unavailable`, and

@@ -45,6 +45,8 @@ Stable fields:
 | `agent-selection` | `schema`, `run_id`, `category`, `time`, `cursor`, `scope_kind`, `scope_id`, `scope_identity`, `selection_role`, `status`, `runtime`, `model`, `reasoning_effort`, `summary`; optional `batch`, `work_item`, `work_category`, `profile_source`, `attempt`, `fallback_index`, `next_runtime`, `next_model`, `next_reasoning_effort`, `reason_code`, and `reason` |
 | `usage` | `schema`, `run_id`, `category`, `time`, `cursor`, `scope_kind`, `scope_id`, `runtime`, `model`, `reasoning_effort`, `token_basis`, `summary`; optional `batch`, `work_item`, `tokens`, `input_tokens`, `output_tokens`, `cached_read_tokens`, `cached_write_tokens`, `thought_tokens`, `cost_amount`, and `cost_currency` |
 
+A settled `daemon.task` payload carries `failure_kind: "verification"` when the Agent handed back its work and the last Verification verdict failed. The field is absent otherwise and in older Runs. A `daemon.verification` event from a Verification Rerun carries `rerun: true` and the next attempt number.
+
 An Unobserved Verification adds classification `verification_unknown` with
 `command`, `reason`, and `diagnostic_path` on both its `failed` and `verdict`
 records. `reason` carries the runner cause or `reason unavailable`, and

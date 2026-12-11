@@ -1,7 +1,7 @@
 ---
 task: task_06
 spec: 0448-supervising-sessions-and-runs-spend-fewer-tokens
-status: pending
+status: completed
 type: docs
 complexity: medium
 ---
@@ -62,3 +62,17 @@ The Verification Rerun that task_04 and task_05 add is described where people an
 - `_prd.md` → Core Feature 9, User Experience (Retry), Glossary (**Verification Rerun**).
 - `_techspec.md` → API Contract 2, Data Models, Coverage Map, Build Order 2, Decisions.
 - ADR-0492.
+
+## Result
+
+Skills loaded: implement-task, domain-modeling, tech-writer, evidence-gate, systematic-debugging
+
+- The deliver guide and skill reference describe eligibility, the running blocker and the environment park; both events surfaces describe `failure_kind` and `rerun`. A focused `rg` inspection found the requested phrases on all four surfaces. The glossary now defines Verification Rerun with its ADR.
+- Raised both skill version keys to 0.1.302. `make skills-sync`, the owned-skill version recording command, and the skill coverage recording command ran in the required order and exited 0. The version record contains 0.1.302; the coverage map generator left its existing bytes unchanged. `sha256sum` showed matching hashes for each of the three skill file pairs.
+- The changed-file postflight (`git status --short` and `git diff --stat`) showed that the only changed Governed Paths are the authorized Roundfix SKILL.md pair and the canonical deliver and events references. The embedded reference mirrors and records are ordinary paths under the authorization. `git diff --check` passed.
+- `go test ./skills` passed. `go test -tags docscontract ./internal/docscontract` initially found the glossary entry lacked an `_Avoid_` line; after adding it, the whole package passed (126.108s). The Daemon owns the declared Verification and settlement.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261211T165013Z_06d55148be1da3f8`
+- Source commit: `0610a0b2259a7c77de6496b93127f6821cfc750b`

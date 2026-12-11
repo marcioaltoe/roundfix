@@ -932,6 +932,12 @@ The queue log is the Queue Owner's console log, the file `deliver start` and
 `deliver resume` print as `Console Log:`.
 The Run slot wait below is a separate wait for `runs.max_active`.
 
+### Verification Rerun
+
+A Delivery Retry can rerun Verification on a Task or QA gate whose Agent handed back its work when every failed command of its last attempt has a recorded temporary or environment cause and the Run Worktree still exists. The queue owner runs the declared and repository Verification on that kept work under Machine Verification Capacity, without an Agent turn. A pass settles and carries the Task forward. Missing evidence or a work failure takes the ordinary retry with an Agent turn.
+
+While it runs, status shows `verification-rerun: <task>`. Another environment failure parks the item under the environment Park Class with `verification-rerun-environment: <task>`; resolve the environment cause and retry.
+
 ## Run slot wait
 
 When an item's `roundfix implement` is refused only because Active Implement
