@@ -2083,6 +2083,9 @@ func (workflow *commandDeliveryWorkflow) runReview(ctx context.Context, gitRoot,
 		}
 		return reviewRecord{}, result, fmt.Errorf("decode review record: %w", err)
 	}
+	if err := workflow.journalReviewUsage(ctx, specSlug, record); err != nil {
+		return reviewRecord{}, result, err
+	}
 	return record, result, nil
 }
 

@@ -42,6 +42,7 @@ const (
 	// state transition appends one of these with a small payload of IDs
 	// and counts. Large output stays in agent-source events.
 	KindDaemonTokenUsage              Kind = "daemon.token_usage"
+	KindDeliveryReviewUsage           Kind = "delivery.review_usage"
 	KindDaemonStatus                  Kind = "daemon.status"
 	KindDaemonReviewStatus            Kind = "daemon.review_status"
 	KindDaemonQuietPeriod             Kind = "daemon.quiet_period"
@@ -249,3 +250,16 @@ var Discard Sink = discardSink{}
 type discardSink struct{}
 
 func (discardSink) Publish(context.Context, RunEvent) error { return nil }
+
+// TokenUsageStage resolves journal metadata, including events from older Runs.
+func TokenUsageStage(stage, scopeKind string) string {
+	if stage != "" {
+		return stage
+	}
+	switch scopeKind {
+	case "qa", "review":
+		return scopeKind
+	default:
+		return "task"
+	}
+}

@@ -1,7 +1,7 @@
 ---
 task: task_07
 spec: 0448-supervising-sessions-and-runs-spend-fewer-tokens
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -59,3 +59,32 @@ Each prompt's Turn Usage names its stage — Task turn, repair turn, review or Q
 - `_prd.md` → Goals (fifth), User Story 6, Core Feature 12, Core Feature 13, Decisions (2026-12-10, the pre-PR review records its token usage).
 - `_techspec.md` → System Architecture 3, Interfaces (invariant 5), Data Models, Testing Approach (Turn Usage), Build Order 3, ADR Alternatives (ADR-0198, ADR-0199), Decisions.
 - ADR-0198, ADR-0199.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, agentic-cli-design, golang-cli, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, systematic-debugging, tech-writer, evidence-gate.
+
+- Prompt stages: added journal-only stage metadata to prompt usage. Task, review and QA scopes supply defaults; Verification Feedback and QA evidence repair prompts explicitly record `repair`. `runevent.TokenUsageStage` resolves legacy events without a stage by scope kind. Coverage: `TestEachPromptRecordsItsStage`, `TestVerificationFeedbackRecordsRepairStage`, and `TestTokenUsageStageReadsLegacyScopes`.
+- Review usage: the prompt callback aggregates the provider's basis, token counts, readings, prompts and reported prompts into the persisted review record's `usage`. Unreported counts remain absent, and segmented/fallback prompts accumulate rather than retaining only the last result. The queue owner appends `delivery.review_usage` to the item's implement Run, with the review round; reused review evidence adds no event. Coverage: `TestReviewRecordsTheUsageItsRunnerReturns`, `TestThePrePRReviewUsageIsJournaledOnTheItemsRun`, and `TestReviewUsageKeepsReportedAndUnreportedPromptsApart`.
+- Queue totals: pre-PR review usage is written only as a Run event. No schema, usage-row insert, token-ceiling calculation or Limits changed. `TestDeliveryQueueTokenUsageIgnoresThePrePRReviewUsage` compares the full queue usage report before and after journaling review usage, including an unreported implementation prompt.
+- Baseline inspection: the initial worktree had only this Task's Daemon-owned status change. The existing prompt event payload lacked stage metadata and the review record had no usage field. That status change is preserved.
+- Focused loop: the new daemon and store assertions passed. The CLI fixture initially stopped intentionally with exit 7; a dedicated compiled child now returns review JSON. A subsequent fixture failure exposed that its command context captured environment overrides before the JSON was set; the review now receives a fresh context. The default Go cache also reported a read-only filesystem, so subsequent checks use a writable cache under `/tmp`.
+- Whole-package evidence: `GOCACHE=/tmp/roundfix-task07-go-build go test ./internal/cli ./internal/daemon ./internal/store ./internal/runevent ./internal/agent` reported successful daemon (72.608s), store, runevent and agent package results. Its CLI result was blocked by suiteguard because this Agent appended this Result while the suite was active; the isolated forge flow itself passed, then its guard correctly detected the Task-file mutation. No product change was made for that failure.
+- Final CLI check: `GOCACHE=/tmp/roundfix-task07-go-build go test ./internal/cli` exited 0 (331.123s) with the worktree held stable throughout. The whole package exercised the required review-record and journal tests. The whole daemon package exercised the stage and real Verification Feedback tests; the whole store package retained both the new unchanged-total test and the existing linked-Run sum test. All five affected test units have successful whole-package results after the last implementation/test edit. Logs: `/tmp/task07-packages-final.log` and `/tmp/task07-cli-stable.log`.
+- `git diff --check`: exit 0.
+- Scope: rendering and guidance remain for task_08. No Governed Path, Task Graph or other Task file was changed. No commit, push or pull request was attempted. The declared Verification commands and repository gates remain for the Daemon.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/agent/agent.go`
+- `internal/cli/review_usage.go`
+- `internal/daemon/engine.go`
+- `internal/daemon/task_engine.go`
+- `internal/runevent/token_usage_stage_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261211T165013Z_06d55148be1da3f8`
+- Source commit: `37768d02d80af86b2b8e48cfb1ec03e42157bc87`

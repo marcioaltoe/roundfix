@@ -1150,11 +1150,14 @@ func (engine *Engine) recordPromptUsage(ctx context.Context, req agent.ExecuteRe
 	}
 	usage := result.Usage
 	record := store.TokenUsageRecord{
-		RunID: req.RunID, ScopeKind: scopeKind, ScopeID: scopeID, Session: req.Session.Name, Attempt: attempt,
+		Stage: req.UsageStage, RunID: req.RunID, ScopeKind: scopeKind, ScopeID: scopeID, Session: req.Session.Name, Attempt: attempt,
 		Runtime: req.Runtime.ID, Model: req.Runtime.Model, ReasoningEffort: req.Runtime.ReasoningEffort,
 		Basis: string(usage.Basis), InputTokens: usage.InputTokens, OutputTokens: usage.OutputTokens,
 		CachedReadTokens: usage.CachedReadTokens, CachedWriteTokens: usage.CachedWriteTokens,
 		ThoughtTokens: usage.ThoughtTokens, Readings: usage.Readings, Time: ended,
+	}
+	if record.Stage == "" {
+		record.Stage = runevent.TokenUsageStage("", scopeKind)
 	}
 	if usage.Basis == "" {
 		record.Basis = "unreported"

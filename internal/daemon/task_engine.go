@@ -2335,6 +2335,7 @@ func (engine *Engine) repairTaskVerification(ctx context.Context, plan TaskPlan,
 	}
 	agentCtx, cancelAgent := context.WithCancel(ctx)
 	runResult, runErr := engine.runAgentSession(agentCtx, owner, agent.ExecuteRequest{
+		UsageStage:  "repair",
 		Runtime:     plan.Runtime,
 		Session:     plan.Session,
 		RunID:       plan.RunID,
@@ -3383,6 +3384,7 @@ func (engine *Engine) runQAGate(ctx context.Context, plan TaskPlan, qaTask spec.
 		if repairPrompt != "" {
 			agentCtx, cancelAgent := context.WithCancel(ctx)
 			turn, runErr := engine.runAgentSession(agentCtx, owner, agent.ExecuteRequest{
+				UsageStage:  "repair",
 				Runtime:     plan.Runtime,
 				Session:     plan.Session,
 				RunID:       plan.RunID,

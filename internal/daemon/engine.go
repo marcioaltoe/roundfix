@@ -1185,6 +1185,7 @@ func (engine *Engine) runBatchVerificationRepair(ctx context.Context, plan Cycle
 		fmt.Fprintf(engine.deps.Progress, "Agent log: %s\n", logPath)
 	}
 	runResult, runErr := engine.runAgentSession(ctx, owner, agent.ExecuteRequest{
+		UsageStage:   "repair",
 		Runtime:      plan.Runtime,
 		Session:      plan.Session,
 		RunID:        plan.RunID,
