@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0494]
 created_at: 2026-11-16T11:00:00Z
-updated_at: 2026-11-16T11:00:00Z
+updated_at: 2026-12-11T14:20:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -16,6 +17,8 @@ the fix or refactor route writes in the session and hands the phase to its
 Author Subagent only when the user asks. Both amend ADR-0401, which left this
 repository without a declaration and handed every phase the agent starts to
 the declared author.
+
+Amended by ADR-0494 (2026-12-11): where a session lists the phase's Author Subagent, the fix or refactor route is handed to it as a feature is, and a skill the user typed hands its phase over too. The session writes none of a Spec's Authoring Artifacts. The part of this decision about the Declared Skill Header stands. See [ADR-0494](0494-a-session-that-has-author-subagents-writes-none-of-a-specs-authoring-artifacts.md).
 
 ## Context
 
@@ -61,6 +64,8 @@ Subagent only when the user's request or one of the user's answers asks for
 it. A feature's phases are handed over as ADR-0401 decided. The report says
 where the phase ran.
 
+Amended by ADR-0494 (2026-12-11): this paragraph holds only where the session lists no Author Subagent for the phase. Where it lists one, a fix or a refactor is handed over, and the phase waits when the Author Subagent cannot start.
+
 ## Considered Options
 
 - **A configuration key that withholds the header.** Rejected: the installed
@@ -89,3 +94,5 @@ where the phase ran.
   skill and the mirror check stop that tree before it is committed.
 - An adopter who wants every TechSpec and every Task Graph of a fix on the
   declared model asks for the Author Subagent in the request.
+
+Amended by ADR-0494 (2026-12-11): the first and the last consequence no longer hold where the session lists the phase's Author Subagent. There a typed skill hands its phase over, and a fix is authored by the Author Subagent without being asked for.

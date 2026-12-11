@@ -1,9 +1,9 @@
 ---
 status: accepted
 knowledge: true
-amended_by: [ADR-0408, ADR-0415, ADR-0427, ADR-0460, ADR-0464]
+amended_by: [ADR-0408, ADR-0415, ADR-0427, ADR-0460, ADR-0464, ADR-0494]
 created_at: 2026-11-14T11:00:00Z
-updated_at: 2026-12-08T02:14:00Z
+updated_at: 2026-12-11T14:20:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -71,6 +71,8 @@ Author Subagent cannot ask the user, so the session gathers the decisions
 first, and the subagent returns its open questions instead of guessing one.
 
 **Amended by [ADR-0408](0408-a-repository-that-publishes-an-authoring-skill-receives-no-header-for-it-and-a-fix-is-authored-in-the-session.md) (2026-11-16).** Installation writes no Declared Skill Header into an authoring skill whose source the repository itself publishes under `skills/<name>/`, and still generates every declared subagent; this repository declares the section on those terms. An authoring skill the agent activated on the fix or refactor route runs its phase in the session and starts the Author Subagent only when the user asks. A feature's phases are still handed over, a typed skill still runs on its header where one is written, and Roundfix still ships no model name.
+
+Amended by ADR-0494 (2026-12-11): where a session lists the phase's Author Subagent, a skill the user typed hands its phase to it and no longer runs the phase where it is, and the fix or refactor route is handed over as a feature is. The session writes none of a Spec's Authoring Artifacts, and in Claude Code the Authoring Write Guard refuses the attempt. The declared models, efforts and fallbacks do not change. See [ADR-0494](0494-a-session-that-has-author-subagents-writes-none-of-a-specs-authoring-artifacts.md).
 
 **Amended by [ADR-0415](0415-doctor-and-the-update-check-recommend-an-authoring-model-declaration-when-none-is-declared.md) (2026-11-17).** Doctor and the Update Check print a Recommended Authoring Declaration when the authoring skills are installed without one. Roundfix still applies no model name by itself.
 

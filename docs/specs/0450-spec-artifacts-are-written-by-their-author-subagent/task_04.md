@@ -1,0 +1,76 @@
+---
+task: task_04
+spec: 0450-spec-artifacts-are-written-by-their-author-subagent
+status: pending
+type: backend
+complexity: high
+---
+
+# Task 04: Install and remove the guard's entry with the skills installation
+
+## Overview
+
+Make `roundfix skills install --target project`, and the skills stage of `roundfix baseline update`, write the guard's entry into `.claude/settings.json` where Project Config declares an authoring phase under `skills.authoring.claude`, remove it where none is declared, and report what they did. The plan is made before any file of the installation is written, so a settings file the edit cannot handle stops the whole installation. The user guide pages of both commands and the configuration page describe the step.
+
+## Requirements
+
+1. MUST plan the entry in `skills.Install` beside `prepareAuthoringInstall`, before any file is written, with `authoringguard.PlanFile(repoRoot, declared)` where `declared` is true when `skills.authoring.claude` declares at least one of the four authoring phases, and apply it beside `authoring.apply`.
+2. MUST add the field `WriteGuard *WriteGuardReport` with the JSON name `writeGuard` and the members `path` and `action` to `skills.AuthoringInstall`, omitted when the action is empty.
+3. MUST print, in `roundfix skills install --target project` after the generated subagents, the line `Authoring Write Guard: .claude/settings.json <what>`, where `<what>` is `created`, `entry added`, `entry replaced`, `entry removed` or `unchanged`, and no line where nothing is declared and no entry exists (API Contract 2).
+4. MUST print the same line in the text output of `roundfix baseline update` and the member `skills.authoring.writeGuard` in its JSON output, with `skills.authoring` present whenever that member is.
+5. MUST fail, before any file of the installation is written, on a settings file the edit refuses: `roundfix: skills install failed: .claude/settings.json <reason>; fix the file, then run roundfix skills install --target project again` on stderr with exit code 2; in `roundfix baseline update` the skills stage fails with the same text and exit code 1.
+6. MUST describe the step, its report and its failure in `docs/user-guide/commands/skills.md`, `docs/user-guide/commands/baseline.md` and `docs/user-guide/configuration.md`, including how a repository leaves the guard (remove the declaration and reinstall), and re-record the surface record with the `-record-skill-coverage` step: `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`.
+7. MUST document the report line in the Roundfix skill's `references/setup.md`, run `make skills-sync` and the `-record-skill-versions` step, `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`.
+8. MUST NOT change `.agents/skills/roundfix/references/baseline.md`, a Governed Path outside the grant; the PRD's `## Skills` section records why the `roundfix baseline` surfaces need no skill text, and this Task reviews that entry against the skill coverage map.
+9. MUST NOT write any other Harness Permission File and MUST NOT change `roundfix permissions` (ADR-0493, ADR-0444).
+
+## Subtasks
+
+- [ ] Plan and apply the entry in `skills.Install`.
+- [ ] Add the report field, the text line and the JSON member.
+- [ ] Fail before any write on a file the edit refuses.
+- [ ] Document the step in the three guide pages and the setup reference; re-record the surface record, the mirror and the skill version.
+
+## Acceptance Criteria
+
+- [ ] `TestSkillsInstallReportsTheWriteGuardEntryUnchanged` asserts Surface Transcript 4 in a workspace that already holds the entry.
+- [ ] `TestSkillsInstallAddsTheWriteGuardEntryAndKeepsAPersonsSettings` proves that a settings file with a person's permission rules and hooks keeps every byte outside the entry, and that the line says `entry added`; a missing file is reported `created`.
+- [ ] `TestSkillsInstallRemovesTheWriteGuardEntryWithoutADeclaration` proves removal with the line `entry removed`, and no line where nothing is declared and no entry exists.
+- [ ] `TestSkillsInstallRefusesASettingsFileItCannotEdit` proves the error text, exit code 2 and that no file of the installation was written.
+- [ ] `TestBaselineUpdateReportsTheWriteGuardEntry` proves the text line and the `skills.authoring.writeGuard` member of the JSON output.
+
+## Context
+
+- interface: `skills/skills.go`
+- interface: `skills/authoring.go`
+- interface: `internal/cli/authoring_models.go`
+- interface: `internal/cli/baseline_update.go`
+- creates: `internal/cli/authoring_write_guard_test.go`
+- instruction: `internal/cli/authoring_models_test.go`
+- interface: `.agents/skills/roundfix/SKILL.md`
+- interface: `.agents/skills/roundfix/references/setup.md`
+- interface: `skills/roundfix/SKILL.md`
+- interface: `skills/roundfix/references/setup.md`
+- interface: `skills/testdata/owned-skill-versions.json`
+- interface: `docs/user-guide/commands/skills.md`
+- interface: `docs/user-guide/commands/baseline.md`
+- interface: `docs/user-guide/configuration.md`
+- interface: `docs/references/skill-coverage.json`
+- interface: `docs/references/behavior-surfaces.json`
+
+## Consumers
+
+- The output of `roundfix skills install` and the JSON of `roundfix baseline update` — consumers: `./internal/cli`, `./skills`
+- The surface record — consumers: `./internal/docscontract`
+
+## Verification
+
+- `f="$(mktemp)"; go test -count=1 -v ./internal/cli > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestSkillsInstallReportsTheWriteGuardEntryUnchanged TestSkillsInstallAddsTheWriteGuardEntryAndKeepsAPersonsSettings TestSkillsInstallRemovesTheWriteGuardEntryWithoutADeclaration TestSkillsInstallRefusesASettingsFileItCannotEdit TestBaselineUpdateReportsTheWriteGuardEntry; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
+- `grep -rqF 'WriteGuardReport' skills && go test -count=1 ./skills` — expected: exit 0.
+- `tr -s '[:space:]' ' ' < docs/user-guide/commands/skills.md | grep -qF -- "Authoring Write Guard" || { printf 'missing phrase in %s\n' docs/user-guide/commands/skills.md >&2; exit 1; }; go test -count=1 -tags docscontract ./internal/docscontract` — expected: exit 0.
+
+## References
+
+- `_prd.md` → Goal 2, User Stories 3 and 4, Core Features 15, 16, 17, 18 and 19, Success Metric 2, User Experience, `## Skills`.
+- `_techspec.md` → Build Order 2, System Architecture: Installation Step and Installation Report, Data Models, API Contract 2, Surface Transcript 4, Coverage Map deviation on Core Feature 19, Testing Approach.
+- ADR-0493, ADR-0444, ADR-0447.
