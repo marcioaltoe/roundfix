@@ -797,6 +797,13 @@ func (store *Store) PruneTerminalRuns(ctx context.Context, cutoff time.Time) (Pr
 
 	var result PruneResult
 	err = store.withWriteTx(ctx, "Run Event prune", func(tx *sql.Tx) error {
+		// A queue may have referenced a Run since the preview. Recheck under
+		// the writer transaction before removing its recovery evidence.
+		candidates, err = terminalRunPruneCandidates(ctx, tx, cutoff)
+		if err != nil {
+			return err
+		}
+		eligibleRunIDs = pruneCandidateRunIDs(candidates)
 		if err := countPruneCandidateEvents(ctx, tx, candidates); err != nil {
 			return err
 		}
@@ -1208,6 +1215,7 @@ FROM runs r
 WHERE r.state IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   AND TRIM(r.completed_at) <> ''
   AND julianday(r.completed_at) <= julianday(?)
+  AND NOT (`+retentionQueueReferenceSQL+`)
 ORDER BY r.completed_at, r.id`,
 		StateFetched,
 		StateStopped,

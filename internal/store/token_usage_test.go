@@ -350,15 +350,6 @@ func TestRetentionLeavesTokenUsageTables(t *testing.T) {
 	s, run := usageStore(t)
 	ctx := context.Background()
 	appendUsage(t, s, usageRecord(run.ID, "task_01", "s", usageInt(12)))
-	q, err := s.CreateDeliveryQueue(ctx, "/repo", []string{"spec"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	item := q.Items[0]
-	item.RunID = run.ID
-	if err := s.UpdateDeliveryQueueItem(ctx, "/repo", item); err != nil {
-		t.Fatal(err)
-	}
 	if _, err := s.CompleteRun(ctx, run.ID, StateClean); err != nil {
 		t.Fatal(err)
 	}
@@ -368,6 +359,16 @@ func TestRetentionLeavesTokenUsageTables(t *testing.T) {
 	}
 	if countRunEvents(t, ctx, s, run.ID) != 0 {
 		t.Fatalf("journal not pruned: %+v", pruned)
+	}
+	// Link after pruning: a queue reference now protects its recovery journal.
+	q, err := s.CreateDeliveryQueue(ctx, "/repo", []string{"spec"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	item := q.Items[0]
+	item.RunID = run.ID
+	if err := s.UpdateDeliveryQueueItem(ctx, "/repo", item); err != nil {
+		t.Fatal(err)
 	}
 	report, err := s.DeliveryQueueTokenUsage(ctx, "/repo")
 	if err != nil || report.Total.Runs != 1 || report.Total.Prompts != 1 || *report.Total.Tokens != 12 {

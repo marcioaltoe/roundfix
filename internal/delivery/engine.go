@@ -209,7 +209,14 @@ type ItemRevalidator interface {
 	Revalidate(ctx context.Context, workDir, specSlug string, priorMerges []string) (Revalidation, error)
 }
 
+type VerificationRerunResult struct {
+	Passed      bool
+	Environment bool
+}
+
 type ItemRecovery interface {
+	VerificationRerunCandidate(ctx context.Context, runID string) (string, error)
+	RerunTaskVerification(ctx context.Context, runID, taskID string) (VerificationRerunResult, error)
 	InspectItem(ctx context.Context, workDir, specSlug string) (ItemState, error)
 	CarryForward(ctx context.Context, workDir, specSlug, branch, runID string) (CarryForwardResult, error)
 }
@@ -1318,6 +1325,42 @@ func (engine *Engine) runCandidate(ctx context.Context, gitRoot string, item *st
 	workDir, err := itemWorkDir(*item)
 	if err != nil {
 		return err
+	}
+	if engine.recovery != nil && item.RunID != "" {
+		task, err := engine.recovery.VerificationRerunCandidate(ctx, item.RunID)
+		if err != nil {
+			return fmt.Errorf("find verification rerun candidate: %w", err)
+		}
+		if task != "" {
+			item.Blocker = "verification-rerun: " + task
+			if err := engine.store.UpdateDeliveryQueueItem(ctx, gitRoot, *item); err != nil {
+				return err
+			}
+			result, err := engine.recovery.RerunTaskVerification(ctx, item.RunID, task)
+			item.Blocker = ""
+			if updateErr := engine.store.UpdateDeliveryQueueItem(context.WithoutCancel(ctx), gitRoot, *item); err != nil || updateErr != nil {
+				return errors.Join(err, updateErr)
+			}
+			if result.Environment && !result.Passed {
+				return engine.park(ctx, gitRoot, item, BlockerVerificationRerunEnvironment+": "+task)
+			}
+			if result.Passed {
+				if _, err := engine.recovery.CarryForward(ctx, workDir, item.SpecSlug, item.Branch, item.RunID); err != nil {
+					return fmt.Errorf("carry verification rerun forward: %w", err)
+				}
+				state, err := engine.recovery.InspectItem(ctx, workDir, item.SpecSlug)
+				if err != nil {
+					return err
+				}
+				if len(state.UnfinishedTasks) == 0 {
+					if strings.TrimSpace(state.Head) == "" {
+						return errors.New("verification rerun item head is empty")
+					}
+					item.CandidateCommits = append(item.CandidateCommits, state.Head)
+					return engine.setStage(ctx, gitRoot, item, store.DeliveryStageReviewing)
+				}
+			}
+		}
 	}
 	result, err := engine.runner.RunSpec(ctx, workDir, item.SpecSlug)
 	if recordErr := engine.recordRun(ctx, gitRoot, item, result.RunID); recordErr != nil {

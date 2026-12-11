@@ -1,7 +1,7 @@
 ---
 task: task_05
 spec: 0448-supervising-sessions-and-runs-spend-fewer-tokens
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -59,3 +59,48 @@ A Verification Rerun replaces the Agent turn of a Delivery Retry when the item's
 - `_prd.md` → Goals (fourth), User Story 5, Core Feature 9, Core Feature 10, Core Feature 11, User Experience (Retry), Success Metric 4, Success Metric 5, Decisions (2026-12-10, Build Order 2 and Success Metric 5 stay, DECISÃO DE MARCIO 01a261e1).
 - `_techspec.md` → System Architecture 2, Interfaces (`RerunTaskVerification`, invariant 3), Data Models, API Contract 2, Coverage Map, Testing Approach (Verification Rerun), Build Order 2, Risks & Considerations (Baseline of Success Metric 5, Run slot wait, A Run that ended gains events and a commit), Decisions.
 - ADR-0492, ADR-0214, ADR-0056, ADR-0384.
+
+## Result
+
+Skills loaded: implement-task, brainstorming, coding-guidelines, golang-cli, golang-context, golang-error-handling, golang-structs-interfaces, golang-testing, golang-concurrency, testing-boss, tech-writer, evidence-gate, systematic-debugging, no-workarounds.
+
+Implemented the queue owner's Verification Rerun path. Before this change, `ItemRecovery` offered only inspection and carry-forward, and `runCandidate` called the Implement executor directly. Recovery now selects only a settled Verification failure with retained environment evidence for every failed command of its latest attempt. Older settlements without `failure_kind`, mixed work/environment failures, missing diagnostics, and missing kept worktrees yield no candidate.
+
+The owner records `verification-rerun: <task>` while invoking the Daemon entry, clears it after the call, carries passing settlements forward through the existing proofs, and inspects the item again before choosing review or another Run. Repeated environment failures park with `verification-rerun-environment: <task>` and Park Class `environment`. Work failures retain the existing Agent retry. A successful rerun also permits the existing carry-forward proofs on a terminal Failed Run, including the QA recovery case, without changing the Run outcome or transferring dirty work.
+
+Journal Retention excludes queue-referenced Runs and rechecks those references inside its pruning transaction. This preserves the diagnostics and rerun events while an item remains queued. Additional ordinary implementation paths needed for these requirements: `internal/cli/deliver_verification_rerun.go`, `internal/cli/carryforward.go`, `internal/cli/reconcile.go`, `internal/store/journal.go`, and `internal/store/token_usage_test.go`. No Governed Path was changed.
+
+Acceptance evidence:
+
+- Passing rerun with zero Agent prompts and `rerun: true`: `TestRetryRerunsTheVerificationOfAnEnvironmentFailure` proves the owner's stage transition without calling the Agent boundary; `TestARerunSettlementAfterTheRunEndedIsCarriedForward` invokes the real Daemon settlement and Git carry-forward after both Unresolved and Failed outcomes, checks zero Agent calls, rerun events, and completed target status.
+- Repeated environment failure: `TestRetryParksAnEnvironmentFailureThatRepeats` checks zero Agent calls and the exact blocker; `TestClassifyParkClassesAVerificationRerunEnvironmentBlockerAsEnvironment` checks its Park Class.
+- Existing Agent retry: `TestRetryTakesTheAgentTurnWhenTheWorkFailed` and `TestRetryTakesTheAgentTurnWhenTheTaskIsNotACandidate` check one Agent-boundary call. `TestARerunCandidateNeedsAnEnvironmentCauseForEveryFailedCommand` covers temporary, signature, mixed, work and legacy-settlement evidence; `TestARunWithoutItsDiagnosticsYieldsNoRerunCandidate` rejects removed diagnostics.
+- Capacity wait: `TestDeliverStatusListsAVerificationRerunWaitingForCapacity` holds real machine capacity, observes the Daemon rerun waiter in `deliver status`, checks that the item remains running with zero Agent prompts, and confirms Journal Retention neither selects nor prunes its queued Run. Cancellation releases the waiter and the test joins its goroutine.
+- Carry-forward order: existing `TestRetryCarriesForwardBeforeReenteringTheRun` remains unchanged; added `TestRetryCarriesRerunForwardBeforeReenteringTheRun` checks rerun, carry-forward, inspection, then Agent reentry when another Task remains.
+
+Focused checks:
+
+- `go test ./internal/cli ./internal/delivery -run 'Test(ARerun|ARunWithout|DeliverStatusListsAVerification|RetryReruns|RetryParksAnEnvironment|RetryTakesTheAgent|RetryCarriesRerun)' -count=1`: exit 0; both packages passed.
+- Initial whole touched-package check found missing `PhaseRecord` wiring and the old queued-journal pruning assumption in `TestRetentionLeavesTokenUsageTables`. The wiring now supplies the standard recorder. That ordinary, non-Governed test keeps its name and assertions and links the queue after pruning, preserving its original proof that durable usage survives journal pruning. The new capacity test separately proves queued journal protection.
+- The initial whole CLI run also detected this Result being edited during its repository fingerprint. No repository files will change during the replacement whole-package run. The replacement run finished before the final Result update below.
+- Final whole-unit check, `go test ./internal/cli ./internal/delivery ./internal/store`: exit 0. CLI passed in 322.831s, delivery passed from its valid cache (the earlier whole run passed delivery in 23.278s), and store passed in 23.990s. Every test in these packages was selected; no implementation edits followed this run.
+- `git diff --check`: exit 0.
+
+The first local test invocation could not write the existing Go cache inside the sandbox. Subsequent checks used approved execution with that cache. Initial compile errors in new test fixtures and a missing injected test context were corrected; the focused evidence above is from after those corrections.
+
+The Daemon retains Task status, authored Verification, repository Verification, and settlement ownership. No commit, push, pull request, or cross-project message was made.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/cli/carryforward.go`
+- `internal/cli/deliver_verification_rerun.go`
+- `internal/cli/reconcile.go`
+- `internal/store/journal.go`
+- `internal/store/token_usage_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261211T165013Z_06d55148be1da3f8`
+- Source commit: `ab9138f976851bf4e6397a517a6a9f468ea54fe9`
