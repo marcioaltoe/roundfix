@@ -1,7 +1,7 @@
 ---
 task: task_04
 spec: 0448-supervising-sessions-and-runs-spend-fewer-tokens
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -55,3 +55,47 @@ The Daemon is where a Verification Rerun starts and ends. Its Task settlement re
 - `_prd.md` → Goals (fourth), User Story 5, Core Feature 9, Core Feature 10, Core Feature 11, Success Metric 5, Decisions (2026-12-10, Build Order 2 and Success Metric 5 stay, DECISÃO DE MARCIO 01a261e1).
 - `_techspec.md` → System Architecture 2, Interfaces (`RerunTaskVerification`, invariant 4), Data Models, Testing Approach (Verification Rerun), Build Order 2, Decisions.
 - ADR-0492, ADR-0214, ADR-0490, ADR-0038, ADR-0384.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-concurrency, golang-context, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, tech-writer, evidence-gate, systematic-debugging, no-workarounds.
+
+Implemented the Daemon slice for verification-only reruns on kept Run Worktrees. Task status remains Daemon-owned.
+
+- Settlement records `failure_kind: "verification"` only when the Agent handed back work and the terminal Verification failed. Agent failures and completed settlements omit the field. `TestSettledFailedTaskRecordsTheVerificationFailureKind` exercises the normal Task cycle with a repeated temporary failure and checks ordinary failed/completed settlements for absence.
+- `RerunTaskVerification` loads the kept Run and Task, chooses the next journaled attempt number, reuses `verifyTaskWithRepository` for declared and repository Verification, and marks its Verification events `rerun: true`. A pass commits the kept work and settled Task through the existing staging, authorization and secret-scan paths, returning the settlement commit. The Run's terminal outcome stays unchanged. `TestVerificationRerunSettlesAPassWithoutAnAgentPrompt` checks the commit contents, both commands, attempt 3 after recorded attempt 2, event fields, unchanged Run outcome and zero Agent prompts.
+- Failed reruns report `Environment` only when every failed command is temporary or its kept diagnostic classifies as `environment` through the existing signatures. `TestVerificationRerunReportsAnEnvironmentFailureAgain` covers one environment failure, multiple environment failures, and mixed environment/work failures. `TestVerificationRerunNeverStartsTheAgentOrTheRepair` covers deterministic and temporary failures with zero Agent prompts and no additional Verification retry or repair turn.
+- `TestVerificationRerunWaitsForTheMachineVerificationCapacity` holds real machine capacity in a temporary home, observes the rerun's waiting entry, queues a later arrival, and proves the rerun acquires first and eventually passes without an Agent prompt.
+
+Focused checks:
+
+- `go test ./internal/daemon -run '^TestSettlementJournalsEachDecisionNeeded$' -count=1` — passed; existing ordinary settlement payload remains unchanged.
+- `go test ./internal/daemon -run 'TestVerificationRerun|TestSettledFailedTaskRecords' -count=1` — passed during implementation, including the real capacity ordering test.
+- `GOCACHE=/tmp/roundfix-task04-go-cache go test ./internal/daemon -count=1` — passed after the final test edit (`ok roundfix/internal/daemon 40.889s`), covering the whole changed test unit and all five required tests, including mixed-failure classification. The initial whole-package invocation using the default cache could not start because `/home/dev/.cache/go-build` was read-only; the temporary writable cache required no repository configuration change.
+- `git diff --check` — passed.
+
+No Run Database schema, Governed Path, Task Graph or other Task file was changed. The prescribed Verification wrapper and repository gates were left to the Daemon. Candidate eligibility and Delivery Queue integration remain task_05's slice; this entry documents that its caller owns eligibility.
+
+### Verification Feedback repair — 2026-12-11
+
+The repository Verification diagnostic identified four new rerun tests missing the required first-statement `t.Parallel()`. Their fixture changed the process-wide home environment, preventing safe parallel execution. Added `Dependencies.HomeDir` for the kept-Run configuration loader and its machine-capacity home, and supplied a separate temporary home through that dependency in each fixture. Removed the fixture's environment mutations and added `t.Parallel()` to all four tests. The existing parallel-test contract and sequential-test ceiling remain unchanged. A caller using an explicit configuration home can now pass it through `Dependencies.HomeDir`; an empty value retains normal home resolution.
+
+Fresh checks after the repair's last implementation/test edit:
+
+- `GOCACHE=/tmp/roundfix-task04-go-cache go test ./internal/daemon -run 'TestVerificationRerun|TestSettledFailedTaskRecords' -count=1` — passed (`1.353s`).
+- `GOCACHE=/tmp/roundfix-task04-go-cache go test ./internal/daemon -count=1` — passed (`44.180s`), exercising the entire implementation test unit, including all five acceptance tests with the four rerun tests running in parallel.
+- `GOCACHE=/tmp/roundfix-task04-go-cache go test -tags=docscontract ./internal/testfixture -count=1` — passed (`17.905s`), exercising the entire package containing the reported failing parallel-test contract.
+- `git diff --check` — passed.
+
+The configured repository Verification and declared Task Verification were not rerun by the Agent. Task status remains unchanged for Daemon settlement.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/daemon/engine.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261211T165013Z_06d55148be1da3f8`
+- Source commit: `3009d9178bd817eba438e46b646ce8f0ec398c5d`

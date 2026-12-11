@@ -1,0 +1,285 @@
+package daemon
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"path/filepath"
+	"slices"
+	"sync"
+	"testing"
+	"time"
+
+	"roundfix/internal/gittest"
+	"roundfix/internal/runevent"
+	"roundfix/internal/spec"
+	"roundfix/internal/store"
+)
+
+func TestSettledFailedTaskRecordsTheVerificationFailureKind(t *testing.T) {
+	t.Parallel()
+	fixture := newTaskCycleFixture(t, []taskSpecSeed{{id: "task_01", verification: []string{"verify task"}}})
+	runner := &taskFakeRunner{calls: fixture.calls, gitRoot: fixture.gitRoot}
+	verifier := &taskFakeVerifier{calls: fixture.calls, temporaryOnCall: map[int]bool{1: true, 2: true}}
+	engine := fixture.engine(t, runner, verifier, &engineFakeCommitter{calls: fixture.calls}, fixture.worktree)
+	result, err := engine.TaskCycle(t.Context(), fixture.plan())
+	if err != nil || result.Failed != 1 {
+		t.Fatalf("cycle = %+v, %v", result, err)
+	}
+	events := taskEventsOfKind(fixture.sink, runevent.KindDaemonTask)
+	found := false
+	for _, event := range events {
+		payload := eventPayloadMap(t, event)
+		if payload["phase"] == "settled" {
+			found = true
+			if payload["failure_kind"] != "verification" {
+				t.Fatalf("settlement: %s", event.Payload)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("missing settlement")
+	}
+	for _, status := range []spec.Status{spec.StatusFailed, spec.StatusCompleted} {
+		fixture.sink.events = nil
+		if err := engine.settleTask(t.Context(), fixture.plan(), fixture.graph.Tasks[0], 1, status, "agent failure"); err != nil {
+			t.Fatal(err)
+		}
+		payload := eventPayloadMap(t, singleEventOfKind(t, fixture.sink, runevent.KindDaemonTask))
+		if _, exists := payload["failure_kind"]; exists {
+			t.Fatalf("unexpected kind: %v", payload)
+		}
+	}
+}
+
+func rerunFixture(t *testing.T) (*taskCycleFixture, *Engine, *taskFakeRunner, *taskFakeVerifier, *engineFakeCommitter) {
+	t.Helper()
+	home := t.TempDir()
+	fixture := newTaskCycleFixture(t, []taskSpecSeed{{id: "task_01", status: "failed", verification: []string{"verify task"}}})
+	// Persist the same kept Run metadata that the owner reads after a Run ends.
+	if _, err := fixture.store.SetRunWorkDir(t.Context(), fixture.run.ID, fixture.gitRoot); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fixture.store.CompleteRun(t.Context(), fixture.run.ID, store.StateUnresolved); err != nil {
+		t.Fatal(err)
+	}
+	// ArtifactDir is immutable metadata set at creation; use another kept Run.
+	run, err := fixture.store.CreateRun(t.Context(), store.CreateRunRequest{Kind: store.KindImplement, GitRoot: fixture.gitRoot, LocalBranch: "rerun", SpecSlug: taskCycleSlug, WorkDir: fixture.gitRoot, ArtifactDir: fixture.artifactDir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture.run = run
+	if _, err := fixture.store.CompleteRun(t.Context(), run.ID, store.StateUnresolved); err != nil {
+		t.Fatal(err)
+	}
+	mustWriteForTest(t, filepath.Join(fixture.gitRoot, "kept.go"), "package kept\n")
+	runner := &taskFakeRunner{calls: fixture.calls, gitRoot: fixture.gitRoot}
+	verifier := &taskFakeVerifier{calls: fixture.calls}
+	committer := &engineFakeCommitter{calls: fixture.calls, afterCommit: func(ctx context.Context, request CommitRequest) error {
+		gittest.Run(t, request.WorkDir, append([]string{"add", "--"}, request.Paths...)...)
+		gittest.Run(t, request.WorkDir, "commit", "-qm", request.Message)
+		return nil
+	}}
+	worktree := &engineFakeWorktree{snapshots: [][]string{{"kept.go"}}}
+	engine := fixture.engine(t, runner, verifier, committer, worktree)
+	engine.deps.HomeDir = home
+	payload, _ := json.Marshal(map[string]any{"attempt": 2})
+	if _, err := fixture.store.AppendRunEvents(t.Context(), []runevent.RunEvent{{RunID: run.ID, Kind: runevent.KindDaemonVerification, ReviewIssue: "task_01", Source: runevent.SourceDaemon, Time: taskCycleNowForTest(), Payload: payload}}); err != nil {
+		t.Fatal(err)
+	}
+	return fixture, engine, runner, verifier, committer
+}
+
+func TestVerificationRerunSettlesAPassWithoutAnAgentPrompt(t *testing.T) {
+	t.Parallel()
+	fixture, engine, runner, verifier, committer := rerunFixture(t)
+	result, err := engine.RerunTaskVerification(t.Context(), fixture.run.ID, "task_01")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Verdict != "passed" || result.Commit == "" || len(runner.prompts) != 0 {
+		t.Fatalf("result=%+v prompts=%d", result, len(runner.prompts))
+	}
+	if !slices.Equal(verifier.commands, []string{"verify task", "make verify"}) {
+		t.Fatalf("commands=%q", verifier.commands)
+	}
+	if len(committer.paths) != 1 || !slices.Contains(committer.paths[0], "kept.go") {
+		t.Fatalf("commit paths=%q", committer.paths)
+	}
+	for _, event := range taskEventsOfKind(fixture.sink, runevent.KindDaemonVerification) {
+		payload := eventPayloadMap(t, event)
+		if payload["rerun"] != true || payload["attempt"] != float64(3) {
+			t.Fatalf("event=%s", event.Payload)
+		}
+	}
+	run, _, err := fixture.store.Run(t.Context(), fixture.run.ID)
+	if err != nil || run.State != store.StateUnresolved {
+		t.Fatalf("Run changed: %+v %v", run, err)
+	}
+	if got := gittest.Run(t, fixture.gitRoot, "show", result.Commit+":kept.go"); got != "package kept\n" {
+		t.Fatalf("kept work=%q", got)
+	}
+}
+
+func TestVerificationRerunReportsAnEnvironmentFailureAgain(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		name, repositoryDiagnostic string
+		environment                bool
+	}{
+		{"environment again", "", true},
+		{"every command environment", "database is locked", true},
+		{"mixed failures", "undefined: broken", false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			fixture, engine, runner, verifier, committer := rerunFixture(t)
+			verifier.script = []error{errors.New("exit status 1")}
+			verifier.outputByCall = map[int]string{1: "no space left on device"}
+			if test.repositoryDiagnostic != "" {
+				verifier.script = append(verifier.script, errors.New("exit status 1"))
+				verifier.outputByCall[2] = test.repositoryDiagnostic
+			}
+			result, err := engine.RerunTaskVerification(t.Context(), fixture.run.ID, "task_01")
+			if err != nil || result.Verdict != "failed" || result.Environment != test.environment || result.Commit != "" {
+				t.Fatalf("result=%+v err=%v", result, err)
+			}
+			if len(runner.prompts) != 0 || len(committer.messages) != 0 {
+				t.Fatalf("Agent or commit started: %q", *fixture.calls)
+			}
+		})
+	}
+}
+
+func TestVerificationRerunNeverStartsTheAgentOrTheRepair(t *testing.T) {
+	t.Parallel()
+	for _, temporary := range []bool{false, true} {
+		t.Run(map[bool]string{false: "work failure", true: "temporary failure"}[temporary], func(t *testing.T) {
+			fixture, engine, runner, verifier, _ := rerunFixture(t)
+			if temporary {
+				verifier.temporaryOnCall = map[int]bool{1: true}
+			} else {
+				verifier.script = []error{errors.New("exit status 1")}
+				verifier.outputByCall = map[int]string{1: "undefined: broken"}
+			}
+			result, err := engine.RerunTaskVerification(t.Context(), fixture.run.ID, "task_01")
+			if err != nil || result.Verdict != "failed" || result.Environment != temporary {
+				t.Fatalf("result=%+v err=%v", result, err)
+			}
+			if len(runner.prompts) != 0 || slices.Contains(*fixture.calls, "agent") || len(verifier.commands) != map[bool]int{false: 2, true: 1}[temporary] {
+				t.Fatalf("unexpected turns or retries: %q commands=%q", *fixture.calls, verifier.commands)
+			}
+		})
+	}
+}
+
+type heldRerunVerifier struct {
+	delegate Verifier
+	started  chan struct{}
+	resume   chan struct{}
+	once     sync.Once
+}
+
+func (v *heldRerunVerifier) Verify(ctx context.Context, request VerifyRequest) (VerifyResult, error) {
+	v.once.Do(func() {
+		close(v.started)
+		select {
+		case <-v.resume:
+		case <-ctx.Done():
+		}
+	})
+	return v.delegate.Verify(ctx, request)
+}
+
+func TestVerificationRerunWaitsForTheMachineVerificationCapacity(t *testing.T) {
+	t.Parallel()
+	fixture, engine, runner, _, _ := rerunFixture(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	verifier := &heldRerunVerifier{delegate: engine.deps.Verifier, started: make(chan struct{}), resume: make(chan struct{})}
+	engine.deps.Verifier = verifier
+	lease, err := store.AcquireMachineVerification(ctx, engine.deps.HomeDir, store.MachineVerificationHolder{RunID: "holder"}, 1, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = lease.Release() }()
+	done := make(chan struct{})
+	var result VerificationRerunResult
+	var rerunErr error
+	go func() {
+		defer close(done)
+		result, rerunErr = engine.RerunTaskVerification(ctx, fixture.run.ID, "task_01")
+	}()
+	defer func() { cancel(); <-done }()
+	deadline := time.NewTimer(10 * time.Second)
+	defer deadline.Stop()
+	ticker := time.NewTicker(time.Millisecond)
+	defer ticker.Stop()
+	for {
+		view, err := store.ReadMachineVerification(ctx, engine.deps.HomeDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		waiting := false
+		for _, entry := range view.Entries {
+			if entry.Holder.RunID == fixture.run.ID && entry.State == "waiting" {
+				waiting = true
+			}
+		}
+		if waiting {
+			break
+		}
+		select {
+		case <-done:
+			t.Fatalf("rerun ended while held: %+v %v", result, rerunErr)
+		case <-deadline.C:
+			t.Fatal("rerun never queued")
+		case <-ticker.C:
+		}
+	}
+	select {
+	case <-done:
+		t.Fatal("rerun ended while capacity held")
+	default:
+	}
+	// A later arrival must remain behind the rerun when the holder releases.
+	queued := make(chan struct{})
+	later := make(chan error, 1)
+	acquired := make(chan struct{})
+	go func() {
+		var once sync.Once
+		next, err := store.AcquireMachineVerification(ctx, engine.deps.HomeDir, store.MachineVerificationHolder{RunID: "later"}, 1, func(store.MachineVerificationWait) { once.Do(func() { close(queued) }) })
+		if err == nil {
+			close(acquired)
+			err = next.Release()
+		}
+		later <- err
+	}()
+	defer func() { cancel(); <-later }()
+	select {
+	case <-queued:
+	case <-deadline.C:
+		t.Fatal("later arrival never queued")
+	}
+	if err := lease.Release(); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-verifier.started:
+	case <-deadline.C:
+		t.Fatal("rerun did not take first place")
+	}
+	select {
+	case <-acquired:
+		t.Fatal("later arrival overtook the rerun")
+	default:
+	}
+	close(verifier.resume)
+	select {
+	case <-done:
+	case <-deadline.C:
+		t.Fatal("rerun did not resume")
+	}
+	if rerunErr != nil || result.Verdict != "passed" || len(runner.prompts) != 0 {
+		t.Fatalf("result=%+v err=%v", result, rerunErr)
+	}
+}

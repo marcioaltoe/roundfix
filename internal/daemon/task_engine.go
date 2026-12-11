@@ -242,6 +242,7 @@ type TaskPlan struct {
 	RepositoryVerification             string
 	FormatCommand                      string
 	RepositoryVerificationAtSettlement bool
+	verificationRerun                  bool
 	settlementChecks                   bool
 	specConsistencyBaseline            map[string]struct{}
 	RunStartedAt                       time.Time
@@ -1281,6 +1282,7 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 	if err != nil {
 		return "", "", err
 	}
+	verificationFailed := false
 	failure, err := engine.runTaskAgent(ctx, plan, &task, ordinal, owner)
 	if err != nil {
 		return "", "", err
@@ -1295,6 +1297,7 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 		if verification.Failure != "" {
 			if verification.TemporaryFailure != nil {
 				failure = taskVerificationFailureReason(verification)
+				verificationFailed = true
 			} else {
 				failure, err = engine.repairTaskVerification(ctx, plan, &task, ordinal, verification, owner)
 				if err != nil {
@@ -1307,6 +1310,7 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 						return "", "", verifyErr
 					}
 					failure = taskVerificationFailureReason(final)
+					verificationFailed = final.Failure != ""
 				}
 			}
 		}
@@ -1341,7 +1345,7 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 	if failure != "" {
 		settled = spec.StatusFailed
 	}
-	if err := engine.settleTask(ctx, plan, task, ordinal, settled, failure); err != nil {
+	if err := engine.settleTask(ctx, plan, task, ordinal, settled, failure, verificationFailed); err != nil {
 		return "", "", err
 	}
 	if failure != "" {
@@ -1857,8 +1861,10 @@ func (engine *Engine) verifyTaskWithRepository(ctx context.Context, plan TaskPla
 	if retryUsed == nil {
 		return verificationAttemptOutcome{}, fmt.Errorf("verify run %q Task %s: temporary retry state is required", plan.RunID, task.ID)
 	}
-	if err := engine.deps.Runs.UpdateRunState(ctx, plan.RunID, store.StateVerifying); err != nil {
-		return verificationAttemptOutcome{}, fmt.Errorf("update run %q to state %q before Task %s verification: %w", plan.RunID, store.StateVerifying, task.ID, err)
+	if !plan.verificationRerun {
+		if err := engine.deps.Runs.UpdateRunState(ctx, plan.RunID, store.StateVerifying); err != nil {
+			return verificationAttemptOutcome{}, fmt.Errorf("update run %q to state %q before Task %s verification: %w", plan.RunID, store.StateVerifying, task.ID, err)
+		}
 	}
 	request := verificationAttemptRequest{
 		RunID:                   plan.RunID,
@@ -1877,6 +1883,9 @@ func (engine *Engine) verifyTaskWithRepository(ctx context.Context, plan TaskPla
 			return engine.classifyRepeatedFailure(ctx, plan.RunID, task.ID, command, diagnosticPath)
 		},
 		Publish: func(ctx context.Context, summary string, payload map[string]any) error {
+			if plan.verificationRerun {
+				payload["rerun"] = true
+			}
 			if err := engine.publishTaskEvent(ctx, plan.RunID, ordinal, task.ID, runevent.KindDaemonVerification, summary, payload); err != nil {
 				return fmt.Errorf("publish verification event for run %q Task %s: %w", plan.RunID, task.ID, err)
 			}
@@ -2389,7 +2398,7 @@ func reloadAndNormalizeTaskAfterAgent(plan TaskPlan, task *spec.Task, turn strin
 // (ADR 0014, ADR 0057). Callers pass
 // completed only after every Verification command passed, so completed is
 // never settled without passing verification.
-func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.Task, ordinal int, status spec.Status, reason string) error {
+func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.Task, ordinal int, status spec.Status, reason string, verificationFailed ...bool) error {
 	content, err := os.ReadFile(filepath.Join(plan.SpecsRoot, task.File))
 	if err != nil {
 		return fmt.Errorf("read Task %s decisions for run %q: %w", task.ID, plan.RunID, err)
@@ -2402,6 +2411,9 @@ func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.T
 		}
 	}
 	payload := map[string]any{"task": task.ID, "phase": "settled", "status": string(status)}
+	if status == spec.StatusFailed && len(verificationFailed) > 0 && verificationFailed[0] {
+		payload["failure_kind"] = "verification"
+	}
 	if len(questions) > 0 {
 		payload["decisions_needed"] = questions
 	}

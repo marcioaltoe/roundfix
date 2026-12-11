@@ -74,6 +74,9 @@ type PromptRecorder interface {
 // Dependencies are the engine's explicit collaborators, replacing the CLI
 // package globals that previously wired orchestration.
 type Dependencies struct {
+	// HomeDir selects the user configuration and machine capacity home for kept-Run reruns.
+	// Empty uses the configuration loader's normal home resolution.
+	HomeDir           string
 	PhaseRecord       PromptRecorder
 	Runner            agent.Runner
 	Verifier          Verifier
