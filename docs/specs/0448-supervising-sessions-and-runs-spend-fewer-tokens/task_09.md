@@ -37,7 +37,7 @@ The Turn Usage per stage that task_07 records and task_08 prints is decided and 
 ## Context
 
 - instruction: `docs/agents/docs-layout.md`
-- creates: `docs/adr/0493-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md`
+- creates: `docs/adr/0498-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md`
 - interface: `docs/adr/0198-a-run-counts-the-tokens-its-adapters-report-by-each-reports-own-scope.md`
 - interface: `.secondbrain-export`
 - interface: `docs/user-guide/commands/runs.md`
@@ -66,7 +66,7 @@ The Turn Usage per stage that task_07 records and task_08 prints is decided and 
 ## Verification
 
 - `for p in docs/user-guide/commands/runs.md docs/user-guide/commands/deliver.md docs/user-guide/commands/review.md skills/roundfix/references/runs.md skills/roundfix/references/deliver.md skills/roundfix/references/review.md; do tr -s '[:space:]' ' ' < "$p" | grep -qF -- "Pre-PR review" || { printf 'missing phrase in %s: %s\n' "$p" "Pre-PR review" >&2; exit 1; }; done; for p in docs/user-guide/commands/events.md skills/roundfix/references/events.md; do tr -s '[:space:]' ' ' < "$p" | grep -qF -- "delivery.review_usage" || { printf 'missing phrase in %s: %s\n' "$p" "delivery.review_usage" >&2; exit 1; }; done; for p in SKILL.md references/runs.md references/deliver.md references/review.md references/events.md; do cmp ".agents/skills/roundfix/$p" "skills/roundfix/$p" || exit 1; done` — expected: exit 0.
-- `a=docs/adr/0493-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md; test -f "$a" && grep -q '^knowledge: true' "$a" && grep -qxF -- "$a" .secondbrain-export && grep -qF -- "0493-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md" docs/adr/0198-a-run-counts-the-tokens-its-adapters-report-by-each-reports-own-scope.md && grep -F -- '**Turn Usage**' < CONTEXT.md | grep -qE '^([-*+] )?\*\*Turn Usage\*\*(:| —( |$))' && grep -qF -- "0493-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md" CONTEXT.md` — expected: exit 0.
+- `a=docs/adr/0498-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md; test -f "$a" && grep -q '^knowledge: true' "$a" && grep -qxF -- "$a" .secondbrain-export && grep -qF -- "0498-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md" docs/adr/0198-a-run-counts-the-tokens-its-adapters-report-by-each-reports-own-scope.md && grep -F -- '**Turn Usage**' < CONTEXT.md | grep -qE '^([-*+] )?\*\*Turn Usage\*\*(:| —( |$))' && grep -qF -- "0498-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md" CONTEXT.md` — expected: exit 0.
 - `tr -s '[:space:]' ' ' < .agents/skills/roundfix/references/runs.md | grep -qF -- "Pre-PR review" || { printf 'missing phrase in %s: %s\n' .agents/skills/roundfix/references/runs.md "Pre-PR review" >&2; exit 1; }; f="$(mktemp)"; go test -count=1 -v ./skills > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; grep -q -- "--- PASS: TestEveryOwnedSkillVersionIsRecorded " "$f" && go test -count=1 -tags docscontract ./internal/docscontract` — expected: exit 0.
 
 ## References
