@@ -93,6 +93,14 @@ Marcio's decision of 11/12/2026 (ai-memory messages `01a2648a` and `01a26490`). 
 
 - Every session of this project runs the inbox watcher `~/.vault/scripts/vigiar-caixa.sh` as a background Bash command, without a model: start it when the session opens, and start it again after each message is handled.
 - Protocol, literal: “Um canal só: a caixa do ai-memory, com a vigia ligada. O aviso direto fica só para quem não tem vigia. Não se manda "recebido" nem confirmação de confirmação: responde-se só com resultado, bloqueio ou pergunta, e as mensagens são agrupadas. Run e fila são acompanhados só por script sem modelo, que acorda a sessão apenas em exceção. Revoga a regra de mandar toda decisão pelos dois canais.”
+- **mandatory**: Start a message subject with `URGENTE:` only when waiting
+  5 minutes or more causes harm: a client service down; a client delivery or
+  legal deadline due the same day blocked; data at risk or an exposed
+  credential; an expensive Run spending without progress. Everything else
+  goes unmarked and grouped: results, blockers with no same-day deadline,
+  plans, `PEDIDO DE DECISÃO`. The format blocks (`PEDIDO DE DECISÃO`,
+  `SPEC PARA O QUADRO`, `PEDIDO DE ENVIO`) do not change (Marcio's decision
+  of 2026-12-11, ai-memory message `01a264d8`).
 - Follow a Run or the Delivery Queue only with a script that runs without a model and wakes the session on an exception. Never use Monitor, `/loop`, ScheduleWakeup, CronCreate or repeated model polling for it.
 - `.claude/settings.json` sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to `300000` and `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` to `100000` for this project.
 
