@@ -1,11 +1,9 @@
 ---
 type: feat
-status: open
+status: promoted
 created: 2026-12-11
-spec: null
+spec: 0450-spec-artifacts-are-written-by-their-author-subagent
 reason: null
-waiting_on: the maintainer's answer to the Rule Challenge on ADR-0444 asked in the prd Authoring Phase of Spec 0450
-since: 2026-12-11
 ---
 
 # Spec artifacts are written only by their Author Subagent, and the Baseline lists and trims its required skills

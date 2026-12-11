@@ -1,8 +1,9 @@
 ---
 status: accepted
 knowledge: true
+amended_by: [ADR-0493]
 created_at: 2026-11-19T17:30:00Z
-updated_at: 2026-11-19T17:30:00Z
+updated_at: 2026-12-11T14:20:00Z
 deprecated_at: null
 superseded_by: null
 ---
@@ -15,6 +16,8 @@ Command List for that harness, and then confirmed that exact preview. It
 writes the project's file, never a file of the user's own, and never a
 permission mode. Nothing else in Roundfix writes such a file, and these files
 become Governed Paths.
+
+Amended by ADR-0493 (2026-12-11): the skills installation, which the Baseline update also runs, adds and removes one hook entry of Roundfix's own in the project's Claude Code settings file, the entry that runs the Authoring Write Guard. The entry only denies, and it exists only in a repository whose Project Config declares Author Subagents for Claude Code. The permission list is still written only as this decision says. See [ADR-0493](0493-the-skills-installation-keeps-one-deny-only-hook-entry-in-a-projects-claude-code-settings-file.md).
 
 ## Context
 
@@ -58,6 +61,8 @@ a session to show the preview and to put one question to the user before it
 applies, in every permission mode. `roundfix baseline update`, `roundfix
 skills install`, `roundfix setup`, the Doctor Command, the Update Check and
 every Agent of a Run never apply it.
+
+Amended by ADR-0493 (2026-12-11): this paragraph still holds for the permission list. `roundfix skills install` and `roundfix baseline update` also keep the one deny-only hook entry of ADR-0493, which is not part of the list and needs no digest.
 
 **Only the project's file.** Claude Code: the shared project settings file.
 Codex: a rules file of Roundfix's own in the project's rules folder. OpenCode:
@@ -107,3 +112,5 @@ every surface that shows it says so.
 - This decision does not contradict ADR-0371, ADR-0011 or ADR-0293: no hook
   is written, nothing is written without a person's confirmation, and the
   user's own files stay untouched.
+
+Amended by ADR-0493 (2026-12-11): one hook entry is now written without a separate confirmation, the deny-only entry of ADR-0493, in a repository that declares Author Subagents for Claude Code. The rejected options "Write at installation or at a Baseline update" and "A hook that approves the commands" stay rejected for the permission list: the entry of ADR-0493 allows nothing. The user's own files stay untouched.
