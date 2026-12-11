@@ -159,7 +159,7 @@ No table and no column changes; `schemaVersion` stays. The changes are additive 
 
 Deviations from the PRD:
 
-- Core Feature 14 — each glossary term is written by the Task that delivers its behavior (Build Order 1, 2 and 3) and the amendment of ADR-0198 by Build Order 3, so no Task ships a term without its behavior.
+- Core Feature 14 — each glossary term is written by the Build Order step that delivers its behavior (Build Order 1, 2 and 3; within step 1, part 1c writes the **Queue Wait** entry after 1a and 1b built it) and the amendment of ADR-0198 by Build Order 3, so no Task ships a term without its behavior.
 - Core Feature 5 and Core Feature 8 — the Baseline text extends the existing clause `clause.autonomous.delegate-through-roundfix` instead of adding clauses, because `docs/agents/specific-repository.md` asks a new clause of a required rule for a Source Baseline row. The prohibitions are written there as what the Supervisor does.
 
 ## Absence Evidence
@@ -221,13 +221,16 @@ All seams exist.
 
 ## Build Order
 
-1. Queue Wait: `DiffQueueWait`, the `deliver wait` subcommand with its state file and lock, the usage text, `docs/user-guide/commands/deliver.md` and `docs/user-guide/commands.md`, the `deliver.md` reference of the Roundfix skill with its mirror and version record, the behavior-surface and skill-coverage records, and the **Queue Wait** entry of `CONTEXT.md`.
+1. Queue Wait, in three parts that run in series, one Task each:
+   - 1a. Comparison: `DiffQueueWait` with its types and `DecisionLine`, and its table tests.
+   - 1b. Command (depends on: 1a): the decision reader of `deliver status` returning `DecisionLine`, the `deliver wait` subcommand with its state file and lock, the usage text, the transcript and command tests, `docs/user-guide/commands/deliver.md` and `docs/user-guide/commands.md`, and the behavior-surface and skill-coverage records of the new command.
+   - 1c. Skill text (depends on: 1b): the `deliver.md` reference of the Roundfix skill with its mirror and version record, the behavior-surface record, and the **Queue Wait** entry of `CONTEXT.md`.
 2. Verification Rerun (depends on: 1): `failure_kind` at settlement, the rerun candidate, `RerunTaskVerification`, the single-Task carry-forward and stage choice in the owner, the blocker and its Park Class, the Core Feature 11 characterization, the user guide, the `deliver.md` and `events.md` references with mirrors and version record, and the **Verification Rerun** entry of `CONTEXT.md`.
 3. Turn Usage per stage (depends on: 2): the `stage` field, the review record's `usage`, the `delivery.review_usage` event, the stage lines in the Run report and the queue status with the Verification Rerun line, the ADR that amends ADR-0198 with the notice in ADR-0198 and its line in `.secondbrain-export`, the changed **Turn Usage** entry of `CONTEXT.md`, the user guide, and the `runs.md`, `events.md`, `review.md` and `deliver.md` references with mirrors and version record.
 4. Guidance (depends on: 1, 3): the `Supervising sessions` section of `SKILL.md`, the monitoring text of `spec-delivery.md`, `modes.md` and `implement.md` where it tells a session to poll, the extended clause of `autonomous-work.json` with the module record, `make baseline-digests` and the Managed Refresh, and the contract test.
 5. QA gate (depends on: 1, 2, 3, 4).
 
-The order is a chain because every step changes the Roundfix skill's version record and the same reference files.
+The order is a chain because 1b reads the types of 1a, 1c describes the command of 1b, every step from 1b on changes the behavior-surface record, and every step from 1c on changes the Roundfix skill's version record and the same reference files.
 
 ## Risks & Considerations
 

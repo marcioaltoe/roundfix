@@ -1,0 +1,48 @@
+package delivery
+
+import (
+	"roundfix/internal/store"
+	"testing"
+)
+
+func TestDiffQueueWaitReportsEachDecisionEventOnce(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name      string
+		stage     store.DeliveryStage
+		decisions []DecisionLine
+		kinds     []WaitEventKind
+	}{
+		{"park", store.DeliveryStageParked, nil, []WaitEventKind{"parked", "question"}},
+		{"merge", store.DeliveryStageMerged, nil, []WaitEventKind{"merged"}},
+		{"decision", store.DeliveryStageRunning, []DecisionLine{{Item: "spec", RunID: "run", Cursor: 1, TaskID: "task", Question: "choose"}}, []WaitEventKind{"decision-needed"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			queue := store.DeliveryQueue{Items: []store.DeliveryQueueItem{{SpecSlug: "spec", RunID: "run", Stage: tc.stage, Blocker: BlockerQueueDeadline, MergeCommit: "commit"}}}
+			events, next := DiffQueueWait(WaitSnapshot{}, queue, tc.decisions)
+			if len(events) != len(tc.kinds) {
+				t.Fatalf("events = %+v", events)
+			}
+			for i, kind := range tc.kinds {
+				if events[i].Kind != kind {
+					t.Fatalf("event = %+v", events[i])
+				}
+			}
+			repeated, _ := DiffQueueWait(next, queue, tc.decisions)
+			if len(repeated) != 0 {
+				t.Fatalf("repeated = %+v", repeated)
+			}
+		})
+	}
+}
+
+func TestDiffQueueWaitIgnoresProgressStageChangesAndCapacityWaits(t *testing.T) {
+	t.Parallel()
+	for _, stage := range []store.DeliveryStage{store.DeliveryStageRunning, store.DeliveryStageReviewing, store.DeliveryStageQueued} {
+		queue := store.DeliveryQueue{Items: []store.DeliveryQueueItem{{SpecSlug: "spec", Stage: stage, Blocker: "run-slot-wait: capacity"}}}
+		events, _ := DiffQueueWait(WaitSnapshot{}, queue, nil)
+		if len(events) != 0 {
+			t.Fatalf("stage %s: %+v", stage, events)
+		}
+	}
+}
