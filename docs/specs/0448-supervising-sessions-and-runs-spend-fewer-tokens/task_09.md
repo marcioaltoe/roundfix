@@ -1,7 +1,7 @@
 ---
 task: task_09
 spec: 0448-supervising-sessions-and-runs-spend-fewer-tokens
-status: pending
+status: completed
 type: docs
 complexity: medium
 ---
@@ -74,3 +74,19 @@ The Turn Usage per stage that task_07 records and task_08 prints is decided and 
 - `_prd.md` → Core Feature 12, Core Feature 13, Core Feature 14, User Experience (Reports), Glossary (**Turn Usage**), Decisions (2026-12-10, the pre-PR review records its token usage).
 - `_techspec.md` → API Contract 3, Data Models, Coverage Map, Build Order 3, ADR Alternatives (ADR-0198, ADR-0199), Decisions.
 - ADR-0198, ADR-0199.
+
+## Result
+
+Skills loaded: implement-task, domain-modeling, tech-writer, knowledge-workspace, evidence-gate, systematic-debugging
+
+- ADR-0498 records the maintainer's decision with `knowledge: true`; ADR-0198 carries its amendment notice and the export list includes the new record after ADR-0492 in sorted order.
+- The runs, deliver and review guides and both skill copies describe stage and Pre-PR review usage; the events pages describe `stage` and `delivery.review_usage`. `make skills-sync` succeeded; the version and coverage record commands succeeded, and `go test ./skills` passed. `make baseline-digests` succeeded with no changes.
+- The Turn Usage glossary entry names stages and separate review usage and cites ADR-0498. `git diff --check` passed.
+- The changed governed skill paths match the authorization list; reference mirrors and generated records are ordinary paths under that authorization. The first documentation contract run exposed unsorted export paths; the repair places ADR-0498 after ADR-0495, still after ADR-0492.
+
+Verification feedback repair: sorted the export list, keeping ADR-0498 after ADR-0492. The whole `go test -tags docscontract ./internal/docscontract` package passed, as did the focused baseline update transcript tests in `./internal/cli`. `git diff --check` passed. The whole CLI and configuration package runs were interrupted before results; an earlier configuration run failed because the default Go cache was read-only in the sandbox. The Daemon owns the configured verification retry.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261211T165013Z_06d55148be1da3f8`
+- Source commit: `6144735f842258bbc11096093b53373f20aa6f39`

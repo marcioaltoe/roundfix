@@ -1198,7 +1198,7 @@ The at-most-two review rounds of one delivery candidate, where round 2 reviews o
 _Avoid_: Review cache, third round
 
 **Turn Usage**:
-The token count an ACP adapter reports for one prompt of a Run, recorded per Task and summed per Run; a prompt without a report is recorded as unreported, never as zero ([ADR-0198](docs/adr/0198-a-run-counts-the-tokens-its-adapters-report-by-each-reports-own-scope.md)).
+The token count an adapter reports for one prompt, recorded with its stage and summed per Run; pre-PR review usage is recorded apart from the Run total. A prompt without a report is recorded as unreported, never as zero ([ADR-0198](docs/adr/0198-a-run-counts-the-tokens-its-adapters-report-by-each-reports-own-scope.md), [ADR-0498](docs/adr/0498-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md)).
 _Avoid_: Cost estimate, spend
 
 **Usage Basis**:

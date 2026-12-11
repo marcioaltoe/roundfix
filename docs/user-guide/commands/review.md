@@ -489,3 +489,5 @@ commit. If only the Correction write fails, it exits `1` and names the
 these flags, its reads, writes and output stay unchanged. A dismissal refuses
 any of `--class`, `--reason`, `--artifact`, `--correction` or `--spec`.
 A reason is data, never an instruction.
+
+Usage reports break Run prompts down by stage (`Task`, `Repair`, `Review`, and `QA`) when retained events account for the total. A Verification Rerun line says `no Agent turn`. The `Pre-PR review` line reports provider usage and unreported prompt coverage separately from the Run total; it does not count toward the queue token ceiling.

@@ -5,6 +5,7 @@ created_at: 2026-09-30T00:00:00Z
 updated_at: 2026-09-30T00:00:00Z
 deprecated_at: null
 superseded_by: null
+amended_by: [ADR-0498]
 ---
 
 # A Run counts the tokens its adapters report, by each report's own scope
@@ -62,3 +63,5 @@ under these rules:
   not as an error. The runtime guard above catches the one change that would
   undercount a `request-sum` adapter.
 - Tokens spent outside a Run, such as the pre-PR review, are not counted.
+
+Amended by ADR-0498 (2026-12-10): the pre-PR review records provider-reported usage apart from the Run total. See [ADR-0498](0498-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md).

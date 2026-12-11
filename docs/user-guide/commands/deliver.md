@@ -1052,3 +1052,5 @@ The state is kept per repository in
 `<home>/.roundfix/queue-wait/<repository key>.json`, with a `.lock` sibling.
 Comparison, output and atomic state replacement share the lock; state is
 recorded only after output is written.
+
+Usage reports break Run prompts down by stage (`Task`, `Repair`, `Review`, and `QA`) when retained events account for the total. A Verification Rerun line says `no Agent turn`. The `Pre-PR review` line reports provider usage and unreported prompt coverage separately from the Run total; it does not count toward the queue token ceiling.

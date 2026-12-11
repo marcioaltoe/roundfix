@@ -88,3 +88,5 @@ adds `; Run Retention may have removed it, because it removes terminal Runs
 that completed more than <N> days ago`, using `store.run_retention_days` from
 User Config (30 by default). Other IDs, including `run_missing`, keep their
 existing refusal. The hint describes a possible removal, not proof of one.
+
+A `daemon.token_usage` event carries `stage` for the prompt (`task`, `repair`, `review`, or `qa`); older events fall back to their scope. The `delivery.review_usage` journal event records a review round and its provider-reported usage separately from Run usage.
