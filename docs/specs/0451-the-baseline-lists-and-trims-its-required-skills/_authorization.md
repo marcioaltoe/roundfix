@@ -1,6 +1,6 @@
 ---
-status: proposed
-granted: null
+status: approved
+granted: 2026-12-11
 action: remove twenty-two skills from the required skills and the skill dispatch of seven Baseline modules, with the embedded files derived from them, the two files this repository receives from its own Baseline and the coverage record that follows two renamed tests; name the command `roundfix baseline skills list` in the Roundfix skill; and add to the release workflow the step that publishes the Required Skills List as the asset `baseline-required-skills.json`
 consuming: 0451-the-baseline-lists-and-trims-its-required-skills
 paths:
@@ -28,11 +28,9 @@ operations:
   - merge
 ---
 
-# Authorization — Spec 0451 (proposed)
+# Authorization — Spec 0451
 
-Nothing is granted. This record is a proposal, written with the PRD on 2026-12-11 and corrected with the TechSpec on the same day. It grants no governed mutation and no delivery operation until the maintainer answers and the record becomes `approved` with a grant date.
-
-The maintainer decided the scope of the Spec on 2026-12-11: the command, the schema and the release asset (DECISÃO DE MARCIO, ai-memory message `01a264e2`, with the contract relayed by the Praetor in `01a264e5`), and the twenty-two skills that leave the modules (DECISÃO DE MARCIO `01a264f0`, with the final list in `01a264f6`). Those decisions name no exact Governed Path and no operation, so they are not a grant.
+Granted on 2026-12-11 13:05 BRT by the maintainer's express authorization, DECISÃO DE MARCIO in ai-memory message `01a265da-211a-7353-9adb-54aa27b33e24`, answering request `01a26599-9dbb-7be0-b53e-693ffafd1161`, relayed by the Praetor. The answer, verbatim: "Autorizar as duas (Recomendado)". It grants the paths and operations above and the commands under `## Sanctioned regeneration`, on derived files only. It grants no release and no tag. A path outside this list needs a new decision.
 
 ## What the proposal asks
 
@@ -58,19 +56,13 @@ Read as not governed, and so not bounded here: every new or edited Go source and
 
 Six tests of `internal/cli` are in the set of exact paths: `baseline_documentation_contract_test.go`, `baseline_human_test.go`, `baseline_plan_test.go`, `baseline_release_gate_test.go`, `cli_test.go` and `releaseplan_documentation_contract_test.go`. The design edits none of them. A search found nothing in them that pins the old usage error, a skill that leaves, a catalog digest, a module version or a count of required skills, and the TechSpec's invariant 9 keeps the new command out of the fenced examples that `baseline_documentation_contract_test.go` parses.
 
-## What is still owed before the grant is asked
+## Measured before the ask
 
-This authoring ran no test and no `make` target, so three things rest on reading and not on a run. The session that asks for the grant runs them first, on a scratch copy, and corrects this record if a result differs:
-
-1. The overlay probe that `docs/agents/specific-repository.md` requires: `speccheck.GovernedPath` over every file named here, in a `go test -overlay` run that writes nothing. Reading the rules gave the classification above; the probe confirms it.
-2. `make baseline-digests` after the seven modules are trimmed and recorded. Its two governed outputs and `catalog.normalized.json` with `catalog.digest` were read from the code that writes them. The diagnostics golden and the five plan goldens are inferred: for the same target, the record of Spec 0448 lists the diagnostics golden and four plan goldens and the record of Spec 0440 lists all five plan goldens, and the fifth, `unsatisfied-blocking-capabilities.golden.json`, is listed because whether it follows these modules could not be read. None of the six is governed. The target is also inferred to leave every Setup Snapshot, `internal/baseline/assets/source-baselines` and the parity corpus unchanged, because no setup changes and `skills/owned_skill_edit_repocontract_test.go` asserts that an owned skill edit leaves the derived files identical. Those are governed: a run that changes one of them is a finding to bring back, not a path to add.
-3. The Managed Refresh of this repository. Its two outputs are inferred from what the record of the Baseline holds: the catalog digest and the digest of the skill dispatch guide change, and no other guide names `bubbletea` or `golang-lint`.
-
-The other five commands were read from the code that writes their outputs.
+Run on 2026-12-11 at `ce16b100`: the `speccheck.GovernedPath` probe under `go test -overlay` returned true for all sixteen paths; `make baseline-digests` on a scratch copy with the seven modules trimmed changed no Governed Path outside the list and left the Setup Snapshots and `source-baselines` unchanged; the Managed Refresh wrote only `docs/agents/skill-dispatch.md` and `docs/agents/setup-context.json`. `make skills-sync`, the two skill records and the coverage record command were not run.
 
 ## Sanctioned regeneration
 
-Proposed with the paths; nothing here is granted. Each command would write only its listed outputs. The Build Order runs them in this order: in the step that adds the command, the third, fourth and fifth; in the step that trims the modules, the first, second, sixth and seventh; in the step that writes the documents of the cut, the fifth again.
+Granted with the paths. Each command would write only its listed outputs. The Build Order runs them in this order: in the step that adds the command, the third, fourth and fifth; in the step that trims the modules, the first, second, sixth and seventh; in the step that writes the documents of the cut, the fifth again.
 
 ```yaml
 command: go test ./internal/baseline -run '^TestEveryBaselineModuleVersionIsRecorded$' -record-module-versions -count=1
@@ -97,7 +89,6 @@ outputs:
   - internal/baseline/testdata/plan-characterization/clean-adoption.golden.json
   - internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json
   - internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json
-  - internal/baseline/testdata/plan-characterization/unsatisfied-blocking-capabilities.golden.json
 ```
 
 ```yaml
