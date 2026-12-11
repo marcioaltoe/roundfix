@@ -2301,7 +2301,7 @@ func classifyReviewCommandResult(record reviewRecord, result agent.ExecuteResult
 		return record, exitPreflight
 	}
 
-	message := result.Answer()
+	message := stripLeadingCodexCLIWarnings(result.Answer())
 	if strings.TrimSpace(message) == "" {
 		record.Reason = "empty agent output"
 		return record, exitPreflight

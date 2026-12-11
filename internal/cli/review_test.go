@@ -748,6 +748,14 @@ func TestReviewBlocksEveryPreambleBesideNoFindings(t *testing.T) {
 			name:   "plain prose",
 			answer: "The classifier accepts a hidden finding.\nNo findings",
 		},
+		{
+			name:   "unrecognised warning",
+			answer: "Warning: internal/cli/review.go:42 classifier accepts a hidden finding\nNo findings",
+		},
+		{
+			name:   "prose after a recognised codex warning",
+			answer: codexBudgetWarning + "\nThe classifier accepts a hidden finding.\nNo findings",
+		},
 	}
 
 	for _, test := range tests {
