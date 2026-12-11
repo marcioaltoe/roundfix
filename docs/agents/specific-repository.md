@@ -87,6 +87,15 @@ Project map: `cmd/roundfix/` is the thin CLI entry point; behavior lives in
 - The release plan the baseline requires is `roundfix release plan`, and the
   maintainer decisions it defers to live in `docs/user-guide/release-runbook.md`.
 
+## Coordination between sessions
+
+Marcio's decision of 11/12/2026 (ai-memory messages `01a2648a` and `01a26490`). These rules do not apply to a Run session (`ROUNDFIX_RUN_ID` set), which sends no message.
+
+- Every session of this project runs the inbox watcher `~/.vault/scripts/vigiar-caixa.sh` as a background Bash command, without a model: start it when the session opens, and start it again after each message is handled.
+- Protocol, literal: “Um canal só: a caixa do ai-memory, com a vigia ligada. O aviso direto fica só para quem não tem vigia. Não se manda "recebido" nem confirmação de confirmação: responde-se só com resultado, bloqueio ou pergunta, e as mensagens são agrupadas. Run e fila são acompanhados só por script sem modelo, que acorda a sessão apenas em exceção. Revoga a regra de mandar toda decisão pelos dois canais.”
+- Follow a Run or the Delivery Queue only with a script that runs without a model and wakes the session on an exception. Never use Monitor, `/loop`, ScheduleWakeup, CronCreate or repeated model polling for it.
+- `.claude/settings.json` sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to `300000` and `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` to `100000` for this project.
+
 ## Verification gates
 
 - **mandatory**: A Task settlement runs format, vet, build, selected Repository Contract Tests and the coverage record comparison. The Complete Suite Run happens at the Delivery Queue repository gate after the archive commit, with every package tested fresh. A Run delivered outside the Delivery Queue gets the Complete Suite Run from `make verify-changed` on the branch after the archive commit.
