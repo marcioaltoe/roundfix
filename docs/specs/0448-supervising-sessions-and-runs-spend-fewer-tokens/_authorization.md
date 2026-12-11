@@ -103,7 +103,7 @@ outputs:
   - docs/agents/setup-context.json
 ```
 
-The sixth command, the Managed Refresh, is pending the maintainer's answer to request `01a261f2-4eea-7e32-8122-ddd787644be7`; the plan merges only after that answer.
+The sixth command, the Managed Refresh, was granted by the maintainer's answer to request `01a261f2-4eea-7e32-8122-ddd787644be7`, DECISÃO DE MARCIO in ai-memory message `01a26444-0cc6-7403-9c8c-e8081c71a840`: "Autorizar (Recomendado)", with the scope "acrescentar esse comando, com essas duas saídas, ao `## Sanctioned regeneration` do _authorization.md da 0448. Nenhum caminho novo, nenhuma operação nova."
 
 ## Limits
 
