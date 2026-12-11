@@ -2,42 +2,86 @@
 task: task_06
 spec: 0434-baseline-update-suggests-models-and-codex-authoring-agents
 status: pending
-type: qa
+type: docs
 complexity: high
 ---
 
-# Task 06: Run the final QA gate
+# Task 06: The skills state the Codex route and show the model recommendations
 
 ## Overview
 
-Executes `qa-gate` as this Spec's authored terminal gate after every other Task settles, through the built `roundfix` binary, and writes the dated QA report.
+The four authoring skills and the Roundfix skill's phase and setup references tell a Codex session how to hand an Authoring Phase to its Codex Role, what brief to pass, what to do with the questions it returns and how to switch to the `_fallback` role; they also tell either harness how a sweep or a reading restarts on its declared fallback. The `--update` Skill Mode, the Baseline reference and the Baseline skill show the model recommendations block, and the release reference names the Codex Roles among the Adopter Maintenance Paths. The Task is verifiable through the skill text tests, the mirrors and the owned-skill version record.
 
 ## Requirements
 
-1. MUST build the product with `go build -buildvcs=false` and run each product row under a fresh temporary `HOME`, passing `GOMODCACHE` and `GOCACHE`, read before `HOME` changes, unchanged; test suites and the repository Verification keep the session's own `HOME` and `TMPDIR`.
-2. MUST reproduce Surface Transcript 1 and Surface Transcript 2 of the TechSpec through the built binary.
-3. MUST prove Success Metrics 1 to 4 of the PRD in fixture repositories through the built binary: Success Metric 1 with a byte comparison of `.roundfixrc.yml` before and after `roundfix baseline update` and the same `planDigest` and exit code with and without the differences; Success Metric 2 by listing `.codex/agents/` after a first and a second `roundfix skills install --target project`; Success Metric 3 in a repository that declares the Codex harness and not the Claude one; Success Metric 4 with `--harness codex`.
-4. MUST check the record task_01 wrote in the model reference document: each fact (a) to (e) with its command, the Codex version and the date; the reading setting it names appears in the generated `research` and reader files, the record names the key behind each clause of ADR-0402 and the Praetor's check, and the PRD's `## Decisions` holds that check, or, with `none`, no Codex reading agent is generated, the Codex harness refuses both entries and ADR-0402 keeps its bytes against the Delivery Base. The live Codex boundary is not reached again; the record is the evidence.
-5. MUST prove two rows against outside evidence: the Codex documentation "Subagents | ChatGPT Learn" (<https://learn.chatgpt.com/docs/agent-configuration/subagents>, read 2026-12-07), "If a custom agent file sets `model` or `model_reasoning_effort`, the value in the file takes precedence.", against the generated fallback files; and Codex's `codex-rs/protocol/src/error.rs`, "You’ve hit your usage limit for {limit_name}. Switch to another model now,", against `roundfix phase fallback --harness codex` given that line. A third row gives it Codex's line without a name, "You’ve hit your usage limit.", and expects exit `3` with the reason that a usage limit is shared by every model.
-6. MUST prove that the Claude recommendation kept every model and gained exactly research's fallback `haiku` / `medium` and the reader's fallback `sonnet` / `low`; and hold, against the Delivery Base, the bytes of `.roundfixrc.yml`, every file under `internal/baseline/assets/`, the generated `.claude/agents/roundfix-*.md` files, `Makefile`, `go.mod` and the CI workflows; and show that the diff of the six changed skills removes or edits no line other than their version lines (invariant 7).
-7. MUST run the glossary check of `docs/agents/domain.md` over the terms this Spec changed: **Authoring Model Declaration**, **Recommended Authoring Declaration**, **Author Subagent**, **Research Subagent** and **Authoring Fallback**.
-8. MUST prove the fallback of a reading role through the built binary, in a fixture repository that declares the Claude `research` entry with a fallback: `roundfix phase fallback research` given a limit line of the declared model prints the fallback and exits `0`, `roundfix phase model research` then answers with that fallback for the same Spec and with the declared model for another Spec, and `roundfix phase start research` is refused.
+1. MUST add to the `Declared model` section of `write-idea`, `write-prd`, `write-techspec` and `write-tasks`, as Spec 0450 leaves it, and to the Roundfix skill's phase reference, the Codex route the TechSpec's System Architecture states: a Codex session runs `roundfix phase model <phase> --spec <slug> --harness codex`, starts the role the line names through Codex's own agent tool by the role's name with no model and no effort, passes the brief a Claude Code session passes, asks the user the questions the role returns, and on an error that names a usage limit runs `roundfix phase fallback` with `--harness codex` and starts the role that line names. A session that lists no such role says so once, names `roundfix doctor`, and authors in the session. The text names no model.
+2. MUST add, where those skills and references delegate a sweep or a reading, that the research and reader roles ask for their fallback through the phase commands with `--spec`, in both harnesses; in a Codex session that lists no reading role, the session sweeps and reads the files itself.
+3. MUST change in the setup reference only the two sentences this Spec makes false, the advice to add a block and the refusal of a research fallback, and state there that skill installation writes both sets in every repository and that Doctor's `codex-roles` line reports Codex Folder Trust.
+4. MUST add to the `--update` Skill Mode, the Baseline reference and the `setup-context-driven` skill that the update shows the model recommendations block once, asks once which profile adopt command to run, and for an authoring difference shows the block and leaves `.roundfixrc.yml` to the person; the skills never write Project Config. ADR-0416: "The `--update` Skill Mode offers the commands, never runs them unasked."
+5. MUST add to the Roundfix skill's release reference that a generated `.codex/agents/roundfix_*.toml` is an Adopter Maintenance Path, beside the generated `.claude/agents/roundfix-*.md` it names today.
+6. MUST keep every other sentence of the changed skills byte for byte: the new text is added sentences. The Roundfix skill's entry file changes only by its version and at most a few words, and stays within the byte budget its layout test holds.
+7. MUST regenerate the mirrors under `skills/` with `make skills-sync`, record each changed skill's version with the `-record-skill-versions` step, and re-record `docs/references/behavior-surfaces.json` with the `-record-skill-coverage` step.
+
+## Subtasks
+
+- [ ] The Codex route in the four authoring skills and the phase reference.
+- [ ] The reading-role fallbacks wherever a sweep or a reading is delegated.
+- [ ] The setup reference's two sentences and the two sets.
+- [ ] The block in the `--update` Skill Mode, the Baseline reference and the Baseline skill.
+- [ ] The Codex Roles in the release reference.
+- [ ] Mirrors, skill versions, the Behavior Surface Record and the skill text tests.
 
 ## Acceptance Criteria
 
-- [ ] Both Surface Transcripts reproduce through the built binary.
-- [ ] Success Metrics 1 to 4 hold, with Project Config bytes unchanged.
-- [ ] The characterization record, both outside-evidence rows and the line without a name hold.
-- [ ] A reading role keeps its fallback until the Spec ends.
-- [ ] The byte invariants and the glossary check hold.
-- [ ] The dated QA report is written in the Spec folder.
+- [ ] `TestTheAuthoringSkillsStateTheCodexRoute`: each of the four authoring skills names `--harness codex`, the `_fallback` role and the session that lists no role, and names no Codex model.
+- [ ] `TestThePhaseReferenceStatesTheCodexRoute`: the phase reference names `--harness codex` and the reading roles' fallbacks, and the setup reference no longer advises adding a block or refuses a research fallback.
+- [ ] `TestTheUpdateModeShowsTheModelRecommendations`: the `--update` Skill Mode, the Baseline reference and the Baseline skill name the model recommendations block and never tell the agent to write `.roundfixrc.yml`.
+- [ ] Every mirror under `skills/` equals its source, the owned-skill version record is current, and the Roundfix skill's entry file is within its byte budget.
+
+## Context
+
+- instruction: `skills/roundfix_layout_test.go`
+- interface: `skills/authoring_delegation_test.go`
+- interface: `skills/phase_reference_test.go`
+- interface: `skills/roundfix_modes_test.go`
+- interface: `.agents/skills/write-idea/SKILL.md`
+- interface: `skills/write-idea/SKILL.md`
+- interface: `.agents/skills/write-prd/SKILL.md`
+- interface: `skills/write-prd/SKILL.md`
+- interface: `.agents/skills/write-techspec/SKILL.md`
+- interface: `skills/write-techspec/SKILL.md`
+- interface: `.agents/skills/write-tasks/SKILL.md`
+- interface: `skills/write-tasks/SKILL.md`
+- interface: `.agents/skills/roundfix/SKILL.md`
+- interface: `skills/roundfix/SKILL.md`
+- interface: `.agents/skills/roundfix/references/modes.md`
+- interface: `skills/roundfix/references/modes.md`
+- interface: `.agents/skills/roundfix/references/setup.md`
+- interface: `skills/roundfix/references/setup.md`
+- interface: `.agents/skills/roundfix/references/phase.md`
+- interface: `skills/roundfix/references/phase.md`
+- interface: `.agents/skills/roundfix/references/baseline.md`
+- interface: `skills/roundfix/references/baseline.md`
+- interface: `.agents/skills/roundfix/references/release.md`
+- interface: `skills/roundfix/references/release.md`
+- interface: `.agents/skills/setup-context-driven/SKILL.md`
+- interface: `skills/setup-context-driven/SKILL.md`
+- interface: `skills/testdata/owned-skill-versions.json`
+- interface: `docs/references/behavior-surfaces.json`
+
+The Governed Paths among these are the seventeen of `_authorization.md`: the sixteen of the Tooling authority row and the release reference. The Task changes only those Governed Paths.
+
+## Consumers
+
+- The text of the six owned skills, their mirrors and the owned-skill version record — consumers: `./skills`, `./internal/docscontract`
 
 ## Verification
 
-- `newest="$(find 'docs/specs/0434-baseline-update-suggests-models-and-codex-authoring-agents/qa' -type f -name "qa-report-*.md" -print 2>/dev/null | awk "{ report=\$0; name=\$0; parts=split(name, path, \"/\"); name=path[parts]; name=substr(name, 11, length(name)-13); date=substr(name, 1, 10); suffix=substr(name, 11); shape=(length(date) == 10 && substr(date, 5, 1) == \"-\" && substr(date, 8, 1) == \"-\"); for (i=1; i <= 10 && shape; i++) { if (i != 5 && i != 8 && index(\"0123456789\", substr(date, i, 1)) == 0) shape=0 } year=substr(date, 1, 4)+0; month=substr(date, 6, 2)+0; day=substr(date, 9, 2)+0; leap=(year%400 == 0 || (year%4 == 0 && year%100 != 0)); days=(month == 2 ? 28+leap : ((month == 4 || month == 6 || month == 9 || month == 11) ? 30 : 31)); dated=(shape && month >= 1 && month <= 12 && day >= 1 && day <= days); if (!dated) date=\"\"; if (suffix == \"\") { sequenced=1; sequence=-1 } else { sequenced=(length(suffix) > 1 && substr(suffix, 1, 1) == \"-\"); for (i=2; i <= length(suffix) && sequenced; i++) { if (index(\"0123456789\", substr(suffix, i, 1)) == 0) sequenced=0 } sequence=(sequenced ? substr(suffix, 2)+0 : 0) } if (dated && sequenced) printf \"%s\\t%s\\t%s\\t%s\\t%s\\n\", dated, date, sequenced, sequence, report }" | sort -k1,1n -k2,2 -k3,3n -k4,4n -k5,5 | tail -1 | cut -f5-)"; test -n "$newest" || exit 1; awk "BEGIN { whitespace=\" \t\r\n\f\v\" } NR == 1 && \$0 == \"---\" { frontmatter=1; next } frontmatter && \$0 == \"---\" { closed=1; exit } frontmatter && index(\$0, \"verdict:\") == 1 { verdict=substr(\$0, 9); while (length(verdict) > 0 && index(whitespace, substr(verdict, 1, 1)) > 0) verdict=substr(verdict, 2); while (length(verdict) > 0 && index(whitespace, substr(verdict, length(verdict), 1)) > 0) verdict=substr(verdict, 1, length(verdict)-1); verdicts++ } END { exit(closed && verdicts == 1 && length(verdict) > 0 ? 0 : 1) }" "$newest"`
+- `f="$(mktemp)"; nice go test -count=1 -v -run '^(TestTheAuthoringSkillsStateTheCodexRoute|TestThePhaseReferenceStatesTheCodexRoute|TestTheUpdateModeShowsTheModelRecommendations)$' ./skills > "$f" 2>&1 || { cat "$f"; exit 1; }; for t in TestTheAuthoringSkillsStateTheCodexRoute TestThePhaseReferenceStatesTheCodexRoute TestTheUpdateModeShowsTheModelRecommendations; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t"; exit 1; }; done; nice go test -count=1 -tags docscontract ./skills ./internal/docscontract` — expected: exit 0.
+- `tr -s '[:space:]' ' ' < skills/write-prd/SKILL.md | grep -qF -- "--harness codex" || { printf 'missing phrase in %s: %s\n' skills/write-prd/SKILL.md "--harness codex" >&2; exit 1; }; tr -s '[:space:]' ' ' < skills/roundfix/references/phase.md | grep -qF -- "--harness codex" || { printf 'missing phrase in %s: %s\n' skills/roundfix/references/phase.md "--harness codex" >&2; exit 1; }; grep -q 'codex/agents/roundfix_' skills/roundfix/references/release.md && make skills-sync-check` — expected: exit 0.
 
 ## References
 
-- `_prd.md` → User Stories 1-4, Success Metrics 1-4, Core Features 1-13, Decisions (01a25356-2d1c).
-- `_techspec.md` → Surface Transcripts 1-2, Data Models (invariants 1-8), API Contracts 1-5, Testing Approach.
-- ADR-0402, ADR-0416, ADR-0428, ADR-0429, ADR-0462, ADR-0464, ADR-0465.
+- `_prd.md` → User Stories 3 and 6, Core Features 11 and 16.
+- `_techspec.md` → Build Order 6, System Architecture (the Codex route of the skill text), Coverage Map (Skill text), Testing Approach (Skill text), Risks & Considerations (the entry file's byte budget).
+- ADR-0371, ADR-0402, ADR-0416, ADR-0431, ADR-0460, ADR-0494.
