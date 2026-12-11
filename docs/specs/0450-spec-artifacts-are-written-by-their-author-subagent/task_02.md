@@ -1,0 +1,83 @@
+---
+task: task_02
+spec: 0450-spec-artifacts-are-written-by-their-author-subagent
+status: pending
+type: backend
+complexity: high
+---
+
+# Task 02: Refuse the session's write with roundfix hook authoring-write
+
+## Overview
+
+Add the Guard Command, `roundfix hook authoring-write`, which Claude Code runs before each `Write` and `Edit` call. It reads the hook input, ends silently under the Run Marker, finds the repositories that may govern the target, loads their Project Config and calls the Guard Decision of task_01. Because a new command is part of the public command surface, this Task also names it in the Roundfix skill and the user guide, adds its Named Exclusion to the Flow Command List and records the skill coverage, so the repository gate stays green on this Task alone.
+
+## Requirements
+
+1. MUST add the command group `hook` with the subcommand `authoring-write`, dispatched from the root switch, with a root usage line and help for `roundfix hook --help`, `roundfix hook -h`, `roundfix hook authoring-write --help` and `-h`, following `docs/agents/cli.md`. The command takes no flag but `--help`; an argument it does not know exits 2.
+2. MUST end with exit 0, no output and before reading stdin when `ROUNDFIX_RUN_ID` is non-empty (Guard invariant 1).
+3. MUST read the hook input through a new `hookInput func() io.Reader` member of `commandDependencies`, as `profilesConfigureInput` is, and let the call through (exit 0, empty stdout and stderr) on any input that is not one JSON object, any error, and any Project Config that does not parse (Guard invariants 2 and 6).
+4. MUST build the candidates of Guard invariant 4: the repository that contains the target (found from the nearest existing ancestor directory, a relative path read against the input's `cwd`, or the process directory when the input has none), then the repository of `CLAUDE_PROJECT_DIR`, else of the input's `cwd`; each candidate's Spec Root through the config package's `Load` and `ResolveSpecsRootOrAbsent`, its declared phases from `skills.authoring.claude` and its Author Subagent names from `skills.AuthoringPhases()`.
+5. MUST print a refusal as one line on stdout, the JSON object of API Contract 1, with exit 0 and an empty stderr; MUST print nothing when it lets a call through; MUST never read or write the target (Guard invariants 7 and 8).
+6. MUST add a Named Exclusion for `roundfix hook` with its reason to the Flow Command List, and update the tests and the guide that show the list's left-out lines: `internal/cli/permissions_test.go` and `docs/user-guide/commands/permissions.md`.
+7. MUST name the literal `roundfix hook authoring-write` in the Roundfix skill's `SKILL.md`, add `hook` to the command column of the setup row of its reference index and update the pinned row in `skills/flow_permissions_reference_test.go`; MUST document the command in `references/setup.md`. MUST NOT add a new reference file (the index holds exactly 22, and a new one is a Governed Path outside the grant). `SKILL.md` MUST stay within its 20,500-byte budget; it has about 430 bytes of room.
+8. MUST add `docs/user-guide/commands/hook.md` (input, output, exit codes, the oldest supported Claude Code 2.1.69, and the limits of Core Feature 14: not a boundary, shell commands are not read, hooks can be turned off, a project's hooks load for a session started at the repository root and not for one started elsewhere, and a person who sets `ROUNDFIX_RUN_ID` turns the guard off), its row in the index of `docs/user-guide/commands.md`, and the literal `roundfix hook authoring-write` in that top-level page.
+9. MUST add the Behavior Surfaces `command hook authoring-write` and `guide docs/user-guide/commands/hook.md` to `docs/references/skill-coverage.json`, covered by the Roundfix skill's setup reference, and re-record the surface record with the `-record-skill-coverage` step: `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`.
+10. MUST run `make skills-sync` and the `-record-skill-versions` step, `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`, after the skill edits.
+11. MUST NOT add a test to `internal/cli/cli_test.go`, a Governed Path outside the grant.
+
+## Subtasks
+
+- [ ] Add the command, its usage and help, and the stdin seam.
+- [ ] Resolve the candidates and call the Guard Decision.
+- [ ] Add the Named Exclusion and update the left-out lines.
+- [ ] Name the command in the Roundfix skill, its setup reference and the user guide.
+- [ ] Record the skill coverage, the surface record, the mirror and the skill version.
+
+## Acceptance Criteria
+
+- [ ] `TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact` asserts Surface Transcript 1 whole: the stdout line, an empty stderr and exit 0.
+- [ ] `TestHookAuthoringWriteLetsAnAuthorSubagentThrough` asserts Surface Transcript 2 whole.
+- [ ] `TestHookAuthoringWriteLetsARunThrough` asserts Surface Transcript 3 whole and proves stdin is not read under the Run Marker (the hermetic half of the Run Exemption Proof).
+- [ ] `TestHookAuthoringWriteLetsEveryOtherCallThrough` covers input that is not JSON, another event, a file that is not an Authoring Artifact, a repository with no declaration and a Project Config that does not parse: each prints nothing and exits 0.
+- [ ] `TestHookAuthoringWriteDecidesForASiblingCheckout` proves that a target in another checkout that declares Author Subagents is decided by that checkout, with the session's project directory elsewhere.
+- [ ] The refusal follows the Claude Code hook contract, evidence the Spec did not author: the Claude Code hooks documentation (<https://code.claude.com/docs/en/hooks>, section "PreToolUse decision control", read on 2026-12-11) says of `permissionDecision`: "`"deny"` prevents the tool call." and of `permissionDecisionReason`: "For `"deny"`, shown to Claude."; and of `agent_type`: "Present when the session uses `--agent` or the hook fires inside a subagent. For subagents, the subagent's type takes precedence over the session's `--agent` value."
+- [ ] `TestEveryCommandPathPrintsItsHelp`, `TestFlowCommandList`, the docscontract command tests and the skill coverage test pass with the new command.
+
+## Context
+
+- instruction: `docs/agents/cli.md`
+- interface: `internal/cli/cli.go`
+- creates: `internal/cli/hook.go`
+- creates: `internal/cli/hook_test.go`
+- interface: `internal/cli/permissions_test.go`
+- interface: `internal/flowpermissions/list.go`
+- interface: `.agents/skills/roundfix/SKILL.md`
+- interface: `.agents/skills/roundfix/references/setup.md`
+- interface: `skills/roundfix/SKILL.md`
+- interface: `skills/roundfix/references/setup.md`
+- interface: `skills/testdata/owned-skill-versions.json`
+- interface: `skills/flow_permissions_reference_test.go`
+- creates: `docs/user-guide/commands/hook.md`
+- interface: `docs/user-guide/commands.md`
+- interface: `docs/user-guide/commands/permissions.md`
+- interface: `docs/references/skill-coverage.json`
+- interface: `docs/references/behavior-surfaces.json`
+
+## Consumers
+
+- The root usage and the command help — consumers: `./internal/cli`
+- The Flow Command List and its left-out lines — consumers: `./internal/flowpermissions`, `./internal/cli`, `./skills`
+- The skill coverage map and the surface record — consumers: `./internal/docscontract`
+
+## Verification
+
+- `f="$(mktemp)"; go test -count=1 -v ./internal/cli > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact TestHookAuthoringWriteLetsAnAuthorSubagentThrough TestHookAuthoringWriteLetsARunThrough TestHookAuthoringWriteLetsEveryOtherCallThrough TestHookAuthoringWriteDecidesForASiblingCheckout TestEveryCommandPathPrintsItsHelp; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
+- `grep -q 'roundfix hook' internal/flowpermissions/list.go && go test -count=1 ./internal/flowpermissions ./skills` — expected: exit 0.
+- `test -f docs/user-guide/commands/hook.md || exit 1; for f in .agents/skills/roundfix/SKILL.md docs/user-guide/commands.md; do tr -s '[:space:]' ' ' < "$f" | grep -qF -- "roundfix hook authoring-write" || { printf 'missing phrase in %s\n' "$f" >&2; exit 1; }; done; go test -count=1 -tags docscontract ./internal/docscontract` — expected: exit 0.
+
+## References
+
+- `_prd.md` → Goals 1 and 3, User Stories 1, 2 and 5, Core Features 8, 9, 10, 11, 12, 13, 14 and 21.
+- `_techspec.md` → Build Order 1, System Architecture: Guard Command, Guard invariants, API Contract 1, Surface Transcripts 1, 2 and 3, Integration Points, Testing Approach, Risks & Considerations (the marker is not a secret).
+- ADR-0493, ADR-0494, ADR-0283.
