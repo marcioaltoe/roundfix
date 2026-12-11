@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0448-supervising-sessions-and-runs-spend-fewer-tokens
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -51,3 +51,18 @@ complexity: medium
 - `_techspec.md` → System Architecture 1, Interfaces (`DiffQueueWait`, `DecisionLine`), Data Models (Queue Wait state file), API Contract 1, Testing Approach (Queue Wait), Build Order 1a, Risks & Considerations (Undone changes), Decisions.
 - `references/run4-wait-draft.go.txt` and `references/run4-wait_test-draft.go.txt` → the comparison and its two table tests that the fourth Delivery attempt wrote before it parked; both tests passed. The Task may start from that draft, adapting it to the TechSpec's Interfaces and to Requirement 3, which asks a Pending Question case the draft's tests do not hold on its own. The `.txt` suffix keeps the draft out of the Go build.
 - ADR-0491, ADR-0384.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-structs-interfaces, golang-testing, testing-boss, evidence-gate, tech-writer.
+
+- Added the specified comparison types and pure `DiffQueueWait`, using `ClassifyPark` and `PendingQuestionFor`. It builds a fresh snapshot and performs no store, file or event-stream I/O. No Governed Path changed.
+- Acceptance criterion 1: `TestDiffQueueWaitReportsEachDecisionEventOnce` independently covers park, merge, Decision Needed Line and Pending Question, asserting no repeated event against the returned snapshot. Additional rows cover unordered cursors and a new Run with a lower cursor, ignoring another item and the previous Run.
+- Acceptance criterion 2: `TestDiffQueueWaitIgnoresProgressStageChangesAndCapacityWaits` covers running, reviewing and queued states with empty, Run-slot and Machine Verification Capacity wait blockers; all yield no events.
+- Focused whole-package check after the final implementation edit: `GOCACHE=/tmp/roundfix-task01-go-cache go test ./internal/delivery` — exit 0, `ok roundfix/internal/delivery 12.695s`. The initial default-cache attempt could not build because `/home/dev/.cache/go-build` is read-only; the writable temporary cache resolved that environment restriction.
+- Initial state: comparison source and test files were absent; only the assigned Task file had a pre-existing tracked change. Preserved its Daemon-owned status. Declared Verification is left to the Daemon.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261211T110349Z_9765b597d793aefc`
+- Source commit: `b805458b8f3de8a98d76b1bdc43a0377913f8f89`
