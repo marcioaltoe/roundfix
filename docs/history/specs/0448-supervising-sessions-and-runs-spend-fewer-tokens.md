@@ -64,6 +64,7 @@ regeneration:
       - docs/agents/autonomous-work.md
       - docs/agents/setup-context.json
 promoted: []
+pull_request: "1092"
 type: feat
 ---
 
