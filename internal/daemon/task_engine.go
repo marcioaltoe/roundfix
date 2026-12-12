@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -242,6 +243,7 @@ type TaskPlan struct {
 	RepositoryVerification             string
 	FormatCommand                      string
 	RepositoryVerificationAtSettlement bool
+	verificationRerun                  bool
 	settlementChecks                   bool
 	specConsistencyBaseline            map[string]struct{}
 	RunStartedAt                       time.Time
@@ -972,7 +974,7 @@ func (engine *Engine) executeTaskWorker(ctx context.Context, plan TaskPlan, task
 		return taskWorkerResult{task: task, ordinal: ordinal, usesTaskWorktree: usesTaskWorktree, taskRef: taskRef, err: publishErr}
 	}
 	if reason := preWorkProbeFailureReason(probe); reason != "" {
-		if settleErr := engine.settleTask(ctx, taskPlan, task, ordinal, spec.StatusFailed, reason); settleErr != nil {
+		if settleErr := engine.settleTask(ctx, taskPlan, task, ordinal, spec.StatusFailed, reason, taskSettlementDetail{keptWork: new(false)}); settleErr != nil {
 			return taskWorkerResult{task: task, ordinal: ordinal, usesTaskWorktree: usesTaskWorktree, taskRef: taskRef, err: settleErr}
 		}
 		fmt.Fprintf(engine.deps.Progress, "Task %s failed: %s\n", task.ID, reason)
@@ -1281,6 +1283,7 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 	if err != nil {
 		return "", "", err
 	}
+	verificationFailed := false
 	failure, err := engine.runTaskAgent(ctx, plan, &task, ordinal, owner)
 	if err != nil {
 		return "", "", err
@@ -1295,6 +1298,7 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 		if verification.Failure != "" {
 			if verification.TemporaryFailure != nil {
 				failure = taskVerificationFailureReason(verification)
+				verificationFailed = true
 			} else {
 				failure, err = engine.repairTaskVerification(ctx, plan, &task, ordinal, verification, owner)
 				if err != nil {
@@ -1307,6 +1311,7 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 						return "", "", verifyErr
 					}
 					failure = taskVerificationFailureReason(final)
+					verificationFailed = final.Failure != ""
 				}
 			}
 		}
@@ -1341,7 +1346,26 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 	if failure != "" {
 		settled = spec.StatusFailed
 	}
-	if err := engine.settleTask(ctx, plan, task, ordinal, settled, failure); err != nil {
+	detail := taskSettlementDetail{verificationFailed: verificationFailed}
+	if failure != "" {
+		// A Verification Rerun reads whether this failed Task left its own
+		// work in the worktree, so another failed Task's edits are never
+		// settled as the rerun's.
+		after, err := engine.deps.Worktree.Snapshot(ctx, plan.WorkDir)
+		if err != nil {
+			return "", "", err
+		}
+		taskFile := filepath.ToSlash(artifactCommitPath(plan, filepath.Join(plan.SpecsRoot, task.File)))
+		work := slices.DeleteFunc(diffSnapshots(before, after), func(path string) bool { return filepath.ToSlash(path) == taskFile })
+		detail.keptWork = new(len(work) != 0)
+		if verificationFailed && *detail.keptWork {
+			detail.workDigest, err = rerunWorkDigest(ctx, plan.WorkDir, work)
+			if err != nil {
+				fmt.Fprintf(engine.deps.Progress, "Task %s cannot prove its kept work for a Verification Rerun: %v\n", task.ID, err)
+			}
+		}
+	}
+	if err := engine.settleTask(ctx, plan, task, ordinal, settled, failure, detail); err != nil {
 		return "", "", err
 	}
 	if failure != "" {
@@ -1857,8 +1881,10 @@ func (engine *Engine) verifyTaskWithRepository(ctx context.Context, plan TaskPla
 	if retryUsed == nil {
 		return verificationAttemptOutcome{}, fmt.Errorf("verify run %q Task %s: temporary retry state is required", plan.RunID, task.ID)
 	}
-	if err := engine.deps.Runs.UpdateRunState(ctx, plan.RunID, store.StateVerifying); err != nil {
-		return verificationAttemptOutcome{}, fmt.Errorf("update run %q to state %q before Task %s verification: %w", plan.RunID, store.StateVerifying, task.ID, err)
+	if !plan.verificationRerun {
+		if err := engine.deps.Runs.UpdateRunState(ctx, plan.RunID, store.StateVerifying); err != nil {
+			return verificationAttemptOutcome{}, fmt.Errorf("update run %q to state %q before Task %s verification: %w", plan.RunID, store.StateVerifying, task.ID, err)
+		}
 	}
 	request := verificationAttemptRequest{
 		RunID:                   plan.RunID,
@@ -1877,6 +1903,9 @@ func (engine *Engine) verifyTaskWithRepository(ctx context.Context, plan TaskPla
 			return engine.classifyRepeatedFailure(ctx, plan.RunID, task.ID, command, diagnosticPath)
 		},
 		Publish: func(ctx context.Context, summary string, payload map[string]any) error {
+			if plan.verificationRerun {
+				payload["rerun"] = true
+			}
 			if err := engine.publishTaskEvent(ctx, plan.RunID, ordinal, task.ID, runevent.KindDaemonVerification, summary, payload); err != nil {
 				return fmt.Errorf("publish verification event for run %q Task %s: %w", plan.RunID, task.ID, err)
 			}
@@ -2326,6 +2355,7 @@ func (engine *Engine) repairTaskVerification(ctx context.Context, plan TaskPlan,
 	}
 	agentCtx, cancelAgent := context.WithCancel(ctx)
 	runResult, runErr := engine.runAgentSession(agentCtx, owner, agent.ExecuteRequest{
+		UsageStage:  "repair",
 		Runtime:     plan.Runtime,
 		Session:     plan.Session,
 		RunID:       plan.RunID,
@@ -2389,7 +2419,14 @@ func reloadAndNormalizeTaskAfterAgent(plan TaskPlan, task *spec.Task, turn strin
 // (ADR 0014, ADR 0057). Callers pass
 // completed only after every Verification command passed, so completed is
 // never settled without passing verification.
-func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.Task, ordinal int, status spec.Status, reason string) error {
+// taskSettlementDetail carries what only the Task's own execution measured.
+type taskSettlementDetail struct {
+	verificationFailed bool
+	keptWork           *bool
+	workDigest         string
+}
+
+func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.Task, ordinal int, status spec.Status, reason string, details ...taskSettlementDetail) error {
 	content, err := os.ReadFile(filepath.Join(plan.SpecsRoot, task.File))
 	if err != nil {
 		return fmt.Errorf("read Task %s decisions for run %q: %w", task.ID, plan.RunID, err)
@@ -2402,6 +2439,15 @@ func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.T
 		}
 	}
 	payload := map[string]any{"task": task.ID, "phase": "settled", "status": string(status)}
+	if status == spec.StatusFailed && len(details) > 0 {
+		if details[0].verificationFailed {
+			payload["failure_kind"] = "verification"
+			payload["work_digest"] = details[0].workDigest
+		}
+		if details[0].keptWork != nil {
+			payload["kept_work"] = *details[0].keptWork
+		}
+	}
 	if len(questions) > 0 {
 		payload["decisions_needed"] = questions
 	}
@@ -3371,6 +3417,7 @@ func (engine *Engine) runQAGate(ctx context.Context, plan TaskPlan, qaTask spec.
 		if repairPrompt != "" {
 			agentCtx, cancelAgent := context.WithCancel(ctx)
 			turn, runErr := engine.runAgentSession(agentCtx, owner, agent.ExecuteRequest{
+				UsageStage:  "repair",
 				Runtime:     plan.Runtime,
 				Session:     plan.Session,
 				RunID:       plan.RunID,

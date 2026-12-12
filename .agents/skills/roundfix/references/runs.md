@@ -318,3 +318,5 @@ adds `; Run Retention may have removed it, because it removes terminal Runs
 that completed more than <N> days ago`, using `store.run_retention_days` from
 User Config (30 by default). Other IDs, including `run_missing`, keep their
 existing refusal. The hint describes a possible removal, not proof of one.
+
+Usage reports break Run prompts down by stage (`Task`, `Repair`, `Review`, and `QA`) when retained events account for the total. A Verification Rerun line says `no Agent turn`. The `Pre-PR review` line reports provider usage and unreported prompt coverage separately from the Run total; it does not count toward the queue token ceiling.

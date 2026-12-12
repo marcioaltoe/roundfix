@@ -271,8 +271,7 @@ the largest carriable Task set, breaking ties with the newest Run.
    instead of opening Interactive Input.
 
 7. Discover spec Runs with the bounded `roundfix runs list` or open the Run
-   Browser with `roundfix attach` when the Run ID was not captured. Follow
-   `roundfix events <run-id> --follow` for unattended JSONL monitoring. Attach
+   Browser with `roundfix attach` when the Run ID was not captured. Use one blocking `roundfix events <run-id> --follow` command to the outcome, or `roundfix deliver wait` for a Delivery Queue; see `Supervising sessions` in `SKILL.md`. Attach
    directly with `roundfix attach <run-id>` for the Live Run View; it shows the
    Spec's Tasks as Work Items in the shared cockpit.
 

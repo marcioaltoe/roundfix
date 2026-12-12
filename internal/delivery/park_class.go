@@ -10,6 +10,8 @@ import (
 // Linux Lane was retired recorded. Nothing produces it.
 const retiredLaneContainerBlocker = "linux-lane-container"
 
+const BlockerVerificationRerunEnvironment = "verification-rerun-environment"
+
 type ParkClass string
 
 const (
@@ -72,7 +74,7 @@ func ClassifyPark(queue store.DeliveryQueue, item store.DeliveryQueueItem) ParkC
 		classification.Next = "(cd " + item.Worktree + " && roundfix reconcile " + item.RunID +
 			" --carry-forward), satisfy the environment-blocked QA rows, run roundfix archive " + item.SpecSlug +
 			" --qa-override --approval <source> --reason <text>, then run roundfix deliver retry " + item.SpecSlug
-	case BlockerChecksTimeout, BlockerItemWorktreeMissing, BlockerDeliveryError:
+	case BlockerVerificationRerunEnvironment, BlockerChecksTimeout, BlockerItemWorktreeMissing, BlockerDeliveryError:
 		classification.Class = ParkClassEnvironment
 	case BlockerFlakyCheck:
 		classification.Class = ParkClassFlakyCheck

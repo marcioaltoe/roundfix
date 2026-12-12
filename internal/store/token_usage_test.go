@@ -350,15 +350,6 @@ func TestRetentionLeavesTokenUsageTables(t *testing.T) {
 	s, run := usageStore(t)
 	ctx := context.Background()
 	appendUsage(t, s, usageRecord(run.ID, "task_01", "s", usageInt(12)))
-	q, err := s.CreateDeliveryQueue(ctx, "/repo", []string{"spec"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	item := q.Items[0]
-	item.RunID = run.ID
-	if err := s.UpdateDeliveryQueueItem(ctx, "/repo", item); err != nil {
-		t.Fatal(err)
-	}
 	if _, err := s.CompleteRun(ctx, run.ID, StateClean); err != nil {
 		t.Fatal(err)
 	}
@@ -368,6 +359,16 @@ func TestRetentionLeavesTokenUsageTables(t *testing.T) {
 	}
 	if countRunEvents(t, ctx, s, run.ID) != 0 {
 		t.Fatalf("journal not pruned: %+v", pruned)
+	}
+	// Link after pruning: a queue reference now protects its recovery journal.
+	q, err := s.CreateDeliveryQueue(ctx, "/repo", []string{"spec"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	item := q.Items[0]
+	item.RunID = run.ID
+	if err := s.UpdateDeliveryQueueItem(ctx, "/repo", item); err != nil {
+		t.Fatal(err)
 	}
 	report, err := s.DeliveryQueueTokenUsage(ctx, "/repo")
 	if err != nil || report.Total.Runs != 1 || report.Total.Prompts != 1 || *report.Total.Tokens != 12 {
@@ -404,5 +405,33 @@ func TestDeliveryQueueUsageLinkFailureRollsBackTheItem(t *testing.T) {
 	got, found, err := s.DeliveryQueue(ctx, "/repo")
 	if err != nil || !found || !reflect.DeepEqual(got.Items[0], item) {
 		t.Fatalf("rejected link changed item=%+v err=%v", got, err)
+	}
+}
+
+func TestDeliveryQueueTokenUsageIgnoresThePrePRReviewUsage(t *testing.T) {
+	t.Parallel()
+	s, run := usageStore(t)
+	ctx := t.Context()
+	queue, err := s.CreateDeliveryQueue(ctx, "/repo", []string{"spec"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	item := queue.Items[0]
+	item.RunID = run.ID
+	if err := s.UpdateDeliveryQueueItem(ctx, "/repo", item); err != nil {
+		t.Fatal(err)
+	}
+	appendUsage(t, s, usageRecord(run.ID, "task_01", "session", usageInt(123)))
+	appendUsage(t, s, usageRecord(run.ID, "task_01", "session", nil))
+	before, err := s.DeliveryQueueTokenUsage(ctx, "/repo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.AppendRunEvent(ctx, runevent.RunEvent{RunID: run.ID, Source: runevent.SourceDaemon, Kind: runevent.KindDeliveryReviewUsage, Payload: json.RawMessage(`{"round":1,"usage":{"basis":"turn","prompts":1,"reported_prompts":1,"total_tokens":999}}`)}); err != nil {
+		t.Fatal(err)
+	}
+	after, err := s.DeliveryQueueTokenUsage(ctx, "/repo")
+	if err != nil || !reflect.DeepEqual(before, after) || after.Total.Tokens == nil || *after.Total.Tokens != 123 || after.Total.Prompts != 2 || after.Total.ReportedPrompts != 1 {
+		t.Fatalf("before=%+v after=%+v err=%v", before, after, err)
 	}
 }

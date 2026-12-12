@@ -386,6 +386,11 @@ func newRetryDeliveryEngine(
 }
 
 type fakeItemRecovery struct {
+	rerunTask   string
+	rerunResult VerificationRerunResult
+	rerunCalls  int
+	onRerun     func()
+
 	states        []ItemState
 	inspectCalls  int
 	carryResult   CarryForwardResult
@@ -443,3 +448,15 @@ func (fake *missingRetryWorkspace) UseItemBranch(
 
 var _ ItemRecovery = (*fakeItemRecovery)(nil)
 var _ ItemWorkspace = (*missingRetryWorkspace)(nil)
+
+func (fake *fakeItemRecovery) VerificationRerunCandidate(context.Context, string) (string, error) {
+	return fake.rerunTask, nil
+}
+func (fake *fakeItemRecovery) RerunTaskVerification(context.Context, string, string) (VerificationRerunResult, error) {
+	fake.events = append(fake.events, "rerun")
+	fake.rerunCalls++
+	if fake.onRerun != nil {
+		fake.onRerun()
+	}
+	return fake.rerunResult, nil
+}

@@ -556,6 +556,10 @@ _Avoid_: Dynamic fallback, silent model switch, catalog probe winner
 The defect a Task declares its Verification must catch, named in the Task's own `## Negative Control` section and recorded beside its outcome. It is authored rather than synthesised, because manufacturing one means mutating the repository under test. A Task declaring none is recorded as having none, which is a weaker gate stated honestly.
 _Avoid_: Failing test, mutation, sanity check
 
+**Verification Rerun**:
+A Delivery Retry that proves handed-back Task or QA work again on its kept worktree without an Agent turn after Verification failed solely for a recorded environment cause ([ADR-0492](docs/adr/0492-a-retry-proves-handed-back-work-again-without-an-agent-turn-when-only-the-environment-failed-its-verification.md)).
+_Avoid_: Agent retry, repair turn
+
 **Vacuous Verification**:
 The Run Event classification (`verification_vacuous`) recorded when a Task's Verification command exits zero against the tree as it stands before the Agent runs. A command that passes before the work happened cannot be evidence that the work happened, so the Task is refused at dispatch with the offending command named and no Agent turn spent.
 A Task whose status is already `completed` is never probed, by the Daemon or by `roundfix spec check --run-verification`: its command passing is the postcondition its work proved, and the check reports it `not probed`.
@@ -1194,7 +1198,7 @@ The at-most-two review rounds of one delivery candidate, where round 2 reviews o
 _Avoid_: Review cache, third round
 
 **Turn Usage**:
-The token count an ACP adapter reports for one prompt of a Run, recorded per Task and summed per Run; a prompt without a report is recorded as unreported, never as zero ([ADR-0198](docs/adr/0198-a-run-counts-the-tokens-its-adapters-report-by-each-reports-own-scope.md)).
+The token count an adapter reports for one prompt, recorded with its stage and summed per Run; pre-PR review usage is recorded apart from the Run total. A prompt without a report is recorded as unreported, never as zero ([ADR-0198](docs/adr/0198-a-run-counts-the-tokens-its-adapters-report-by-each-reports-own-scope.md), [ADR-0498](docs/adr/0498-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md)).
 _Avoid_: Cost estimate, spend
 
 **Usage Basis**:
@@ -1913,3 +1917,12 @@ _Avoid_: Log reader, output summarizer
 The limit of 20 reading or searching tool calls an Author Subagent makes during one authoring; artifact writes and required Roundfix commands are excluded. Beyond it the author delegates or reports why it cannot ([ADR-0460](docs/adr/0460-an-author-subagent-delegates-its-sweeps-to-the-research-subagent.md)).
 _In code_: Author Reading Budget
 _Avoid_: Turn limit, reading quota
+
+**Queue Wait**:
+The silent wait on a Delivery Queue that returns when an item parks or merges,
+a Decision Needed Line appears or the Pending Question changes, and reports
+each observed event once across waits. It also returns when the queue is
+absent, has ended or has lost its owner ([ADR-0491](docs/adr/0491-a-supervisor-waits-on-a-delivery-queue-with-one-command-that-reports-each-decision-once.md)).
+_In code_: `WaitSnapshot`, `DiffQueueWait`
+
+_Avoid_: queue watcher, polling supervisor

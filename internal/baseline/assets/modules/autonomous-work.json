@@ -1,7 +1,7 @@
 {
   "schemaVersion": "setup-context-driven/module-v3",
   "id": "autonomous-work",
-  "version": 19,
+  "version": 20,
   "kind": "workflow",
   "title": "Autonomous Supervisor and ACP Runtime model",
   "dependsOn": [
@@ -67,7 +67,7 @@
         {
           "id": "clause.autonomous.delegate-through-roundfix",
           "enforcement": "mandatory",
-          "guidance": "The Supervisor authors Specs, starts and monitors Runs, and orchestrates outcomes. Delegate implementation to the selected ACP Runtime through a Roundfix Run."
+          "guidance": "The Supervisor authors Specs, starts and monitors Runs, and orchestrates outcomes. Delegate implementation to the selected ACP Runtime through a Roundfix Run. The Supervisor waits on a Delivery Queue with one blocking `roundfix deliver wait`, or follows one Run with `roundfix events <run-id> --follow` to its outcome, without timer watchers. The Supervisor saves long logs, output and diffs to a file for a Reader Subagent to summarize, passing no model or effort. The Supervisor never starts a subagent with the whole conversation, runs each Authoring Phase in its Author Subagent with its declared model, and gives repair or review subagents a short brief."
         },
         {
           "id": "clause.autonomous.supervisor-prohibition",

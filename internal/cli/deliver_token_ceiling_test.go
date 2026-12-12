@@ -59,7 +59,7 @@ func TestDeliverStartRefusesANonIntegerMaxTokens(t *testing.T) {
 	}
 }
 
-func seedTokenCeilingTranscript(t *testing.T) (string, string) {
+func seedTokenCeilingTranscript(t *testing.T) (string, string, store.Run) {
 	t.Helper()
 	home, repo := withCLIWorkspace(t)
 	if err := os.MkdirAll(filepath.Join(repo, "docs", "specs"), 0o755); err != nil {
@@ -96,15 +96,16 @@ func seedTokenCeilingTranscript(t *testing.T) (string, string) {
 	if err := writer.UpdateDeliveryQueueItem(t.Context(), repo, next); err != nil {
 		t.Fatal(err)
 	}
-	return home, repo
+	return home, repo, run
 }
 
 func TestDeliverStatusPrintsTheTokenCeilingQuestion(t *testing.T) {
 	t.Parallel()
-	seedTokenCeilingTranscript(t)
+	_, _, run := seedTokenCeilingTranscript(t)
 	var out, diag bytes.Buffer
 	code := runCLI(t, []string{"deliver", "status"}, &out, &diag)
 	want := "0300-example\tmerged\t-\t-\n0301-example\tparked\tqueue-token-ceiling\t-\n" +
+		"Run " + run.ID + ":\nTask: 5639755 from 1 of 1 prompt(s); cost not reported\n" +
 		"Limits: deadline none, retries per item none, concurrency 1, review concurrency 2, tokens 5000000\n" +
 		"Usage: 5639755 tokens from 1 of 1 prompt(s) across 1 Run(s); cost not reported\n" +
 		"Pending question: 0301-example parked queue-token-ceiling\n" +
@@ -116,7 +117,7 @@ func TestDeliverStatusPrintsTheTokenCeilingQuestion(t *testing.T) {
 
 func TestDeliverRetryIsRefusedAtTheTokenCeiling(t *testing.T) {
 	t.Parallel()
-	home, repo := seedTokenCeilingTranscript(t)
+	home, repo, _ := seedTokenCeilingTranscript(t)
 	before := openDeliveryQueueForCLI(t, home, repo)
 	started := 0
 	updateCommandDependenciesForTest(t, func(deps *commandDependencies) {

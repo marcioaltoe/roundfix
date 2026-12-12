@@ -263,3 +263,73 @@ func TestUsageRecordsPreferredAndFallbackPrompts(t *testing.T) {
 		t.Fatalf("attempts=%v models=%v sessions=%v", attempts, models, sessions)
 	}
 }
+
+func TestEachPromptRecordsItsStage(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct{ scope, explicit, want string }{
+		{"task", "", "task"}, {"task", "repair", "repair"}, {"review", "", "review"}, {"qa", "", "qa"}, {"qa", "repair", "repair"}, {"session", "", "task"},
+	} {
+		t.Run(tc.scope+"/"+tc.want, func(t *testing.T) {
+			runner := &usagePromptRunner{}
+			engine, s, req := usageEngine(t, runner)
+			req.UsageStage = tc.explicit
+			owner := &agentSessionOwner{engine: engine, scope: agentSessionScope{Kind: tc.scope, ID: "work"}}
+			if _, err := owner.runPrepared(t.Context(), req); err != nil {
+				t.Fatal(err)
+			}
+			events, err := s.RunEventsAfter(t.Context(), req.RunID, 0, 10)
+			if err != nil || len(events) != 1 {
+				t.Fatalf("events=%v err=%v", events, err)
+			}
+			var payload struct {
+				Stage     string `json:"stage"`
+				ScopeKind string `json:"scope_kind"`
+			}
+			if err := json.Unmarshal(events[0].Event.Payload, &payload); err != nil {
+				t.Fatal(err)
+			}
+			if payload.Stage != tc.want {
+				t.Fatalf("stage=%q want %q", payload.Stage, tc.want)
+			}
+			legacyStage := tc.scope
+			if legacyStage == "session" {
+				legacyStage = "task"
+			}
+			if got := runevent.TokenUsageStage("", payload.ScopeKind); got != legacyStage {
+				t.Fatalf("legacy stage=%q", got)
+			}
+		})
+	}
+}
+
+func TestVerificationFeedbackRecordsRepairStage(t *testing.T) {
+	t.Parallel()
+	fixture := newTaskCycleFixture(t, []taskSpecSeed{{id: "task_01", verification: []string{"verify-task_01"}}})
+	runner := &taskFakeRunner{calls: fixture.calls, gitRoot: fixture.gitRoot}
+	verifier := &taskFakeVerifier{calls: fixture.calls, script: []error{errors.New("verification failed"), nil}}
+	engine := fixture.engine(t, runner, verifier, &engineFakeCommitter{calls: fixture.calls}, fixture.worktree)
+	result, err := engine.TaskCycle(t.Context(), fixture.plan())
+	if err != nil || result.Completed != 1 {
+		t.Fatalf("result=%+v err=%v", result, err)
+	}
+	events, err := fixture.store.RunEventsAfter(t.Context(), fixture.plan().RunID, 0, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stages []string
+	for _, entry := range events {
+		if entry.Event.Kind != runevent.KindDaemonTokenUsage {
+			continue
+		}
+		var payload struct {
+			Stage string `json:"stage"`
+		}
+		if err := json.Unmarshal(entry.Event.Payload, &payload); err != nil {
+			t.Fatal(err)
+		}
+		stages = append(stages, payload.Stage)
+	}
+	if !reflect.DeepEqual(stages, []string{"task", "repair"}) {
+		t.Fatalf("stages=%v", stages)
+	}
+}

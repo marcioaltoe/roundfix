@@ -130,14 +130,15 @@ type reconcileDebrisSummary struct {
 }
 
 type reconcileRunSelection struct {
-	qaOnlyFailed     map[string]bool // Set only by Delivery Retry.
-	selected         []store.Run
-	all              []store.Run
-	coverage         []daemon.RunTaskCoverage
-	taskEvidence     map[string]map[string]reconcileTaskEvidence
-	mergedHeads      []runworktree.MergedHead
-	liveItemBranches []string
-	worktreeLocation string
+	verificationRerun map[string]bool // Passed reruns of ended Failed Runs, selected by the queue owner.
+	qaOnlyFailed      map[string]bool // Set only by Delivery Retry.
+	selected          []store.Run
+	all               []store.Run
+	coverage          []daemon.RunTaskCoverage
+	taskEvidence      map[string]map[string]reconcileTaskEvidence
+	mergedHeads       []runworktree.MergedHead
+	liveItemBranches  []string
+	worktreeLocation  string
 }
 
 type reconcileTaskEvidence struct {

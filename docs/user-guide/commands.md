@@ -16,6 +16,7 @@ installing, substitute `go run ./cmd/roundfix`.
 | `baseline` | [command guide](commands/baseline.md) |
 | `cancel` | [command guide](commands/cancel.md) |
 | `corrections` | [command guide](commands/corrections.md) |
+| `roundfix deliver wait` | [Wait silently on the Delivery Queue](commands/deliver.md#queue-wait) |
 | `deliver` | [command guide](commands/deliver.md) |
 | `detached-runs` | [command guide](commands/detached-runs.md) |
 | `doctor` | [command guide](commands/doctor.md) |

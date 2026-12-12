@@ -9,7 +9,7 @@ for design, UI, UX, and frontend-dominant work. A `complexity: low` Task that
 is not `qa` and changes no Governed Path runs on the Light Tier when it is
 available.
 
-- **mandatory**: The Supervisor authors Specs, starts and monitors Runs, and orchestrates outcomes. Delegate implementation to the selected ACP Runtime through a Roundfix Run.
+- **mandatory**: The Supervisor authors Specs, starts and monitors Runs, and orchestrates outcomes. Delegate implementation to the selected ACP Runtime through a Roundfix Run. The Supervisor waits on a Delivery Queue with one blocking `roundfix deliver wait`, or follows one Run with `roundfix events <run-id> --follow` to its outcome, without timer watchers. The Supervisor saves long logs, output and diffs to a file for a Reader Subagent to summarize, passing no model or effort. The Supervisor never starts a subagent with the whole conversation, runs each Authoring Phase in its Author Subagent with its declared model, and gives repair or review subagents a short brief.
 
 - **prohibited**: The Supervisor must not write feature code or tests.
 

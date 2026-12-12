@@ -38,7 +38,7 @@ func sharedCacheImplementWorkspace(t *testing.T) (sharedCacheFixture, string, st
 	return f, home, repo
 }
 
-const sharedCacheTaskOutput = "task_01 completed — Build the widget\nClean: all 1 Task(s) completed.\nTokens: none reported by 1 prompt(s); cost not reported\n"
+const sharedCacheTaskOutput = "task_01 completed — Build the widget\nClean: all 1 Task(s) completed.\nTask: none reported by 1 prompt(s); cost not reported\nTokens: none reported by 1 prompt(s); cost not reported\n"
 
 func runSharedCacheImplement(t *testing.T, home, repo string) (store.Run, string) {
 	t.Helper()

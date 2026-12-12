@@ -50,7 +50,7 @@ func TestImplementSummaryEndsWithTheTokensLine(t *testing.T) {
 			var out, diag bytes.Buffer
 			code := runCLI(t, []string{"implement", "--spec", implementTestSlug, "--no-input"}, &out, &diag)
 			lines := strings.Split(strings.TrimSuffix(out.String(), "\n"), "\n")
-			if code != tc.code || len(lines) < 2 || !strings.HasPrefix(lines[len(lines)-2], tc.state+":") || lines[len(lines)-1] != "Tokens: none reported by 1 prompt(s); cost not reported" {
+			if code != tc.code || len(lines) < 3 || !strings.HasPrefix(lines[len(lines)-3], tc.state+":") || lines[len(lines)-2] != "Task: none reported by 1 prompt(s); cost not reported" || lines[len(lines)-1] != "Tokens: none reported by 1 prompt(s); cost not reported" {
 				t.Fatalf("exit=%d stdout=%s stderr=%s", code, &out, &diag)
 			}
 		})
@@ -64,7 +64,7 @@ func TestImplementSummaryPrintsRecordedUsage(t *testing.T) {
 	withImplementCollaborators(t, runner)
 	var out, diag bytes.Buffer
 	code := runCLI(t, []string{"implement", "--spec", implementTestSlug, "--no-input"}, &out, &diag)
-	want := "Clean: all 2 Task(s) completed.\nTokens: 11279510 from 2 of 2 prompt(s); cost not reported\n"
+	want := "Clean: all 2 Task(s) completed.\nTask: 11279510 from 2 of 2 prompt(s); cost not reported\nTokens: 11279510 from 2 of 2 prompt(s); cost not reported\n"
 	if code != 0 || !strings.HasSuffix(out.String(), want) {
 		t.Fatalf("exit=%d stdout=%s stderr=%s", code, &out, &diag)
 	}
@@ -173,13 +173,20 @@ func TestImplementTokenSummaryCoversSetupIntegrationAndPush(t *testing.T) {
 					break
 				}
 			}
-			if gotCode != code || index < 0 || index+1 >= len(lines) || lines[index+1] != tokenLine || strings.Count(out.String(), "Tokens:") != 1 {
+			tokenOffset := 1
+			if name != "setup failure" {
+				tokenOffset = 2
+			}
+			if gotCode != code || index < 0 || index+tokenOffset >= len(lines) || lines[index+tokenOffset] != tokenLine || strings.Count(out.String(), "Tokens:") != 1 {
 				t.Fatalf("case=%s exit=%d stdout=%s stderr=%s", name, gotCode, &out, &diag)
+			}
+			if tokenOffset == 2 && lines[index+1] != "Task: none reported by 1 prompt(s); cost not reported" {
+				t.Fatalf("missing Task usage before total: %s", &out)
 			}
 			if name == "push failure" && lines[index] != "Failed: 1 completed, 0 failed, 0 skipped, 0 pending." {
 				t.Fatalf("failure discarded settled task count: %s", &out)
 			}
-			if name == "push success" && (index+2 >= len(lines) || lines[index+2] != "pushed origin/ma/widget-flow") {
+			if name == "push success" && (index+tokenOffset+1 >= len(lines) || lines[index+tokenOffset+1] != "pushed origin/ma/widget-flow") {
 				t.Fatalf("tokens must precede push: %s", &out)
 			}
 			runID := onlyImplementRunID(t, home)

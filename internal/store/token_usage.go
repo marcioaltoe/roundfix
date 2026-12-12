@@ -11,6 +11,7 @@ import (
 )
 
 type TokenUsageRecord struct {
+	Stage                              string // Journal metadata only; never stored in run_token_usage.
 	RunID, ScopeKind, ScopeID, Session string
 	Attempt                            int
 	Runtime, Model, ReasoningEffort    string
@@ -108,7 +109,7 @@ func (store *Store) AppendTokenUsage(ctx context.Context, record TokenUsageRecor
 		record.Time = store.now()
 	}
 	payload := map[string]any{
-		"scope_kind": record.ScopeKind, "scope_id": record.ScopeID, "session": record.Session,
+		"stage": runevent.TokenUsageStage(record.Stage, record.ScopeKind), "scope_kind": record.ScopeKind, "scope_id": record.ScopeID, "session": record.Session,
 		"attempt": record.Attempt, "runtime": record.Runtime, "model": record.Model,
 		"reasoning_effort": record.ReasoningEffort, "basis": record.Basis, "readings": record.Readings,
 	}

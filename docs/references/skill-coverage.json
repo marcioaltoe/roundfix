@@ -366,6 +366,17 @@
       "review": "2026-10-09 — Spec 0254 task_06 routes process-global reads through commandDependencies with today's read as the default; no command behavior, flag, output or exit code changes"
     },
     {
+      "id": "command deliver wait",
+      "skills": [
+        ".agents/skills/roundfix/references/deliver.md"
+      ],
+      "sources": [
+        "docs/user-guide/commands/deliver.md",
+        "internal/cli/deliver_wait.go"
+      ],
+      "review": "2026-12-11 — Spec 0448 task_03 adds the silent Queue Wait"
+    },
+    {
       "id": "command doctor",
       "skills": [
         ".agents/skills/roundfix/references/setup.md"

@@ -43,9 +43,7 @@ payload, command-runner, and event-stream evidence.
    the child's stderr and exit code with no stdout report — fix the reported
    Preflight Validation failure and start again.
 
-3. **Monitor without owning.** Use the printed
-   `roundfix events <run-id> --follow --filter outcome` command for the stable
-   terminal subscription. Open the read-only Live Run View with
+3. **Monitor without owning.** Use one blocking `roundfix events <run-id> --follow` command to the outcome; for a Delivery Queue use one blocking `roundfix deliver wait`. See `Supervising sessions` in `SKILL.md`. Open the read-only Live Run View with
    `roundfix attach <run-id>` when a human needs progress detail. From a fresh
    terminal, discover the Run with the bounded `roundfix runs list` or open
    the Run Browser with `roundfix attach`. Attach replays the Run Event
@@ -259,3 +257,7 @@ it delivers. Spec amendments are a maintainer decision outside this delivery.
 - `Clean` is a status, not evidence. Read the diff after a Run reports Clean,
   and confirm a review actually happened before treating its silence as proof.
 
+
+## Supervising sessions
+
+Wait without polling, sleeping or arming timer watchers. Save long logs, command output and diffs to a file and ask the Reader Subagent to summarize it, passing neither model nor effort. Never start a subagent with the whole conversation: run each Authoring Phase in its Author Subagent with its declared model, and give repair and review subagents a short brief. This guidance ends and restarts no session.

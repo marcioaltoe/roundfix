@@ -333,7 +333,15 @@ func (workflow *commandDeliveryWorkflow) CarryForward(
 	for _, run := range runs {
 		qaTask := ""
 		qaOnlyFailed := false
-		if !slices.Contains(runworktree.CarryForwardAcceptedOutcomes(), run.State) {
+		rerunPassed := false
+		if run.State == store.StateFailed {
+			var err error
+			rerunPassed, err = workflow.hasPassedVerificationRerun(ctx, run.ID)
+			if err != nil {
+				return delivery.CarryForwardResult{}, err
+			}
+		}
+		if !rerunPassed && !slices.Contains(runworktree.CarryForwardAcceptedOutcomes(), run.State) {
 			if run.State != store.StateFailed {
 				continue
 			}
@@ -414,9 +422,10 @@ func (workflow *commandDeliveryWorkflow) CarryForward(
 		}
 
 		candidates, err := inspectCarryForwards(ctx, repository, resolvedSpecsRoot, reconcileRunSelection{
-			selected:     []store.Run{run},
-			taskEvidence: taskEvidence,
-			qaOnlyFailed: map[string]bool{run.ID: qaOnlyFailed},
+			selected:          []store.Run{run},
+			taskEvidence:      taskEvidence,
+			qaOnlyFailed:      map[string]bool{run.ID: qaOnlyFailed},
+			verificationRerun: map[string]bool{run.ID: rerunPassed},
 		})
 		if err != nil {
 			return delivery.CarryForwardResult{}, fmt.Errorf("inspect Run %q carry-forward: %w", run.ID, err)
@@ -2073,6 +2082,9 @@ func (workflow *commandDeliveryWorkflow) runReview(ctx context.Context, gitRoot,
 			return reviewRecord{}, result, result.failure("roundfix review")
 		}
 		return reviewRecord{}, result, fmt.Errorf("decode review record: %w", err)
+	}
+	if err := workflow.journalReviewUsage(ctx, specSlug, record); err != nil {
+		return reviewRecord{}, result, err
 	}
 	return record, result, nil
 }

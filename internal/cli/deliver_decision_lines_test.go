@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"roundfix/internal/delivery"
 	"roundfix/internal/runevent"
 	"roundfix/internal/store"
 )
@@ -70,8 +71,8 @@ func TestDeliverStatusPrintsEachDecisionNeeded(t *testing.T) {
 	}
 	want := []string{"Decision needed: " + implementTestSlug + " task_01: Question 1?", "Decision needed: parked task_01: Question 2?"}
 	lines, err := deliveryDecisionLines(t.Context(), db, repo, queue)
-	if err != nil || !reflect.DeepEqual(lines, want) {
-		t.Fatalf("lines = %q err=%v want=%q", lines, err, want)
+	if err != nil || !reflect.DeepEqual(renderDeliveryDecisionLines(lines), want) {
+		t.Fatalf("lines = %#v err=%v want=%q", lines, err, want)
 	}
 	var out, diag bytes.Buffer
 	if code := runCLI(t, []string{"deliver", "status"}, &out, &diag); code != 0 {
@@ -96,7 +97,82 @@ func TestDeliverStatusPrintsEachDecisionNeeded(t *testing.T) {
 	appendEvent(firstRun, `{"task":"task_02","phase":"settled","decisions_needed":["Next?","Last?"]}`)
 	ordered := []string{want[0], "Decision needed: " + implementTestSlug + " task_02: Next?", "Decision needed: " + implementTestSlug + " task_02: Last?", want[1]}
 	lines, err = deliveryDecisionLines(t.Context(), db, repo, queue)
-	if err != nil || !reflect.DeepEqual(lines, ordered) {
-		t.Fatalf("event order = %q err=%v want=%q", lines, err, ordered)
+	if err != nil || !reflect.DeepEqual(renderDeliveryDecisionLines(lines), ordered) {
+		t.Fatalf("event order = %#v err=%v want=%q", lines, err, ordered)
+	}
+}
+
+func TestDeliveryDecisionLinesCarryTheRunAndCursorOfEachDecision(t *testing.T) {
+	t.Parallel()
+	home, repo := newImplementWorkspace(t, []implementSeed{{id: "task_01"}})
+	db, err := store.Open(t.Context(), home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	queue, err := db.CreateDeliveryQueue(t.Context(), repo, []string{implementTestSlug})
+	if err != nil {
+		t.Fatal(err)
+	}
+	item := &queue.Items[0]
+	item.Stage, item.Branch = store.DeliveryStageRunning, "feat/decisions"
+	run, err := db.CreateRunSkippingActiveLock(t.Context(), store.CreateRunRequest{Kind: store.KindImplement, GitRoot: repo, SpecSlug: item.SpecSlug, LocalBranch: item.Branch})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want []delivery.DecisionLine
+	for _, task := range []string{"task_02", "task_01"} {
+		event, err := db.AppendRunEvent(t.Context(), runevent.RunEvent{RunID: run.ID, Source: runevent.SourceDaemon, Kind: runevent.KindDaemonTask, Payload: []byte(fmt.Sprintf(`{"task":%q,"phase":"settled","decisions_needed":["First?","Second?"]}`, task))})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, question := range []string{"First?", "Second?"} {
+			want = append(want, delivery.DecisionLine{Item: item.SpecSlug, RunID: run.ID, Cursor: event, TaskID: task, Question: question})
+		}
+	}
+	got, err := deliveryDecisionLines(t.Context(), db, repo, queue)
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("decisions = %#v, err=%v; want %#v", got, err, want)
+	}
+}
+
+func TestTheQueueWaitReadsTheDecisionsOfAnItemThatLeftImplement(t *testing.T) {
+	t.Parallel()
+	home, repo := newImplementWorkspace(t, []implementSeed{{id: "task_01"}})
+	db, err := store.Open(t.Context(), home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	queue, err := db.CreateDeliveryQueue(t.Context(), repo, []string{implementTestSlug})
+	if err != nil {
+		t.Fatal(err)
+	}
+	item := &queue.Items[0]
+	item.Branch = "feat/decisions"
+	run, err := db.CreateRunSkippingActiveLock(t.Context(), store.CreateRunRequest{Kind: store.KindImplement, GitRoot: repo, SpecSlug: item.SpecSlug, LocalBranch: item.Branch})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cursor, err := db.AppendRunEvent(t.Context(), runevent.RunEvent{RunID: run.ID, Source: runevent.SourceDaemon, Kind: runevent.KindDaemonTask, Payload: []byte(`{"task":"task_01","phase":"settled","decisions_needed":["Choose?"]}`)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []delivery.DecisionLine{{Item: item.SpecSlug, RunID: run.ID, Cursor: cursor, TaskID: "task_01", Question: "Choose?"}}
+	for _, stage := range []store.DeliveryStage{store.DeliveryStageReviewing, store.DeliveryStageGating} {
+		item.Stage = stage
+		got, err := deliveryWaitDecisionLines(t.Context(), db, repo, queue)
+		if err != nil || !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s wait decisions = %#v, err=%v; want %#v", stage, got, err, want)
+		}
+		if status, err := deliveryDecisionLines(t.Context(), db, repo, queue); err != nil || len(status) != 0 {
+			t.Fatalf("%s status decisions = %#v, err=%v", stage, status, err)
+		}
+	}
+	for _, stage := range []store.DeliveryStage{store.DeliveryStageQueued, store.DeliveryStageMerged} {
+		item.Stage = stage
+		if got, err := deliveryWaitDecisionLines(t.Context(), db, repo, queue); err != nil || len(got) != 0 {
+			t.Fatalf("%s wait decisions = %#v, err=%v", stage, got, err)
+		}
 	}
 }

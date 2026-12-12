@@ -8,7 +8,7 @@
   },
   "profile": "go-cli-tui",
   "profileDigest": "sha256:6867b0c395c609d594fef82c9909705090cef44c7235d95c17cf91b494f9a2c5",
-  "catalogDigest": "sha256:f1054b6d8bd1b1173cfea18e538804da78a48b4f504aa31d13022420425421ee",
+  "catalogDigest": "sha256:17bc833487c7524c4f3beb7bde66dd72fe8ea38eb0c9a2ee8595a0537b85e9a6",
   "modules": [
     "core",
     "context-workflow",
@@ -222,7 +222,7 @@
       "module": "autonomous-work",
       "template": "template.guide.autonomous-work",
       "version": "0.0.1",
-      "digest": "2f56f3374bfca8aff6a8c21326caa6ee7fb3505326395393c3abc4ca8adeecca"
+      "digest": "a59426e4bdc61dbec31d88f0ccade59126ab4f9e8003ebb52e75f4544f23e24e"
     },
     {
       "id": "root.secondbrain",
@@ -273,5 +273,5 @@
       "declarationDigest": "sha256:a856e820c0f49b6c8d1a4e11a1998bd55728b14cabae2b78dae59a1269bbca3e"
     }
   ],
-  "roundfixVersion": "0.155.3"
+  "roundfixVersion": "0.157.0"
 }

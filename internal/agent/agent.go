@@ -195,6 +195,7 @@ func SessionRefForTask(runID string, taskID string, workDir string) SessionRef {
 }
 
 type ExecuteRequest struct {
+	UsageStage    string // Optional prompt stage; the owner scope supplies the default.
 	Cores         int
 	Runtime       RuntimeSpec
 	Session       SessionRef

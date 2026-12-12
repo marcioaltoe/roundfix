@@ -48,6 +48,8 @@ reason `temporary_verification_failure`, retained `diagnostic_path`, and
 whether the exclusive retry remains available. Requested JSONL remains on
 stdout; follow progress and operational diagnostics remain on stderr.
 
+A settled `daemon.task` payload carries `failure_kind: "verification"` when the Agent handed back its work and the last Verification verdict failed. The field is absent otherwise and in older Runs. A `daemon.verification` event from a Verification Rerun carries `rerun: true` and the next attempt number.
+
 An Unobserved Verification adds classification `verification_unknown` with
 `command`, `reason`, and `diagnostic_path` on both its `failed` and `verdict`
 records. `reason` carries the runner cause or `reason unavailable`, and
@@ -95,3 +97,5 @@ adds `; Run Retention may have removed it, because it removes terminal Runs
 that completed more than <N> days ago`, using `store.run_retention_days` from
 User Config (30 by default). Other IDs, including `run_missing`, keep their
 existing refusal. The hint describes a possible removal, not proof of one.
+
+A `daemon.token_usage` event carries `stage` for the prompt (`task`, `repair`, `review`, or `qa`); older events fall back to their scope. The `delivery.review_usage` journal event records a review round and its provider-reported usage separately from Run usage.

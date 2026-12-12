@@ -124,6 +124,7 @@ func (err reviewRetriedSelectionError) Error() string { return err.err.Error() }
 func (err reviewRetriedSelectionError) Unwrap() error { return err.err }
 
 type reviewRecord struct {
+	Usage                 *reviewUsage               `json:"usage,omitempty"`
 	DataSegments          []reviewDataSegment        `json:"dataSegments,omitempty"`
 	Segments              []reviewSegment            `json:"segments,omitempty"`
 	FailedStep            string                     `json:"failedStep,omitempty"`
@@ -654,6 +655,7 @@ type reviewSpecContext struct {
 }
 
 type reviewSpecContextResult struct {
+	usage                 *reviewUsage
 	dataSegments          []reviewDataSegment
 	segments              []reviewSegment
 	segmentDiffs          []string
@@ -904,6 +906,7 @@ func runReviewCommand(ctx context.Context, args []string, stdout, stderr io.Writ
 		stderr,
 		plan,
 	)
+	record.Usage = specContext.usage
 	record.Segments = specContext.segments
 	record.DataSegments = specContext.dataSegments
 	record.SelectionRetries = specContext.selectionRetries
@@ -1656,6 +1659,10 @@ func runConfiguredReviewSession(
 		if failure, placed := agent.DescribeProtocolFailure(runErr); placed && !failure.PromptSent {
 			return
 		}
+		if specContext.usage == nil {
+			specContext.usage = &reviewUsage{Basis: "unreported"}
+		}
+		specContext.usage.add(result.Usage)
 		specSlug := ""
 		if len(specContext.contexts) == 1 {
 			specSlug = specContext.contexts[0].slug

@@ -1485,6 +1485,26 @@
       {
         "version": "0.1.300",
         "digest": "c50651054316e044e2025ae63bbf2b0c172a10479a463a88d7f979575d30944a"
+      },
+      {
+        "version": "0.1.301",
+        "digest": "2ee21cb60ce90f11a2545130859104de2de0da6cd3a1b38e9971e9003139efe1"
+      },
+      {
+        "version": "0.1.302",
+        "digest": "412d60e743f497c3611be0c9641a6d41183e3278599f48723d06e9d43895a2fc"
+      },
+      {
+        "version": "0.1.303",
+        "digest": "6fa91f16e6d60bbeb5090758065317eda655a1f0b2131a9631ba7a9bff8abbd6"
+      },
+      {
+        "version": "0.1.304",
+        "digest": "1db238f83d4724b0eaddf62f5b29d47b819d5c7a42ed431d4c79a283bd5f83e7"
+      },
+      {
+        "version": "0.1.305",
+        "digest": "d848cf678440a0634abf4b8a666ad837834a7acd1894a08a2890b7022b5f28b3"
       }
     ],
     "setup-context-driven": [

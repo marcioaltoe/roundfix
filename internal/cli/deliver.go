@@ -25,6 +25,7 @@ const deliverUsage = `Usage:
   roundfix deliver plan [--json] [<slug>...]
   roundfix deliver start <slug>...
   roundfix deliver status
+  roundfix deliver wait [--json]
   roundfix deliver resume
   roundfix deliver retry <slug>
   roundfix deliver stop
@@ -37,6 +38,7 @@ Commands:
   plan    Report which Specs are approved to run
   start   Validate and record a new queue, then start its detached owner
   status  Print every queued Spec's stage, blocker and item worktree
+  wait    Wait silently for a decision or queue outcome
   resume  Start a detached owner for the persisted queue
   retry   Return one parked Spec to the queue and reach its owner
   stop    Prove and terminate the persisted queue owner
@@ -84,6 +86,8 @@ func runDeliverCommand(
 		return runDeliverPlan(ctx, subcommandArgs, stdout, stderr, environment)
 	case "start":
 		return runDeliverStart(ctx, subcommandArgs, stdout, stderr, environment)
+	case "wait":
+		return runDeliverWait(ctx, subcommandArgs, stdout, stderr, environment)
 	case "status":
 		return runDeliverStatus(ctx, subcommandArgs, stdout, stderr, environment)
 	case "resume":
@@ -614,7 +618,7 @@ func runDeliverStatus(ctx context.Context, args []string, stdout, stderr io.Writ
 	if err != nil {
 		return printDeliverFailure("status", err, stderr)
 	}
-	for _, line := range decisionLines {
+	for _, line := range renderDeliveryDecisionLines(decisionLines) {
 		fmt.Fprintln(stdout, line)
 	}
 	for _, item := range queue.Items {
@@ -628,8 +632,28 @@ func runDeliverStatus(ctx context.Context, args []string, stdout, stderr io.Writ
 		return printDeliverFailure("status", err, stderr)
 	}
 	printMachineVerificationStatus(ctx, loaded, stdout, stderr)
+	ids, err := runStore.DeliveryQueueRunIDs(ctx, loaded.GitRoot)
+	if err != nil {
+		return printDeliverFailure("status", err, stderr)
+	}
+	var reviews strings.Builder
+	for _, id := range ids {
+		usage, err := runStore.RunTokenUsage(ctx, id)
+		if err != nil {
+			return printDeliverFailure("status", err, stderr)
+		}
+		details, err := readUsageDetails(ctx, runStore, id, usage.Total)
+		if err != nil {
+			return printDeliverFailure("status", err, stderr)
+		}
+		if details.stages != "" {
+			fmt.Fprintf(stdout, "Run %s:\n%s", id, details.stages)
+		}
+		reviews.WriteString(details.review)
+	}
 	printDeliveryLimits(stdout, queue.Limits, loaded.Config.Delivery.ReviewConcurrency)
 	printDeliveryUsage(stdout, report.Total)
+	fmt.Fprint(stdout, reviews.String())
 	if question, found := delivery.PendingQuestionFor(queue); found {
 		fmt.Fprintf(stdout, "Pending question: %s parked %s\n", question.SpecSlug, question.Blocker)
 		fmt.Fprintf(stdout, "Answer: %s\n", question.Answer)
