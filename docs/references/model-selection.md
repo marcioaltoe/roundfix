@@ -110,7 +110,7 @@ The Supervisor measured the roles with `codex exec --json` on the Roundfix Run m
 | Fact | Result | Observation |
 | --- | --- | --- |
 | (a1) named roles start when the configuration file trusts the root | holds | Two `spawn_agent` calls in the trusted project recorded `roundfix_prd_author` and `roundfix_prd_author_fallback` as the child roles. |
-| (a2) named roles do not load without trust | holds | The same names in the untrusted project produced generic children with `agent_role: null` and no role output marker. |
+| (a2) named roles do not load without trust | holds | Without trust the typed spawn field was unavailable. An unrelated control role exposed that field for a negative probe. Explicit requests for both project role names returned `unknown agent_type` and created no children. |
 | (b1) model, effort and instructions come from the file | holds | The trusted PRD child recorded `gpt-6.2-sol` at `xhigh`, and returned both lines of the synthetic output marker with its blank line and escaped characters. The parent used `low`. |
 | (b2) the fallback has its own model | holds | The named fallback child recorded `gpt-6.1-sol` at `xhigh` and returned the same marker. |
 | (c) explicit spawn model and effort | file wins | The spawn requested `gpt-6.2-sol` at `medium`; the named child used the file's `gpt-6.1-sol` at `low`. |
