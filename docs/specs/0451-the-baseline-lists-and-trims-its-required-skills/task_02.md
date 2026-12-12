@@ -30,6 +30,9 @@ This Task adds the `list` command to `roundfix baseline skills`. It prints the R
 8. MUST add to `docs/references/skill-coverage.json`, by hand, the entry `command baseline skills list` in the shape of the entry `command baseline skills restore`: `skills` lists `.agents/skills/roundfix/references/baseline.md`; `sources` lists `docs/user-guide/commands/baseline.md`, `internal/cli/baseline_profile.go` and `internal/cli/baseline_skills_list.go`, and never `internal/cli/cli.go`; `review` is dated and says what the reference states. Then MUST run the `-record-skill-coverage` step, `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`, keeping the bytes it writes to `docs/references/behavior-surfaces.json`.
 9. MUST keep this repository's Baseline current. When `TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent` or `TestTheSetupManifestIsCurrent` fails after the skill change, MUST run the Managed Refresh `go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --no-history --yes --format text`, keeping its bytes; it may change only `docs/agents/setup-context.json` in this Task.
 10. MUST NOT change a Baseline module, the release workflow, `CONTEXT.md`, a Setup Snapshot, a Vendored Skill, `skills-lock.json`, or any of the six governed tests of `internal/cli` that `_authorization.md` names (among them `cli_test.go` and `baseline_documentation_contract_test.go`). MUST NOT rename or remove a test.
+11. MUST include the coverage declarations in the same commit as the new map entry. After adding the entry, check Specs 0450 and 0452 separately. Only for a still-active Spec that triggers SC-SKILLS-UNTASKED for `command baseline skills list` solely through the shared Baseline guide, add one line under its PRD’s `## Skills`, beside the declaration for restore. Use the corresponding line below. Leave all other PRD content and both Specs’ Tasks untouched.
+   - For 0450 use `- unchanged: command baseline skills list — the shared Baseline guide describes the Authoring Write Guard report during baseline update. The required skills list and its output stay unchanged.`
+   - For 0452 use `- unchanged: command baseline skills list — the shared Baseline guide documents the Coordination Protocol decisions. These decisions leave the required skills list and its output unchanged.`
 
 ## Subtasks
 
@@ -38,6 +41,7 @@ This Task adds the `list` command to `roundfix baseline skills`. It prints the R
 - [ ] Add the command tests and update the two tests that pin the old error.
 - [ ] Write the guide section and name the command in the Roundfix skill's Baseline reference.
 - [ ] Run `make skills-sync` and the skill version record; add the Skill Coverage Map entry and run the skill coverage record.
+- [ ] Check the new map entry against active Specs 0450 and 0452 and add only the necessary Skills declarations.
 - [ ] Run the Managed Refresh only when this repository's Baseline is no longer current.
 
 ## Acceptance Criteria
@@ -47,6 +51,7 @@ This Task adds the `list` command to `roundfix baseline skills`. It prints the R
 - [ ] An unknown `--format` exits 2 with an empty stdout and the two stderr lines of Surface Transcript 3.
 - [ ] `roundfix baseline skills` without a command names `restore`, `reconcile` and `list`.
 - [ ] The root help, the group help and the command's help describe `list`; the Roundfix skill and the user guide name it; the documentation contracts, the skill version record and the Skill Coverage Map pass.
+- [ ] With the new map entry present, `roundfix spec check --strict` reports neither SC-SKILLS-UNTASKED nor SC-SKILLS-MALFORMED for the list command in either active Spec. Only the affected PRDs gain a single Skills declaration each.
 
 ## Context
 
@@ -64,6 +69,8 @@ This Task adds the `list` command to `roundfix baseline skills`. It prints the R
 - interface: `.agents/skills/roundfix/SKILL.md`
 - interface: `skills/roundfix/SKILL.md`
 - interface: `skills/testdata/owned-skill-versions.json`
+- interface: `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_prd.md`
+- interface: `docs/specs/0452-the-baseline-states-the-praetor-protocol/_prd.md`
 - interface: `docs/references/skill-coverage.json`
 - interface: `docs/references/behavior-surfaces.json`
 - interface: `docs/agents/setup-context.json`
