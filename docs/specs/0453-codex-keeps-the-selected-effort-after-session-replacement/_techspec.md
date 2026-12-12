@@ -1,0 +1,92 @@
+---
+spec: 0453-codex-keeps-the-selected-effort-after-session-replacement
+prd: _prd.md
+created: 2026-12-12
+---
+
+# Codex keeps the selected effort after session replacement — Technical Spec
+
+## Executive Summary
+
+An explicit prompt model suppresses acpx's replay of saved effort in the [paired measurement](measurement.md). Preserve both controls on the named session and check what reached the actual prompt before returning success.
+
+## Project Constraints
+
+- Identifier strategy: applicable — correlate the existing ACP session ID with the named Agent Session. No identifier is minted. Source: `docs/agents/domain.md`.
+- Authentication and HTTP: not applicable — the runner uses the existing local acpx process and credentials unchanged. Source: `docs/agents/agent-instructions.md`.
+- Active ADR obligations: applicable — ADR-0037: "passes both explicitly for every Agent Session". ADR-0140: "An empty Default Reasoning Effort is itself a valid selection". ADR-0049, ADR-0093, ADR-0217 and ADR-0344 are accounted for under ADR Alternatives. Source: `docs/agents/domain.md`, `docs/agents/docs-layout.md`.
+- Tooling authority: not applicable — only Go runtime code and its tests change. No Governed Path, dependency, settings file or Verification change. Source: `docs/agents/agent-instructions.md`, `docs/agents/specific-repository.md`.
+
+## System Architecture
+
+Keep the change in ACPXRunner. The named Agent Session survives a change of ACP thread. Its cached assignment identifies the target. Neither that cache nor the first session/update proves which thread received work. Scope the change to prepared Codex sessions with independently selected nonempty effort, including custom commands identified by runtime ID. Keep disposable proof, model-managed effort, other adapters and unprepared calls unchanged.
+
+## Implementation Design
+
+### Interfaces
+
+1. During live setup save the adapter model explicitly, even when already current, then set reasoning_effort using the existing advertised option checks. Preserve the model on ensure. Require the same `acpxRecordId` across setup. Each command may return a different `acpxSessionId`. The model_set acknowledgement alone proves no pair. Require both effective values together in the final effort response’s `configOptions` and bind them to its `acpxSessionId`. After access setup and immediately before each work prompt, including a reused session, read the named session through the existing bounded sessions show path with the same cwd and environment. Require `acpxRecordId`, `acpSessionId` (the sessions show spelling), `acpx.current_model_id`, the effective model and effort in `acpx.config_options` and the desired effort in `acpx.desired_config_options.reasoning_effort` to agree with the live assignment. If identity changes or state drifts, reapply model then effort once on the same named record and read back once. Require the final set ID to match that readback and the exact pair to hold or fail before sending work. Never combine values across IDs. Refuse changed record, missing identity or malformed evidence. Keep cancellation and setup budgets.
+2. Omit --model only from the prompt built for that verified pair. Keep the agent command, named session, access flags, stdin and working directory. acpx can silently skip a saved value at acceptsSavedConfigValue when the new catalogue rejects it. Do not treat successful setup or command exit as replay evidence.
+3. In readPromptStream correlate the actual session/prompt params.sessionId with this invocation's successful ACP responses by request ID and session identity. Track only bounded selection fields. Bind a session/new result to its returned ID and resume/load or option replies to their request's ID. Use the latest complete effective configOptions before the prompt. A new thread must supply fresh matching model and effort. For an unchanged ID allow a matching live snapshot when no configuration change intervened. Invalidate stale state on replacement, conflicting update, failed or ambiguous assignment. Check the named session again after the command for that same prompted ID and effective pair. A later snapshot cannot repair contrary or missing replacement evidence. Retain the proven ID for the next turn only after successful verification.
+4. Gate every otherwise successful return in RunPrompt, including parsed transport anomalies and read-only permission outcomes. Preserve existing errors and cancellation. Return the prompted ACPSessionID and publish the existing applied selection receipt with observed effort only after proof. On missing or contrary evidence retain work and usage, report the stage and bounded requested and observed selection or missing field, and return a terminal error outside automatic fallback and retry. Never resubmit that work. No new raw log, prompt, tool arguments, credentials or home directory scans.
+
+### Data Models
+
+Invocation-local evidence and runner-owned live session state only. Clear identity with the existing session cache. No persistent schema change.
+
+### API Contracts
+
+None. The runner retains its existing result, failure and Run Event interfaces.
+
+### Surface Transcripts
+
+None. No command or interactive flow changes.
+
+## Coverage Map
+
+- Goal 1 → ACPXRunner setup and prompt arguments
+- Goal 2 → ACPXRunner result and receipt
+- Core Feature 1 → live selection validation
+- Core Feature 2 → prompt stream correlation and result check
+- Success Metric 1 → replacement matrix and receipt assertions
+- Success Metric 2 → fake acpx prompt counts
+
+Deviations from the PRD: None.
+
+## Absence Evidence
+
+None. All changes extend the current runner, selection parser and fake acpx harness.
+
+## ADR Alternatives
+
+- ADR-0037: keep explicit settings on the named session and reject silent defaults or machine configuration edits.
+- ADR-0140: keep exact advertised proof and skip effort assignment for model-managed reasoning.
+- ADR-0049: not applicable — no profile precedence or chain changes.
+- ADR-0093: not applicable — the citation checker stays unchanged.
+- ADR-0217: not applicable — Cursor is outside this fix.
+- ADR-0344: not applicable — disposable proof cleanup stays unchanged.
+
+## Integration Points
+
+Use acpx sessions show and the current prompt's JSON-RPC stream. Codex rollouts supplied independent corroboration for the measurement only.
+
+## Testing Approach
+
+Drive the public runner through the fake acpx process. Replay the two observed sequences, including an earlier unrelated session/update, and vary one field at a time. Assert invocations, receipt, result and errors. QA compares the traces with the independent measurement offline.
+
+## Build Order
+
+1. Preserve the pair and prove the prompted session together. Omitting the flag alone leaves a silent replay failure undetected.
+2. Run the terminal QA gate after the runner and its regression tests settle.
+
+## Risks & Considerations
+
+A replacement during the command may already have done work by the time a mismatch becomes visible. Preserve output for inspection. The six Go paths in Task 01 each returned false from speccheck.GovernedPath in a read-only Go overlay probe. No protected files are needed.
+
+## Glossary
+
+None.
+
+## Decisions
+
+Use the Supervisor's paired measurement and the scope recorded in the PRD. Secondbrain and Exa were unavailable.
