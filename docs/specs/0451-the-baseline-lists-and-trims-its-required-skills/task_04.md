@@ -33,10 +33,13 @@ Seven Baseline modules lose the twenty-two skills of the PRD's Core Feature 5, f
 
 ## Subtasks
 
-- [ ] Trim the seven module files.
-- [ ] Update and rename the tests of the old modules; add the list, retirement and update tests.
-- [ ] Write the decision record 0496 and amend ADR-0380 and ADR-0322.
-- [ ] Run the module record, `make baseline-digests`, the Managed Refresh and the coverage record, in that order.
+Carry out these steps in order in the assigned ACP worktree. Continue with the in-scope implementation after preflight and any expected red test result.
+
+- [ ] Apply requirement 1 as a coordinated edit of all seven modules, removing the listed skills from both `requiredSkills` and `skillDispatch`.
+- [ ] Write decision record 0496, amend ADR-0380 and ADR-0322, and add the `.secondbrain-export` entry as required by requirement 6.
+- [ ] Run the first three sanctioned regeneration commands in requirement 7 in order: module record, `make baseline-digests`, then Managed Refresh. Wait for each result before proceeding and apply the stop rule in requirement 2.
+- [ ] Finish the test renames and assertions in requirements 3–5, including the built-in profile counts and the named adopter test. Put `t.Parallel()` first in both isolated catalog tests and in the adopter test if it uses the existing isolated helpers. Run the final sanctioned coverage record command in requirement 7 once the test names are final.
+- [ ] After the last edit and regeneration, apply the existing whole-package rule in `implement-task` §7 to the affected test units, including those that run `TestCatalogCompatibility` and the named adopter test. Wait for every test and regeneration command to exit, review the results, and record the outcomes in `## Result` before handing back to the Daemon for Verification.
 
 ## Acceptance Criteria
 
