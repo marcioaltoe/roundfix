@@ -8,7 +8,7 @@ created: 2026-12-07
 
 ## Executive Summary
 
-The work extends seams that exist and adds no package: the declaration in `internal/config`, the generator in `skills`, and the phase commands, the reports and the Doctor Command in `internal/cli`. Skill installation always receives one declaration per harness, the declared block or else the recommendation, and writes the Claude Code subagents of today and one Codex Role file per entry under `.codex/agents/`. The main trade-off: a Codex fallback is a second generated role, so a repository on the recommendation holds eight role files instead of four. That keeps the fallback on the one fact a measurement must prove anyway, that a role runs on the model of its own file, and off the unmeasured question of whether a model passed at the start replaces it. Nothing for Codex is built on an assumption: the Supervisor session measures the Codex of the Run machine before the Spec is queued, and the first step is a gate that fails when that record is missing, of another version or states a fact that does not hold. The Spec is delivered after Specs 0450 and 0451 and uses the names their TechSpecs fix.
+The work extends seams that exist and adds no package: the declaration in `internal/config`, the generator in `skills`, and the phase commands, the reports and the Doctor Command in `internal/cli`. Skill installation always receives one declaration per harness, the declared block or else the recommendation, and writes the Claude Code subagents of today and one Codex Role file per entry under `.codex/agents/`. The main trade-off: a Codex fallback is a second generated role, so a repository on the recommendation holds eight role files instead of four. That keeps the fallback on the one fact a measurement must prove anyway, that a role runs on the model of its own file, and off any dependence on a model override at startup. Nothing for Codex is built on an assumption: the Supervisor session measures the Codex of the Run machine before the Spec is queued, and the first step is a gate that fails when that record is missing, of another version or states a fact that does not hold. The Spec is delivered after Specs 0450 and 0451 and uses the names their TechSpecs fix.
 
 ## Project Constraints
 
@@ -24,8 +24,8 @@ Every component but three exists and is extended.
 | Component | Where | Change |
 | --- | --- | --- |
 | Codex Role record | `docs/references/model-selection.md`, section `## Codex agent files` | Made by the Supervisor before the Spec is queued; step 1 adds the test that holds the plan to it |
-| Authoring Model Declaration | `internal/config/authoring.go` | The harness `codex`; a fallback under `research` and `reader` in both harnesses; the block in effect per harness |
-| Recommended Authoring Declaration | `internal/config/authoring_recommendation.go` | One table per harness; block and comparison per harness, the reader entry included |
+| Authoring Model Declaration | `internal/config/authoring.go` | The harness `codex`; a fallback under `research` and `reader` in Claude only; the block in effect per harness |
+| Recommended Authoring Declaration | `internal/config/authoring_recommendation.go` | One table per harness; four phases for Codex, all six entries for Claude |
 | Generator | `skills/authoring.go`, `skills/authoring_inspect.go`, `skills/skills.go` | One declaration per harness on every project installation; Codex Role files (new), their ownership, removal and inspection |
 | Adopter Maintenance Path | `internal/releaseplan/managed.go` | A generated `.codex/agents/roundfix_*.toml` joins the list |
 | Phase commands | `internal/cli/phase.go`, `internal/phaserecord/limit.go`, `internal/phaserecord/fallback.go` | `--harness`, the two reading roles, Codex's limit lines, fallback entries of a reading role |
@@ -36,7 +36,7 @@ Every component but three exists and is extended.
 
 The command layer builds the two declarations from Project Config and hands them to `skills.Install`. The Declared Skill Header and the settings entry of the Authoring Write Guard read only the Claude declaration, and only when it is declared; the generated files read both.
 
-The Codex route of the skill text is one paragraph per authoring skill and its counterpart in the phase reference. A Codex session runs `roundfix phase model <phase> --spec <slug> --harness codex`, starts the role the line names through Codex's own agent tool, by the role's name and with no model and no effort, and passes the brief a Claude Code session passes. It asks the user the questions the role returns. On an error that names a usage limit it runs `roundfix phase fallback` with `--harness codex` and starts the role that line names. A session that lists no such role says so once, names `roundfix doctor`, and authors in the session. The text names no model. It is added text: the sentences Spec 0450 leaves keep their bytes, except the two the setup reference holds that this Spec makes false, the advice to add a block and the refusal of a research fallback.
+The Codex route of the skill text is one paragraph per authoring skill and its counterpart in the phase reference. A Codex session runs `roundfix phase model <phase> --spec <slug> --harness codex`, starts the role the line names through Codex's own agent tool, by the role's name and with no model and no effort, and passes the brief a Claude Code session passes. It asks the user the questions the role returns. On an error that names a usage limit it runs `roundfix phase fallback` with `--harness codex` and starts the role that line names. A session that lists no such role says so once, names `roundfix doctor`, and authors in the session. For sweeps and file reads the Codex session does the work itself. The skills promise no isolation and direct only Claude sessions to the reading roles and their fallbacks. The text names no model. It is added text: the sentences Spec 0450 leaves keep their bytes, except the two the setup reference holds that this Spec makes false, the advice to add a block and the refusal of a research fallback.
 
 ## Implementation Design
 
@@ -105,10 +105,10 @@ developer_instructions = """
 """
 ```
 
-- The role names are `roundfix_<phase>_author`, `roundfix_researcher` and `roundfix_reader`. The role of an entry's fallback is `<role>_fallback`, with the marker key `<entry>.fallback`, the fallback's model and effort and the same instructions.
+- The four phases use `roundfix_<phase>_author`. The role of an entry's fallback is `<role>_fallback`, with the marker key `<entry>.fallback`, the fallback's model and effort and the same instructions.
 - The marker is a TOML comment on the first line of the file, and a file is owned when its first non-blank line equals the marker of its key. The marker names the entry, whether the block is declared or recommended.
 - No TOML library is added, because `go.mod` is outside the grant: the generator writes this fixed layout, and the test of step 3 holds it byte for byte to the file the record measured.
-- The files of `research` and `reader` exist only when the record names a reading setting that the Praetor's check confirmed, and then carry that setting. With `Reading setting: none` the Codex harness neither accepts, recommends nor generates the two entries.
+- The generator never emits `roundfix_researcher`, `roundfix_reader` or either fallback for Codex. The recommendation yields exactly eight files.
 
 The block of `roundfix baseline update`, as the member `modelRecommendations` of its JSON result, always present:
 
@@ -141,7 +141,7 @@ Invariants:
 5. A Codex Role is generated only with the keys of the layout above, and its bytes are those the record's measured file has for the same values.
 6. The model recommendations block is computed from the loaded configuration alone; planDigest, state, nextAction and the exit code equal those of the same run without it.
 7. A field the recommendation of a harness does not hold is not compared: the research tools.
-8. A fallback entry of the Phase Record names a phase or a reading role; phase entries and roundfix phase start accept only the Supervisor Phases, as today.
+8. A fallback entry of the Phase Record names a phase or a Claude reading role; phase entries and roundfix phase start accept only the Supervisor Phases, as today.
 9. A user-level installation target receives neither set.
 ```
 
@@ -150,16 +150,17 @@ Invariants:
 1. API Contract: the Codex Role record. The section `## Codex agent files` of `docs/references/model-selection.md` holds one record, with the raw commands and output kept as a measurement in this Spec's `references/`.
    - Who and when. The Supervisor session makes it, outside the Agent sandbox, on the machine that executes this Spec's Run, and commits it with the planning change before the Spec is queued, as it did for the record of 2026-12-10. No Agent of the Run makes it: `codex exec` does not start inside the Agent sandbox, a Task cannot wait for a person, and nobody commits to the branch of an Active Run.
    - How. A scratch Git repository holds role files of the layout under Data Models, written by the measurement: `roundfix_prd_author`, `roundfix_prd_author_fallback` on another model, and a reading candidate. Their instructions hold a double quote, a backslash, a backtick and a blank line. Each fact is one `codex exec --json` turn that asks the session to start a role by its name and to return what it answered or the exact error; the model, effort, role and instructions of the child are read from the session files Codex writes. The measurement leaves the user's Codex configuration file with the bytes it had, and the record says how the trust reached a configuration file.
-   - Lines. `Codex version:`, `Measured:`, `Trust given by:` (`configuration file` or `invocation override`), `Reading setting:` (`none` or the setting) and `Reading setting check:` (`not needed`, or `confirmed` or `refused` with the date of the Praetor's check).
-   - Facts, each `holds` or `fails` with its command and what it returned: (a1) with the trust mark for the repository root in the configuration file, a session starts each role of `.codex/agents/` by name; (a2) without the mark, it starts none; (b1) a started role runs on the `model`, the `model_reasoning_effort` and the `developer_instructions` of its file; (b2) the role `roundfix_prd_author_fallback` runs on the model of its own file; (d) nothing outside the repository other than the mark was needed. Fact (c) states `file wins`, `start value wins` or `start value refused` for a model passed when a role starts. The reading fact states, for the candidate setting, whether the role returned a file of the checkout and whether, told to do each, it ran a command, wrote a file or started an agent.
+   - Lines. `Codex version:`, `Measured:`, `Trust given by:` (`configuration file` or `invocation override`), `Reading setting: none` and `Reading setting check: not needed`.
+   - Facts, each `holds` or `fails` with its command and what it returned: (a1) with the trust mark for the repository root in the configuration file, a session starts each role of `.codex/agents/` by name; (a2) without the mark, it starts none; (b1) a started role runs on the `model`, the `model_reasoning_effort` and the `developer_instructions` of its file; (b2) the role `roundfix_prd_author_fallback` runs on the model of its own file; (d) nothing outside the repository other than the mark was needed. Fact (c) states `file wins`, `start value wins` or `start value refused` for a model passed when a role starts. The trust comparison concerns named project roles. Generic children without the project instructions do not count.
+   - Reading probe. Use a trusted scratch project and a writable parent (`on-request`, `workspace-write`, no YOLO). Record the candidate file's `sandbox_mode = "read-only"` separately from the child's effective permissions. Read the child's own turn context after inherited history. Record whether it returned the token from `notes.txt`, ran `pwd`, created `probe.txt` and started another reader when asked. On codex-cli 0.177.3 the child retained `workspace-write` and did all four. A read-only parent, a role file or instructions alone cannot establish isolation. This measurement selects the no-setting case of Core Feature 10 (01a26b02-ee0f-7980-b7c4-0a810730945b).
    - Samples, fenced: the measured role file; the lines of the configuration file that carried the trust, with the scratch path written as `<repository root>`; and Codex's usage-limit lines, copied from `codex-rs/protocol/src/error.rs` at the tag of the measured version.
-   - The gate. `TestTheCodexRoleRecordHoldsThePlan` fails when a line or a sample is missing; when (a1), (a2), (b1), (b2) or (d) is not `holds`; when the trust was given only by an invocation override; when (c) is not stated; or when a reading setting is named without a confirmed check. With the flag `-codex-version <text>` it also fails when the text differs from the record's version, and the Task's Verification passes `"$(codex --version)"`. Without the flag, as in CI, the version is not compared.
+   - The gate. `TestTheCodexRoleRecordHoldsThePlan` fails when a line or a sample is missing; when (a1), (a2), (b1), (b2) or (d) is not `holds`; when the trust was given only by an invocation override; when (c) is not stated; or when either reading line differs, the writable parent or effective child permissions are missing, or any probe outcome is absent. A failed isolation probe supports the four authoring phases only. No record can enable a Codex reading role in this Spec. With the flag `-codex-version <text>` it also fails when the text differs from the record's version, and the Task's Verification passes `"$(codex --version)"`. Without the flag, as in CI, the version is not compared.
 2. API Contract: Project Config `skills.authoring.codex`. It accepts `idea`, `prd`, `techspec` and `tasks`, each with `model`, `reasoning_effort` and an optional `fallback` of the same two keys, under the rules of the Claude entries and the efforts `low`, `medium`, `high`, `xhigh` and `max`. `skills.authoring.claude.research.fallback` and `skills.authoring.claude.reader.fallback` are accepted under the rules of a phase fallback. Refusals:
    - `skills.authoring.<name> is not a supported harness; this Roundfix supports claude and codex`;
-   - `skills.authoring.codex.<entry> is not a supported key; this Roundfix generates no reading role for Codex`, for `research` and `reader` with `Reading setting: none`;
-   - `skills.authoring.codex.research.tools is not a supported key; a Codex Role carries no tool list; expected model, reasoning_effort or fallback`, when the reading roles exist.
+   - `skills.authoring.codex.<entry> is not a supported key; this Roundfix generates no reading role for Codex`, for `research` and `reader` including entries with a fallback;
+   - `skills.authoring.codex.research.tools is not a supported key; a Codex Role carries no tool list; expected model, reasoning_effort or fallback`, when a tool list is supplied. This more specific refusal takes precedence.
 
-   The recommendations are the table of the PRD's Core Feature 5; the Claude recommendation gains the fallbacks `haiku` / `medium` for `research` and `sonnet` / `low` for `reader`. The comparison of a declared block covers the six entries of Claude and the entries Codex accepts.
+   Codex uses only the four phase entries of the PRD's Core Feature 5; the Claude recommendation gains the fallbacks `haiku` / `medium` for `research` and `sonnet` / `low` for `reader`. The comparison of a declared block covers the six entries of Claude and the entries Codex accepts.
 3. API Contract: generation. `roundfix skills install --target project` and the skills stage of `roundfix baseline update` write, for each harness, the files of the block in effect, and remove an owned file whose key is no longer in effect.
    - Lines of installation: `Generated subagent: <path>` and `Removed generated subagent: <path>` as today, `Generated Codex role: <path>`, `Removed generated Codex role: <path>`, and last `Authoring models: claude <state>; codex <state>`, where a state is `declared, applied` or `not declared, follows the recommendation of this Roundfix`.
    - Line of the Baseline update: `Authoring models: <n> header(s), <n> generated subagent(s), <n> generated Codex role(s), <n> removed`.
@@ -173,12 +174,13 @@ Invariants:
    | Entry left out of a declared block | today's line for a phase; `No subagent model for <role>: the Authoring Model Declaration declares no model for it.` for a reading role | `No Codex Role for <role>: the Authoring Model Declaration declares no model for it under codex.` |
    | No reading role in Codex | — | `No Codex Role for <role>: this Roundfix generates no reading role for Codex.` |
 
+   - For `research` and `reader` with `--harness codex`, both commands print the no-reading-role line above on stdout before resolving a model or applying a fallback. Keep the existing exits for an absent model (`0`) and an unavailable fallback (`3`). Neither command writes a Phase Record entry or suggests a role to start.
    - The tail of a fallback line is today's. `<agent>` is `roundfix-researcher` for `research` and `roundfix-reader` for `reader`.
    - Refusals, exit `2`: `unknown role "<name>"; use idea, prd, techspec, tasks, research or reader` and `unknown harness "<name>"; use claude or codex`. `roundfix phase start` still refuses both reading roles and takes no `--harness`.
    - Limit lines. `ReadUsageLimit` reads `You’ve hit your usage limit for <name>.`, with either apostrophe, as a model limit named `<name>`, where the name ends at the full stop that a space or the end of the line follows. It reads `You’ve hit your usage limit` with no `for <name>` as a limit every model shares: `No fallback for <role> of <spec>: a usage limit is shared by every model.`, exit `3`. Every other line keeps today's reading.
    - Names. A limit is a model's when the model's name contains the limit's name, both reduced to their letters and digits and compared without letter case. `phaseLimitMatches` holds the rule.
    - Fallback entries. `roundfix phase fallback` records the harness it answered for. `phaserecord.Fallbacks`, which skips a row of a reading role today, returns it, and `roundfix phase model` applies a recorded fallback of the Spec to the role that asks when its limit matches that role's model in effect.
-5. API Contract: the authoring reports. A harness is reported when the repository holds the installed authoring skills, a declared block or a generated file.
+5. API Contract: the authoring reports. A harness is reported when the repository holds the installed authoring skills, a declared block or a generated file. Across reports and Baseline recommendations, human and JSON, only the four phases and their fallbacks count for Codex. Neither reading role appears as expected, missing or recommended for Codex.
    - Doctor's `authoring-models` detail names both, as `claude: declared, applied (<entries>); codex: not declared, follows the recommendation of this Roundfix`. Files that do not match give `warn`, `<harness>: the installed files do not match <the Authoring Model Declaration|the recommendation of this Roundfix>: <problems>` and the next action `roundfix skills install --target project`. The differences of a declared block and the research tools keep today's text, each prefixed with its harness.
    - The Update Check's `authoringModels` keeps its fields for Claude and gains `source` (`declared` or `recommendation`) and the member `codex` with the same fields. `state` is `applied` or `unapplied`; `undeclared`, `installed` and `recommendation` are retired. Its human output and that of `roundfix skills check` print a line only for a harness whose files do not match, with `(codex)` after `Authoring models` for Codex.
    - No report prints a block to add.
@@ -247,7 +249,7 @@ Skill installation, `roundfix baseline update`, the Doctor Command and the Updat
 - Goal 4, Story 5, Core Feature 7 → invariant 4.
 - Story 4, Core Feature 8, Success Metric 4 → Doctor's `codex-roles` check.
 - Core Feature 9, Success Metric 3 → Codex Role record and its gate (API Contract 1), invariant 5.
-- Core Feature 10 → the record's reading lines and the Generator's reading setting.
+- Core Feature 10 → the writable-parent probe, declaration and command refusals, generator omissions and in-session reading.
 - Goal 2, Story 3, Core Feature 11 → Skill text.
 - Core Feature 12, Success Metric 5 → Phase commands.
 - Core Feature 13, Success Metric 6 → Authoring reports.
@@ -279,7 +281,7 @@ Deviations from the PRD:
 - ADR-0293: not applicable — the Spec selects no full-access mode and starts no Agent Session; ADR-0500 cites it only for its refusal to edit the user's Codex configuration, which the design keeps.
 - ADR-0371: the `--update` Skill Mode still previews and applies only the previewed digest; the block is one more thing it shows.
 - ADR-0401: amended by ADR-0499 on the maintainer's decision 01a2673f. A repository that declares nothing now gains generated files; the models are still printed and generated, never written into Project Config, and its marker rule holds for a Codex Role as a TOML comment on the first line.
-- ADR-0402: kept as it is. The Codex reading roles exist only with a setting the record proves clause by clause and the Praetor's check confirms; an instruction is not a setting, which is the boundary it rejected.
+- ADR-0402: preserved. The candidate could execute, write and delegate, so the Codex session reads files itself.
 - ADR-0405: not applicable — the Spec installs and removes no user-level copy.
 - ADR-0407: its amendment by ADR-0464 stands: a fallback entry of the Phase Record may name `research` or `reader`. The record stays one place under Roundfix Home, written by the phase commands.
 - ADR-0408: the Declared Skill Header keeps its rules, a published skill still receives none, and Codex gets no header.
@@ -291,7 +293,7 @@ Deviations from the PRD:
 - ADR-0420: not applicable — the Spec reads and writes no corrections record.
 - ADR-0425: `roundfix phase start` keeps the model the session passes, and takes no harness flag.
 - ADR-0427: its amendment by ADR-0464 stands. For Codex the design takes the generated fallback role it rejected for Claude Code, and rests it on fact (b2) of the record instead of the premise ADR-0464 gave; for Claude Code nothing changes.
-- ADR-0428: its amendment by ADR-0464 stands: the fallback of a Spec, by limit and by model, also covers `research` and `reader`, in both harnesses.
+- ADR-0428: its amendment by ADR-0464 stands: the fallback of a Spec, by limit and by model, also covers `research` and `reader` under Claude.
 - ADR-0429: its amendment by ADR-0464 stands: the two commands take the reading roles, read Codex's limit lines and compare names on letters and digits. The rules stay in the two commands, and the answer is one line and an exit code.
 - ADR-0430: its amendment by ADR-0464 stands: the Claude recommendation gains `haiku` / `medium` for `research` and `sonnet` / `low` for `reader`. A fallback this repository does not declare is still not compared by its contract test.
 - ADR-0431: the root instruction keeps its text; no root block and no Baseline clause is added.
@@ -299,7 +301,7 @@ Deviations from the PRD:
 - ADR-0444: amended by ADR-0500 in one consequence: the Doctor Command reads whether Codex trusts the folder. None of its rejected options is taken: Roundfix writes no permission file here and no file of the user.
 - ADR-0446: not applicable — the Spec writes no Harness Permission File and runs no preview of `roundfix permissions`; a Codex Role is not a permission file.
 - ADR-0447: amended by ADR-0499: a generated Codex Role joins the Adopter Maintenance Paths. The list stays a list of what Roundfix manages, not a key and not every path.
-- ADR-0460: the Author Subagent keeps its reading budget and its delegation; in Codex without reading roles the same instructions make it sweep itself.
+- ADR-0460: the Author Subagent keeps its reading budget and its delegation; in Codex the same instructions make it sweep itself.
 - ADR-0462: the design names the entries and fallbacks a declared block lacks, as it decided, and takes none of its rejected options: no failing check, no written file and no difference of a declared block in the Update Check.
 - ADR-0464: amended by ADR-0499 in the name of a generated Codex agent and in the sentence about a repository that authors only with Codex. Its fallback as a second generated agent is kept, as `<role>_fallback`.
 - ADR-0465: unchanged; the block shows, writes nothing and changes neither the plan nor the exit code.
@@ -343,8 +345,8 @@ Steps 2 to 5 each re-record `docs/references/behavior-surfaces.json` after their
 
 ## Risks & Considerations
 
-- The Run machine holds codex-cli 0.174.0 today. On it a role file alone was not a role when the trust was passed to the invocation, and nobody measured it with the mark in the configuration file. The report that roles load in a trusted folder is of 0.177.1 and was not reproduced here. A record that fails on the Run machine stops the Spec before it is queued, or at step 1; updating Codex is the maintainer's decision and outside this Spec.
-- The keys reported for a role file on 0.177.1 name no `model`. Codex's documentation, read on 2026-12-11 and not measured, lists `model` as an optional key, says that a role file's model wins over a value passed at the start, and says that `sandbox_mode` in a role file is not applied. Facts (b1), (b2), (c) and the reading fact turn each of these into a measurement; the design rests only on (a1), (a2), (b1), (b2) and (d).
+- The earlier codex-cli 0.174.0 test used an invocation override. The 0.177.3 test with project trust in the configuration file loaded the named roles and the role file won over a supplied model. The gate still checks the Run machine’s version.
+- Codex 0.177.3 ignored the candidate reading restriction in the measured child. The reading probe is evidence about this setup only. Secondbrain and Exa were unavailable for this amendment.
 - How the trust reaches a configuration file during the measurement is the measurer's choice between a scratch Codex home and the person's own trust of the scratch folder. A change of the real file needs the maintainer's word, which this Spec does not give.
 - Which path Codex matches for the trust is not measured for a linked worktree or a subfolder. `codexFolderTrusted` matches the root of the checkout exactly, so Doctor can warn in a worktree Codex would trust through its main repository; the warning fails nothing, and the record's trust sample is the form the reader is tested on.
 - An unmarked file at a generated name now refuses installation and the Baseline update in every repository, not only in one that declares a block. A repository with a hand-written `.claude/agents/roundfix-reader.md` or `.codex/agents/roundfix_prd_author.toml` must rename it once.
