@@ -67,6 +67,7 @@ func writeAuthoringInstall(result roundskills.AuthoringInstall, declaration *rou
 	for _, path := range result.Subagents {
 		fmt.Fprintf(stdout, "Generated subagent: %s\n", path)
 	}
+	writeGuardReport(result.WriteGuard, stdout)
 	for _, path := range result.Removed {
 		fmt.Fprintf(stdout, "Removed generated subagent: %s\n", path)
 	}
@@ -84,7 +85,7 @@ func writeUncoveredAuthoringNotices(result roundskills.AuthoringInstall, stderr 
 }
 
 func authoringInstallReport(result roundskills.AuthoringInstall) *roundskills.AuthoringInstall {
-	if len(result.Headers)+len(result.Withheld)+len(result.Subagents)+len(result.Removed) == 0 {
+	if result.WriteGuard == nil && len(result.Headers)+len(result.Withheld)+len(result.Subagents)+len(result.Removed) == 0 {
 		return nil
 	}
 	return &result
@@ -96,5 +97,15 @@ func baselineAuthoringLoader(environment commandEnvironment, stderr io.Writer) f
 			return nil, err
 		}
 		return loadAuthoringDeclaration(environment, root, stderr)
+	}
+}
+
+func writeGuardReport(report *roundskills.WriteGuardReport, stdout io.Writer) {
+	if report != nil {
+		action := report.Action
+		if action == "added" || action == "replaced" || action == "removed" {
+			action = "entry " + action
+		}
+		fmt.Fprintf(stdout, "Authoring Write Guard: %s %s\n", report.Path, action)
 	}
 }

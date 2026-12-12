@@ -13,6 +13,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"roundfix/internal/authoringguard"
 	"roundfix/internal/mdtree"
 	"roundfix/internal/skillhash"
 )
@@ -469,8 +470,21 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
 	}
 
 	var authoring authoringInstallPlan
+	var guard authoringguard.FilePlan
 	project := (strings.TrimSpace(req.Target) == "" || strings.TrimSpace(req.Target) == "project") && strings.TrimSpace(req.TargetDirs["project"]) == ""
 	if project {
+		declared := false
+		if req.Authoring != nil && req.Authoring.Harness == "claude" {
+			for _, phase := range AuthoringPhases() {
+				if _, ok := req.Authoring.Entries[phase.Key]; ok {
+					declared = true
+				}
+			}
+		}
+		guard, err = authoringguard.PlanFile(req.ProjectDir, declared)
+		if err != nil {
+			return InstallResult{}, &WriteGuardError{Reason: err}
+		}
 		authoring, err = prepareAuthoringInstall(ctx, req.ProjectDir, req.Authoring, files)
 		if err != nil {
 			return InstallResult{}, err
@@ -478,6 +492,9 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
 	}
 	result := InstallResult{Targets: make([]InstalledTarget, 0, len(targets))}
 	result.Authoring = authoring.result
+	if guard.Action != "" {
+		result.Authoring.WriteGuard = &WriteGuardReport{Path: ".claude/settings.json", Action: string(guard.Action)}
+	}
 	for _, target := range orderedTargets(targets) {
 		if err := ctx.Err(); err != nil {
 			return InstallResult{}, err
@@ -498,6 +515,9 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
 		})
 	}
 	if project {
+		if err := guard.Apply(); err != nil {
+			return InstallResult{}, err
+		}
 		if err := authoring.apply(ctx, req.ProjectDir); err != nil {
 			return InstallResult{}, err
 		}

@@ -833,7 +833,12 @@ func writeBaselineUpdateFailure(
 	result.Category = category
 	result.Message = err.Error()
 	result.NextAction = nextAction
-	fmt.Fprintf(stderr, "%s: baseline update failed: %v\n", app.Name, err)
+	var guardErr *roundskills.WriteGuardError
+	if errors.As(err, &guardErr) {
+		fmt.Fprintf(stderr, "%s: skills install failed: %v\n", app.Name, guardErr)
+	} else {
+		fmt.Fprintf(stderr, "%s: baseline update failed: %v\n", app.Name, err)
+	}
 	return writeBaselineUpdateOutcome(result, exit, jsonOutput, stdout, stderr)
 }
 
@@ -999,6 +1004,7 @@ func writeBaselineUpdateResult(result baselineUpdateResult, jsonOutput bool, std
 	}
 	if authoring := result.Skills.Authoring; authoring != nil {
 		fmt.Fprintf(stdout, "Authoring models: %d header(s), %d generated subagent(s), %d removed\n", len(authoring.Headers), len(authoring.Subagents), len(authoring.Removed))
+		writeGuardReport(authoring.WriteGuard, stdout)
 	}
 	if len(result.Skills.LockUpdated) != 0 {
 		fmt.Fprintf(stdout, "Skills lock updated: %d\n", len(result.Skills.LockUpdated))

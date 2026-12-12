@@ -243,12 +243,13 @@ func TestInstallAppliesTheDeclarationAndASecondRunChangesNothing(t *testing.T) {
 	root := t.TempDir()
 	declaration := authoringFixtureDeclaration()
 	result, err := Install(t.Context(), InstallRequest{ProjectDir: root, Authoring: declaration})
-	want := AuthoringInstall{Headers: []string{"write-prd"}, Subagents: []string{".claude/agents/roundfix-prd-author.md", ".claude/agents/roundfix-researcher.md"}}
+	want := AuthoringInstall{WriteGuard: &WriteGuardReport{Path: ".claude/settings.json", Action: "created"}, Headers: []string{"write-prd"}, Subagents: []string{".claude/agents/roundfix-prd-author.md", ".claude/agents/roundfix-researcher.md"}}
 	if err != nil || !reflect.DeepEqual(result.Authoring, want) {
 		t.Fatalf("result=%+v err=%v", result, err)
 	}
 	assertInstalledAuthoringBundle(t, root, declaration)
 	before := authoringTreeSnapshot(t, root)
+	result.Authoring.WriteGuard.Action = "unchanged"
 	second, err := Install(t.Context(), InstallRequest{ProjectDir: root, Authoring: declaration})
 	if err != nil || !reflect.DeepEqual(second, result) {
 		t.Fatalf("second=%+v err=%v", second, err)

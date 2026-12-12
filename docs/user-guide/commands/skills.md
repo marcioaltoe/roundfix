@@ -228,3 +228,13 @@ matching lock entry exists. Each name whose hash changed is reported as
 `Removed skills-lock.json ref: <name>` for each entry whose `ref` was removed.
 
 Roundfix reads a `skills-lock.json` of version 1 or 2, the version the skills CLI 1.8 writes; every `computedHash` it writes into the lock or compares with an installed folder follows the hash algorithm of the version the file declares, and it never changes that version.
+
+The Authoring Write Guard is installed in `.claude/settings.json` when
+`skills.authoring.claude` declares an authoring phase. Installation reports
+`Authoring Write Guard: .claude/settings.json created`, or `entry added`,
+`entry replaced`, `entry removed`, or `unchanged`. Baseline JSON includes
+`skills.authoring.writeGuard` with `path` and `action`.
+Remove the declaration and reinstall to leave the guard. With no declaration
+and no entry, no report is printed. Settings that cannot be edited safely stop
+the skills installation before any installation file is written; fix the file
+and run `roundfix skills install --target project` again.

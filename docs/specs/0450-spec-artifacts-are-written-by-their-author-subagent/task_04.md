@@ -1,7 +1,7 @@
 ---
 task: task_04
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -82,3 +82,37 @@ The focused CLI reproduction in `run_20261212T202504Z_81617debb6f8e489.task_04` 
 - `_prd.md` → Goal 2, User Stories 3 and 4, Core Features 15, 16, 17, 18 and 19, Success Metric 2, User Experience, `## Skills`.
 - `_techspec.md` → Build Order 2, System Architecture: Installation Step and Installation Report, Data Models, API Contract 2, Surface Transcript 4, Coverage Map deviation on Core Feature 19, Testing Approach.
 - ADR-0493, ADR-0444, ADR-0447.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, agentic-cli-design, golang-cli, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+Implemented settings planning before installation writes, application alongside generated authors, optional writeGuard reports, and text reporting for skills install and baseline update. Only the four phase declarations enable the guard. Added scenario tests for unchanged installation, preserving personal settings, removal and absent-entry silence, refused settings, and baseline text/JSON reporting. Updated existing CLI and package expectations for created versus unchanged reports.
+
+Focused evidence: with GOCACHE=/tmp/task04-go-cache, the CLI run selecting the five acceptance tests plus TestBaselineUpdateAppliesTheAuthoringModelDeclaration, TestBaselineUpdateReportsAWithheldHeader and TestThePublishedSkillSurfaceTranscripts passed (3.535s). The whole skills package passed (13.178s). git diff --check passed. The original default cache was read-only; checks use the temporary cache.
+
+Updated all three guide pages and the setup reference; ran make skills-sync. Required skill-version recording passed after sandbox escalation for the explicitly granted .agents skill source. Required skill-coverage recording passed and regenerated behavior-surfaces.json. Reviewed the PRD Skills entry: baseline surfaces retain their existing skill reference; no baseline.md mutation was made. No other Harness Permission File or permissions command was changed.
+
+Whole CLI and documentation-contract package checks were launched; their final results will be recorded when available. Daemon-owned Verification commands were not executed. No commit, push, external message, status field or Task Graph mutation was made.
+
+Baseline settings refusals now retain their typed cause through the skills stage and print the required skills-install stderr diagnostic. After this final implementation edit, the whole skills package passed again (18.237s); the whole CLI check was restarted and remains running in /tmp/task04-cli-final-contract. The documentation-contract package check remains running in /tmp/task04-docs-last. These pending checks are not passing evidence.
+
+Whole documentation-contract outcome: `GOCACHE=/tmp/task04-go-cache go test -tags docscontract ./internal/docscontract` exited nonzero after the default 10-minute timeout while TestStageScopeDefaultSweepIsUnchanged was running (specs/0452-the-baseline-states-the-praetor-protocol). No timeout or verification configuration was changed. Required focused coverage recording had passed earlier. Whole CLI outcome remains pending; do not treat the focused CLI pass as whole-package evidence.
+
+### Verification feedback repair — attempt 1
+
+Loaded systematic-debugging for the reported contract failure. The five new CLI tests omitted the package's required first-statement parallel declaration. Added t.Parallel() to each, matching the existing isolated command-workspace tests; no guard, ceiling, assertion or verification configuration was weakened.
+
+After the final test edit, whole-package checks with GOCACHE=/tmp/roundfix-go-build-1000: `go test ./internal/testfixture` passed (7.336s); `go test ./internal/cli` passed (see /tmp/task04-feedback-cli.log for duration). `git diff --check` passed. The Daemon's make verify-changed and the Task's declared Verification were not rerun. Task status remains Daemon-owned.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `skills/authoring_test.go`
+- `skills/published_skill_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261212T221143Z_eb862a5e0a9b84fb`
+- Source commit: `dc17c93041ba6f3366dfd619a10680421dea7103`

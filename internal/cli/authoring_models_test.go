@@ -118,7 +118,7 @@ func TestBaselineUpdateAppliesTheAuthoringModelDeclaration(t *testing.T) {
 		deps := authoringStageDependencies(t, root, &stderr)
 		request := baselineUpdateSkillsRequest{Repository: root}
 		result, err := runBaselineUpdateSkillsStageWith(t.Context(), request, deps)
-		want := &roundskills.AuthoringInstall{Headers: []string{"write-prd"}, Subagents: []string{".claude/agents/roundfix-prd-author.md", ".claude/agents/roundfix-researcher.md"}}
+		want := &roundskills.AuthoringInstall{WriteGuard: &roundskills.WriteGuardReport{Path: ".claude/settings.json", Action: "created"}, Headers: []string{"write-prd"}, Subagents: []string{".claude/agents/roundfix-prd-author.md", ".claude/agents/roundfix-researcher.md"}}
 		if err != nil || result.Status != baselineUpdateSkillsVerified || !reflect.DeepEqual(result.Authoring, want) || stderr.Len() != 0 {
 			t.Fatalf("result=%+v authoring=%+v err=%v stderr=%s", result, result.Authoring, err, &stderr)
 		}
@@ -130,7 +130,7 @@ func TestBaselineUpdateAppliesTheAuthoringModelDeclaration(t *testing.T) {
 		if err := writeBaselineUpdateResult(report, false, &output); err != nil {
 			t.Fatal(err)
 		}
-		anchor := "- installed " + result.Installed[len(result.Installed)-1] + "\nAuthoring models: 1 header(s), 2 generated subagent(s), 0 removed\nSkills lock updated: 2\n"
+		anchor := "- installed " + result.Installed[len(result.Installed)-1] + "\nAuthoring models: 1 header(s), 2 generated subagent(s), 0 removed\nAuthoring Write Guard: .claude/settings.json created\nSkills lock updated: 2\n"
 		if !strings.Contains(output.String(), anchor) {
 			t.Fatalf("text=%s", &output)
 		}
@@ -138,7 +138,7 @@ func TestBaselineUpdateAppliesTheAuthoringModelDeclaration(t *testing.T) {
 		if err := writeBaselineUpdateResult(report, true, &output); err != nil {
 			t.Fatal(err)
 		}
-		assertAuthoringJSON(t, output.Bytes(), `{"headers":["write-prd"],"subagents":[".claude/agents/roundfix-prd-author.md",".claude/agents/roundfix-researcher.md"]}`)
+		assertAuthoringJSON(t, output.Bytes(), `{"writeGuard":{"path":".claude/settings.json","action":"created"},"headers":["write-prd"],"subagents":[".claude/agents/roundfix-prd-author.md",".claude/agents/roundfix-researcher.md"]}`)
 		writeAuthoringCommandFile(t, root, ".roundfixrc.yml", "skills: {authoring: {claude: {prd: {model: opus, reasoning_effort: xhigh}}}}\n")
 		result, err = runBaselineUpdateSkillsStageWith(t.Context(), request, deps)
 		if err != nil || !reflect.DeepEqual(result.Authoring.Removed, []string{".claude/agents/roundfix-researcher.md"}) {
@@ -156,7 +156,7 @@ func TestBaselineUpdateAppliesTheAuthoringModelDeclaration(t *testing.T) {
 		if err := writeBaselineUpdateResult(report, true, &output); err != nil {
 			t.Fatal(err)
 		}
-		assertAuthoringJSON(t, output.Bytes(), `{"headers":["write-prd"],"subagents":[".claude/agents/roundfix-prd-author.md"],"removed":[".claude/agents/roundfix-researcher.md"]}`)
+		assertAuthoringJSON(t, output.Bytes(), `{"writeGuard":{"path":".claude/settings.json","action":"unchanged"},"headers":["write-prd"],"subagents":[".claude/agents/roundfix-prd-author.md"],"removed":[".claude/agents/roundfix-researcher.md"]}`)
 	})
 	t.Run("uncovered_notice_and_warnings", func(t *testing.T) {
 		home, root := withCLIWorkspace(t)
@@ -323,7 +323,8 @@ func authoringInstallTranscript(t *testing.T, root string) string {
 	return fmt.Sprintf("Installed Roundfix skill for project: %s (%d file(s))\n", filepath.Join(root, ".agents", "skills"), len(files)) +
 		"Applied declared header: write-prd (model opus, effort xhigh)\n" +
 		"Generated subagent: .claude/agents/roundfix-prd-author.md\n" +
-		"Generated subagent: .claude/agents/roundfix-researcher.md\n"
+		"Generated subagent: .claude/agents/roundfix-researcher.md\n" +
+		"Authoring Write Guard: .claude/settings.json created\n"
 }
 
 func assertNoAuthoringCommandInstall(t *testing.T, root string) {

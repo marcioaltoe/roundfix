@@ -1363,3 +1363,13 @@ authoring:
 `roundfix follow-up --status` reads the key at the default branch head, preferring its remote-tracking ref and falling back to its local branch, rather than the working tree or the current branch, and prints the value in force with its source. A value that the checkout gives and the default branch does not hold yet is named on the same line and changes nothing. Roundfix never writes the key. In User Config, the key is removed before validation, even if its value is invalid, with one warning: `config: authoring.open_questions in User Config is ignored; set authoring.open_questions in Project Config`. Any other value in Project Config is refused with `authoring.open_questions must be wait or follow`.
 
 A Roundfix older than the release that introduces this key refuses a Project Config that holds it. Declare it only after every machine that runs Roundfix for the repository has upgraded to that release or later.
+
+The Authoring Write Guard is installed in `.claude/settings.json` when
+`skills.authoring.claude` declares an authoring phase. Installation reports
+`Authoring Write Guard: .claude/settings.json created`, or `entry added`,
+`entry replaced`, `entry removed`, or `unchanged`. Baseline JSON includes
+`skills.authoring.writeGuard` with `path` and `action`.
+Remove the declaration and reinstall to leave the guard. With no declaration
+and no entry, no report is printed. Settings that cannot be edited safely stop
+the skills installation before any installation file is written; fix the file
+and run `roundfix skills install --target project` again.

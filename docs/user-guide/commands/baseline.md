@@ -697,3 +697,13 @@ files named `*.test.*` or `*.spec.*` count toward no bound.
 The Next action names `packages/backend`: inspect the named files, shrink or
 split route sources, or move test code under one of those skipped names, then
 rerun the command.
+
+The Authoring Write Guard is installed in `.claude/settings.json` when
+`skills.authoring.claude` declares an authoring phase. Installation reports
+`Authoring Write Guard: .claude/settings.json created`, or `entry added`,
+`entry replaced`, `entry removed`, or `unchanged`. Baseline JSON includes
+`skills.authoring.writeGuard` with `path` and `action`.
+Remove the declaration and reinstall to leave the guard. With no declaration
+and no entry, no report is printed. Settings that cannot be edited safely stop
+the skills installation before any installation file is written; fix the file
+and run `roundfix skills install --target project` again.

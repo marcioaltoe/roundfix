@@ -87,12 +87,16 @@ func TestInstallationWithholdsTheHeaderOfAPublishedSkill(t *testing.T) {
 					t.Fatalf("subagent %s differs: %v", path, err)
 				}
 			}
-			want := AuthoringInstall{Headers: headers, Withheld: withheld, Subagents: subagents}
+			want := AuthoringInstall{WriteGuard: &WriteGuardReport{Path: ".claude/settings.json", Action: "created"}, Headers: headers, Withheld: withheld, Subagents: subagents}
+			if name == "a_previous_header_is_removed" {
+				want.WriteGuard.Action = "unchanged"
+			}
 			if !reflect.DeepEqual(result.Authoring, want) {
 				t.Fatalf("result=%+v want=%+v", result.Authoring, want)
 			}
 			if name == "second_run_changes_no_byte" {
 				before := inspectAuthoringTreeSnapshot(t, root)
+				result.Authoring.WriteGuard.Action = "unchanged"
 				second, err := Install(t.Context(), InstallRequest{ProjectDir: root, Authoring: declaration})
 				if err != nil || !reflect.DeepEqual(second, result) {
 					t.Fatalf("second=%+v err=%v", second, err)

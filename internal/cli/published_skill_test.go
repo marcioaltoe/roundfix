@@ -54,7 +54,8 @@ func TestThePublishedSkillSurfaceTranscripts(t *testing.T) {
 			"Withheld declared header: write-prd (this repository publishes skills/write-prd/SKILL.md)\n" +
 			"Applied declared header: write-techspec (model opus, effort xhigh)\n" +
 			"Generated subagent: .claude/agents/roundfix-prd-author.md\n" +
-			"Generated subagent: .claude/agents/roundfix-techspec-author.md\n"
+			"Generated subagent: .claude/agents/roundfix-techspec-author.md\n" +
+			"Authoring Write Guard: .claude/settings.json created\n"
 		assertAuthoringCommand(t, []string{"skills", "install", "--target", "project"}, want, "", 0)
 	})
 	t.Run("transcript_7", func(t *testing.T) {
@@ -154,7 +155,7 @@ func TestBaselineUpdateReportsAWithheldHeader(t *testing.T) {
 	if err := writeBaselineUpdateResult(report, true, &output); err != nil {
 		t.Fatal(err)
 	}
-	assertAuthoringJSON(t, output.Bytes(), `{"headers":["write-techspec"],"withheld":["write-prd"],"subagents":[".claude/agents/roundfix-prd-author.md",".claude/agents/roundfix-techspec-author.md"]}`)
+	assertAuthoringJSON(t, output.Bytes(), `{"writeGuard":{"path":".claude/settings.json","action":"created"},"headers":["write-techspec"],"withheld":["write-prd"],"subagents":[".claude/agents/roundfix-prd-author.md",".claude/agents/roundfix-techspec-author.md"]}`)
 	output.Reset()
 	if err := writeBaselineUpdateResult(report, false, &output); err != nil {
 		t.Fatal(err)

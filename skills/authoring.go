@@ -35,12 +35,17 @@ type AuthoringDeclaration struct {
 	Harness string
 	Entries map[string]AuthoringEntry
 }
+type WriteGuardReport struct {
+	Path   string `json:"path"`
+	Action string `json:"action"`
+}
 type AuthoringInstall struct {
-	Headers   []string `json:"headers,omitempty"`
-	Withheld  []string `json:"withheld,omitempty"`
-	Subagents []string `json:"subagents,omitempty"`
-	Removed   []string `json:"removed,omitempty"`
-	Uncovered []string `json:"-"`
+	WriteGuard *WriteGuardReport `json:"writeGuard,omitempty"`
+	Headers    []string          `json:"headers,omitempty"`
+	Withheld   []string          `json:"withheld,omitempty"`
+	Subagents  []string          `json:"subagents,omitempty"`
+	Removed    []string          `json:"removed,omitempty"`
+	Uncovered  []string          `json:"-"`
 }
 
 var plainAuthoringValue = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
@@ -438,3 +443,11 @@ func writeInstalledFile(path string, data []byte) error {
 	}
 	return nil
 }
+
+// WriteGuardError identifies a settings refusal before installation writes.
+type WriteGuardError struct{ Reason error }
+
+func (e *WriteGuardError) Error() string {
+	return fmt.Sprintf(".claude/settings.json %v; fix the file, then run roundfix skills install --target project again", e.Reason)
+}
+func (e *WriteGuardError) Unwrap() error { return e.Reason }
