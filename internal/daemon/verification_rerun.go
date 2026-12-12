@@ -2,10 +2,12 @@ package daemon
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -85,20 +87,28 @@ func (engine *Engine) RerunTaskVerification(ctx context.Context, runID, taskID s
 	if ordinal == 0 {
 		return result, fmt.Errorf("verification rerun: Task %q not found", taskID)
 	}
-	events, err := records.RunEventsOfKinds(ctx, runID, runevent.KindDaemonVerification)
+	events, err := records.RunEventsOfKinds(ctx, runID, runevent.KindDaemonVerification, runevent.KindDaemonTask)
 	if err != nil {
 		return result, fmt.Errorf("read verification attempts: %w", err)
 	}
+	var digest *string
 	attempt := 1
 	for _, event := range events {
 		var payload struct {
-			Task    string `json:"task"`
-			Attempt int    `json:"attempt"`
+			Task    string  `json:"task"`
+			Attempt int     `json:"attempt"`
+			Phase   string  `json:"phase"`
+			Digest  *string `json:"work_digest"`
 		}
 		if err := json.Unmarshal(event.Event.Payload, &payload); err != nil {
 			return result, fmt.Errorf("read verification attempt: %w", err)
 		}
-		if (event.Event.ReviewIssue == taskID || payload.Task == taskID) && payload.Attempt >= attempt {
+		if event.Event.ReviewIssue != taskID && payload.Task != taskID {
+			continue
+		}
+		if event.Event.Kind == runevent.KindDaemonTask && payload.Phase == "settled" {
+			digest = payload.Digest
+		} else if event.Event.Kind == runevent.KindDaemonVerification && payload.Attempt >= attempt {
 			attempt = payload.Attempt + 1
 		}
 	}
@@ -132,8 +142,33 @@ func (engine *Engine) RerunTaskVerification(ctx context.Context, runID, taskID s
 	if plan.ArtifactDir == "" {
 		return result, fmt.Errorf("verification rerun: kept Run has no Artifact Directory")
 	}
-	// Kept dirty work is the output being proved, so it belongs in settlement.
-	before := []string(nil)
+	// A failed Task leaves its status and Result dirty even without work.
+	// Keep every sibling Task file outside both settlement checks and staging.
+	var before []string
+	for _, sibling := range graph.Tasks {
+		if sibling.ID != taskID {
+			before = append(before, filepath.ToSlash(artifactCommitPath(plan, filepath.Join(plan.SpecsRoot, sibling.File))))
+		}
+	}
+	taskFile := filepath.ToSlash(artifactCommitPath(plan, filepath.Join(plan.SpecsRoot, task.File)))
+	dirty, err := engine.deps.Worktree.Snapshot(ctx, plan.WorkDir)
+	if err != nil {
+		return result, fmt.Errorf("snapshot kept work: %w", err)
+	}
+	if digest != nil {
+		work := diffSnapshots(append(slices.Clone(before), taskFile), dirty)
+		current, err := rerunWorkDigest(ctx, plan.WorkDir, work)
+		if err != nil {
+			fmt.Fprintf(engine.deps.Progress, "Verification rerun of Task %s cannot prove its kept work: %v\n", taskID, err)
+			return result, nil
+		}
+		if *digest == "" || current != *digest {
+			return result, nil
+		}
+	} else if slices.ContainsFunc(dirty, func(path string) bool { return slices.Contains(before, path) }) {
+		// Older settlements cannot prove who last edited a shared path.
+		return result, nil
+	}
 	retryUsed := true // A rerun adds neither a temporary retry nor a repair turn.
 	outcome, err := engine.verifyTaskWithRepository(ctx, plan, taskWithRequiredRepositoryVerification(task, plan.RepositoryVerification), ordinal, attempt, &retryUsed, plan.RepositoryVerification, before)
 	if err != nil {
@@ -150,8 +185,7 @@ func (engine *Engine) RerunTaskVerification(ctx context.Context, runID, taskID s
 	}
 	// Only the Task's own work proves anything; a Task file alone would let the
 	// status change satisfy the commit check with nothing verified behind it.
-	taskFile := artifactCommitPath(plan, filepath.Join(plan.SpecsRoot, task.File))
-	if !slices.ContainsFunc(preparation.stageable, func(path string) bool { return path != taskFile }) {
+	if !slices.ContainsFunc(preparation.stageable, func(path string) bool { return filepath.ToSlash(path) != taskFile }) {
 		return VerificationRerunResult{}, nil
 	}
 	for _, drop := range preparation.dropped {
@@ -162,6 +196,20 @@ func (engine *Engine) RerunTaskVerification(ctx context.Context, runID, taskID s
 	for _, operation := range []spec.AuthorizationOperation{spec.AuthorizationOperationImplement, spec.AuthorizationOperationCommit} {
 		if err := spec.RequireGovernedOperation(plan.Authorization, operation, preparation.governedMutation); err != nil {
 			return result, err
+		}
+	}
+	allowed := slices.Clone(preparation.stageable)
+	for i, path := range allowed {
+		allowed[i] = filepath.ToSlash(path)
+	}
+	// The committer commits the whole index, including previously staged paths.
+	staged, err := runGitOutput(ctx, plan.WorkDir, "diff", "--cached", "--no-renames", "--name-only", "-z")
+	if err != nil {
+		return result, fmt.Errorf("inspect kept index: %w", err)
+	}
+	for path := range strings.SplitSeq(staged, "\x00") {
+		if path != "" && !slices.Contains(allowed, path) {
+			return result, nil
 		}
 	}
 	if err := engine.settleTask(ctx, plan, task, ordinal, spec.StatusCompleted, ""); err != nil {
@@ -179,6 +227,38 @@ func (engine *Engine) RerunTaskVerification(ctx context.Context, runID, taskID s
 	}
 	result.Verdict = "passed"
 	return result, nil
+}
+
+// rerunWorkDigest binds the newly dirty paths (including deletions) to their
+// modes and contents. A private index lets Git hash files and symlink targets
+// without staging anything in the Run or writing blobs to its object store.
+func rerunWorkDigest(ctx context.Context, dir string, paths []string) (digest string, err error) {
+	files, err := expandUntrackedCommitDirectories(ctx, dir, paths)
+	if err != nil {
+		return "", err
+	}
+	slices.Sort(files)
+	names := strings.Join(files, "\x00") + "\x00"
+	tmp, err := os.MkdirTemp("", "roundfix-kept-work-")
+	if err != nil {
+		return "", fmt.Errorf("create temporary index directory: %w", err)
+	}
+	defer func() { err = errors.Join(err, os.RemoveAll(tmp)) }()
+	git := func(args ...string) *exec.Cmd {
+		cmd := exec.CommandContext(ctx, "git", append([]string{"-C", dir, "-c", "core.fsmonitor=false"}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_INDEX_FILE="+filepath.Join(tmp, "index"))
+		return cmd
+	}
+	update := git("update-index", "--add", "--remove", "--info-only", "-z", "--stdin")
+	update.Stdin = strings.NewReader(names)
+	if err := update.Run(); err != nil {
+		return "", fmt.Errorf("hash kept work: %w", err)
+	}
+	index, err := git("ls-files", "--stage", "-z").Output()
+	if err != nil {
+		return "", fmt.Errorf("read kept work hashes: %w", err)
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(append([]byte(names), index...))), nil
 }
 
 // rerunSpecConsistencyBaseline reads the refusing findings of the committed

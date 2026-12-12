@@ -31,9 +31,9 @@ type deliveryVerificationEvidence struct {
 
 // VerificationRerunCandidate requires retained evidence for every failed command
 // of the last attempt, and a settlement that explicitly records handed-back work.
-// A rerun settles every dirty path of the Run Worktree as the Task's own, so
-// the candidate must be the only failed Task whose work stayed in that
-// worktree. A failed Task that recorded no kept work does not count; one
+// The Daemon excludes sibling Task files and checks the digest of kept work.
+// Only one failed Task may retain work in the Run Worktree.
+// A failed Task that recorded no kept work does not count; one
 // from before that record counts. A Task Worktree still on disk holds edits
 // the rerun never sees, so its Task is never a candidate.
 func (workflow *commandDeliveryWorkflow) VerificationRerunCandidate(ctx context.Context, runID string) (string, error) {

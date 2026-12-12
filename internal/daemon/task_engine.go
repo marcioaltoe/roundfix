@@ -974,7 +974,7 @@ func (engine *Engine) executeTaskWorker(ctx context.Context, plan TaskPlan, task
 		return taskWorkerResult{task: task, ordinal: ordinal, usesTaskWorktree: usesTaskWorktree, taskRef: taskRef, err: publishErr}
 	}
 	if reason := preWorkProbeFailureReason(probe); reason != "" {
-		if settleErr := engine.settleTask(ctx, taskPlan, task, ordinal, spec.StatusFailed, reason); settleErr != nil {
+		if settleErr := engine.settleTask(ctx, taskPlan, task, ordinal, spec.StatusFailed, reason, taskSettlementDetail{keptWork: new(false)}); settleErr != nil {
 			return taskWorkerResult{task: task, ordinal: ordinal, usesTaskWorktree: usesTaskWorktree, taskRef: taskRef, err: settleErr}
 		}
 		fmt.Fprintf(engine.deps.Progress, "Task %s failed: %s\n", task.ID, reason)
@@ -1355,9 +1355,15 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 		if err != nil {
 			return "", "", err
 		}
-		taskFile := artifactCommitPath(plan, filepath.Join(plan.SpecsRoot, task.File))
-		kept := slices.ContainsFunc(diffSnapshots(before, after), func(path string) bool { return path != taskFile })
-		detail.keptWork = &kept
+		taskFile := filepath.ToSlash(artifactCommitPath(plan, filepath.Join(plan.SpecsRoot, task.File)))
+		work := slices.DeleteFunc(diffSnapshots(before, after), func(path string) bool { return filepath.ToSlash(path) == taskFile })
+		detail.keptWork = new(len(work) != 0)
+		if verificationFailed && *detail.keptWork {
+			detail.workDigest, err = rerunWorkDigest(ctx, plan.WorkDir, work)
+			if err != nil {
+				fmt.Fprintf(engine.deps.Progress, "Task %s cannot prove its kept work for a Verification Rerun: %v\n", task.ID, err)
+			}
+		}
 	}
 	if err := engine.settleTask(ctx, plan, task, ordinal, settled, failure, detail); err != nil {
 		return "", "", err
@@ -2417,6 +2423,7 @@ func reloadAndNormalizeTaskAfterAgent(plan TaskPlan, task *spec.Task, turn strin
 type taskSettlementDetail struct {
 	verificationFailed bool
 	keptWork           *bool
+	workDigest         string
 }
 
 func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.Task, ordinal int, status spec.Status, reason string, details ...taskSettlementDetail) error {
@@ -2435,6 +2442,7 @@ func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.T
 	if status == spec.StatusFailed && len(details) > 0 {
 		if details[0].verificationFailed {
 			payload["failure_kind"] = "verification"
+			payload["work_digest"] = details[0].workDigest
 		}
 		if details[0].keptWork != nil {
 			payload["kept_work"] = *details[0].keptWork

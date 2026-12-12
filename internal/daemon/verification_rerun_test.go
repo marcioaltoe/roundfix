@@ -448,3 +448,77 @@ func TestAFailedTaskRecordsWhetherItKeptWork(t *testing.T) {
 		})
 	}
 }
+
+func TestPreWorkProbeFailureRecordsNoKeptWork(t *testing.T) {
+	t.Parallel()
+	f := newTaskCycleFixture(t, []taskSpecSeed{{id: "task_01", verification: []string{"gate already passes"}}})
+	runner := &taskFakeRunner{calls: f.calls, gitRoot: f.gitRoot}
+	engine := f.engine(t, runner, &characterizationVerdictVerifier{calls: f.calls}, &engineFakeCommitter{calls: f.calls}, f.worktree)
+	if result, err := engine.TaskCycle(t.Context(), f.plan()); err != nil || result.Failed != 1 || len(runner.prompts) != 0 {
+		t.Fatalf("cycle = %+v, %v, prompts=%d", result, err, len(runner.prompts))
+	}
+	for _, event := range taskEventsOfKind(f.sink, runevent.KindDaemonTask) {
+		if payload := eventPayloadMap(t, event); payload["phase"] == "settled" {
+			if payload["kept_work"] != false {
+				t.Fatalf("settlement: %s", event.Payload)
+			}
+			return
+		}
+	}
+	t.Fatal("missing settlement")
+}
+
+func TestVerificationRerunIsolatesSharedWorktreeFailures(t *testing.T) {
+	t.Parallel()
+	for _, scenario := range []string{"only status", "same path edited", "foreign file staged"} {
+		t.Run(scenario, func(t *testing.T) {
+			t.Parallel()
+			f, engine, _, verifier, committer := rerunFixture(t)
+			writeSpecDirAtRootForTest(t, f.specsRoot, taskCycleSlug, []taskSpecSeed{
+				{id: "task_01", status: "failed", verification: []string{"verify task"}},
+				{id: "task_02", verification: []string{"verify second"}},
+			})
+			gittest.Run(t, f.gitRoot, "add", "docs")
+			gittest.Run(t, f.gitRoot, "commit", "-qm", "declare second Task")
+			second := filepath.ToSlash(taskFileRel(taskCycleSlug, "task_02"))
+			if err := spec.SetStatus(filepath.Join(f.gitRoot, second), spec.StatusFailed); err != nil {
+				t.Fatal(err)
+			}
+			engine.deps.Worktree = GitWorktreeSnapshotter{}
+			// Produce the first settlement through an actual failed Verification.
+			first := newTaskCycleFixture(t, []taskSpecSeed{{id: "task_01", verification: []string{"verify task"}}})
+			runner := &taskFakeRunner{calls: first.calls, gitRoot: first.gitRoot, afterTask: func(string) {
+				mustWriteForTest(t, filepath.Join(first.gitRoot, "kept.go"), "package kept\n")
+			}}
+			failed := first.engine(t, runner, &taskFakeVerifier{calls: first.calls, temporaryOnCall: map[int]bool{1: true, 2: true}}, &engineFakeCommitter{calls: first.calls}, GitWorktreeSnapshotter{})
+			if got, err := failed.TaskCycle(t.Context(), first.plan()); err != nil || got.Failed != 1 {
+				t.Fatalf("cycle=%+v error=%v", got, err)
+			}
+			for _, event := range taskEventsOfKind(first.sink, runevent.KindDaemonTask) {
+				if eventPayloadMap(t, event)["phase"] == "settled" {
+					event.RunID = f.run.ID
+					if _, err := f.store.AppendRunEvents(t.Context(), []runevent.RunEvent{event}); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			switch scenario {
+			case "same path edited":
+				mustWriteForTest(t, filepath.Join(f.gitRoot, "kept.go"), "package changed\n")
+			case "foreign file staged":
+				gittest.Run(t, f.gitRoot, "add", second)
+			}
+			got, err := engine.RerunTaskVerification(t.Context(), f.run.ID, "task_01")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if scenario == "only status" {
+				if got.Verdict != "passed" || strings.TrimSpace(gittest.Run(t, f.gitRoot, "diff", "HEAD", "--", second)) == "" {
+					t.Fatalf("result=%+v paths=%q", got, committer.paths)
+				}
+			} else if got.Verdict != "" || len(committer.messages) > 0 || (scenario == "same path edited" && len(verifier.commands) > 0) {
+				t.Fatalf("unproved work was rerun: %+v paths=%q commands=%q", got, committer.paths, verifier.commands)
+			}
+		})
+	}
+}
