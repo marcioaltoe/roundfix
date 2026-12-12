@@ -14,30 +14,28 @@ Execute `qa-gate` to audit the profile correction and its evidence before delive
 
 ## Requirements
 
-1. MUST verify every Acceptance Criterion of Task 01. Build Roundfix from the QA candidate and inspect `roundfix profiles show --json` from that checkout with the existing home. For each `roundfix/profiles/v2` entry under review, require `source` equal to `project` and an empty `inherited_from`. Check the six effective `preferred` tuples and the effective `fallbacks[0]` for `frontend`.
-2. MUST verify the outside-evidence row “Implementation selections match the shipped Recommended Profile”. Compare those seven effective selections and both effective review tuples with the [2026-12-09 Current shipped snapshot](../../references/model-selection.md#current-shipped-snapshot). Record the source and observed tuples in the row's evidence.
-3. MUST verify the scope against the Delivery Base, including the authorized Project Config edit, the two expected model literals, and the retained Claude, Terra, review, and authoring values. Run the named test with all its subtests and record the repository Verification as `qa-gate` directs. Use the Daemon's result in a Run.
-4. MUST verify Success Metric 2 with the test result and the readiness evidence the QA environment can obtain. Run `roundfix profiles validate` against the QA candidate when the configured ACP adapters are available. The command uses disposable ACP Sessions through the repository's existing runtime setup. Record an environment block with its cause and apply the QA rules for equivalent evidence when the Run cannot perform the proof.
-5. Include a Pull Request row only when a Pull Request is open. The Supervisor obtains successful `roundfix profiles validate` evidence and a passing full repository profile test on the same Pull Request candidate, records both outcomes against its revision on the Pull Request, and verifies the existing required checks for that head. Missing or stale readiness evidence leaves the delivery control pending.
-6. MUST perform the glossary check from `docs/agents/domain.md` and confirm the Spec uses existing domain terms. Write the dated QA Report using the verdict and evidence rules in `qa-gate`.
+1. MUST verify every Acceptance Criterion of Task 01 and the PRD's Run-verifiable Success Metrics. Inspect the six Preferred Selection blocks and the first frontend Fallback Selection directly in Project Config using portable file reads. Record the model predicate result and the full `TestRepositoryProfilesFollowTheRecommendedProfile` result separately. The test supplies parsed evidence for the Project Config source, runtimes, efforts, and Fallback Chain order.
+2. MUST verify the outside-evidence row “Implementation selections match the shipped Recommended Profile”. Compare the seven Project Config tuples and both review tuples in the checkout with the [2026-12-09 Current shipped snapshot](../../references/model-selection.md#current-shipped-snapshot). Record the source and observed tuples in the row's evidence.
+3. MUST verify the scope against the Delivery Base, including the authorized Project Config edit, the two expected model literals, and the retained Claude, Terra, review, and authoring values. Record the repository Verification as `qa-gate` directs. Use the Daemon's result in a Run.
+4. Report Run-verifiable evidence under the repository's QA Report contract. The Supervisor owns the current-head test and `roundfix profiles validate` evidence for [manual delivery](./_tasks.md#supervisor-delivery).
+5. MUST perform the glossary check from `docs/agents/domain.md` and confirm the Spec uses existing domain terms. Write the dated QA Report using the verdict and evidence rules in `qa-gate`.
 
 ## Subtasks
 
-- [ ] Inspect effective Project Config tuples and compare them with the shipped snapshot.
+- [ ] Inspect Project Config tuples and compare them with the shipped snapshot.
 - [ ] Audit the authorized diff, run the repository profile test, and account for repository Verification.
-- [ ] Record the glossary check, evidence, and verdict. Identify the readiness and same-candidate test evidence owed at delivery if still pending.
+- [ ] Record the glossary check, Run evidence, and verdict.
 
 ## Acceptance Criteria
 
-- [ ] The QA Report records evidence for the effective tuples, authorized scope, preserved settings, and full repository profile test.
+- [ ] The QA Report records the model predicate and full repository profile test as separate evidence, with the observed tuples, authorized scope, and preserved settings.
 - [ ] The report includes the named outside-evidence row and cites the shipped snapshot.
-- [ ] The report records the glossary check and identifies any readiness or same-candidate test evidence still owed at delivery.
+- [ ] The report records the glossary check and identifies the Supervisor's current-head delivery control.
 
 ## Context
 
 - instruction: `.agents/skills/qa-gate/SKILL.md`
 - instruction: `docs/agents/domain.md`
-- instruction: `docs/user-guide/commands/profiles.md`
 - instruction: `docs/references/model-selection.md`
 
 ## Verification
@@ -46,5 +44,5 @@ Execute `qa-gate` to audit the profile correction and its evidence before delive
 
 ## References
 
-- [_prd.md](./_prd.md) → Goals 1–2, Core Features 1–2, Success Metric 1, Success Metric 2, Non-Goals.
-- [_techspec.md](./_techspec.md) → Testing Approach 1–3, Build Order, Glossary.
+- [_prd.md](./_prd.md) → Goals 1–2, Core Features 1–2, Success Metric 1, Success Metric 2, Delivery Acceptance, Non-Goals.
+- [_techspec.md](./_techspec.md) → Testing Approach 1–3, Delivery Acceptance, Build Order, Glossary.

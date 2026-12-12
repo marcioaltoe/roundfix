@@ -49,12 +49,12 @@ None. The scope is limited to Project Config values and test expectations.
 ## Coverage Map
 
 - Goal 1 → Project Config Agent Selection Profiles.
-- Goal 2 → Model-specific predicate, repository profile test, and Agent Selection Profile Readiness.
+- Goal 2 → Offline model predicate and full repository profile test in the Run.
 - Core Feature 1 → Project Config Preferred Selections and frontend Fallback Selection.
-- Core Feature 2 → Two expected model values, full profile assertions, strict Spec Verification, and Pull Request evidence.
-
-- Success Metric 1 → Model-specific predicate against the seven Project Config entries.
-- Success Metric 2 → Full repository profile test and Agent Selection Profile Readiness evidence for the same candidate.
+- Core Feature 2 → Two expected model values, full profile assertions, and strict Spec Verification.
+- Success Metric 1 → Offline predicate against the seven model fields in `.roundfixrc.yml`.
+- Success Metric 2 → Full repository profile test in the Run Worktree.
+- Delivery Acceptance → Supervisor-recorded ACP readiness and full repository profile test on the exact implementation Pull Request head.
 
 Deviations from the PRD: None.
 
@@ -81,14 +81,24 @@ Use the existing Project Config loader and the installed ACP adapters exercised 
 
 ## Testing Approach
 
-1. **Project Config selects GPT-6.2 Sol for implementation.** Strict Spec Verification must include a predicate against the exact seven Project Config entries in Implementation Design, including the configured runtimes and efforts. Its result must be independent of the test's expected model literals. It must fail against the old config, where all seven entries still use `gpt-6.1-sol`, and pass against the corrected config.
-2. **Repository profile assertions and readiness pass on the Pull Request candidate.** Run all of `TestRepositoryProfilesFollowTheRecommendedProfile` and `roundfix profiles validate` against the same candidate. Record both results on that Pull Request and require the existing Complete Suite Run to pass at the repository delivery gate. The profile validation supplies ACP readiness evidence and uses the existing runtime setup.
+1. **Project Config selects GPT-6.2 Sol for implementation.** Use an offline predicate against the seven model fields at the exact YAML paths in Implementation Design. A direct check with standard `awk` can read `.roundfixrc.yml` and compare those values to `gpt-6.2-sol`. The predicate must fail on the old config and pass on the corrected config independently of the test expectations.
+2. **Full repository profile assertions pass in the Run.** Pair the YAML predicate with the full `TestRepositoryProfilesFollowTheRecommendedProfile` test, which verifies the complete profiles, including the runtimes and efforts. The existing test supplies a temporary home to the Loader internally. Use standard `awk` and Go for the local checks without a `jq` dependency or a `HOME` change.
 3. **Outside-evidence row — Implementation selections match the shipped Recommended Profile.** Compare the six Codex Preferred Selections and the frontend Codex Fallback Selection with the 2026-12-09 “Current shipped snapshot” table in the model-selection reference. The table independently records `gpt-6.2-sol` at `high` for those six categories and at `xhigh` for that fallback. It also records the separately chosen review pair. Carry this named row into the Task Graph and QA. [Model selection reference](../../references/model-selection.md#current-shipped-snapshot)
+
+## Delivery Acceptance
+
+The Supervisor owns the implementation Pull Request and its merge. Use the existing review and required checks, including the Complete Suite Run at the repository delivery gate. Keep autonomous auto-merge disabled for 0454.
+
+On the exact Pull Request head, the Supervisor runs `roundfix profiles validate` with the installed ACP runtimes and the full `TestRepositoryProfilesFollowTheRecommendedProfile` test in `internal/config`. The Supervisor may run both before opening the Pull Request and confirm that it opens on the identical commit. Record both passing results on the Pull Request with that commit SHA before merging. Require the proven SHA as the expected head at merge. If the head changes, rerun and record both checks on the new head.
+
+The QA verdict covers the Run's local checks and outside-evidence row. Only the Supervisor's recorded same-head results satisfy Delivery Acceptance. Missing, failed, or stale proof blocks merge.
 
 ## Build Order
 
-1. Update the Project Config and its two model expectations as one implementation Task. Record Spec 0436 as the delivery prerequisite in the Task Graph. After it merges, the first ready plan between 0453 and 0454 goes first.
-2. Run the terminal QA gate (depends on: 1). Deliver through merge with the evidence above and the existing Pull Request gates. The approved authorization record must land before the governed change.
+1. Update the Project Config and its two model expectations as one implementation Task. Record both 0436 and 0453 as delivery prerequisites in the Task Graph. Spec 0453's plan was ready first.
+2. Run the terminal QA gate on the Run-verifiable metrics and the outside-evidence row (depends on: 1).
+
+The approved authorization record must land before the governed change. After both prerequisite Specs merge, delivery through the implementation Pull Request follows the Supervisor-controlled procedure above.
 
 ## Risks & Considerations
 

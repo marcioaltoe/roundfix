@@ -10,32 +10,30 @@ complexity: low
 
 ## Overview
 
-Update the seven Codex implementation selections and the two model expectations that pin them. The local Verification reads effective selections through the Roundfix CLI and runs the full repository profile test.
+Update the seven Codex implementation selections and the two model expectations that pin them. Local Verification checks the model fields in Project Config and runs the full repository profile test.
 
 ## Requirements
 
 1. The sole authorized Governed Path is `.roundfixrc.yml`. The other implementation edit is `internal/config/repository_profiles_test.go`, which the Go overlay classified as non-governed. The approved grant lands before the governed change.
 2. MUST apply the Project Config changes in the TechSpec's Interfaces, including the implementation and frontend comments. Keep the six Codex Preferred Selections at `high` and the frontend Codex Fallback Selection at `xhigh`. Preserve the review pair, all Claude and Terra selections, Fallback Chain order, and authoring settings.
 3. MUST change only the two model expectations named in the TechSpec's Interfaces. Retain every assertion in `TestRepositoryProfilesFollowTheRecommendedProfile`.
-4. MUST require the entire `TestRepositoryProfilesFollowTheRecommendedProfile` and `roundfix profiles validate` to pass for the same Pull Request candidate. The Supervisor records both results against that candidate alongside the existing repository test gate. The local Verification establishes the selected tuples independently of ACP readiness.
 
 ## Subtasks
 
 - [ ] Update the seven configured models and their implementation and frontend comments.
 - [ ] Update the two model expectations in the existing repository profile test.
-- [ ] Check the effective Project Config selections and the complete profile assertions.
+- [ ] Check the seven model fields and the complete profile assertions.
 
 ## Acceptance Criteria
 
-- [ ] The effective Project Config supplies exactly one direct selection at each checked position. `general`, `backend`, `data`, `infra`, `test`, and `qa` prefer `codex / gpt-6.2-sol / high`, and `frontend` has `codex / gpt-6.2-sol / xhigh` as its first fallback. The model predicate rejects the old tree independently of the test expectations.
+- [ ] Project Config contains exactly one `gpt-6.2-sol` model field at each of the six Preferred Selection positions (`general`, `backend`, `data`, `infra`, `test`, and `qa`) and at the first `frontend` Fallback Selection position. The model predicate rejects the old tree independently of the test expectations.
 - [ ] The implementation diff is confined to `.roundfixrc.yml`, the sole authorized Governed Path, and the two expected model literals in `internal/config/repository_profiles_test.go`. The review pair, Claude and Terra selections, Fallback Chain order, and authoring configuration retain their Delivery Base values.
-- [ ] All assertions in `TestRepositoryProfilesFollowTheRecommendedProfile` pass, including complete profile equality, absence of Profile Deviations, and the Project Config profile count.
+- [ ] All assertions in `TestRepositoryProfilesFollowTheRecommendedProfile` pass. The test loads Project Config with its own temporary home and repository, checks the Project Config source and profile count, and compares the complete tuples, including `high` for the six Codex Preferred Selections, `xhigh` for the frontend Codex Fallback Selection, and the full Fallback Chain order. It checks for the absence of Profile Deviations.
 
 ## Context
 
 - interface: `.roundfixrc.yml`
 - interface: `internal/config/repository_profiles_test.go`
-- instruction: `docs/user-guide/commands/profiles.md`
 
 ## Consumers
 
@@ -43,7 +41,7 @@ None. The Task changes the repository's selected model values and their expectat
 
 ## Verification
 
-- `scratch="$(mktemp -d -t roundfix-profile-check.XXXXXX)" || exit 1; trap 'rm -rf "$scratch"' 0; go build -buildvcs=false -o "$scratch/roundfix" ./cmd/roundfix && "$scratch/roundfix" profiles show --json > "$scratch/profiles.json" || exit 1; jq -e 'def effective($category; $position): [.profiles[] | select(.category == $category) | {source, inherited_from, selection: getpath($position)}]; def wanted($effort): [{source: "project", inherited_from: "", selection: {runtime: "codex", model: "gpt-6.2-sol", reasoning_effort: $effort}}]; . as $report | (.schema == "roundfix/profiles/v2") and all("general", "backend", "data", "infra", "test", "qa"; . as $category | $report | effective($category; ["preferred"]) == wanted("high")) and (effective("frontend"; ["fallbacks", 0]) == wanted("xhigh"))' "$scratch/profiles.json" || exit 1; go test -count=1 -v ./internal/config -run '^TestRepositoryProfilesFollowTheRecommendedProfile$' > "$scratch/test.log" 2>&1 || { cat "$scratch/test.log"; exit 1; }; cat "$scratch/test.log" && grep -q -- '--- PASS: TestRepositoryProfilesFollowTheRecommendedProfile ' "$scratch/test.log"` — expected: the predicate returns `true` and the named test reports `PASS`. The old tree fails the model predicate because its seven effective Project Config selections use `gpt-6.1-sol`.
+- `awk 'BEGIN { total = split("general backend data infra test qa frontend", names, " "); for (i = 1; i <= total; i++) wanted[names[i]] = 1 } /^profiles:[[:blank:]]*($|#)/ { in_profiles = 1; next } /^[^[:space:]#]/ { in_profiles = 0 } !in_profiles { next } /^  [a-z_]+:/ { category = $1; sub(/:$/, "", category); section = ""; item = 0; next } /^    [a-z_]+:/ { section = $1; item = 0; next } section == "fallbacks:" && /^      -([[:blank:]]|$)/ { item++ } (category in wanted && category != "frontend" && section == "preferred:" && /^      model:[[:blank:]]+/) || (category == "frontend" && section == "fallbacks:" && item == 1 && /^        model:[[:blank:]]+/) { count[category]++; model[category] = $2 } END { for (i = 1; i <= total; i++) { name = names[i]; if (count[name] != 1 || model[name] != "gpt-6.2-sol") { printf "%s: expected one gpt-6.2-sol model field, found %d (%s)\n", name, count[name], model[name]; failed = 1 } } exit (failed ? 1 : 0) }' .roundfixrc.yml || exit 1; test_log="$(go test -count=1 -v ./internal/config -run '^TestRepositoryProfilesFollowTheRecommendedProfile$' 2>&1)" || { printf '%s\n' "$test_log"; exit 1; }; printf '%s\n' "$test_log"; printf '%s\n' "$test_log" | grep -q -- '--- PASS: TestRepositoryProfilesFollowTheRecommendedProfile '` — expected: all seven model fields match and the named test reports `PASS`. The old tree fails the model predicate with `gpt-6.1-sol` in those positions.
 
 ## References
 

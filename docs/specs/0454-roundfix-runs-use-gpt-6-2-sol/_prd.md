@@ -22,12 +22,12 @@ Roundfix's Project Config still selects `gpt-6.1-sol` for Codex implementation. 
 ## Goals
 
 1. Use `gpt-6.2-sol` for the existing Codex implementation selections at their current reasoning efforts.
-2. Prove the correction and preserve the full repository profile test in the same Pull Request.
+2. Prove the corrected Project Config and preserve the full repository profile test in the Run.
 
 ## Core Features
 
 1. Use `codex / gpt-6.2-sol / high` as the Preferred Selection for `general`, `backend`, `data`, `infra`, `test`, and `qa`. Use `codex / gpt-6.2-sol / xhigh` as the existing `frontend` Fallback Selection. Preserve Claude, Terra, review, and authoring selections.
-2. Change only the two expected model entries in `TestRepositoryProfilesFollowTheRecommendedProfile`. Require that entire test and `roundfix profiles validate` to pass for the same Pull Request candidate. Strict Spec Verification must include a model-change-specific predicate that rejects the old Project Config.
+2. Change only the two expected model entries in `TestRepositoryProfilesFollowTheRecommendedProfile` and keep all its assertions. Strict Spec Verification must include a model-specific predicate that rejects the old Project Config.
 
 ## Non-Goals
 
@@ -35,8 +35,14 @@ Architecture, product surfaces, built-in profiles, the Model Catalog, runtime be
 
 ## Success Metrics
 
-1. Success Metric: All seven configured tuples match Core Feature 1, and the strict model predicate rejects the old Project Config.
-2. Success Metric: The entire repository profile test and `roundfix profiles validate` pass and are recorded for the same Pull Request candidate.
+1. Success Metric: In the Run Worktree, the six Preferred Selection model fields and the frontend Fallback Selection model field named in Core Feature 1 each equal `gpt-6.2-sol` in `.roundfixrc.yml`. The model predicate rejects the old Project Config.
+2. Success Metric: The entire `TestRepositoryProfilesFollowTheRecommendedProfile` test passes against the Run Worktree's Project Config with all existing assertions.
+
+## Delivery Acceptance
+
+- criterion: The implementation Pull Request's exact head passes ACP readiness and the full repository profile test before merge.
+  reason: ACP readiness can require installed runtimes outside the Run, and binding the evidence to the implementation Pull Request requires confirming its open head.
+  satisfied-by: The Supervisor runs `roundfix profiles validate` and all of `TestRepositoryProfilesFollowTheRecommendedProfile` on the exact Pull Request head. The Supervisor may run both before opening the Pull Request on that identical commit and then confirm its head. The Supervisor records both passing results and their commit SHA on the Pull Request before merging that head.
 
 ## Unreachable Acceptance
 
@@ -46,6 +52,6 @@ None.
 
 - 2026-12-12: Which model should Roundfix Runs select? — Marcio: “Runs do roundfix: gpt-6.2-sol em high” (ai-memory `01a26b2c-9faa-7062-a5ce-dbec79fbc94a`).
 - 2026-12-12: What moves with the repository correction? — The Praetor's reply `01a26b33-a7b0-7f93-8893-aaa925df9082` confirms the short Spec, the Project Config and its two test expectations, the retained `xhigh` frontend fallback, and delivery through merge without a release.
-- 2026-12-12: When does delivery start? — After Spec 0436 merges, with the first ready plan between 0453 and 0454 going first. Keep the current queue order.
+- 2026-12-12: When and how does delivery proceed? — Spec 0453's plan was ready first. The Supervisor controls the implementation Pull Request and merges it only after both 0436 and 0453 have merged and Delivery Acceptance is met. Keep autonomous auto-merge disabled for 0454.
 
 The [adopted backlog entry](references/2026-12-12-roundfix-runs-use-gpt-6-2-sol.md) holds the planning source.
