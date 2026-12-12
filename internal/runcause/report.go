@@ -422,8 +422,18 @@ func isCorrective(g spec.CauseGraph, id string) bool {
 // classifier's evidence read; no diagnostic text, path or key enters stdout or
 // JSON. This read creates, writes and removes nothing.
 func diagnosticTail(run store.Run, homeDir, path string, limit int64) (string, error) {
-	if path == "" {
-		return "", nil
+	text, _, err := ReadDiagnosticTail(run, homeDir, path, limit)
+	return text, err
+}
+
+// ReadDiagnosticTail reads at most the last limit bytes of a Verification
+// diagnostic the Run wrote under its own artifact directory. found is false,
+// with no error, when the path is outside that directory, crosses a symbolic
+// link, is not a regular file or no longer exists, so a FIFO or a device never
+// blocks the reader and a large log is never read whole.
+func ReadDiagnosticTail(run store.Run, homeDir, path string, limit int64) (text string, found bool, err error) {
+	if path == "" || limit <= 0 {
+		return "", false, nil
 	}
 	repository := run.RepositoryRoot
 	if repository == "" {
@@ -435,17 +445,17 @@ func diagnosticTail(run store.Run, homeDir, path string, limit int64) (string, e
 	}, homeDir)
 	if err != nil {
 		if errors.Is(err, store.ErrUnsafeRunID) || errors.Is(err, store.ErrArtifactRootUnresolved) {
-			return "", nil
+			return "", false, nil
 		}
-		return "", fmt.Errorf("resolve Artifact Root of Run %q: %w", run.ID, err)
+		return "", false, fmt.Errorf("resolve Artifact Root of Run %q: %w", run.ID, err)
 	}
 	root := filepath.Join(artifactRoot, "runs", run.ID)
 	if !filepath.IsAbs(path) {
-		return "", nil
+		return "", false, nil
 	}
 	rel, err := filepath.Rel(root, path)
 	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return "", nil
+		return "", false, nil
 	}
 	clean := filepath.Clean(path)
 	current := string(filepath.Separator)
@@ -453,32 +463,35 @@ func diagnosticTail(run store.Run, homeDir, path string, limit int64) (string, e
 		current = filepath.Join(current, part)
 		info, err := os.Lstat(current)
 		if err != nil || info.Mode()&os.ModeSymlink != 0 {
-			return "", nil
+			return "", false, nil
 		}
 		if current == clean && !info.Mode().IsRegular() {
-			return "", nil
+			return "", false, nil
 		}
 	}
 	file, err := os.Open(clean)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return "", nil
+			return "", false, nil
 		}
-		return "", fmt.Errorf("open Verification diagnostic: %w", err)
+		return "", false, fmt.Errorf("open Verification diagnostic: %w", err)
 	}
 	defer func() { _ = file.Close() }()
 	info, err := file.Stat()
 	if err != nil {
-		return "", fmt.Errorf("stat Verification diagnostic: %w", err)
+		return "", false, fmt.Errorf("stat Verification diagnostic: %w", err)
+	}
+	if !info.Mode().IsRegular() {
+		return "", false, nil
 	}
 	if _, err = file.Seek(max(0, info.Size()-limit), io.SeekStart); err != nil {
-		return "", fmt.Errorf("seek Verification diagnostic tail: %w", err)
+		return "", false, fmt.Errorf("seek Verification diagnostic tail: %w", err)
 	}
 	data, err := io.ReadAll(io.LimitReader(file, limit))
 	if err != nil {
-		return "", fmt.Errorf("read Verification diagnostic tail: %w", err)
+		return "", false, fmt.Errorf("read Verification diagnostic tail: %w", err)
 	}
-	return string(data), nil
+	return string(data), true, nil
 }
 
 // The check remains useful without exporting absolute paths or credentials

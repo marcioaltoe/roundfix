@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"roundfix/internal/daemon"
 	"roundfix/internal/delivery"
@@ -31,6 +30,9 @@ type deliveryVerificationEvidence struct {
 
 // VerificationRerunCandidate requires retained evidence for every failed command
 // of the last attempt, and a settlement that explicitly records handed-back work.
+// The Run must hold exactly one failed Task, whose work stayed in the Run
+// Worktree: a rerun settles every dirty path of that worktree as the Task's
+// own, and a Task Worktree still on disk holds edits the rerun never sees.
 func (workflow *commandDeliveryWorkflow) VerificationRerunCandidate(ctx context.Context, runID string) (string, error) {
 	run, found, err := workflow.store.Run(ctx, runID)
 	if err != nil {
@@ -69,13 +71,27 @@ func (workflow *commandDeliveryWorkflow) VerificationRerunCandidate(ctx context.
 			attempts[payload.Task] = max(attempts[payload.Task], payload.Attempt)
 		}
 	}
+	var failedTasks []string
+	for _, task := range order {
+		if settlements[task].Status == "failed" {
+			failedTasks = append(failedTasks, task)
+		}
+	}
+	if len(failedTasks) != 1 {
+		return "", nil
+	}
+	if path, ok := taskSessionWorkDir(run, failedTasks[0]); !ok {
+		return "", nil
+	} else if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) {
+		return "", nil
+	}
 	table, err := runcause.Load()
 	if err != nil {
 		return "", err
 	}
-	for _, task := range order {
+	for _, task := range failedTasks {
 		settled := settlements[task]
-		if settled.Status != "failed" || settled.FailureKind != "verification" {
+		if settled.FailureKind != "verification" {
 			continue
 		}
 		failed, eligible, verdict := 0, true, ""
@@ -91,22 +107,25 @@ func (workflow *commandDeliveryWorkflow) VerificationRerunCandidate(ctx context.
 			}
 			failed++
 			// Even temporary failures require their diagnostics to still exist.
-			diagnostic, err := os.ReadFile(filepath.Clean(event.Diagnostic))
+			diagnostic, found, err := runcause.ReadDiagnosticTail(run, workflow.loaded.HomeDir, event.Diagnostic, table.DiagnosticTailBytes)
 			if err != nil {
+				return "", fmt.Errorf("read rerun diagnostic: %w", err)
+			}
+			if !found {
 				eligible = false
 				break
 			}
-			if event.Classification == "temporary" {
+			switch runevent.VerificationClassification(event.Classification) {
+			case runevent.VerificationClassificationTemporary:
 				continue
-			}
-			if event.Classification == "unknown" {
+			case runevent.VerificationClassificationUnknown, runevent.VerificationClassificationPrecondition, runevent.VerificationClassificationVacuous:
+				// An unobserved, refused or vacuous result never proves an environment cause.
 				eligible = false
+			}
+			if !eligible {
 				break
 			}
-			if int64(len(diagnostic)) > table.DiagnosticTailBytes {
-				diagnostic = diagnostic[int64(len(diagnostic))-table.DiagnosticTailBytes:]
-			}
-			class, _, _ := table.Classify(runcause.Evidence{Diagnostic: string(diagnostic), Command: event.Command})
+			class, _, _ := table.Classify(runcause.Evidence{Diagnostic: diagnostic, Command: event.Command})
 			if class != "environment" {
 				eligible = false
 				break

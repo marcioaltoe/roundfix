@@ -135,3 +135,44 @@ func TestDeliveryDecisionLinesCarryTheRunAndCursorOfEachDecision(t *testing.T) {
 		t.Fatalf("decisions = %#v, err=%v; want %#v", got, err, want)
 	}
 }
+
+func TestTheQueueWaitReadsTheDecisionsOfAnItemThatLeftImplement(t *testing.T) {
+	t.Parallel()
+	home, repo := newImplementWorkspace(t, []implementSeed{{id: "task_01"}})
+	db, err := store.Open(t.Context(), home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	queue, err := db.CreateDeliveryQueue(t.Context(), repo, []string{implementTestSlug})
+	if err != nil {
+		t.Fatal(err)
+	}
+	item := &queue.Items[0]
+	item.Branch = "feat/decisions"
+	run, err := db.CreateRunSkippingActiveLock(t.Context(), store.CreateRunRequest{Kind: store.KindImplement, GitRoot: repo, SpecSlug: item.SpecSlug, LocalBranch: item.Branch})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cursor, err := db.AppendRunEvent(t.Context(), runevent.RunEvent{RunID: run.ID, Source: runevent.SourceDaemon, Kind: runevent.KindDaemonTask, Payload: []byte(`{"task":"task_01","phase":"settled","decisions_needed":["Choose?"]}`)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []delivery.DecisionLine{{Item: item.SpecSlug, RunID: run.ID, Cursor: cursor, TaskID: "task_01", Question: "Choose?"}}
+	for _, stage := range []store.DeliveryStage{store.DeliveryStageReviewing, store.DeliveryStageGating} {
+		item.Stage = stage
+		got, err := deliveryWaitDecisionLines(t.Context(), db, repo, queue)
+		if err != nil || !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s wait decisions = %#v, err=%v; want %#v", stage, got, err, want)
+		}
+		if status, err := deliveryDecisionLines(t.Context(), db, repo, queue); err != nil || len(status) != 0 {
+			t.Fatalf("%s status decisions = %#v, err=%v", stage, status, err)
+		}
+	}
+	for _, stage := range []store.DeliveryStage{store.DeliveryStageQueued, store.DeliveryStageMerged} {
+		item.Stage = stage
+		if got, err := deliveryWaitDecisionLines(t.Context(), db, repo, queue); err != nil || len(got) != 0 {
+			t.Fatalf("%s wait decisions = %#v, err=%v", stage, got, err)
+		}
+	}
+}

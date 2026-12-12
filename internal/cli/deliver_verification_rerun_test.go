@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"roundfix/internal/daemon"
+	"roundfix/internal/runcause"
 	"roundfix/internal/runevent"
 	"roundfix/internal/spec"
 	"roundfix/internal/store"
@@ -28,7 +29,12 @@ func rerunRecoveryFixture(t *testing.T, states ...string) (carryForwardFixture, 
 	home, repo := newImplementWorkspace(t, []implementSeed{{id: "task_01", verification: []string{"check kept work"}}})
 	w := newItemRecoveryWorkflowForRepository(t, home, repo)
 	head := itemRecoveryHead(t, repo)
-	run, err := w.store.CreateRun(t.Context(), store.CreateRunRequest{Kind: store.KindImplement, GitRoot: repo, LocalBranch: "ma/widget-flow", HeadSHA: head, SpecSlug: implementTestSlug, Agent: "codex", ArtifactDir: t.TempDir()})
+	// A diagnostic is read only through a path without symbolic links.
+	artifactDir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	run, err := w.store.CreateRun(t.Context(), store.CreateRunRequest{Kind: store.KindImplement, GitRoot: repo, LocalBranch: "ma/widget-flow", HeadSHA: head, SpecSlug: implementTestSlug, Agent: "codex", ArtifactDir: artifactDir})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,16 +66,29 @@ func appendRerunEvidence(t *testing.T, w *commandDeliveryWorkflow, runID string,
 		if p["phase"] == "settled" {
 			kind = runevent.KindDaemonTask
 		}
-		p["task"] = "task_01"
+		if _, set := p["task"]; !set {
+			p["task"] = "task_01"
+		}
 		payload, err := json.Marshal(p)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := w.store.AppendRunEvents(t.Context(), []runevent.RunEvent{{RunID: runID, Source: runevent.SourceDaemon, Kind: kind, ReviewIssue: "task_01", Payload: payload}}); err != nil {
+		if _, err := w.store.AppendRunEvents(t.Context(), []runevent.RunEvent{{RunID: runID, Source: runevent.SourceDaemon, Kind: kind, ReviewIssue: p["task"].(string), Payload: payload}}); err != nil {
 			t.Fatal(err)
 		}
 	}
 }
+
+// rerunDiagnostic writes a diagnostic where the Run writes its Verification output.
+func rerunDiagnostic(t *testing.T, run store.Run, name, content string) string {
+	t.Helper()
+	dir := filepath.Join(run.ArtifactDir, "runs", run.ID, "verification")
+	mustMkdir(t, dir)
+	path := filepath.Join(dir, name)
+	mustWrite(t, path, content)
+	return path
+}
+
 func TestARerunCandidateNeedsAnEnvironmentCauseForEveryFailedCommand(t *testing.T) {
 	t.Parallel()
 	for _, test := range []struct {
@@ -81,12 +100,14 @@ func TestARerunCandidateNeedsAnEnvironmentCauseForEveryFailedCommand(t *testing.
 		{"mixed", "temporary", "temporary signal", true, true, false},
 		{"work", "", "--- FAIL: TestExample", false, true, false},
 		{"legacy", "temporary", "temporary signal", false, false, false},
+		{"unobserved", string(runevent.VerificationClassificationUnknown), "no space left on device", false, true, false},
+		{"precondition", string(runevent.VerificationClassificationPrecondition), "no space left on device", false, true, false},
+		{"vacuous", string(runevent.VerificationClassificationVacuous), "no space left on device", false, true, false},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 			f, w := rerunRecoveryFixture(t)
-			path := filepath.Join(t.TempDir(), "diagnostic.log")
-			mustWrite(t, path, test.diagnostic)
+			path := rerunDiagnostic(t, f.run, "diagnostic.log", test.diagnostic)
 			settlement := map[string]any{"phase": "settled", "status": "failed"}
 			if test.kind {
 				settlement["failure_kind"] = "verification"
@@ -94,8 +115,7 @@ func TestARerunCandidateNeedsAnEnvironmentCauseForEveryFailedCommand(t *testing.
 			appendRerunEvidence(t, w, f.run.ID,
 				map[string]any{"phase": "failed", "attempt": 2, "command": "check", "classification": test.classification, "diagnostic_path": path})
 			if test.mixed {
-				work := filepath.Join(t.TempDir(), "work.log")
-				mustWrite(t, work, "--- FAIL: TestExample")
+				work := rerunDiagnostic(t, f.run, "work.log", "--- FAIL: TestExample")
 				appendRerunEvidence(t, w, f.run.ID, map[string]any{"phase": "failed", "attempt": 2, "command": "other", "diagnostic_path": work})
 			}
 			appendRerunEvidence(t, w, f.run.ID, map[string]any{"phase": "verdict", "attempt": 2, "verdict": "failed"}, settlement)
@@ -115,6 +135,74 @@ func TestARunWithoutItsDiagnosticsYieldsNoRerunCandidate(t *testing.T) {
 		map[string]any{"phase": "settled", "status": "failed", "failure_kind": "verification"})
 	if got, err := w.VerificationRerunCandidate(t.Context(), f.run.ID); err != nil || got != "" {
 		t.Fatalf("candidate=%q err=%v", got, err)
+	}
+}
+
+func TestARerunCandidateReadsOnlyTheDiagnosticTailInsideTheRunArtifacts(t *testing.T) {
+	t.Parallel()
+	table, err := runcause.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	padding := strings.Repeat("x", int(table.DiagnosticTailBytes)+1)
+	for _, test := range []struct {
+		name, diagnostic string
+		outside, want    bool
+	}{
+		{"environment in the tail", "--- FAIL: TestExample\n" + padding + "\nno space left on device\n", false, true},
+		{"environment before the tail", "no space left on device\n" + padding + "\n--- FAIL: TestExample\n", false, false},
+		{"outside the Run artifacts", "no space left on device\n", true, false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			f, w := rerunRecoveryFixture(t)
+			path := rerunDiagnostic(t, f.run, "diagnostic.log", test.diagnostic)
+			if test.outside {
+				path = filepath.Join(t.TempDir(), "diagnostic.log")
+				mustWrite(t, path, test.diagnostic)
+			}
+			appendRerunEvidence(t, w, f.run.ID,
+				map[string]any{"phase": "failed", "attempt": 1, "command": "check", "diagnostic_path": path},
+				map[string]any{"phase": "verdict", "attempt": 1, "verdict": "failed"},
+				map[string]any{"phase": "settled", "status": "failed", "failure_kind": "verification"})
+			got, err := w.VerificationRerunCandidate(t.Context(), f.run.ID)
+			if err != nil || (got == "task_01") != test.want {
+				t.Fatalf("candidate=%q err=%v want=%v", got, err, test.want)
+			}
+		})
+	}
+}
+
+func TestARerunCandidateNeedsTheOnlyFailedTaskWithItsWorkInTheRunWorktree(t *testing.T) {
+	t.Parallel()
+	for _, test := range []string{"two failed Tasks", "Task Worktree kept"} {
+		t.Run(test, func(t *testing.T) {
+			t.Parallel()
+			f, w := rerunRecoveryFixture(t)
+			path := rerunDiagnostic(t, f.run, "diagnostic.log", "no space left on device\n")
+			appendRerunEvidence(t, w, f.run.ID,
+				map[string]any{"phase": "failed", "attempt": 1, "command": "check", "diagnostic_path": path},
+				map[string]any{"phase": "verdict", "attempt": 1, "verdict": "failed"},
+				map[string]any{"phase": "settled", "status": "failed", "failure_kind": "verification"})
+			if got, err := w.VerificationRerunCandidate(t.Context(), f.run.ID); err != nil || got != "task_01" {
+				t.Fatalf("single failed Task candidate=%q err=%v", got, err)
+			}
+			switch test {
+			case "two failed Tasks":
+				// A serial cycle continues past a failed Task and leaves its edits in the same worktree.
+				appendRerunEvidence(t, w, f.run.ID, map[string]any{"task": "task_02", "phase": "settled", "status": "failed"})
+			case "Task Worktree kept":
+				// A Task that failed in a parallel wave keeps its edits in its own Task Worktree.
+				taskPath, ok := taskSessionWorkDir(f.run, "task_01")
+				if !ok {
+					t.Fatal("no Task Worktree path")
+				}
+				mustMkdir(t, taskPath)
+			}
+			if got, err := w.VerificationRerunCandidate(t.Context(), f.run.ID); err != nil || got != "" {
+				t.Fatalf("candidate=%q err=%v", got, err)
+			}
+		})
 	}
 }
 

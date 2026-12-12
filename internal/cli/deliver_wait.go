@@ -112,7 +112,7 @@ func waitDeliveryQueue(ctx context.Context, jsonForm bool, stdout io.Writer, env
 				if err != nil {
 					return false, err
 				}
-				decisions, err = deliveryDecisionLines(ctx, reader, loaded.GitRoot, queue)
+				decisions, err = deliveryWaitDecisionLines(ctx, reader, loaded.GitRoot, queue)
 				if err != nil {
 					return false, err
 				}

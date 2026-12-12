@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 
 	roundconfig "roundfix/internal/config"
 	"roundfix/internal/runcause"
@@ -15,6 +17,8 @@ import (
 )
 
 // VerificationRerunResult describes a verification-only attempt on kept work.
+// An empty Verdict means the kept work cannot be proved by a rerun, so the
+// caller takes the ordinary retry.
 type VerificationRerunResult struct {
 	Verdict     string
 	Environment bool
@@ -105,6 +109,16 @@ func (engine *Engine) RerunTaskVerification(ctx context.Context, runID, taskID s
 		verificationGate: newVerificationGate(loaded.Config.Verification.Concurrency),
 		Authorization:    spec.ReadSpecAuthorization(ctx, run.WorkDir, root.Path, run.SpecSlug, head),
 	}
+	// The same condition as an ordinary Run enables the Spec Consistency and
+	// authorization settlement checks. The kept work has no clean start to
+	// measure, so every refusing finding counts against the rerun.
+	for _, candidate := range graph.Tasks {
+		if TaskIsQAGate(candidate) {
+			plan.settlementChecks = true
+			plan.specConsistencyBaseline = map[string]struct{}{}
+			break
+		}
+	}
 	if plan.ArtifactDir == "" {
 		return result, fmt.Errorf("verification rerun: kept Run has no Artifact Directory")
 	}
@@ -117,12 +131,18 @@ func (engine *Engine) RerunTaskVerification(ctx context.Context, runID, taskID s
 	}
 	if outcome.Failure != "" {
 		result.Verdict = "failed"
-		result.Environment, err = rerunEnvironmentFailure(outcome)
+		result.Environment, err = rerunEnvironmentFailure(run, loaded.HomeDir, outcome)
 		return result, err
 	}
 	preparation, err := engine.prepareTaskCommit(ctx, plan, task, before)
 	if err != nil {
 		return result, err
+	}
+	// Only the Task's own work proves anything; a Task file alone would let the
+	// status change satisfy the commit check with nothing verified behind it.
+	taskFile := artifactCommitPath(plan, filepath.Join(plan.SpecsRoot, task.File))
+	if !slices.ContainsFunc(preparation.stageable, func(path string) bool { return path != taskFile }) {
+		return VerificationRerunResult{}, nil
 	}
 	for _, drop := range preparation.dropped {
 		if drop.Lost {
@@ -151,7 +171,7 @@ func (engine *Engine) RerunTaskVerification(ctx context.Context, runID, taskID s
 	return result, nil
 }
 
-func rerunEnvironmentFailure(outcome verificationAttemptOutcome) (bool, error) {
+func rerunEnvironmentFailure(run store.Run, homeDir string, outcome verificationAttemptOutcome) (bool, error) {
 	table, err := runcause.Load()
 	if err != nil {
 		return false, fmt.Errorf("load verification cause signatures: %w", err)
@@ -168,17 +188,21 @@ func rerunEnvironmentFailure(outcome verificationAttemptOutcome) (bool, error) {
 		if command == nil {
 			return false, nil
 		}
+		// A refused settlement check is a finding about the work, never the machine.
+		if strings.HasPrefix(command.Command, "settlement check: ") {
+			return false, nil
+		}
 		if outcome.TemporaryFailure != nil && outcome.TemporaryFailure.CommandFailure != nil && outcome.TemporaryFailure.CommandFailure.Command == command.Command {
 			continue
 		}
-		diagnostic, err := os.ReadFile(filepath.Clean(command.OutputPath))
+		diagnostic, found, err := runcause.ReadDiagnosticTail(run, homeDir, command.OutputPath, table.DiagnosticTailBytes)
 		if err != nil {
+			return false, fmt.Errorf("read rerun diagnostic: %w", err)
+		}
+		if !found {
 			return false, nil
 		} // Missing evidence never establishes an environment cause.
-		if int64(len(diagnostic)) > table.DiagnosticTailBytes {
-			diagnostic = diagnostic[int64(len(diagnostic))-table.DiagnosticTailBytes:]
-		}
-		class, _, _ := table.Classify(runcause.Evidence{Diagnostic: string(diagnostic), Command: command.Command})
+		class, _, _ := table.Classify(runcause.Evidence{Diagnostic: diagnostic, Command: command.Command})
 		if class != "environment" {
 			return false, nil
 		}

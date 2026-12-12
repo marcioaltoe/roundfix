@@ -12,13 +12,28 @@ import (
 
 // deliveryDecisionLines reads the latest implement Run, including terminal Runs.
 func deliveryDecisionLines(ctx context.Context, runStore *store.Store, gitRoot string, queue store.DeliveryQueue) ([]delivery.DecisionLine, error) {
+	return decisionLinesOfStages(ctx, runStore, gitRoot, queue, func(stage store.DeliveryStage) bool {
+		return stage == store.DeliveryStageRunning || stage == store.DeliveryStageParked
+	})
+}
+
+// deliveryWaitDecisionLines also reads an item that has left Implement, so a
+// Queue Wait still reports a decision of a Run that went straight to review
+// between two of its reads. The wait's own cursor reports each decision once.
+func deliveryWaitDecisionLines(ctx context.Context, runStore *store.Store, gitRoot string, queue store.DeliveryQueue) ([]delivery.DecisionLine, error) {
+	return decisionLinesOfStages(ctx, runStore, gitRoot, queue, func(stage store.DeliveryStage) bool {
+		return stage != store.DeliveryStageQueued && stage != store.DeliveryStageMerged
+	})
+}
+
+func decisionLinesOfStages(ctx context.Context, runStore *store.Store, gitRoot string, queue store.DeliveryQueue, reads func(store.DeliveryStage) bool) ([]delivery.DecisionLine, error) {
 	runs, err := runStore.ListRuns(ctx, store.ListRunsQuery{GitRoot: gitRoot, States: store.StatesAll})
 	if err != nil {
 		return nil, fmt.Errorf("read delivery decision Runs: %w", err)
 	}
 	var lines []delivery.DecisionLine
 	for _, item := range queue.Items {
-		if item.Stage != store.DeliveryStageRunning && item.Stage != store.DeliveryStageParked {
+		if !reads(item.Stage) {
 			continue
 		}
 		for _, run := range runs {

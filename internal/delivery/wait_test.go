@@ -53,3 +53,57 @@ func TestDiffQueueWaitIgnoresProgressStageChangesAndCapacityWaits(t *testing.T) 
 		}
 	}
 }
+
+func TestDiffQueueWaitReportsADecisionBeforeTheItemRecordsItsRun(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name          string
+		recorded      string
+		next          string
+		stage         store.DeliveryStage
+		previousLines []DecisionLine
+	}{
+		{"first Run went straight to review", "", "run", store.DeliveryStageReviewing, nil},
+		{"retry Run not yet recorded", "old", "run", store.DeliveryStageReviewing, []DecisionLine{{Item: "spec", RunID: "old", Cursor: 7, TaskID: "task_01", Question: "old?"}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			var snapshot WaitSnapshot
+			if tc.previousLines != nil {
+				queue := store.DeliveryQueue{Items: []store.DeliveryQueueItem{{SpecSlug: "spec", RunID: tc.recorded, Stage: store.DeliveryStageRunning}}}
+				events, next := DiffQueueWait(WaitSnapshot{}, queue, tc.previousLines)
+				if len(events) != 1 {
+					t.Fatalf("old decision events = %+v", events)
+				}
+				snapshot = next
+			}
+			decision := DecisionLine{Item: "spec", RunID: "run", Cursor: 3, TaskID: "task_02", Question: "choose?"}
+			running := store.DeliveryQueue{Items: []store.DeliveryQueueItem{{SpecSlug: "spec", RunID: tc.recorded, Stage: store.DeliveryStageRunning}}}
+			events, snapshot := DiffQueueWait(snapshot, running, []DecisionLine{decision})
+			if len(events) != 1 || events[0].Kind != "decision-needed" || events[0].Detail != "task_02: choose?" {
+				t.Fatalf("unrecorded Run events = %+v", events)
+			}
+			if mark := snapshot.Items["spec"]; mark.RunID != tc.recorded || mark.DecisionRunID != "run" || mark.DecisionCursor != 3 {
+				t.Fatalf("mark = %+v", mark)
+			}
+			// The item records the Run only when Implement exits; the decision stays reported once.
+			recorded := store.DeliveryQueue{Items: []store.DeliveryQueueItem{{SpecSlug: "spec", RunID: tc.next, Stage: tc.stage}}}
+			if repeated, _ := DiffQueueWait(snapshot, recorded, []DecisionLine{decision}); len(repeated) != 0 {
+				t.Fatalf("repeated = %+v", repeated)
+			}
+		})
+	}
+}
+
+func TestDiffQueueWaitNeverReportsTheDecisionsOfAReplacedRun(t *testing.T) {
+	t.Parallel()
+	prev := WaitSnapshot{Items: map[string]WaitMark{"spec": {RunID: "old", Stage: store.DeliveryStageRunning}}}
+	queue := store.DeliveryQueue{Items: []store.DeliveryQueueItem{{SpecSlug: "spec", RunID: "run", Stage: store.DeliveryStageRunning}}}
+	events, next := DiffQueueWait(prev, queue, []DecisionLine{{Item: "spec", RunID: "old", Cursor: 5, TaskID: "task_01", Question: "stale?"}})
+	if len(events) != 0 {
+		t.Fatalf("events = %+v", events)
+	}
+	if mark := next.Items["spec"]; mark.DecisionRunID != "" || mark.DecisionCursor != 0 {
+		t.Fatalf("mark = %+v", mark)
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"os"
 	"path/filepath"
 	"slices"
 	"sync"
@@ -13,6 +14,7 @@ import (
 	"roundfix/internal/gittest"
 	"roundfix/internal/runevent"
 	"roundfix/internal/spec"
+	"roundfix/internal/speccheck"
 	"roundfix/internal/store"
 )
 
@@ -52,10 +54,26 @@ func TestSettledFailedTaskRecordsTheVerificationFailureKind(t *testing.T) {
 	}
 }
 
-func rerunFixture(t *testing.T) (*taskCycleFixture, *Engine, *taskFakeRunner, *taskFakeVerifier, *engineFakeCommitter) {
+func rerunFixture(t *testing.T, extra ...taskSpecSeed) (*taskCycleFixture, *Engine, *taskFakeRunner, *taskFakeVerifier, *engineFakeCommitter) {
 	t.Helper()
 	home := t.TempDir()
-	fixture := newTaskCycleFixture(t, []taskSpecSeed{{id: "task_01", status: "failed", verification: []string{"verify task"}}})
+	base := []taskSpecSeed{{id: "task_01", status: "failed", verification: []string{"verify task"}}}
+	fixture := newTaskCycleFixture(t, base)
+	for _, seed := range extra {
+		if seed.taskType == string(spec.TaskTypeQA) {
+			writeSpecDirAtRootForTestWithQA(t, fixture.specsRoot, taskCycleSlug, append(base, extra...), qaDeclarationForTest{taskID: seed.id})
+			commitTaskFixtureSource(t, fixture.gitRoot, "declare the QA gate")
+		}
+	}
+	// A diagnostic is read only through a path without symbolic links.
+	if err := os.MkdirAll(fixture.artifactDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	artifactDir, err := filepath.EvalSymlinks(fixture.artifactDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture.artifactDir = artifactDir
 	// Persist the same kept Run metadata that the owner reads after a Run ends.
 	if _, err := fixture.store.SetRunWorkDir(t.Context(), fixture.run.ID, fixture.gitRoot); err != nil {
 		t.Fatal(err)
@@ -281,5 +299,78 @@ func TestVerificationRerunWaitsForTheMachineVerificationCapacity(t *testing.T) {
 	}
 	if rerunErr != nil || result.Verdict != "passed" || len(runner.prompts) != 0 {
 		t.Fatalf("result=%+v err=%v", result, rerunErr)
+	}
+}
+
+func TestVerificationRerunRefusesKeptWorkThatHoldsOnlyTheTaskFile(t *testing.T) {
+	t.Parallel()
+	fixture, engine, runner, verifier, committer := rerunFixture(t)
+	// The Task's edits stayed in its Task Worktree, so the Run Worktree holds none of them.
+	if err := os.Remove(filepath.Join(fixture.gitRoot, "kept.go")); err != nil {
+		t.Fatal(err)
+	}
+	engine.deps.Worktree = &engineFakeWorktree{snapshots: [][]string{{filepath.ToSlash(taskFileRel(taskCycleSlug, "task_01"))}}}
+	head := gittest.Run(t, fixture.gitRoot, "rev-parse", "HEAD")
+	result, err := engine.RerunTaskVerification(t.Context(), fixture.run.ID, "task_01")
+	if err != nil || result != (VerificationRerunResult{}) {
+		t.Fatalf("result=%+v err=%v", result, err)
+	}
+	if len(runner.prompts) != 0 || len(committer.messages) != 0 || len(verifier.commands) == 0 {
+		t.Fatalf("prompts=%d commits=%q commands=%q", len(runner.prompts), committer.messages, verifier.commands)
+	}
+	if got := gittest.Run(t, fixture.gitRoot, "rev-parse", "HEAD"); got != head {
+		t.Fatalf("HEAD moved: %s -> %s", head, got)
+	}
+	if got := taskStatusOnDisk(t, fixture.gitRoot, "task_01"); got != "failed" {
+		t.Fatalf("status = %q", got)
+	}
+}
+
+func TestVerificationRerunRunsTheSettlementChecksOfASpecWithAQAGate(t *testing.T) {
+	t.Parallel()
+	qaGate := taskSpecSeed{id: "task_02", taskType: string(spec.TaskTypeQA), needs: []string{"task_01"}}
+	for _, test := range []struct {
+		name        string
+		seeds       []taskSpecSeed
+		finding     bool
+		environment bool
+		verdict     string
+		reads       bool
+	}{
+		{"no QA gate", nil, true, false, "passed", false},
+		{"clean Spec", []taskSpecSeed{qaGate}, false, false, "passed", true},
+		{"refusing finding", []taskSpecSeed{qaGate}, true, false, "failed", true},
+		{"refusing finding beside an environment failure", []taskSpecSeed{qaGate}, true, true, "failed", true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			fixture, engine, runner, verifier, committer := rerunFixture(t, test.seeds...)
+			checker := &fakeSettlementChecker{}
+			if test.finding {
+				checker.findings = []speccheck.Finding{taskConsistencyFinding()}
+			}
+			engine.deps.SettlementChecker = checker
+			if test.environment {
+				verifier.script = []error{errors.New("exit status 1")}
+				verifier.outputByCall = map[int]string{1: "no space left on device"}
+			}
+			result, err := engine.RerunTaskVerification(t.Context(), fixture.run.ID, "task_01")
+			if err != nil || result.Verdict != test.verdict || result.Environment {
+				t.Fatalf("result=%+v err=%v", result, err)
+			}
+			if (checker.refusingCalls > 0) != test.reads {
+				t.Fatalf("Spec Consistency reads=%d, want reads=%v", checker.refusingCalls, test.reads)
+			}
+			if len(runner.prompts) != 0 || (len(committer.messages) != 0) != (test.verdict == "passed") {
+				t.Fatalf("prompts=%d commits=%q", len(runner.prompts), committer.messages)
+			}
+			want := "failed"
+			if test.verdict == "passed" {
+				want = "completed"
+			}
+			if got := taskStatusOnDisk(t, fixture.gitRoot, "task_01"); got != want {
+				t.Fatalf("status = %q, want %q", got, want)
+			}
+		})
 	}
 }
