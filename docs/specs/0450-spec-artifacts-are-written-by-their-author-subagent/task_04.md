@@ -23,6 +23,9 @@ Make `roundfix skills install --target project`, and the skills stage of `roundf
 7. MUST document the report line in the Roundfix skill's `references/setup.md`, run `make skills-sync` and the `-record-skill-versions` step, `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`.
 8. MUST NOT change `.agents/skills/roundfix/references/baseline.md`, a Governed Path outside the grant; the PRD's `## Skills` section records why the `roundfix baseline` surfaces need no skill text, and this Task reviews that entry against the skill coverage map.
 9. MUST NOT write any other Harness Permission File and MUST NOT change `roundfix permissions` (ADR-0493, ADR-0444).
+10. MUST update the existing report expectations as part of the output contract change.
+    - In `internal/cli/authoring_models_test.go`, update `TestBaselineUpdateAppliesTheAuthoringModelDeclaration` to expect `WriteGuard` with path `.claude/settings.json` and action `created` on first install. Update its text and exact JSON assertions for the guard report, including the `unchanged` action in the JSON after narrowing the declaration.
+    - In `internal/cli/published_skill_test.go`, update `TestBaselineUpdateReportsAWithheldHeader` to expect `skills.authoring.writeGuard` with path `.claude/settings.json` and action `created`. Add `Authoring Write Guard: .claude/settings.json created` after the generated subagents in `TestThePublishedSkillSurfaceTranscripts/transcript_6`.
 
 ## Subtasks
 
@@ -46,7 +49,8 @@ Make `roundfix skills install --target project`, and the skills stage of `roundf
 - interface: `internal/cli/authoring_models.go`
 - interface: `internal/cli/baseline_update.go`
 - creates: `internal/cli/authoring_write_guard_test.go`
-- instruction: `internal/cli/authoring_models_test.go`
+- interface: `internal/cli/authoring_models_test.go`
+- interface: `internal/cli/published_skill_test.go`
 - interface: `.agents/skills/roundfix/SKILL.md`
 - interface: `.agents/skills/roundfix/references/setup.md`
 - interface: `skills/roundfix/SKILL.md`
@@ -68,6 +72,10 @@ Make `roundfix skills install --target project`, and the skills stage of `roundf
 - `f="$(mktemp)"; go test -count=1 -v ./internal/cli > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestSkillsInstallReportsTheWriteGuardEntryUnchanged TestSkillsInstallAddsTheWriteGuardEntryAndKeepsAPersonsSettings TestSkillsInstallRemovesTheWriteGuardEntryWithoutADeclaration TestSkillsInstallRefusesASettingsFileItCannotEdit TestBaselineUpdateReportsTheWriteGuardEntry; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
 - `grep -rqF 'WriteGuardReport' skills && go test -count=1 ./skills` — expected: exit 0.
 - `tr -s '[:space:]' ' ' < docs/user-guide/commands/skills.md | grep -qF -- "Authoring Write Guard" || { printf 'missing phrase in %s\n' docs/user-guide/commands/skills.md >&2; exit 1; }; go test -count=1 -tags docscontract ./internal/docscontract` — expected: exit 0.
+
+## Recovery Evidence
+
+The focused CLI reproduction in `run_20261212T202504Z_81617debb6f8e489.task_04` failed on the three antecedent expectations named in requirement 10 after the guard report was partially implemented.
 
 ## References
 
