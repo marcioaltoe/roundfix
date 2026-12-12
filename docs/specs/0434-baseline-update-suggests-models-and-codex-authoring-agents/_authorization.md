@@ -1,5 +1,6 @@
 ---
-status: proposed
+status: approved
+granted: 2026-12-12
 action: generate in every adopting repository the Claude Code authoring subagents and the Codex Roles under .codex/agents from the declared block of each harness or else its recommendation, let the phase commands answer for the harness and for the two reading roles, let Doctor read Codex Folder Trust, show the model recommendations in the Baseline update without writing them, and state the Codex route, the reading-role fallbacks, the model recommendations and the Codex Roles among the Adopter Maintenance Paths in the owned authoring skills, the Roundfix skill and the Baseline skill
 consuming: 0434-baseline-update-suggests-models-and-codex-authoring-agents
 paths:
@@ -30,7 +31,7 @@ operations:
 
 # Authorization — Spec 0434
 
-Proposed on 2026-12-11 for the rewritten plan; not granted. By the maintainer's decision `01a2672f` of 2026-12-11 ("Sim, pode seguir.", relayed by the Praetor), the rewritten plan goes to the Praetor before the queue and its protected paths need their own entries in this record. Until the maintainer grants them with a dated decision quoted here, this record authorizes no protected change, and `roundfix deliver start` refuses the Spec.
+Granted on 2026-12-12 07:27 BRT by the maintainer's express authorization, DECISÃO DE MARCIO in ai-memory message `01a269cb-26eb-7b92-9b2b-61ac8c296f02`, answering request `01a26782-a55f-7802-a12a-3d88164db115`, relayed by the Praetor. The answer, verbatim: "Autorizar os 17 (Recomendado)". It grants the 17 paths above for implement, commit, push, pull_request and merge, without release and without tag, and the regeneration of the eight `.codex/agents/roundfix_*.toml` files of this repository. The rewrite itself rests on `01a2672f` of 2026-12-11 ("Sim, pode seguir."). A path outside this list needs a new request.
 
 The grant of 2026-12-07, ai-memory message `01a25342-e389-7543-a053-ab2485c06911` answering request `01a2533e-21fe-7bb3-8584-05a509af3d6f` ("Autorizar e dar reserva a todos"), covered the first plan, which compiled a Codex block into agents for a repository that authors only with Codex. That plan was returned for rewriting after the measurement of 2026-12-10, so its grant is history here and authorizes nothing of this plan. The earlier decisions of that day, `01a2532e-ea73-7700-afd5-3977bbd2b0ca` and `01a25331-146c-7220-ae05-0aa357bdfd2b`, still give the Spec its scope and the Codex models.
 
