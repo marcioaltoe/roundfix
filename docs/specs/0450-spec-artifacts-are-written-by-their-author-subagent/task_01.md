@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -59,3 +59,25 @@ None. The package is new and nothing consumes it before task_02.
 - `_prd.md` → Goals 1, User Stories 1 and 2, Core Features 1, 4, 7, 8, 9, 11 and 25, `## Glossary`.
 - `_techspec.md` → Build Order 1, System Architecture: Guard Decision, Interfaces (`Call`, `Decide`, Guard invariants), API Contract 1, Testing Approach, `## Glossary`.
 - ADR-0493, ADR-0494.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, domain-modeling, golang-structs-interfaces, golang-testing, testing-boss, tech-writer, evidence-gate, systematic-debugging.
+
+Implemented the pure Call, Author, Repository, Decision, Kind and Decide interfaces with no repository imports, environment access or file reads.
+
+Acceptance evidence:
+- TestKindNamesTheFiveAuthoringArtifacts covers the five artifact kinds and rejected names.
+- TestDecideRefusesTheSessionOnAnAuthoringArtifact checks the exact four-line refusal and phase-specific author for every kind on both Write and Edit.
+- TestDecideLetsTheAuthorSubagentsThrough checks every declared author against every artifact kind.
+- TestDecideRefusesEveryOtherAgent checks research, reader, built-in, fork and author-prefix callers.
+- TestDecideLetsOtherFilesThrough covers references, authorization and QA records, outside-root paths, archived folders, external roots, other events/tools, empty paths and absent declarations.
+- TestDecideUsesTheFirstCandidateThatGovernsTheTarget checks sibling precedence, repository-relative refusal paths, undeclared-phase fallback and skipping unrelated candidates.
+- CONTEXT.md adds Authoring Artifact and Authoring Write Guard definitions and updates Author Subagent, Harness Permission File and Declared Skill Header to state their relation to the guard.
+
+Focused check: `GOCACHE=/tmp/authoringguard-cache go test -race ./internal/authoringguard` exited 0 with the package passing. The initial verification feedback was caused by missing test functions; this revision adds all six test groups. No declared Verification command was rerun. The Daemon retains Task status and final Verification ownership.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261212T165822Z_cd3cae021b8e11d4`
+- Source commit: `7998610258653bc486475a3300573f7f4d0f7a53`
