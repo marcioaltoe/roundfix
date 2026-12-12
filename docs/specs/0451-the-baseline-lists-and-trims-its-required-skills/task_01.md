@@ -1,7 +1,7 @@
 ---
 task: task_01
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: pending
+status: completed
 type: backend
 complexity: low
 ---
@@ -49,3 +49,25 @@ None. The function, its types and its constant are new; no code outside this Tas
 - `_prd.md` → Goals (first), User Story 1, Core Feature 1, Core Feature 2.
 - `_techspec.md` → System Architecture (Catalog), Interfaces, Invariants 1 to 3, Data Models (Required Skills List), API Contract 2, Testing Approach (Builder), Build Order 1, Decisions.
 - ADR-0495.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-structs-interfaces, golang-error-handling, golang-safety, golang-testing, testing-boss, evidence-gate, systematic-debugging, no-workarounds.
+
+- Added the schema constant, public document types with ordered JSON fields, and the catalog builder. The builder follows ModuleIDs() and reads each module's direct RequiredSkills independently, preserving non-nil empty skill slices.
+- Criterion 1: TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills compares every entry in ModuleIDs() order against raw requiredSkills decoded from Catalog.Module, sorted independently; it also checks schema and non-nil slices.
+- Criterion 2: TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList checks the exact external-triage entry JSON and byte equality of two independently built documents.
+- Focused package check: `GOCACHE=/tmp/roundfix-task01-go-cache go test ./internal/baseline -count=1` exited 0 (`ok`, 67.106s). The initial default-cache attempt could not start because the host cache is read-only; the writable temporary cache resolved that environment restriction.
+- `git diff --check` exited 0. Only the two new source/test files and this assigned Task record are changed; this Task record was already modified at entry.
+- Declared Verification is reserved for the Daemon and was not run. Task status remains Daemon-owned. No command, Governed Path, other Task, or Task Graph was changed.
+
+### Verification feedback repair
+
+- Inspected the attempt-1 repository Verification diagnostic. The parallel-test contract rejected both new tests because they lacked a first-statement Parallel call. Added `t.Parallel()` to each; both read the immutable embedded catalog and use local result values.
+- After the final test edit, `GOCACHE=/tmp/roundfix-task01-go-cache go test -count=1 ./internal/baseline ./internal/testfixture -tags=docscontract` exited 0: baseline 63.674s; testfixture 35.897s. Both whole packages ran, including the parallel-test contract and the two acceptance tests.
+- No production behavior, guard policy, Task status, or other Task changed. The Daemon retains the configured Verification rerun.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261212T160356Z_7edcf67bceb48597`
+- Source commit: `d85a053e04a05ce513dc416e122e7119768f934b`
