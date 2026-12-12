@@ -19,11 +19,14 @@ Add the Doctor Guard Check: one line, `authoring-write-guard`, after `authoring-
 3. MUST NOT add a problem to `skills.InspectAuthoring`, which the Update Check and `roundfix skills check` read; neither of them changes.
 4. MUST NOT write any file.
 5. MUST describe the line in `docs/user-guide/commands/doctor.md` and in the Roundfix skill's `references/setup.md`, run `make skills-sync` and the `-record-skill-versions` step, `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`, and re-record the surface record with the `-record-skill-coverage` step: `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`.
+6. MUST update the declared-authoring Doctor expectations in `TestTheChecksNameTheRecommendedResearchToolsWhenResearchDeclaresNone` in `internal/cli/authoring_research_tools_test.go` and `TestDoctorRecommendsAnAuthoringDeclarationWhenNoneIsDeclared` in `internal/cli/authoring_recommendation_test.go`. The focused reproduction on the kept Task 05 worktree for `run_20261212T221143Z_eb862a5e0a9b84fb` showed that both expect `claude-auto-compact` immediately after `authoring-models`. Assert the API Contract 3 sequence `authoring-models`, `authoring-write-guard`, then `claude-auto-compact`. Preserve the no-author check and unrelated assertions.
+7. MUST keep both directed Doctor guard tests, reuse the existing hermetic health fixture (`configureAuthoringDoctorFixture`), and call `t.Parallel()` as the first statement in applicable isolated tests. Wait for the whole checks to finish and use their final results.
 
 ## Subtasks
 
 - [ ] Add the check and its four lines.
 - [ ] Add the tests for the four states and for no declaration.
+- [ ] Update the two existing Doctor order expectations.
 - [ ] Document the line; re-record the surface record, the mirror and the skill version.
 
 ## Acceptance Criteria
@@ -35,6 +38,8 @@ Add the Doctor Guard Check: one line, `authoring-write-guard`, after `authoring-
 
 - interface: `internal/cli/doctor.go`
 - interface: `internal/cli/health.go`
+- interface: `internal/cli/authoring_research_tools_test.go`
+- interface: `internal/cli/authoring_recommendation_test.go`
 - creates: `internal/cli/doctor_write_guard_test.go`
 - interface: `.agents/skills/roundfix/SKILL.md`
 - interface: `.agents/skills/roundfix/references/setup.md`
