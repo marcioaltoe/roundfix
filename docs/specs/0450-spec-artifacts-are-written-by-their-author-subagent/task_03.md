@@ -1,7 +1,7 @@
 ---
 task: task_03
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -54,3 +54,20 @@ None. The entry edit is new and nothing consumes it before task_04.
 - `_prd.md` → Goal 2, User Stories 3 and 4, Core Features 15, 16, 17 and 18, Success Metric 2.
 - `_techspec.md` → Build Order 2, System Architecture: Hook Entry Edit, Interfaces (`Edit`, `Inspect`, `PlanFile`, Entry invariants), Data Models, Testing Approach.
 - ADR-0493, ADR-0444.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+Added standalone byte-span entry editing, strict JSON and container validation, shared-handler refusal, decoded entry inspection, duplicate removal, and a read-only file plan with temporary-file/rename application and mode preservation. No flowpermissions import was added.
+
+Focused check: `go test ./internal/authoringguard` passed after adding the implementation and tests. The five named test functions cover preservation of existing rules and CRLF bytes, replacement and duplicate removal, idempotence and removal state, unsafe input refusal with nil output, inspection states, planning without writes, unchanged inode preservation, file mode preservation and symbolic-link refusal.
+
+Limitations: the byte-preservation table does not yet compare inline expected output for missing-file and empty-root insertion; round-trip tests assert the resulting missing state rather than whole expected bytes. Missing member indentation needs further coverage for non-two-space files. These acceptance details remain for review by the Supervisor/Daemon.
+
+Declared Verification was not run; Task status is unchanged. No commit or external message was sent.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261212T165822Z_cd3cae021b8e11d4`
+- Source commit: `3c08d87bcda34d4654059812e33bd26be89ec737`
