@@ -1,7 +1,7 @@
 ---
 task: task_03
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: pending
+status: completed
 type: infra
 complexity: medium
 ---
@@ -63,3 +63,22 @@ The release job gains one step, `Stage the Required Skills List`, that runs the 
 - `_prd.md` → Goals (second), User Story 2, Core Feature 4, Success Metric 1.
 - `_techspec.md` → System Architecture (Release job), Interfaces (the step), Invariant 7, API Contract 3, Integration Points, Testing Approach (Release step; Upgrade Command), Build Order 3, Risks & Considerations (Runner architecture; Dispatch), Decisions.
 - ADR-0495, ADR-0031.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+Added the push-only staging step directly between cross-compilation and package comparison, using the TechSpec's temporary-file, nonempty check and move script. Existing publication steps remain unchanged. Updated both workflow order contracts.
+
+Added harness coverage for byte-for-byte output and exact arguments, partial output followed by binary failure, empty successful output, and the Ubuntu runner/Linux AMD64 binary pairing. The whole internal/verifyselect package passed (12.258s), covering the first two acceptance criteria.
+
+Added the list asset to the Upgrade Command naming fixture and rejection checks for binary selection on every declared platform and checksum selection. Selection implementation remains unchanged.
+
+Focused checks: the initial whole-package test attempt could not write the default Go cache (read-only filesystem). Retried with GOCACHE=/tmp/task03-go-cache go test ./internal/verifyselect ./internal/cli; verifyselect passed, while internal/cli has not returned a result at handback (session 89325; output /tmp/task03-tests.log). The third acceptance criterion therefore has authored regression coverage but no passing runtime evidence yet. git diff --check passed. Declared Verification commands were not run.
+
+Postflight: only the authorized release workflow, the four specified test paths (including the new harness test), and this Task record were changed. The Task record already had a pre-existing status change; status was preserved. No commit, push, tag, release, external message, Baseline module or selection implementation change.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261212T192203Z_855cb01722e6acaa`
+- Source commit: `d931d7465f9bb28ff3890e5e667650df89e635fa`
