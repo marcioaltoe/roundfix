@@ -25,6 +25,7 @@ Add the Guard Command, `roundfix hook authoring-write`, which Claude Code runs b
 9. MUST add the Behavior Surfaces `command hook authoring-write` and `guide docs/user-guide/commands/hook.md` to `docs/references/skill-coverage.json`, covered by the Roundfix skill's setup reference, and re-record the surface record with the `-record-skill-coverage` step: `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`.
 10. MUST run `make skills-sync` and the `-record-skill-versions` step, `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`, after the skill edits.
 11. MUST NOT add a test to `internal/cli/cli_test.go`, a Governed Path outside the grant.
+12. MUST read `ROUNDFIX_RUN_ID` and `CLAUDE_PROJECT_DIR` through the existing context-scoped `commandDependenciesForContext(ctx).getenv`, whose production default is `os.Getenv`. Keep the Run Marker check before reading stdin and preserve the command's public behavior. Each of the five top-level `TestHookAuthoringWrite*` tests MUST call `t.Parallel()` as its first statement and supply both values per invocation through `commandDependencies.getenv`. Do not use `t.Setenv` or add a `Sequential:` exception for these tests. Use the existing dependency injection without adding a new hook.
 
 ## Subtasks
 
@@ -33,14 +34,15 @@ Add the Guard Command, `roundfix hook authoring-write`, which Claude Code runs b
 - [ ] Add the Named Exclusion and update the left-out lines.
 - [ ] Name the command in the Roundfix skill, its setup reference and the user guide.
 - [ ] Record the skill coverage, the surface record, the mirror and the skill version.
+- [ ] Before handing off, run the focused repository contract `go test -count=1 -tags docscontract ./internal/testfixture -run '^TestEveryTestInAParallelTestPackageRunsInParallel$'` and record the result.
 
 ## Acceptance Criteria
 
-- [ ] `TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact` asserts Surface Transcript 1 whole: the stdout line, an empty stderr and exit 0.
-- [ ] `TestHookAuthoringWriteLetsAnAuthorSubagentThrough` asserts Surface Transcript 2 whole.
-- [ ] `TestHookAuthoringWriteLetsARunThrough` asserts Surface Transcript 3 whole and proves stdin is not read under the Run Marker (the hermetic half of the Run Exemption Proof).
-- [ ] `TestHookAuthoringWriteLetsEveryOtherCallThrough` covers input that is not JSON, another event, a file that is not an Authoring Artifact, a repository with no declaration and a Project Config that does not parse: each prints nothing and exits 0.
-- [ ] `TestHookAuthoringWriteDecidesForASiblingCheckout` proves that a target in another checkout that declares Author Subagents is decided by that checkout, with the session's project directory elsewhere.
+- [ ] `TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact` asserts the complete Surface Transcript 1 byte for byte on stdout, including the entire JSON refusal reason and the trailing newline, plus empty stderr and exit 0.
+- [ ] `TestHookAuthoringWriteLetsAnAuthorSubagentThrough` asserts the complete Surface Transcript 2 with empty stdout and stderr and exit 0.
+- [ ] `TestHookAuthoringWriteLetsARunThrough` asserts the complete Surface Transcript 3 with empty stdout and stderr and exit 0, and proves stdin is not read under the Run Marker (the hermetic half of the Run Exemption Proof).
+- [ ] `TestHookAuthoringWriteLetsEveryOtherCallThrough` exercises five separate cases and asserts empty stdout, empty stderr and exit 0 in each. Cover malformed JSON, a wrong hook event, a non-Authoring Artifact, a repository with no Authoring Model Declaration, and an invalid Project Config. Give each case otherwise applicable input and configuration so it reaches the branch it is meant to exercise.
+- [ ] `TestHookAuthoringWriteDecidesForASiblingCheckout` uses two distinct repository roots. Set `CLAUDE_PROJECT_DIR` to the session repository, which has a valid Project Config without an Authoring Model Declaration. Target an Authoring Artifact in the other repository, which declares Author Subagents. Assert the refusal uses the target repository's author and its repository-relative artifact path, with empty stderr and exit 0.
 - [ ] The refusal follows the Claude Code hook contract, evidence the Spec did not author: the Claude Code hooks documentation (<https://code.claude.com/docs/en/hooks>, section "PreToolUse decision control", read on 2026-12-11) says of `permissionDecision`: "`"deny"` prevents the tool call." and of `permissionDecisionReason`: "For `"deny"`, shown to Claude."; and of `agent_type`: "Present when the session uses `--agent` or the hook fires inside a subagent. For subagents, the subagent's type takes precedence over the session's `--agent` value."
 - [ ] `TestEveryCommandPathPrintsItsHelp`, `TestFlowCommandList`, the docscontract command tests and the skill coverage test pass with the new command.
 
@@ -73,7 +75,7 @@ Add the Guard Command, `roundfix hook authoring-write`, which Claude Code runs b
 ## Verification
 
 - `f="$(mktemp)"; go test -count=1 -v ./internal/cli > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact TestHookAuthoringWriteLetsAnAuthorSubagentThrough TestHookAuthoringWriteLetsARunThrough TestHookAuthoringWriteLetsEveryOtherCallThrough TestHookAuthoringWriteDecidesForASiblingCheckout TestEveryCommandPathPrintsItsHelp; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
-- `grep -q 'roundfix hook' internal/flowpermissions/list.go && go test -count=1 ./internal/flowpermissions ./skills` — expected: exit 0.
+- `grep -Fq 'Words: []string{"roundfix", "hook"}, Reason:' internal/flowpermissions/list.go && go test -count=1 ./internal/flowpermissions ./skills` — expected: exit 0.
 - `test -f docs/user-guide/commands/hook.md || exit 1; for f in .agents/skills/roundfix/SKILL.md docs/user-guide/commands.md; do tr -s '[:space:]' ' ' < "$f" | grep -qF -- "roundfix hook authoring-write" || { printf 'missing phrase in %s\n' "$f" >&2; exit 1; }; done; go test -count=1 -tags docscontract ./internal/docscontract` — expected: exit 0.
 
 ## References
