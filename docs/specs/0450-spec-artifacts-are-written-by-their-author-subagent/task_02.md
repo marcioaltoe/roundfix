@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -83,3 +83,43 @@ Add the Guard Command, `roundfix hook authoring-write`, which Claude Code runs b
 - `_prd.md` → Goals 1 and 3, User Stories 1, 2 and 5, Core Features 8, 9, 10, 11, 12, 13, 14 and 21.
 - `_techspec.md` → Build Order 1, System Architecture: Guard Command, Guard invariants, API Contract 1, Surface Transcripts 1, 2 and 3, Integration Points, Testing Approach, Risks & Considerations (the marker is not a secret).
 - ADR-0493, ADR-0494, ADR-0283.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, agentic-cli-design, golang-cli, golang-testing, testing-boss, tech-writer, evidence-gate, systematic-debugging, golang-structs-interfaces, golang-error-handling.
+
+Implemented the `hook` command group and `authoring-write` command, root usage and both help paths. The new stdin dependency defaults to os.Stdin. The command reads the Run Marker and project directory through the existing context-scoped getenv dependency. It bypasses stdin under the marker, accepts exactly one JSON object, checks the artifact basename before filesystem/config work, resolves target and session repositories in order, loads configured Spec Roots and declared author names, and delegates to authoringguard.Decide. Errors remain silent and fail open. Filesystem inspection starts at the target's parent; the target is never read or written.
+
+Acceptance evidence:
+
+- `TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact` compares the complete JSON refusal, full four-line reason and trailing newline; its helper also asserts exit 0 and empty stderr. The transcript's path is constructed inside a temporary repository, without depending on the live Spec directory.
+- `TestHookAuthoringWriteLetsAnAuthorSubagentThrough` asserts empty output for the Tasks author writing a PRD.
+- `TestHookAuthoringWriteLetsARunThrough` supplies a reader that panics if read, proving the hermetic Run exemption while asserting empty output.
+- `TestHookAuthoringWriteLetsEveryOtherCallThrough` covers malformed JSON, a different event, a non-artifact, no author declaration and invalid Project Config, with otherwise applicable fixture configuration and paths.
+- `TestHookAuthoringWriteDecidesForASiblingCheckout` uses distinct session and target repositories and asserts the target author's complete refusal with a repository-relative path.
+- All five top-level hook tests start with t.Parallel(); every invocation injects both environment values. No t.Setenv or Sequential exception was added.
+- Independently read https://code.claude.com/docs/en/hooks, including PreToolUse decision control and common input fields: deny blocks the call, the deny reason is shown to Claude, and a subagent's agent_type takes precedence over the session agent type. The command emits that documented hookSpecificOutput denial contract.
+- Added the Named Exclusion, updated permission transcript expectations and the guide, named the literal command in the Roundfix skill and command index, and documented input, output, exit codes, minimum Claude Code version and all declared limits in the hook guide. The setup reference remains one of the existing 22 references; its index row and pinned test now name hook. The skill entry is 20,493 bytes, within 20,500.
+- Added both requested coverage surfaces and regenerated behavior-surfaces.json with the required recorder. Ran make skills-sync and the required owned-skill version recorder after skill edits; canonical and mirrored skill content agree.
+
+Focused and whole-unit checks on the final implementation:
+
+- `GOCACHE=/tmp/roundfix-task02-cache go test ./internal/cli`: passed (whole package; final run 369.389s).
+- `GOCACHE=/tmp/roundfix-task02-cache go test ./internal/flowpermissions ./skills`: passed (whole packages).
+- `GOCACHE=/tmp/roundfix-task02-cache go test -tags docscontract ./internal/docscontract`: passed (whole package).
+- Combined focused hook, help, root-help, Flow Command List and permission-transcript tests: passed after the final root-help assertion update.
+- `GOCACHE=/tmp/roundfix-task02-cache go test -count=1 -tags docscontract ./internal/testfixture -run '^TestEveryTestInAParallelTestPackageRunsInParallel$'`: passed after the last hook test edit.
+- Required skill coverage and owned-skill version recorder commands: passed. `make skills-sync`: passed. `git diff --check`: passed.
+
+Check limitations and repair history:
+
+- The default Go cache was read-only in the sandbox; implementation checks used the writable temporary cache above.
+- Earlier overlapping whole-package checks observed intermediate source edits and reported suite-guard violations. An early run also found the root-help adjacency assertion and an oversized intermediate skill entry. Those were corrected; the final whole-package results above supersede those runs.
+- `make baseline-digests` was attempted as required by repository guidance. Its stable-source rerun still failed at strict TestCatalogCompatibility: embedded catalog normalized bytes differ from the compatibility fixture. No Baseline derived files remain changed. This unresolved regeneration failure is recorded for the Supervisor; no Baseline implementation or test was changed to conceal it.
+
+Initial inspection found no hook command implementation. Final changed-path review found only Task-declared paths; the pre-existing task-file status edit was preserved. No other Task or manifest was edited. Declared Verification was left to the Daemon; no commit, push, PR or cross-project message was made.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261212T202504Z_81617debb6f8e489`
+- Source commit: `3c3bd7c971fe88303aa7ececd7a8fdfbe6a8c50c`

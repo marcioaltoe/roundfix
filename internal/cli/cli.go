@@ -99,6 +99,7 @@ Usage:
   roundfix storage report
   roundfix upgrade [--check]
   roundfix update check [--refresh] [--format <text|json>]
+  roundfix hook authoring-write
   roundfix permissions [--harness <claude|codex|opencode>] [--remove] [--apply <digest>] [--format <text|json>]
   roundfix runs
   roundfix runs list [--all] [--state <active|terminal|all>] [--limit N] [--format <table|plain>] [--wide]
@@ -144,6 +145,7 @@ Commands:
   storage    Report measured Run Database and Artifact Root storage
   upgrade    Upgrade the Roundfix binary from GitHub Releases
   update     Report a newer release and this repository's Baseline plan
+  hook         Run a harness hook
   permissions  Show or apply the Flow Command List for an Agent harness
   runs       List Runs from the Run Database
   corrections  Declare the cause of a delivery correction and report Corrections by authoring model
@@ -313,6 +315,7 @@ type commandDependencies struct {
 	runBrowserSession               func(context.Context, io.Writer, []store.Run, []store.Run) (roundtui.BrowserOutcome, error)
 	browserAttachCockpit            func(context.Context, roundconfig.Loaded, *store.Store, store.Run, attachCapacities, io.Writer, io.Writer) int
 	setup                           setupDependencies
+	hookInput                       func() io.Reader
 	profilesConfigureInput          func() io.Reader
 	confirmProfilesConfigure        func(context.Context, io.Writer, string) (bool, error)
 	implementOwnerIdentity          func(context.Context) string
@@ -398,6 +401,7 @@ func defaultCommandDependencies() commandDependencies {
 		runBrowserSession:               runBrowserSession,
 		browserAttachCockpit:            browserAttachCockpit,
 		setup:                           defaultSetupDependencies(),
+		hookInput:                       func() io.Reader { return os.Stdin },
 		profilesConfigureInput:          func() io.Reader { return os.Stdin },
 		confirmProfilesConfigure:        defaultConfirmProfilesConfigure,
 		implementOwnerIdentity:          implementOwnerIdentity,
@@ -634,6 +638,8 @@ func runWithContext(ctx context.Context, args []string, stdout, stderr io.Writer
 		return runUpgradeCommand(ctx, args[1:], stdout, stderr, environment)
 	case "update":
 		return runUpdateCommand(ctx, args[1:], stdout, stderr, environment)
+	case "hook":
+		return runHookCommand(ctx, args[1:], stdout, stderr, environment)
 	case "permissions":
 		return runPermissionsCommand(ctx, args[1:], stdout, stderr, environment)
 	case "runs":
@@ -6136,6 +6142,10 @@ Options:
   --category  Agent Work Category: general, backend, frontend, data, infra, docs, test, chore, qa, or review
   --json      Print deterministic validation JSON
 `
+	case "hook":
+		return hookUsage
+	case "hook authoring-write":
+		return authoringWriteUsage
 	case "permissions":
 		return permissionsUsage
 	case "history":
