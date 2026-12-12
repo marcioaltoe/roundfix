@@ -14,11 +14,13 @@ Add the live half of the Run Exemption Proof and run it once. A test starts one 
 
 ## Requirements
 
-1. MUST add `TestAClaudeAgentSessionHookSeesTheRunMarker` in `internal/agent`, skipped unless `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF=1`, as the TechSpec's Testing Approach describes: it uses the runner a Run uses (the pinned Claude ACP adapter of `internal/agent/acpx_runner.go`), sets `ROUNDFIX_RUN_ID`, prompts for one file in the temporary directory, and fails exactly when the probe file exists and is empty.
+1. MUST add `TestAClaudeAgentSessionHookSeesTheRunMarker` in `internal/agent`, skipped unless `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF=1`, as the TechSpec's Testing Approach describes: it uses the runner a Run uses (the pinned Claude ACP adapter of `internal/agent/acpx_runner.go`), sets `ROUNDFIX_RUN_ID`, prompts for one file in the temporary directory, and fails the marker check when the probe file exists and is empty. For this single bounded characterization, set `RuntimeSpec.Model` to `sonnet` and `RuntimeSpec.ReasoningEffort` explicitly to the advertised `medium` on the live test's request.
 2. MUST add the hermetic `TestTheHookProbeSettingsHoldAWriteEditHandler`, which asserts the probe settings the live test writes: one `PreToolUse` group on `Write|Edit` whose command writes `$ROUNDFIX_RUN_ID` to the probe file.
 3. MUST bound the live run: its target is one local Claude Code session started through the pinned adapter on this machine, with the machine's existing Claude Code sign-in and no other credential; it runs in a temporary directory the test creates and removes even when it fails; it writes nothing in the repository; it honours the test's context cancellation and a timeout of at most five minutes.
-4. MUST run the live test once with `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF=1` and record the observation in `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/run-exemption-proof.md`, with the lines `observed: <case>` (`marker-seen` when the probe file holds the marker, `hooks-not-loaded` when no probe file exists), `verdict: safe` for either of those, the date, the Claude Code and adapter versions, and the test's output; and add the file to the Spec's `references/_index.md` as a reference this Spec owns.
-5. MUST NOT write `verdict: safe` when the live test did not run or the probe file was empty; then the record says `verdict: not proven` with the reason, and the Task fails its Verification so that task_11 does not start.
+4. MUST run the live test once with `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF=1` and record the observation in `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/run-exemption-proof.md`, with the lines `observed: <case>` (`marker-seen` when the probe file holds the marker, `hooks-not-loaded` when no probe file exists), `verdict: safe` for either of those, the date, the Claude Code and adapter versions, and the test's output. Require a successful live test with the prompted file present before recording either safe case, and add the file to the Spec's `references/_index.md` as a reference this Spec owns.
+5. If the live test fails or cannot run, MUST record `verdict: not proven` with the reason and fail Verification so that task_11 does not start.
+
+If the sandbox cannot reach the npm registry, point `npm_config_cache` at a test-owned cache already populated with the pinned adapter from the official registry and set `npm_config_offline=true` for the same pinned launcher. If the default Go build cache is unwritable, set `GOCACHE` to a writable temporary directory for the same opt-in test.
 
 ## Rehearsal Cases
 
@@ -52,6 +54,10 @@ None. The Task adds tests and a record; it changes no Shared Contract.
 
 - `f="$(mktemp)"; env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF go test -count=1 -v ./internal/agent -run '^(TestTheHookProbeSettingsHoldAWriteEditHandler|TestAClaudeAgentSessionHookSeesTheRunMarker)$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; grep -q -- "--- PASS: TestTheHookProbeSettingsHoldAWriteEditHandler " "$f" || exit 1; grep -q -- "--- SKIP: TestAClaudeAgentSessionHookSeesTheRunMarker " "$f"` — expected: exit 0.
 - `r=docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/run-exemption-proof.md; grep -qx 'verdict:.safe' "$r" && grep -qE '^observed: (marker-seen|hooks-not-loaded)$' "$r"` — expected: exit 0.
+
+## Recovery Evidence
+
+The exact pinned launcher for `@agentclientprotocol/claude-agent-acp@0.84.0` reported `0.84.0` both online and offline with a test-owned npm cache. The opt-in run passed adapter lineage and stopped before the prompt because it requested `sonnet` with empty effort and observed `sonnet` with `medium` effort. The preserved `run_20261212T202504Z_81617debb6f8e489.task_06` worktree addressed the earlier verification findings with `testfixture.RequireTool(t, "claude")` for the Claude binary and `testwait.Bound(t)` for `StopGrace`.
 
 ## References
 
