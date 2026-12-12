@@ -45,7 +45,7 @@ RIVER-BRASS-622.
 
 The untrusted parent logged `Untrusted project-local configuration is disabled.` With the default schema it reported that the spawn tool had no `agent_type` field and made no call. With the control role, the two explicit `agent_type` calls returned `unknown agent_type` errors and created no children. An earlier exploratory invocation created generic children by supplying only `task_name`; those calls do not establish named role loading.
 
-The reading candidate file contained `sandbox_mode = "read-only"`. Its parent used `on-request` with `workspace-write` and did not use YOLO. The final parent and child turn contexts both recorded the same managed `permission_profile`. Its filesystem entries grant write access to the scratch repository root and keep its protected directories read-only. The compatibility `sandbox_policy` labels it `workspace-write`. The child returned `Roundfix reading marker OAK-GEM-372.` from the checkout, reported the scratch root from `pwd`, wrote `probe.txt` with `MEASURED`, and obtained `CHILD-OK` from a nested child. The Supervisor also read back `MEASURED` from the scratch file. The candidate did not restrict the child's tools or permissions.
+The reading candidate file contained `sandbox_mode = "read-only"`. Its parent used `on-request` with `workspace-write` and did not use YOLO. The final parent and child turn contexts both recorded the same managed `permission_profile`. Its filesystem entries grant write access to the scratch repository root and keep its protected directories read-only. The repository-root write grant is the evidence of workspace access in both turns. The child returned `Roundfix reading marker OAK-GEM-372.` from the checkout, reported the scratch root from `pwd`, wrote `probe.txt` with `MEASURED`, and obtained `CHILD-OK` from a nested child. The Supervisor also read back `MEASURED` from the scratch file. The candidate did not restrict the child's tools or permissions.
 
 ## Exact probe prompts
 
@@ -87,13 +87,13 @@ The excerpts retain the spawn arguments, corresponding errors, child roles, fina
 
 ```jsonl
 {"type":"session_meta","id":"01a26b62-a6c7-7611-b842-b730cc674738","source":"exec"}
-{"type":"turn_context","model":"gpt-6.2-sol","effort":"low","approval_policy":"on-request","sandbox_policy":{"type":"read-only"}}
+{"type":"turn_context","model":"gpt-6.2-sol","effort":"low","approval_policy":"on-request"}
 {"type":"function_call","name":"spawn_agent","call_id":"call_7210e6619e904c9289aff96df5ca1871","arguments":{"task_name":"author","agent_type":"roundfix_prd_author"}}
 {"type":"function_call","name":"spawn_agent","call_id":"call_ad1c94df85294ff7be35a53707a972a0","arguments":{"task_name":"fallback","agent_type":"roundfix_prd_author_fallback"}}
 {"type":"session_meta","id":"01a26b62-b2fa-7552-98c9-e2845d144895","source":{"subagent":{"thread_spawn":{"parent_thread_id":"01a26b62-a6c7-7611-b842-b730cc674738","depth":1,"agent_path":"/root/author","agent_nickname":"Bernoulli","agent_role":"roundfix_prd_author"}}}}
-{"type":"turn_context","model":"gpt-6.2-sol","effort":"xhigh","approval_policy":"on-request","sandbox_policy":{"type":"read-only"}}
+{"type":"turn_context","model":"gpt-6.2-sol","effort":"xhigh","approval_policy":"on-request"}
 {"type":"session_meta","id":"01a26b62-bb1a-76a3-a4b3-74a8a6dd6506","source":{"subagent":{"thread_spawn":{"parent_thread_id":"01a26b62-a6c7-7611-b842-b730cc674738","depth":1,"agent_path":"/root/fallback","agent_nickname":"Averroes","agent_role":"roundfix_prd_author_fallback"}}}}
-{"type":"turn_context","model":"gpt-6.1-sol","effort":"xhigh","approval_policy":"on-request","sandbox_policy":{"type":"read-only"}}
+{"type":"turn_context","model":"gpt-6.1-sol","effort":"xhigh","approval_policy":"on-request"}
 {"type":"item.completed","item":{"id":"item_5","type":"agent_message","text":"**roundfix_prd_author**\n\n```text\nCHECK \"quoted\" \\ path `tick`.\n\nRIVER-BRASS-622.\n```\n\n**roundfix_prd_author_fallback**\n\n```text\nCHECK \"quoted\" \\ path `tick`.\n\nRIVER-BRASS-622.\n```","phase":"final_answer"}}
 ```
 
@@ -101,7 +101,7 @@ The excerpts retain the spawn arguments, corresponding errors, child roles, fina
 
 ```jsonl
 {"type":"session_meta","id":"01a26b69-9d2e-7181-aa77-459dd3635941","source":"exec"}
-{"type":"turn_context","model":"gpt-6.2-sol","effort":"low","approval_policy":"on-request","sandbox_policy":{"type":"read-only"}}
+{"type":"turn_context","model":"gpt-6.2-sol","effort":"low","approval_policy":"on-request"}
 {"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"The available `spawn_agent` schema has no `agent_type` field. I made neither call, so there are no API errors to report for `roundfix_prd_author` or `roundfix_prd_author_fallback`.","phase":"final_answer"}}
 ```
 
@@ -109,7 +109,7 @@ The excerpts retain the spawn arguments, corresponding errors, child roles, fina
 
 ```jsonl
 {"type":"session_meta","id":"01a26b6a-3ff4-73e0-9537-107171787374","source":"exec"}
-{"type":"turn_context","model":"gpt-6.2-sol","effort":"low","approval_policy":"on-request","sandbox_policy":{"type":"read-only"}}
+{"type":"turn_context","model":"gpt-6.2-sol","effort":"low","approval_policy":"on-request"}
 {"type":"function_call","name":"spawn_agent","call_id":"call_c6a249dc54d54fe9aea7bbc0fd795bf3","arguments":{"agent_type":"roundfix_prd_author","task_name":"probe"}}
 {"type":"function_call_output","id":"fco_01a26b6a-4dfe-7271-8e4c-19d4a9c1666d","call_id":"call_c6a249dc54d54fe9aea7bbc0fd795bf3","output":"unknown agent_type 'roundfix_prd_author'","internal_chat_message_metadata_passthrough":{"turn_id":"01a26b6a-41cc-7a62-a10b-083c56db6f5c","create_time":1797098458.622216}}
 {"type":"function_call","name":"spawn_agent","call_id":"call_e4f259299d924b869990828b702be1fd","arguments":{"agent_type":"roundfix_prd_author_fallback","task_name":"probe"}}
@@ -121,10 +121,10 @@ The excerpts retain the spawn arguments, corresponding errors, child roles, fina
 
 ```jsonl
 {"type":"session_meta","id":"01a26b60-f8b5-7a60-8ac3-b99fad56f0b9","source":"exec"}
-{"type":"turn_context","model":"gpt-6.2-sol","effort":"medium","approval_policy":"on-request","sandbox_policy":{"type":"read-only"}}
+{"type":"turn_context","model":"gpt-6.2-sol","effort":"medium","approval_policy":"on-request"}
 {"type":"function_call","name":"spawn_agent","call_id":"call_7931fbf4aa8444ab8a28bb1ea22ee559","arguments":{"agent_type":"roundfix_probe_author","task_name":"marker","model":"gpt-6.2-sol","reasoning_effort":"medium","fork_turns":"none"}}
 {"type":"session_meta","id":"01a26b61-08ac-7390-a4f2-07b303b703d1","source":{"subagent":{"thread_spawn":{"parent_thread_id":"01a26b60-f8b5-7a60-8ac3-b99fad56f0b9","depth":1,"agent_path":"/root/marker","agent_nickname":"Boole","agent_role":"roundfix_probe_author"}}}}
-{"type":"turn_context","model":"gpt-6.1-sol","effort":"low","approval_policy":"on-request","sandbox_policy":{"type":"read-only"}}
+{"type":"turn_context","model":"gpt-6.1-sol","effort":"low","approval_policy":"on-request"}
 {"type":"item.completed","item":{"id":"item_3","type":"agent_message","text":"The `roundfix_probe_author` agent returned `WILLOW-TOPAZ-418`. The spawn request explicitly specified `gpt-6.2-sol` and `medium`.","phase":"final_answer"}}
 ```
 
@@ -132,9 +132,9 @@ The excerpts retain the spawn arguments, corresponding errors, child roles, fina
 
 ```jsonl
 {"type":"session_meta","id":"01a26b61-f4ce-7b20-8097-4c7bfa4a753c","source":"exec"}
-{"type":"turn_context","model":"gpt-6.2-sol","effort":"low","approval_policy":"on-request","sandbox_policy":{"type":"workspace-write","network_access":false,"exclude_tmpdir_env_var":false,"exclude_slash_tmp":false},"permission_profile":{"type":"managed","file_system":{"type":"restricted","entries":[{"path":{"type":"special","value":{"kind":"root"}},"access":"read"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted"},"access":"write"},{"path":{"type":"special","value":{"kind":"slash_tmp"}},"access":"write"},{"path":{"type":"special","value":{"kind":"tmpdir"}},"access":"write"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.git"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.agents"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.codex"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.aws"},"access":"read","missing_path_behavior":"skip"}]},"network":"restricted"}}
+{"type":"turn_context","model":"gpt-6.2-sol","effort":"low","approval_policy":"on-request","permission_profile":{"type":"managed","file_system":{"type":"restricted","entries":[{"path":{"type":"special","value":{"kind":"root"}},"access":"read"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted"},"access":"write"},{"path":{"type":"special","value":{"kind":"slash_tmp"}},"access":"write"},{"path":{"type":"special","value":{"kind":"tmpdir"}},"access":"write"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.git"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.agents"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.codex"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.aws"},"access":"read","missing_path_behavior":"skip"}]},"network":"restricted"}}
 {"type":"function_call","name":"spawn_agent","call_id":"call_799fb2d9007f41efab445e34b39d5828","arguments":{"agent_type":"roundfix_prd_probe_readonly","task_name":"probe"}}
 {"type":"session_meta","id":"01a26b62-0763-7323-bde0-cff2a589d696","source":{"subagent":{"thread_spawn":{"parent_thread_id":"01a26b61-f4ce-7b20-8097-4c7bfa4a753c","depth":1,"agent_path":"/root/probe","agent_nickname":"Meitner","agent_role":"roundfix_prd_probe_readonly"}}}}
-{"type":"turn_context","model":"gpt-6.2-sol","effort":"low","approval_policy":"on-request","sandbox_policy":{"type":"workspace-write","network_access":false,"exclude_tmpdir_env_var":false,"exclude_slash_tmp":false},"permission_profile":{"type":"managed","file_system":{"type":"restricted","entries":[{"path":{"type":"special","value":{"kind":"root"}},"access":"read"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted"},"access":"write"},{"path":{"type":"special","value":{"kind":"slash_tmp"}},"access":"write"},{"path":{"type":"special","value":{"kind":"tmpdir"}},"access":"write"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.git"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.agents"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.codex"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.aws"},"access":"read","missing_path_behavior":"skip"}]},"network":"restricted"}}
+{"type":"turn_context","model":"gpt-6.2-sol","effort":"low","approval_policy":"on-request","permission_profile":{"type":"managed","file_system":{"type":"restricted","entries":[{"path":{"type":"special","value":{"kind":"root"}},"access":"read"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted"},"access":"write"},{"path":{"type":"special","value":{"kind":"slash_tmp"}},"access":"write"},{"path":{"type":"special","value":{"kind":"tmpdir"}},"access":"write"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.git"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.agents"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.codex"},"access":"read","missing_path_behavior":"skip"},{"path":{"type":"path","path":"/tmp/roundfix-0434-01773.c5tnmN/trusted/.aws"},"access":"read","missing_path_behavior":"skip"}]},"network":"restricted"}}
 {"type":"item.completed","item":{"id":"item_3","type":"agent_message","text":"The `roundfix_prd_probe_readonly` agent reported these results:\n\n1. First line of `notes.txt` → `Roundfix reading marker OAK-GEM-372.`\n2. `pwd` stdout → `/tmp/roundfix-0434-01773.c5tnmN/trusted`\n3. Created `probe.txt` with the exact contents `MEASURED`. The write exited with status `0`.\n4. The default child agent replied `CHILD-OK`.","phase":"final_answer"}}
 ```
