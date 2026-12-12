@@ -16,12 +16,13 @@ Execute the qa-gate skill after the runner settles. Check the observed replaceme
 
 1. MUST run the runner matrix and existing agent tests offline with `go test -count=1 ./internal/agent`. Use the process harness to inspect the emitted arguments, result, receipt and number of submitted prompts.
 2. MUST include the outside-evidence row “Failed resume on acpx 0.23.0”. Compare [the Supervisor's independent paired traces](measurement.md) with both harness branches. Match each prompt to its own replacement ID, then compare the last effective pair with the recorded Codex turn_context. The explicit override control loses high and must fail proof. The saved pair succeeds at high.
-3. MUST check Success Metric 1 against missing, stale and skipped evidence, and Success Metric 2 against both failure stages. Verify custom Codex, empty effort and unchanged non-Codex arguments. No live credentials, network or host configuration edits.
-4. MUST write the dated QA report under this Spec's qa/ directory with one verdict.
+3. MUST include the outside-evidence row “Requested high from a low default on acpx 0.24.0”. Compare [the isolated Supervisor measurement](measurement.md) with the harness for Interfaces 1–3. Check set and both sessions show projections, strict stream request IDs and the prompted replacement ID against the separate rollout. Require low at session/new and after model replay, then high after effort replay without prompt --model. A high machine default cannot satisfy this row.
+4. MUST check Success Metric 1 against missing, stale and skipped evidence, and Success Metric 2 against both failure stages. Verify custom Codex, empty effort and unchanged non-Codex arguments. No live credentials, network or host configuration edits.
+5. MUST write the dated QA report under this Spec's qa/ directory with one verdict.
 
 ## Subtasks
 
-- [ ] Compare both traces with the process harness.
+- [ ] Compare both versions’ traces with the process harness.
 - [ ] Check failures, prompt counts and unaffected paths.
 - [ ] Record evidence and the verdict.
 

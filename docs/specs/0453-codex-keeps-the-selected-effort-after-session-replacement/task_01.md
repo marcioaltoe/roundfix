@@ -28,6 +28,7 @@ Keep the model and effort together across a failed resume. Verify the thread tha
 ## Acceptance Criteria
 
 - [ ] Built-in and custom Codex preserve high through replacement from low and low through replacement from high. A stable session and a second turn succeed with the actual ID and one observed receipt per prompt.
+- [ ] Replay the [acpx 0.24.0 measurement](measurement.md) for Interfaces 1–3. Match the set and sessions show fields, then the strict prompt stream and final readback. Request high with the replacement explicitly starting at low. Without prompt --model, the model response still shows low and the effort response shows high on the prompted replacement ID. The test must ignore machine defaults.
 - [ ] Three distinct setup IDs on one record succeed when the last response carries the full pair and matches sessions show. Split evidence across IDs and a changed record fail.
 - [ ] Changed ID or selection before submission allows one repair. Further drift, absent ID or invalid evidence yields zero prompts. A successful repair yields exactly one.
 - [ ] A rejected or silently skipped effort, wrong model, missing response, unrelated ID, ambiguous prompt or contradictory final snapshot cannot yield success or an applied receipt. A matching stale update cannot mask failure. Output survives and the invocation count stays one, including a parsed result with a nonzero exit.

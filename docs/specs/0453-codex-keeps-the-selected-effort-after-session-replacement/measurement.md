@@ -31,3 +31,16 @@ Selected events from the Supervisor's two summaries follow in that order. Each f
 ["session/prompt",null,null,"01a26b1a-c345-7022-99b9-a41b0ee1d1c2"]
 ["turn_context","gpt-6.1-sol","high"]
 ```
+
+## acpx 0.24.0 with codex-acp 2.13.0
+
+The Supervisor repeated the branch without prompt `--model` in isolation for the Praetor's request `01a26b27`. These projections come from the three setup responses, both sessions show responses, strict prompt stdout and the separate rollout in the Supervisor's effort024 measurement. The record stayed `bc2d04ce-7d2b-4785-bb43-21dacfbc6142` throughout. Session IDs below use their last twelve characters.
+
+| Observation | Identity | Evidence for Interfaces 1–3 |
+| --- | --- | --- |
+| Setup and set | Same `acpxRecordId`, successive `acpxSessionId` values d07d3dc5a71d, 91d7096353e8, dc9e8564b394 | `model_set.modelId` was gpt-6.1-sol. The final config_set response supplied model gpt-6.1-sol and reasoning_effort high together in `configOptions`. |
+| sessions show before and after | Same `acpxRecordId`, `acpSessionId` changed from dc9e8564b394 to 876c40fce2e8 | Both returned `acpx.current_model_id` gpt-6.1-sol, `acpx.desired_config_options.reasoning_effort` high and both effective values in `acpx.config_options`. |
+| Strict prompt stream | After failed resume, session/new response 2 gave `result.sessionId` 876c40fce2e8. Both option requests and session/prompt 5 used that `params.sessionId`. | `result.configOptions` began at gpt-6.2-sol / low. Response 3 changed the model to gpt-6.1-sol and kept low. Response 4 changed effort to high before the prompt. |
+| Independent rollout | 876c40fce2e8 | Codex turn_context recorded gpt-6.1-sol / high. |
+
+The replacement started at low and remained there after the model change. Only replaying the requested high effort produced the observed pair. The test must reproduce this starting state independently of machine defaults.
