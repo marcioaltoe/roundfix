@@ -3,6 +3,7 @@ schema: spec-tasks/v1
 spec: 0454-roundfix-runs-use-gpt-6-2-sol
 requires:
   - 0436-the-qa-verdict-covers-what-a-run-can-reach
+  - 0453-codex-keeps-the-selected-effort-after-session-replacement
 qa: task_02
 graph:
   nodes:
@@ -31,6 +32,6 @@ Waves: 1 → task_01 · 2 → task_02
 
 ## Supervisor delivery
 
-Deliver in order: 0436, then 0453, then 0454. Use the Supervisor's manual delivery path for 0454.
+Deliver in order: 0436, then 0453, then 0454. Use the Supervisor's manual delivery path for 0454. The 0453 prerequisite enforces the recorded delivery order because its plan was ready first.
 
 Before merge, the Supervisor runs the entire `TestRepositoryProfilesFollowTheRecommendedProfile` and `roundfix profiles validate` against the identical current Pull Request head. Both must pass. Record both results and the head commit on that Pull Request, then merge using the proven SHA as the expected head. If the head changes, repeat both commands on the new head and refresh the record. The existing review, Complete Suite Run, and required Pull Request checks apply.
