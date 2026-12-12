@@ -301,6 +301,11 @@ func assertTaskSettlementReason(t *testing.T, sink *captureEventSink, taskID str
 	for _, event := range taskEventsOfKind(sink, runevent.KindDaemonTask) {
 		payload := eventPayloadMap(t, event)
 		if event.ReviewIssue == taskID && payload["phase"] == "settled" {
+			// kept_work is measured by the Task's own snapshots; only its type is part of this contract.
+			if _, ok := payload["kept_work"].(bool); !ok {
+				t.Fatalf("Task settlement payload = %#v, want a kept_work flag", payload)
+			}
+			delete(payload, "kept_work")
 			if !reflect.DeepEqual(payload, want) {
 				t.Fatalf("Task settlement payload = %#v, want %#v", payload, want)
 			}

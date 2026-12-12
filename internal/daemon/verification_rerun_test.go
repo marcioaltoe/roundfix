@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -82,7 +83,8 @@ func rerunFixture(t *testing.T, extra ...taskSpecSeed) (*taskCycleFixture, *Engi
 		t.Fatal(err)
 	}
 	// ArtifactDir is immutable metadata set at creation; use another kept Run.
-	run, err := fixture.store.CreateRun(t.Context(), store.CreateRunRequest{Kind: store.KindImplement, GitRoot: fixture.gitRoot, LocalBranch: "rerun", SpecSlug: taskCycleSlug, WorkDir: fixture.gitRoot, ArtifactDir: fixture.artifactDir})
+	runHead := strings.TrimSpace(gittest.Run(t, fixture.gitRoot, "rev-parse", "HEAD"))
+	run, err := fixture.store.CreateRun(t.Context(), store.CreateRunRequest{Kind: store.KindImplement, GitRoot: fixture.gitRoot, LocalBranch: "rerun", SpecSlug: taskCycleSlug, WorkDir: fixture.gitRoot, ArtifactDir: fixture.artifactDir, HeadSHA: runHead})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -329,26 +331,33 @@ func TestVerificationRerunRefusesKeptWorkThatHoldsOnlyTheTaskFile(t *testing.T) 
 func TestVerificationRerunRunsTheSettlementChecksOfASpecWithAQAGate(t *testing.T) {
 	t.Parallel()
 	qaGate := taskSpecSeed{id: "task_02", taskType: string(spec.TaskTypeQA), needs: []string{"task_01"}}
+	// The first read is the baseline of the committed head; later reads see the kept work.
+	present := func(int) ([]speccheck.Finding, error) { return []speccheck.Finding{taskConsistencyFinding()}, nil }
+	introduced := func(call int) ([]speccheck.Finding, error) {
+		if call == 1 {
+			return nil, nil
+		}
+		return []speccheck.Finding{taskConsistencyFinding()}, nil
+	}
+	clean := func(int) ([]speccheck.Finding, error) { return nil, nil }
 	for _, test := range []struct {
 		name        string
 		seeds       []taskSpecSeed
-		finding     bool
+		read        func(int) ([]speccheck.Finding, error)
 		environment bool
 		verdict     string
-		reads       bool
+		reads       int
 	}{
-		{"no QA gate", nil, true, false, "passed", false},
-		{"clean Spec", []taskSpecSeed{qaGate}, false, false, "passed", true},
-		{"refusing finding", []taskSpecSeed{qaGate}, true, false, "failed", true},
-		{"refusing finding beside an environment failure", []taskSpecSeed{qaGate}, true, true, "failed", true},
+		{"no QA gate", nil, present, false, "passed", 0},
+		{"clean Spec", []taskSpecSeed{qaGate}, clean, false, "passed", 2},
+		{"finding present before the Agent turn", []taskSpecSeed{qaGate}, present, false, "passed", 2},
+		{"finding the kept work introduced", []taskSpecSeed{qaGate}, introduced, false, "failed", 2},
+		{"introduced finding beside an environment failure", []taskSpecSeed{qaGate}, introduced, true, "failed", 2},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 			fixture, engine, runner, verifier, committer := rerunFixture(t, test.seeds...)
-			checker := &fakeSettlementChecker{}
-			if test.finding {
-				checker.findings = []speccheck.Finding{taskConsistencyFinding()}
-			}
+			checker := &specConsistencyChecker{read: test.read}
 			engine.deps.SettlementChecker = checker
 			if test.environment {
 				verifier.script = []error{errors.New("exit status 1")}
@@ -358,8 +367,8 @@ func TestVerificationRerunRunsTheSettlementChecksOfASpecWithAQAGate(t *testing.T
 			if err != nil || result.Verdict != test.verdict || result.Environment {
 				t.Fatalf("result=%+v err=%v", result, err)
 			}
-			if (checker.refusingCalls > 0) != test.reads {
-				t.Fatalf("Spec Consistency reads=%d, want reads=%v", checker.refusingCalls, test.reads)
+			if checker.calls != test.reads {
+				t.Fatalf("Spec Consistency reads=%d, want %d", checker.calls, test.reads)
 			}
 			if len(runner.prompts) != 0 || (len(committer.messages) != 0) != (test.verdict == "passed") {
 				t.Fatalf("prompts=%d commits=%q", len(runner.prompts), committer.messages)
@@ -371,6 +380,71 @@ func TestVerificationRerunRunsTheSettlementChecksOfASpecWithAQAGate(t *testing.T
 			if got := taskStatusOnDisk(t, fixture.gitRoot, "task_01"); got != want {
 				t.Fatalf("status = %q, want %q", got, want)
 			}
+		})
+	}
+}
+
+type revisionAuditChecker struct {
+	revisions []string
+}
+
+func (*revisionAuditChecker) RefusingFindings(string, string, string) ([]speccheck.Finding, error) {
+	return nil, nil
+}
+
+func (c *revisionAuditChecker) AuditCommit(_ context.Context, request speccheck.MechanicalRequest, commit speccheck.ProspectiveTaskCommit) ([]speccheck.MechanicalFinding, error) {
+	c.revisions = append(c.revisions, request.DeliveryTargetRevision)
+	if strings.TrimSpace(request.DeliveryTargetRevision) == "" {
+		return []speccheck.MechanicalFinding{{Code: speccheck.CodeMechanicalAuthPaths, Detail: "no delivery target revision", File: "grant.md", Line: 1, Fix: "set the Run head"}}, nil
+	}
+	return nil, nil
+}
+
+func TestVerificationRerunAuditsAGovernedPathAgainstTheRunsDeliveryTarget(t *testing.T) {
+	t.Parallel()
+	fixture, engine, runner, _, committer := rerunFixture(t, taskSpecSeed{id: "task_02", taskType: string(spec.TaskTypeQA), needs: []string{"task_01"}})
+	checker := &revisionAuditChecker{}
+	engine.deps.SettlementChecker = checker
+	mustWriteForTest(t, filepath.Join(fixture.gitRoot, "Makefile"), "changed\n")
+	engine.deps.Worktree = &engineFakeWorktree{snapshots: [][]string{{"Makefile", "kept.go"}}}
+	result, err := engine.RerunTaskVerification(t.Context(), fixture.run.ID, "task_01")
+	if err != nil || result.Verdict != "passed" || len(runner.prompts) != 0 {
+		t.Fatalf("result=%+v err=%v revisions=%q", result, err, checker.revisions)
+	}
+	if len(checker.revisions) != 1 || checker.revisions[0] == "" {
+		t.Fatalf("audited revisions = %q", checker.revisions)
+	}
+	if len(committer.paths) != 1 || !slices.Contains(committer.paths[0], "Makefile") {
+		t.Fatalf("commit paths = %q", committer.paths)
+	}
+}
+
+func TestAFailedTaskRecordsWhetherItKeptWork(t *testing.T) {
+	t.Parallel()
+	for _, kept := range []bool{false, true} {
+		t.Run(map[bool]string{false: "no work", true: "kept work"}[kept], func(t *testing.T) {
+			t.Parallel()
+			fixture := newTaskCycleFixture(t, []taskSpecSeed{{id: "task_01", verification: []string{"verify task"}}})
+			runner := &taskFakeRunner{calls: fixture.calls, gitRoot: fixture.gitRoot}
+			verifier := &taskFakeVerifier{calls: fixture.calls, temporaryOnCall: map[int]bool{1: true, 2: true}}
+			after := []string{filepath.ToSlash(taskFileRel(taskCycleSlug, "task_01"))}
+			if kept {
+				after = append(after, "kept.go")
+			}
+			worktree := &engineFakeWorktree{snapshots: [][]string{nil, after}}
+			engine := fixture.engine(t, runner, verifier, &engineFakeCommitter{calls: fixture.calls}, worktree)
+			if result, err := engine.TaskCycle(t.Context(), fixture.plan()); err != nil || result.Failed != 1 {
+				t.Fatalf("cycle = %+v, %v", result, err)
+			}
+			for _, event := range taskEventsOfKind(fixture.sink, runevent.KindDaemonTask) {
+				if payload := eventPayloadMap(t, event); payload["phase"] == "settled" {
+					if payload["kept_work"] != kept {
+						t.Fatalf("settlement: %s", event.Payload)
+					}
+					return
+				}
+			}
+			t.Fatal("missing settlement")
 		})
 	}
 }

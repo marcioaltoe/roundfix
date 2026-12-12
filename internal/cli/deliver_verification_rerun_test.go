@@ -175,8 +175,17 @@ func TestARerunCandidateReadsOnlyTheDiagnosticTailInsideTheRunArtifacts(t *testi
 
 func TestARerunCandidateNeedsTheOnlyFailedTaskWithItsWorkInTheRunWorktree(t *testing.T) {
 	t.Parallel()
-	for _, test := range []string{"two failed Tasks", "Task Worktree kept"} {
-		t.Run(test, func(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		want string
+	}{
+		{"two failed Tasks", ""},
+		{"two failed Tasks that kept work", ""},
+		{"second failed Task kept no work", "task_01"},
+		{"second failed Task in its own Task Worktree", "task_01"},
+		{"Task Worktree kept", ""},
+	} {
+		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 			f, w := rerunRecoveryFixture(t)
 			path := rerunDiagnostic(t, f.run, "diagnostic.log", "no space left on device\n")
@@ -187,10 +196,22 @@ func TestARerunCandidateNeedsTheOnlyFailedTaskWithItsWorkInTheRunWorktree(t *tes
 			if got, err := w.VerificationRerunCandidate(t.Context(), f.run.ID); err != nil || got != "task_01" {
 				t.Fatalf("single failed Task candidate=%q err=%v", got, err)
 			}
-			switch test {
+			switch test.name {
 			case "two failed Tasks":
-				// A serial cycle continues past a failed Task and leaves its edits in the same worktree.
+				// A settlement recorded before kept_work counts as kept work.
 				appendRerunEvidence(t, w, f.run.ID, map[string]any{"task": "task_02", "phase": "settled", "status": "failed"})
+			case "two failed Tasks that kept work":
+				// A serial cycle continues past a failed Task and leaves its edits in the same worktree.
+				appendRerunEvidence(t, w, f.run.ID, map[string]any{"task": "task_02", "phase": "settled", "status": "failed", "kept_work": true})
+			case "second failed Task kept no work":
+				appendRerunEvidence(t, w, f.run.ID, map[string]any{"task": "task_02", "phase": "settled", "status": "failed", "kept_work": false})
+			case "second failed Task in its own Task Worktree":
+				appendRerunEvidence(t, w, f.run.ID, map[string]any{"task": "task_02", "phase": "settled", "status": "failed", "kept_work": true})
+				taskPath, ok := taskSessionWorkDir(f.run, "task_02")
+				if !ok {
+					t.Fatal("no Task Worktree path")
+				}
+				mustMkdir(t, taskPath)
 			case "Task Worktree kept":
 				// A Task that failed in a parallel wave keeps its edits in its own Task Worktree.
 				taskPath, ok := taskSessionWorkDir(f.run, "task_01")
@@ -199,8 +220,8 @@ func TestARerunCandidateNeedsTheOnlyFailedTaskWithItsWorkInTheRunWorktree(t *tes
 				}
 				mustMkdir(t, taskPath)
 			}
-			if got, err := w.VerificationRerunCandidate(t.Context(), f.run.ID); err != nil || got != "" {
-				t.Fatalf("candidate=%q err=%v", got, err)
+			if got, err := w.VerificationRerunCandidate(t.Context(), f.run.ID); err != nil || got != test.want {
+				t.Fatalf("candidate=%q err=%v want=%q", got, err, test.want)
 			}
 		})
 	}

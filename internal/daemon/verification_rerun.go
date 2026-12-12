@@ -3,6 +3,7 @@ package daemon
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -13,7 +14,9 @@ import (
 	"roundfix/internal/runcause"
 	"roundfix/internal/runevent"
 	"roundfix/internal/spec"
+	"roundfix/internal/speccheck"
 	"roundfix/internal/store"
+	runworktree "roundfix/internal/worktree"
 )
 
 // VerificationRerunResult describes a verification-only attempt on kept work.
@@ -103,21 +106,28 @@ func (engine *Engine) RerunTaskVerification(ctx context.Context, runID, taskID s
 	if err != nil {
 		return result, fmt.Errorf("read kept work head: %w", err)
 	}
-	plan := TaskPlan{RunID: runID, WorkDir: run.WorkDir, SpecsRoot: root.Path, ArtifactDir: run.ArtifactDir, Spec: graph.Spec,
+	// The audit resolves the delivery target from the Run's start, as an
+	// ordinary settlement does.
+	runHead := strings.TrimSpace(run.HeadSHA)
+	if runHead == "" {
+		runHead = head
+	}
+	plan := TaskPlan{RunID: runID, WorkDir: run.WorkDir, SpecsRoot: root.Path, ArtifactDir: run.ArtifactDir, Spec: graph.Spec, HeadSHA: runHead,
 		VerificationConcurrency: loaded.Config.Verification.Concurrency, FormatCommand: loaded.Config.Verification.Format,
 		RepositoryVerification: loaded.Config.Defaults.Verification, verificationRerun: true,
 		verificationGate: newVerificationGate(loaded.Config.Verification.Concurrency),
 		Authorization:    spec.ReadSpecAuthorization(ctx, run.WorkDir, root.Path, run.SpecSlug, head),
 	}
 	// The same condition as an ordinary Run enables the Spec Consistency and
-	// authorization settlement checks. The kept work has no clean start to
-	// measure, so every refusing finding counts against the rerun.
-	for _, candidate := range graph.Tasks {
-		if TaskIsQAGate(candidate) {
-			plan.settlementChecks = true
-			plan.specConsistencyBaseline = map[string]struct{}{}
-			break
+	// authorization settlement checks.
+	if slices.ContainsFunc(graph.Tasks, TaskIsQAGate) {
+		plan.settlementChecks = true
+		baseline, err := engine.rerunSpecConsistencyBaseline(ctx, plan, head)
+		if err != nil {
+			fmt.Fprintf(engine.deps.Progress, "Verification rerun of Task %s is not possible: %v\n", taskID, err)
+			return VerificationRerunResult{}, nil
 		}
+		plan.specConsistencyBaseline = baseline
 	}
 	if plan.ArtifactDir == "" {
 		return result, fmt.Errorf("verification rerun: kept Run has no Artifact Directory")
@@ -171,6 +181,35 @@ func (engine *Engine) RerunTaskVerification(ctx context.Context, runID, taskID s
 	return result, nil
 }
 
+// rerunSpecConsistencyBaseline reads the refusing findings of the committed
+// head, the tree the Task started from before its Agent turn, so the rerun
+// filters the same findings an ordinary settlement records as its baseline.
+func (engine *Engine) rerunSpecConsistencyBaseline(ctx context.Context, plan TaskPlan, head string) (baseline map[string]struct{}, err error) {
+	dir, err := os.MkdirTemp("", "roundfix-rerun-baseline-")
+	if err != nil {
+		return nil, fmt.Errorf("create Spec Consistency baseline directory: %w", err)
+	}
+	defer func() { err = errors.Join(err, os.RemoveAll(dir)) }()
+	tree := filepath.Join(dir, "head")
+	if err := runworktree.AddDetachedWorktree(ctx, plan.WorkDir, tree, head); err != nil {
+		return nil, fmt.Errorf("check out the kept head for the Spec Consistency baseline: %w", err)
+	}
+	defer func() {
+		if removeErr := runworktree.RemoveWorktreeForce(context.WithoutCancel(ctx), plan.WorkDir, tree); removeErr != nil {
+			err = errors.Join(err, fmt.Errorf("remove Spec Consistency baseline checkout: %w", removeErr))
+		}
+	}()
+	findings, err := engine.deps.SettlementChecker.RefusingFindings(specsRootForTaskWorkDir(plan, tree), tree, plan.Spec.Slug)
+	if err != nil {
+		return nil, fmt.Errorf("read Spec Consistency baseline: %w", err)
+	}
+	baseline = make(map[string]struct{}, len(findings))
+	for _, finding := range findings {
+		baseline[speccheck.RefusalReason(finding)] = struct{}{}
+	}
+	return baseline, nil
+}
+
 func rerunEnvironmentFailure(run store.Run, homeDir string, outcome verificationAttemptOutcome) (bool, error) {
 	table, err := runcause.Load()
 	if err != nil {
@@ -196,12 +235,9 @@ func rerunEnvironmentFailure(run store.Run, homeDir string, outcome verification
 			continue
 		}
 		diagnostic, found, err := runcause.ReadDiagnosticTail(run, homeDir, command.OutputPath, table.DiagnosticTailBytes)
-		if err != nil {
-			return false, fmt.Errorf("read rerun diagnostic: %w", err)
-		}
-		if !found {
+		if err != nil || !found {
 			return false, nil
-		} // Missing evidence never establishes an environment cause.
+		} // Missing or unreadable evidence never establishes an environment cause.
 		class, _, _ := table.Classify(runcause.Evidence{Diagnostic: diagnostic, Command: command.Command})
 		if class != "environment" {
 			return false, nil

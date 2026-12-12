@@ -1,6 +1,7 @@
 package delivery
 
 import (
+	"encoding/json"
 	"testing"
 
 	"roundfix/internal/store"
@@ -105,5 +106,27 @@ func TestDiffQueueWaitNeverReportsTheDecisionsOfAReplacedRun(t *testing.T) {
 	}
 	if mark := next.Items["spec"]; mark.DecisionRunID != "" || mark.DecisionCursor != 0 {
 		t.Fatalf("mark = %+v", mark)
+	}
+}
+
+func TestDiffQueueWaitKeepsTheCursorOfASnapshotSavedBeforeDecisionRunID(t *testing.T) {
+	t.Parallel()
+	// The previous implementation saved the cursor under RunID alone.
+	var prev WaitSnapshot
+	if err := json.Unmarshal([]byte(`{"Items":{"spec":{"Stage":"running","RunID":"run","DecisionCursor":4}}}`), &prev); err != nil {
+		t.Fatal(err)
+	}
+	queue := store.DeliveryQueue{Items: []store.DeliveryQueueItem{{SpecSlug: "spec", RunID: "run", Stage: store.DeliveryStageRunning}}}
+	acknowledged := DecisionLine{Item: "spec", RunID: "run", Cursor: 4, TaskID: "task_01", Question: "seen?"}
+	events, next := DiffQueueWait(prev, queue, []DecisionLine{acknowledged})
+	if len(events) != 0 {
+		t.Fatalf("acknowledged decision reported again: %+v", events)
+	}
+	if mark := next.Items["spec"]; mark.DecisionRunID != "run" || mark.DecisionCursor != 4 {
+		t.Fatalf("mark = %+v", mark)
+	}
+	fresh := DecisionLine{Item: "spec", RunID: "run", Cursor: 5, TaskID: "task_02", Question: "new?"}
+	if events, _ := DiffQueueWait(next, queue, []DecisionLine{acknowledged, fresh}); len(events) != 1 || events[0].Detail != "task_02: new?" {
+		t.Fatalf("events = %+v", events)
 	}
 }

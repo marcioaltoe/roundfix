@@ -426,6 +426,23 @@ func diagnosticTail(run store.Run, homeDir, path string, limit int64) (string, e
 	return text, err
 }
 
+// pathComponents lists every prefix of clean below its volume root, so each
+// component is inspected on its own: /a/b gives /a and /a/b, and C:\a\b
+// gives C:\a and C:\a\b.
+func pathComponents(clean, volume string, separator byte) []string {
+	rest := strings.TrimPrefix(clean[len(volume):], string(separator))
+	var components []string
+	current := volume
+	for _, part := range strings.Split(rest, string(separator)) {
+		if part == "" {
+			continue
+		}
+		current += string(separator) + part
+		components = append(components, current)
+	}
+	return components
+}
+
 // ReadDiagnosticTail reads at most the last limit bytes of a Verification
 // diagnostic the Run wrote under its own artifact directory. found is false,
 // with no error, when the path is outside that directory, crosses a symbolic
@@ -458,9 +475,7 @@ func ReadDiagnosticTail(run store.Run, homeDir, path string, limit int64) (text 
 		return "", false, nil
 	}
 	clean := filepath.Clean(path)
-	current := string(filepath.Separator)
-	for _, part := range strings.Split(strings.TrimPrefix(clean, string(filepath.Separator)), string(filepath.Separator)) {
-		current = filepath.Join(current, part)
+	for _, current := range pathComponents(clean, filepath.VolumeName(clean), filepath.Separator) {
 		info, err := os.Lstat(current)
 		if err != nil || info.Mode()&os.ModeSymlink != 0 {
 			return "", false, nil
@@ -469,7 +484,9 @@ func ReadDiagnosticTail(run store.Run, homeDir, path string, limit int64) (text 
 			return "", false, nil
 		}
 	}
-	file, err := os.Open(clean)
+	// The open never waits for a writer, so a FIFO swapped in after the
+	// checks above is refused by the descriptor check below.
+	file, err := openDiagnostic(clean)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return "", false, nil

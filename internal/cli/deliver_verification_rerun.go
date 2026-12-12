@@ -26,13 +26,16 @@ type deliveryVerificationEvidence struct {
 	Diagnostic     string `json:"diagnostic_path"`
 	Classification string `json:"classification"`
 	Rerun          bool   `json:"rerun"`
+	KeptWork       *bool  `json:"kept_work"`
 }
 
 // VerificationRerunCandidate requires retained evidence for every failed command
 // of the last attempt, and a settlement that explicitly records handed-back work.
-// The Run must hold exactly one failed Task, whose work stayed in the Run
-// Worktree: a rerun settles every dirty path of that worktree as the Task's
-// own, and a Task Worktree still on disk holds edits the rerun never sees.
+// A rerun settles every dirty path of the Run Worktree as the Task's own, so
+// the candidate must be the only failed Task whose work stayed in that
+// worktree. A failed Task that recorded no kept work does not count; one
+// from before that record counts. A Task Worktree still on disk holds edits
+// the rerun never sees, so its Task is never a candidate.
 func (workflow *commandDeliveryWorkflow) VerificationRerunCandidate(ctx context.Context, runID string) (string, error) {
 	run, found, err := workflow.store.Run(ctx, runID)
 	if err != nil {
@@ -73,16 +76,20 @@ func (workflow *commandDeliveryWorkflow) VerificationRerunCandidate(ctx context.
 	}
 	var failedTasks []string
 	for _, task := range order {
-		if settlements[task].Status == "failed" {
-			failedTasks = append(failedTasks, task)
+		settled := settlements[task]
+		if settled.Status != "failed" || (settled.KeptWork != nil && !*settled.KeptWork) {
+			continue
 		}
+		path, ok := taskSessionWorkDir(run, task)
+		if !ok {
+			return "", nil
+		}
+		if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) {
+			continue // Its work is in its own Task Worktree, not the Run Worktree.
+		}
+		failedTasks = append(failedTasks, task)
 	}
 	if len(failedTasks) != 1 {
-		return "", nil
-	}
-	if path, ok := taskSessionWorkDir(run, failedTasks[0]); !ok {
-		return "", nil
-	} else if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) {
 		return "", nil
 	}
 	table, err := runcause.Load()
@@ -108,10 +115,8 @@ func (workflow *commandDeliveryWorkflow) VerificationRerunCandidate(ctx context.
 			failed++
 			// Even temporary failures require their diagnostics to still exist.
 			diagnostic, found, err := runcause.ReadDiagnosticTail(run, workflow.loaded.HomeDir, event.Diagnostic, table.DiagnosticTailBytes)
-			if err != nil {
-				return "", fmt.Errorf("read rerun diagnostic: %w", err)
-			}
-			if !found {
+			if err != nil || !found {
+				// Unreadable evidence makes the Task ineligible; the ordinary retry runs.
 				eligible = false
 				break
 			}

@@ -44,6 +44,10 @@ func DiffQueueWait(prev WaitSnapshot, queue store.DeliveryQueue, decisions []Dec
 	for _, item := range queue.Items {
 		old := prev.Items[item.SpecSlug]
 		mark := WaitMark{Stage: item.Stage, Blocker: item.Blocker, RetryCount: item.RetryCount, RunID: item.RunID, DecisionRunID: old.DecisionRunID, DecisionCursor: old.DecisionCursor}
+		if mark.DecisionRunID == "" && mark.DecisionCursor > 0 {
+			// A snapshot saved before DecisionRunID kept its cursor under RunID.
+			mark.DecisionRunID = old.RunID
+		}
 		if item.Stage == store.DeliveryStageParked && (old.Stage != item.Stage || old.Blocker != item.Blocker || old.RetryCount != item.RetryCount || old.RunID != item.RunID) {
 			class := ClassifyPark(queue, item)
 			events = append(events, WaitEvent{Item: item.SpecSlug, Kind: "parked", ParkClass: class.Class, Detail: item.Blocker, Next: class.Next})

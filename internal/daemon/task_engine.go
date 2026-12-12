@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -1345,7 +1346,20 @@ func (engine *Engine) executeTask(ctx context.Context, plan TaskPlan, task spec.
 	if failure != "" {
 		settled = spec.StatusFailed
 	}
-	if err := engine.settleTask(ctx, plan, task, ordinal, settled, failure, verificationFailed); err != nil {
+	detail := taskSettlementDetail{verificationFailed: verificationFailed}
+	if failure != "" {
+		// A Verification Rerun reads whether this failed Task left its own
+		// work in the worktree, so another failed Task's edits are never
+		// settled as the rerun's.
+		after, err := engine.deps.Worktree.Snapshot(ctx, plan.WorkDir)
+		if err != nil {
+			return "", "", err
+		}
+		taskFile := artifactCommitPath(plan, filepath.Join(plan.SpecsRoot, task.File))
+		kept := slices.ContainsFunc(diffSnapshots(before, after), func(path string) bool { return path != taskFile })
+		detail.keptWork = &kept
+	}
+	if err := engine.settleTask(ctx, plan, task, ordinal, settled, failure, detail); err != nil {
 		return "", "", err
 	}
 	if failure != "" {
@@ -2399,7 +2413,13 @@ func reloadAndNormalizeTaskAfterAgent(plan TaskPlan, task *spec.Task, turn strin
 // (ADR 0014, ADR 0057). Callers pass
 // completed only after every Verification command passed, so completed is
 // never settled without passing verification.
-func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.Task, ordinal int, status spec.Status, reason string, verificationFailed ...bool) error {
+// taskSettlementDetail carries what only the Task's own execution measured.
+type taskSettlementDetail struct {
+	verificationFailed bool
+	keptWork           *bool
+}
+
+func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.Task, ordinal int, status spec.Status, reason string, details ...taskSettlementDetail) error {
 	content, err := os.ReadFile(filepath.Join(plan.SpecsRoot, task.File))
 	if err != nil {
 		return fmt.Errorf("read Task %s decisions for run %q: %w", task.ID, plan.RunID, err)
@@ -2412,8 +2432,13 @@ func (engine *Engine) settleTask(ctx context.Context, plan TaskPlan, task spec.T
 		}
 	}
 	payload := map[string]any{"task": task.ID, "phase": "settled", "status": string(status)}
-	if status == spec.StatusFailed && len(verificationFailed) > 0 && verificationFailed[0] {
-		payload["failure_kind"] = "verification"
+	if status == spec.StatusFailed && len(details) > 0 {
+		if details[0].verificationFailed {
+			payload["failure_kind"] = "verification"
+		}
+		if details[0].keptWork != nil {
+			payload["kept_work"] = *details[0].keptWork
+		}
 	}
 	if len(questions) > 0 {
 		payload["decisions_needed"] = questions
