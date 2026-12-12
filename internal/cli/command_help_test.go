@@ -154,7 +154,7 @@ func TestCommandHelpArgumentBoundaries(t *testing.T) {
 		command string
 	}{
 		{"capabilities", "check"},
-		{"skills", "restore or reconcile"},
+		{"skills", "restore, reconcile or list"},
 		{"assets", "sync"},
 	} {
 		for _, help := range []string{"--help", "-h", "help"} {

@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -97,3 +97,28 @@ This Task adds the `list` command to `roundfix baseline skills`. It prints the R
 - `_prd.md` → Goals (first), User Story 1, Core Features 1, 2, 3 and 11, Success Metric 2.
 - `_techspec.md` → System Architecture (Baseline Command), Interfaces, Invariants 4 to 6 and 9, API Contracts 1, 2 and 4, Surface Transcript 1, Surface Transcript 2, Surface Transcript 3, Surface Transcript 4, Surface Transcript 5, Testing Approach (Command), Build Order 2, Risks & Considerations (Step 2 and this repository's Baseline; Merge order), Decisions.
 - ADR-0495.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-error-handling, golang-testing, testing-boss, agentic-cli-design, tech-writer, evidence-gate, systematic-debugging.
+
+Implemented the repository-independent catalog list command, deterministic indented JSON and text output, argument diagnostics, write-error handling, dispatch, help registration and updated group usage assertions. Added all five required parallel command tests: JSON transcript, catalog equality and deterministic bytes, text transcript including the empty module, exact unknown-format stderr and help transcript.
+
+Documented formats, schema, ordering, empty modules and release asset. Updated the skill reference through an approved escalated tool call, then ran make skills-sync and the owned-version recorder in order. Only version fields changed in the two SKILL.md files. Added the coverage-map entry and ran the coverage recorder successfully. Separate strict checks of 0450 and 0452 identified list-command SC-SKILLS-UNTASKED through the shared guide; each PRD received exactly its prescribed declaration. The subsequent whole documentation-contract package passed, including active-corpus checks.
+
+Fresh focused evidence (GOCACHE=/tmp/roundfix-go-build-1000):
+- go test ./internal/cli: passed, 382.634s, final stable-tree run; covers command outputs, help and group assertions.
+- go test -tags docscontract ./internal/docscontract: passed, 186.788s, final stable-tree run; covers documentation and active-Spec coverage contracts.
+- go test ./skills: passed, 4.986s.
+- go test -count=1 -tags docscontract ./internal/testfixture -run '^TestEveryTestInAParallelTestPackageRunsInParallel$': passed.
+- Owned-skill version recording and skill coverage recording: passed.
+- git diff --check: passed before this Result update.
+
+Earlier whole-package runs overlapped required generated-record and PRD edits: the CLI suite guard detected those changes, and documentation corpus comparisons observed different snapshots. Both units were rerun whole after all implementation edits and passed. Managed Refresh reported the repository current and produced no setup-context.json change.
+
+The initial sandbox write/cache restrictions were resolved using the authorized escalated skill edit and a writable temporary Go cache. No decision remains pending. No declared Verification command, commit, push, PR or Task-status mutation was performed. Daemon settlement remains outstanding.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261212T192203Z_855cb01722e6acaa`
+- Source commit: `76f02866837ce77feaf3c6a1ac3fd4b7082daa6d`

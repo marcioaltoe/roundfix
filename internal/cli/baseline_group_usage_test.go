@@ -27,14 +27,14 @@ func TestBaselineGroupUsageTranscripts(t *testing.T) {
 		{
 			name: "transcript_2",
 			args: []string{"baseline", "skills"},
-			stderr: "roundfix: baseline skills requires the restore or reconcile command\n" +
+			stderr: "roundfix: baseline skills requires the restore, reconcile or list command\n" +
 				"Run 'roundfix baseline skills --help' for usage.\n",
 			helpPath: "baseline skills",
 		},
 		{
 			name: "transcript_3",
 			args: []string{"baseline", "skills", "prune"},
-			stderr: "roundfix: baseline skills requires the restore or reconcile command\n" +
+			stderr: "roundfix: baseline skills requires the restore, reconcile or list command\n" +
 				"Run 'roundfix baseline skills --help' for usage.\n",
 			helpPath: "baseline skills",
 		},

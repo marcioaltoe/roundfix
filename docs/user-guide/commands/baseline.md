@@ -6,6 +6,7 @@ reconcile names the Setup Snapshot revision. Restoration uses `create-link`
 and never moves an installed skill.
 
 ```text
+roundfix baseline skills list [--format <text|json>]
 roundfix baseline [--repo <path>] [--format <text|json>]
 roundfix baseline update [--repo <path>] [--format <text|json>] [--yes | --confirm-plan <digest>] [--adopt-suggested] [--decision <id=value> ...] [--no-skills] [--no-history] [--skills-source-dir <path>]
 roundfix baseline plan --profile <id> [--decision <id=value> ...] [--decision-file <path> ...] [--repo <path>] [--format <text|json>]
@@ -697,3 +698,7 @@ files named `*.test.*` or `*.spec.*` count toward no bound.
 The Next action names `packages/backend`: inspect the named files, shrink or
 split route sources, or move test code under one of those skipped names, then
 rerun the command.
+
+## List required skills
+
+`roundfix baseline skills list` prints the embedded catalog’s Required Skills List without a repository. Text is the default; `--format json` prints a document with `schema` set to `roundfix/baseline-required-skills/v1` and a `modules` array of objects containing `module` and `skills`. Modules and their direct skills are sorted by identifier. A module without skills has an empty JSON array and prints `<module>: none` in text. Each release publishes `baseline-required-skills.json` containing exactly the bytes printed by `--format json`.

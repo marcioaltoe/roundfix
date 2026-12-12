@@ -497,3 +497,5 @@ maintainer's express authorization. Once written, the repository owns the
 file: it is outside the Change Plan and Setup Manifest and no refresh changes
 it. `--format json` emits `roundfix/baseline-starters/v1`; invalid input,
 an unknown profile or an unsupported format exits 2.
+
+Use `roundfix baseline skills list` to print the embedded Required Skills List as text or with `--format json`, without a repository.
