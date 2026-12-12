@@ -2,6 +2,22 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.158.0] - 2026-12-12
+
+### Delivery and token usage
+
+- `roundfix deliver wait` waits silently until an item parks or merges, a decision needs attention, or the queue stops. Use `--json` for scripts.
+- A Delivery Retry can verify retained work without another Agent turn when the previous Verification failed solely for a documented environment cause. If the evidence is insufficient, the ordinary retry applies.
+- Run and delivery reports break token usage down by stage and show pre-PR review consumption separately.
+
+### Fixes
+
+- Pre-PR review can classify a Codex answer that follows CLI warnings.
+
+### Known issue
+
+- When Codex replaces a session after a failed resume, the new session can use its default reasoning effort instead of the selected profile's effort. The Run can report the requested effort even when the prompted session used a different value.
+
 ## [0.157.0] - 2026-12-10
 
 ### The recommended models leave Luna, and the Doctor Command checks the model declaration
