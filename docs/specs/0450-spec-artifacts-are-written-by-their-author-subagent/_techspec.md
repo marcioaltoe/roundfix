@@ -10,7 +10,9 @@ created: 2026-12-11
 
 The Authoring Write Guard is one new command, `roundfix hook authoring-write`, that Claude Code runs before each `Write` and `Edit` call, and one entry in `.claude/settings.json` that the skills installation adds, replaces and removes with a byte-span edit. The command decides from four facts it is given or can read cheaply: the Run Marker, the target's file name, the repository's Project Config and the `agent_type` Claude Code puts in the hook input. The Doctor Command gains one check that reads the same entry. The rest of the Spec is text: the owned skills, the Baseline root block and two Baseline guides state the rule of the PRD's Core Features 2 to 6.
 
-The primary trade-off: the guard fails open. The entry's command ends in `|| exit 0`, so a Roundfix that does not know the command, a broken Project Config or any other error lets the call through. A released Roundfix exits 2 on an unknown command, and Claude Code reads exit 2 from this hook as a refusal; without the suffix, every file write of a session on a machine with an older Roundfix would be refused. The cost is that a broken guard is silent for the session and only the Doctor Command shows it. This is the Delegated Decision of 2026-12-11 on the PRD's Open Question 2.
+Spec 0450 keeps the installer and tests it only in disposable repositories. This repository's `.claude/settings.json` stays byte-identical to the Delivery Base. Only tests that start Claude Code are deferred until after the server transition, no earlier than 2026-12-14 BRT. Repository activation remains pending under a separate plan.
+
+The guard fails open. The entry's command ends in `|| exit 0`, so a Roundfix that does not know the command, a broken Project Config or any other error lets the call through. A released Roundfix exits 2 on an unknown command, and Claude Code reads exit 2 from this hook as a refusal; without the suffix, every file write of a session on a machine with an older Roundfix would be refused. The cost is that a broken guard is silent for the session and only the Doctor Command shows it. This is the Delegated Decision of 2026-12-11 on the PRD's Open Question 2.
 
 The adopted Backlog Entry is [the waiting entry of 2026-12-11](references/2026-12-11-spec-artifacts-are-written-only-by-their-author-subagent-and-the-baseline-lists-and-trims-its-required-skills.md); its list-and-trim parts belong to Spec 0451.
 
@@ -19,7 +21,7 @@ The adopted Backlog Entry is [the waiting entry of 2026-12-11](references/2026-1
 - Identifier strategy: not applicable — no identifier is minted. The guard knows a caller by the generated name of an Author Subagent and a file by its path under the Spec Root. Source: `docs/agents/domain.md`.
 - Authentication and HTTP: not applicable — the work adds a local command a harness runs before a tool call and changes what local commands write and report. No endpoint, credential or network call is added. Source: `docs/agents/cli.md`, `docs/agents/agent-instructions.md`.
 - Active ADR obligations: applicable — the design implements two decisions written with the PRD and stays inside the others. It follows ADR-0493: "The entry only denies." It follows ADR-0494: "Any Author Subagent may write any of the five kinds." ADR-0493 amended ADR-0444: "Nothing else in Roundfix writes such a file"; the design writes that one entry and nothing else in a Harness Permission File. ADR-0494 amended ADR-0408: "A fix or a refactor is authored in the session." It also amended ADR-0401: "a skill the user typed runs where it is, on its header"; the skill texts of Build Order step 5 state the amended rule. It keeps ADR-0465: "The comparison writes nothing and changes neither the Baseline plan, its confirmation nor the exit code." It keeps ADR-0371: "The Baseline runs the check through an instruction, not a harness hook."; the Update Check does not change. It uses the marker of ADR-0283: "Every process a Run starts for an Agent or a Verification carries the Run Marker." It keeps ADR-0447: "A commit with any other path still crosses the boundary"; by the default `## Decisions` records, the Claude Code settings file does not join the Adopter Maintenance Paths. It adds text to the root block of ADR-0431 and raises the template's, the block's and the module's versions as that ADR says. ADR-0415, ADR-0427, ADR-0430, ADR-0460, ADR-0462 and ADR-0464 are listed because the PRD lists them: no model, effort or fallback changes. ADR-0181, ADR-0273, ADR-0319, ADR-0380, ADR-0404, ADR-0405, ADR-0414, ADR-0416, ADR-0418, ADR-0425, ADR-0429, ADR-0441 and ADR-0446 are listed because they cite an ADR above or the adopted Backlog Entry cites them; none applies, as the TechSpec's `## ADR Alternatives` records. Source: `docs/agents/domain.md`, `docs/agents/docs-layout.md`.
-- Tooling authority: applicable — protected tooling mutation is granted. The record is `approved`, granted on 2026-12-11 by the maintainer's express authorization (ai-memory message `01a265da`), for the paths below, the operations it lists and its sanctioned regeneration commands. The list below is the measured list of this phase: every file the Build Order names and every file the regeneration commands rewrite, classified by reading the patterns of `internal/speccheck/governed.go`. The overlay probe that `docs/agents/specific-repository.md` asks for and the scratch-copy run of the regeneration commands were run by the supervising session on 2026-12-11, before the ask, as the record says. Source: `docs/agents/agent-instructions.md`, `docs/agents/specific-repository.md`; Spec-contained authorization record: `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_authorization.md`; bounded files: `.claude/settings.json`, `.agents/skills/write-idea/SKILL.md`, `.agents/skills/write-prd/SKILL.md`, `.agents/skills/write-prd/references/clarification-record.md`, `.agents/skills/write-techspec/SKILL.md`, `.agents/skills/write-tasks/SKILL.md`, `.agents/skills/implement-task/SKILL.md`, `.agents/skills/roundfix/SKILL.md`, `.agents/skills/roundfix/references/modes.md`, `.agents/skills/roundfix/references/phase.md`, `.agents/skills/roundfix/references/settle.md`, `.agents/skills/roundfix/references/deliver.md`, `.agents/skills/roundfix/references/spec-delivery.md`, `.agents/skills/roundfix/references/spec.md`, `.agents/skills/roundfix/references/setup.md`, `skills/write-idea/SKILL.md`, `skills/write-prd/SKILL.md`, `skills/write-techspec/SKILL.md`, `skills/write-tasks/SKILL.md`, `skills/implement-task/SKILL.md`, `skills/roundfix/SKILL.md`, `internal/baseline/assets/templates/root/spec-workflow.md`, `internal/baseline/assets/templates/index.json`, `internal/baseline/assets/modules/spec-workflow.json`, `internal/baseline/assets/modules/autonomous-work.json`, `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/AGENTS.md`, `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md`, `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md`, `internal/baseline/assets/profiles/standard-typescript-monorepo.json`, `docs/agents/spec-routing.md`, `docs/agents/autonomous-work.md`, `docs/agents/specific-repository.md`, `docs/agents/setup-context.json`.
+- Tooling authority: applicable — protected tooling mutation is granted. The record is `approved`, granted on 2026-12-11 by the maintainer's express authorization (ai-memory message `01a265da`), for the paths below, the operations it lists and its sanctioned regeneration commands. The list preserves the original grant. Spec 0450 leaves the grant for `.claude/settings.json` unused. The overlay probe that `docs/agents/specific-repository.md` asks for and the scratch-copy run of the regeneration commands were run by the supervising session on 2026-12-11, before the ask, as the record says. Source: `docs/agents/agent-instructions.md`, `docs/agents/specific-repository.md`; Spec-contained authorization record: `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_authorization.md`; bounded files: `.claude/settings.json`, `.agents/skills/write-idea/SKILL.md`, `.agents/skills/write-prd/SKILL.md`, `.agents/skills/write-prd/references/clarification-record.md`, `.agents/skills/write-techspec/SKILL.md`, `.agents/skills/write-tasks/SKILL.md`, `.agents/skills/implement-task/SKILL.md`, `.agents/skills/roundfix/SKILL.md`, `.agents/skills/roundfix/references/modes.md`, `.agents/skills/roundfix/references/phase.md`, `.agents/skills/roundfix/references/settle.md`, `.agents/skills/roundfix/references/deliver.md`, `.agents/skills/roundfix/references/spec-delivery.md`, `.agents/skills/roundfix/references/spec.md`, `.agents/skills/roundfix/references/setup.md`, `skills/write-idea/SKILL.md`, `skills/write-prd/SKILL.md`, `skills/write-techspec/SKILL.md`, `skills/write-tasks/SKILL.md`, `skills/implement-task/SKILL.md`, `skills/roundfix/SKILL.md`, `internal/baseline/assets/templates/root/spec-workflow.md`, `internal/baseline/assets/templates/index.json`, `internal/baseline/assets/modules/spec-workflow.json`, `internal/baseline/assets/modules/autonomous-work.json`, `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/AGENTS.md`, `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md`, `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md`, `internal/baseline/assets/profiles/standard-typescript-monorepo.json`, `docs/agents/spec-routing.md`, `docs/agents/autonomous-work.md`, `docs/agents/specific-repository.md`, `docs/agents/setup-context.json`.
 
 ## System Architecture
 
@@ -44,8 +46,8 @@ flowchart LR
 - Installation Report (`internal/cli/authoring_models.go`, `internal/cli/baseline_update.go`). One more line in the human output and one more member in the JSON of `roundfix baseline update`.
 - Doctor Guard Check (`internal/cli/doctor.go`, `internal/cli/health.go`). A check of its own, after `authoring-models`. It is not a problem of `skills.InspectAuthoring`, because the Update Check and `roundfix skills check` read that function and must not change.
 - Rule Texts (owned skills) and Baseline Texts (root block, two modules, their derived files, this repository's guides). Documentation of Core Features 2 to 6, 22 and 24.
-- Run Exemption Proof (`internal/agent`, one live test and the hermetic tests of the Guard Decision).
-- Repository Entry (`.claude/settings.json` of this repository, written by the built installation).
+- Run Exemption Proof (`internal/agent`). Task 06 retains the opt-in test, checks its probe locally and records the deferral. The Supervisor owns the live observation.
+- Repository Entry. Task 04 supplies the installer. Only disposable fixtures receive the entry in 0450. The Supervisor tracks the former Task 11 separately in the [pending activation plan](references/repository-activation.md).
 
 ## Implementation Design
 
@@ -160,7 +162,9 @@ The entry carries no `if` field: a field holds one rule for one tool, anchors a 
 
 ### Surface Transcripts
 
-Each transcript runs at the root of this repository, whose Project Config declares the four authoring phases. `env -u ROUNDFIX_RUN_ID` is there because the QA gate runs inside a Run.
+Task 12 puts the candidate's built `roundfix` first on `PATH` for all four transcripts. Compare stdout and stderr separately in order and check each exit code, allowing only the variations shown. Run transcripts 1 to 3 at this repository's root, where Project Config declares all four authoring phases. They feed hook input directly to the binary without starting Claude Code or writing settings. The first two clear the Run Marker and the third sets it explicitly.
+
+Run transcript 4 only at the root of a disposable Git repository declaring the same four phases. Seed its `.claude/settings.json` with permission rules, unrelated hooks and an existing `hooks.PreToolUse` array. Save the original bytes. Run `roundfix skills install --target project` there once and verify `entry added`. Leave the declaration and entry in place for the transcript.
 
 1. Surface Transcript: the session's call on an Authoring Artifact is refused.
 
@@ -190,7 +194,7 @@ Each transcript runs at the root of this repository, whose Project Config declar
    exit: 0
    ```
 
-4. Surface Transcript: a second installation reports the entry unchanged. It holds after Build Order step 7.
+4. Surface Transcript: a second installation in the fixture reports the entry unchanged.
 
    ```transcript
    $ roundfix skills install --target project
@@ -208,7 +212,7 @@ The Doctor Command has no transcript: its other lines and its exit code depend o
 
 - Goal 1, Story 1, Story 2, Core Feature 8, Core Feature 9, Core Feature 11, Core Feature 13 → Guard Decision, Guard Command.
 - Goal 2, Story 3, Story 4, Core Feature 15, Core Feature 16, Core Feature 17, Core Feature 18 → Hook Entry Edit, Installation Step.
-- Goal 3, Story 5, Core Feature 10 → Guard Decision (invariant 1), Run Exemption Proof.
+- Goal 3, Story 5, Core Feature 10 → Guard Decision (invariant 1), Run Exemption Proof (hermetic checks in Task 06, live observation pending before activation).
 - Goal 4, Core Feature 2, Core Feature 3, Core Feature 4, Core Feature 5, Core Feature 6, Core Feature 24 → Rule Texts, Baseline Texts; the user guide pages of Build Order steps 1 to 3 carry the part of Core Feature 24 about the guard.
 - Goal 5, Core Feature 22 → Baseline Texts.
 - Story 6, Core Feature 20 → Doctor Guard Check.
@@ -220,7 +224,7 @@ The Doctor Command has no transcript: its other lines and its exit code depend o
 - Core Feature 21 → Guard Command, `docs/user-guide/commands/hook.md`, the Roundfix skill.
 - Core Feature 23 → no component: nothing in the design writes the Authoring Model Declaration, and the Update Check is not touched.
 - Core Feature 25 → Build Order step 1 (`CONTEXT.md`); the ADRs exist.
-- Success Metric 1 → Guard Command, Repository Entry, the QA session of Testing Approach.
+- Success Metric 1 → Guard Command, Installation Step and the deferred headless write matrix under Testing Approach. The PRD declares this live row under `## Unreachable Acceptance`.
 - Success Metric 2 → Hook Entry Edit (invariants 3, 5 and 6).
 - Success Metric 3 → the Phase Record, which exists; the PRD declares it under `## Unreachable Acceptance`.
 
@@ -274,31 +278,53 @@ Deviations from the PRD:
 ## Integration Points
 
 - Claude Code, through its command hook contract: a JSON object on stdin, a JSON decision on stdout, exit code 0. No adapter is needed. The oldest supported version is 2.1.69, the first that puts `agent_type` in every hook event; on an older one the guard cannot tell an Author Subagent from the session and refuses both. The user guide and the Doctor Command's line name the version.
-- The Claude ACP adapter (`@agentclientprotocol/claude-agent-acp`, pinned at 0.84.0 in `internal/agent/acpx_runner.go`). Read on its main branch, it loads the project's settings and passes its own environment to Claude Code. The pinned version was not run; the Run Exemption Proof runs it.
+- The Claude ACP adapter (`@agentclientprotocol/claude-agent-acp`, pinned at 0.84.0 in `internal/agent/acpx_runner.go`). Read on its main branch, it loads the project's settings and passes its own environment to Claude Code. That source cannot establish what reaches a hook through the pinned adapter. The deferred Run Exemption Proof must use that exact pin.
 
 ## Testing Approach
 
 - Guard Decision and Hook Entry Edit: table tests in `internal/authoringguard`, with inline before and after bytes as `internal/flowpermissions/claude_settings_test.go` has. Cases of the edit: no file, an empty object, a file with a person's permission rules and hooks, CRLF, no trailing newline, an earlier form, two groups, a shared group, invalid JSON; each asserts the bytes outside the entry, idempotence and the add-then-remove round trip (Success Metric 2). Cases of the decision: each of the five kinds, a file with one of the names outside the Spec Root, a file under `references/`, the authorization record, each of the four Author Subagents, the Research Subagent, a name that only begins like an author's, a fork, an external Spec Root, a sibling worktree, no declaration, a Project Config that does not parse.
 - Guard Command: `runCLI` tests in a new `internal/cli/hook_test.go`. One new seam: a `hookInput func() io.Reader` member of `commandDependencies`, as `profilesConfigureInput` is, because the shared helper has no stdin. Surface Transcripts 1 to 3 are tests there. No test is added to `internal/cli/cli_test.go`, which is a Governed Path outside the list.
 - Installation and Doctor: `runCLI` tests with `withCLIWorkspace`, beside `internal/cli/authoring_models_test.go`; Surface Transcript 4 is one of them, in a workspace that holds the entry.
-- Run Exemption Proof: two parts. Hermetic: the Guard Decision test of invariant 1. Live: `TestAClaudeAgentSessionHookSeesTheRunMarker` in `internal/agent`, skipped unless `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF=1`. It starts one Claude Code session through the runner a Run uses, in a temporary directory whose `.claude/settings.json` holds a probe handler on `Write|Edit` that writes `$ROUNDFIX_RUN_ID` to a file, and prompts for one file. It observes three cases: the session wrote the file; the probe file exists, so a Run's session loads the project's hooks; the probe file holds the marker the runner set. It fails only when the probe file exists and is empty, which is the one case where a Run would be refused. The Task that holds it declares the three cases under `## Rehearsal Cases`.
+- Task 06 checks invariant 1 with `TestHookAuthoringWriteLetsARunThrough` and runs the two probe tests in `internal/agent` with `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF` unset. Require a pass for `TestTheHookProbeSettingsHoldAWriteEditHandler` and an explicit skip for `TestAClaudeAgentSessionHookSeesTheRunMarker`. This proves the probe configuration and the presence of the opt-in test. It supplies no live observation.
+- Task 06 verifies that `references/_index.md` lists `references/run-exemption-proof.md` and that the report records `verdict: deferred`, the SHA-256 digests of the test and runner sources, the exact retry command, local test results, the quota failure before file verification, Marcio's dated decision below, the owner and the earliest retry date. Verify both digests against the candidate. Leave all three live cases unobserved and make no safety claim.
 - Texts: the tests that pin the wording change with it: `skills/authoring_delegation_test.go`, `skills/authoring_fallback_paragraph_test.go`, `skills/open_authoring_question_test.go` and `skills/phase_boundary_test.go`. None is a Governed Path.
-- QA, Success Metric 1: a headless Claude Code session on Sonnet in a scratch repository that declares the four phases, with the built `roundfix` first on `PATH` and the skills installed. The session attempts the five kinds and is refused five times; a session started as an Author Subagent writes the five.
+
+### Final QA in Task 12
+
+Run every local row and test with the live switch unset. Recheck Task 06's evidence and reproduce all four Surface Transcripts with the built product. For Success Metric 2, require zero bytes changed outside the entry on both installations. Remove the fixture's declaration, reinstall and compare the result byte for byte with the saved original, including the Flow Command List, personal rules and unrelated hooks.
+
+Check the Doctor Command in disposable fixtures for present, missing, other-form and unreadable settings and for silence without a declaration. Audit the rule texts, glossary, grant and changed paths. Compare this repository's `.claude/settings.json` byte for byte with the Delivery Base, the merge base of the audited head and Default Branch Head.
+
+Match these two rows to separate criteria in the PRD's `## Unreachable Acceptance` and record the reason and evidence owner for each.
+
+- `blocked (declared: Success Metric 1)` covers only the live headless write matrix. The Supervisor owns it after the server transition, from 2026-12-14 BRT onward. The local transcripts cannot prove Claude Code's behavior.
+- `blocked (declared: Success Metric 3)` retains the adopter's supervising session as owner. It reads the Phase Record seven days after reinstall and reports the count to the maintainer.
+
+Both rows remain unproven. Normal delivery and merge require a qualifying declared `partial` and the usual checks and approvals. No QA Archive Override applies. A failed, skipped or finding-blocked QA row prevents qualification. The expected opt-in test skip is part of Task 06's local check.
+
+### Live evidence and pending activation
+
+After the transition, no earlier than 2026-12-14 BRT, the Supervisor collects two distinct results.
+
+1. On the candidate proposed for activation, run the retained test with `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF=1` through the Run's acpx runner and pinned adapter, using the existing Claude Code sign-in, Sonnet with medium effort and the runtime-default access policy. Confine the prompt to its disposable directory. Cancel the session when its context ends or five minutes elapse and remove the directory even on failure. The fixture's `Write|Edit` probe writes `$ROUNDFIX_RUN_ID` to a file. Require a successful real run and the prompted file. Record the candidate, command, date, Claude Code and adapter versions and test output. Only then can `observed: marker-seen` (the exact marker) or `observed: hooks-not-loaded` (no probe file) support `verdict: safe`. An empty or wrong marker, a missing prompted file or an unsuccessful run leaves safety unproven.
+2. For Success Metric 1, install the skills in a scratch repository declaring all four phases with the built product first on `PATH`. Record actual headless Claude Code results on Sonnet for each artifact kind. Require the session's own `Write` or `Edit` to be refused for 5 of 5 kinds and a session started as an Author Subagent to write 5 of 5.
+
+The separate activation plan requires a safe verdict from the real Run Exemption Proof. Confirm authority for the bounded change and obtain a separate grant if needed. Only the sanctioned installer may add the single deny-only entry. Preserve every other byte, change no other Harness Permission File and leave `roundfix permissions` and the Flow Command List unchanged. Spec 0450 authorizes no release or adopter rollout. Any fix the live tests reveal goes to a later Spec.
 
 ## Build Order
 
 1. Guard Decision and Guard Command: `internal/authoringguard` (`Kind`, `Decide`), `roundfix hook authoring-write` with the root usage, the `hookInput` seam and a Named Exclusion for `roundfix hook` in `internal/flowpermissions/list.go`; `docs/user-guide/commands/hook.md` and its row in `docs/user-guide/commands.md`; the Roundfix skill names the command in `SKILL.md` and `references/setup.md`, with its mirror, its version and the skill coverage record; `CONTEXT.md` gains the terms of `## Glossary` in the PRD and here.
 2. Hook Entry Edit, Installation Step and Installation Report (depends on: 1): `Edit`, `Inspect`, `PlanFile`; `skills.Install`; the lines and the JSON member of API Contract 2; `docs/user-guide/commands/skills.md`, `docs/user-guide/commands/baseline.md` and `docs/user-guide/configuration.md`.
-3. Doctor Guard Check (depends on: 2): the check of API Contract 3 and `docs/user-guide/commands/doctor.md`. It may join step 2 as one Task.
-4. Run Exemption Proof (depends on: 1): the live test and its three rehearsal cases, run once with the switch set; the Task's result records which case of hook loading was observed.
-5. Rule Texts (depends on: 1): Core Features 2 to 6 in the six owned skills and the references the Tooling authority row lists, the tests that pin their wording, `make skills-sync`, the version record and `make baseline-digests`.
-6. Baseline Texts (depends on: 5): the root block template and its index entry, the record clause of `spec-workflow.json`, the two clauses of `autonomous-work.json`, the module record command, `make baseline-digests`, the Managed Refresh of this repository, and the rule of `docs/agents/specific-repository.md` about who writes.
-7. Repository Entry (depends on: 2, 4): the built installation writes the entry into this repository's `.claude/settings.json`. It starts only after step 4 passed.
+3. Doctor Guard Check (depends on: 2): the check of API Contract 3 and `docs/user-guide/commands/doctor.md`. Task 05 follows the installer in Task 04.
+4. Run Exemption Proof (depends on: 1). Task 06 retains the opt-in test and its three rehearsal cases, verifies the hermetic test and expected skip, and checks the indexed deferral report.
+5. Rule Texts (depends on: 3): Core Features 2 to 6 in the six owned skills and the references the Tooling authority row lists, the tests that pin their wording, `make skills-sync`, the version record and `make baseline-digests`.
+6. Baseline Texts (depends on: 5): the root block template and its index entry, the record clause of `spec-workflow.json`, the two clauses of `autonomous-work.json`, the module record command, `make baseline-digests`, the Managed Refresh of this repository with `--no-skills`, and the rule of `docs/agents/specific-repository.md` about who writes.
+7. Final QA (depends on: 4, 6). Task 12 follows Tasks 06 and 10 directly. Run the local matrix above, including the four transcripts, and report both declared rows.
 
 ## Risks & Considerations
 
-- A Run refused its own record. Covered by steps 4 and 7. Until the machine's installed Roundfix knows the command, the entry's suffix lets every call through, so the risk begins at the upgrade and not at the merge. Every session Roundfix starts through acpx carries the Run Marker, a selection proof and the pre-PR review included, so none of them is guarded.
-- The live proof needs a signed-in Claude Code, acpx and the adapter on the Run's machine, and spends one short session. If the Tasks phase finds that a Run cannot drive it, the supervising session runs the same test before the Spec is queued and an Author Subagent records the observation; step 7 keeps its dependency.
+- A Run could be refused its own Task record if Claude Code loads hooks but loses the Run Marker. The fail-open suffix cannot prevent a valid denial. Keep activation pending until the live probe establishes safety.
+- A skills installation or a Baseline update with its skills stage enabled could activate the guard prematurely. Confine those operations to disposable fixtures. Leave any missing-entry warning in this checkout unresolved during 0450.
 - The marker is not a secret. A person who sets `ROUNDFIX_RUN_ID` turns the guard off. The user guide says so with the other limits of Core Feature 14.
 - A POSIX shell. `|| exit 0` relies on the shell Claude Code runs a command hook in, which is bash by default.
 - Spec 0448 changes `autonomous-work.json` and its derived files too. Both Specs raise the module version through the record command, so the order of delivery decides the numbers; a rebase re-runs the record command and `make baseline-digests`.
@@ -320,10 +346,12 @@ Deviations from the PRD:
 - The guard exists where `skills.authoring.claude` declares at least one of the four authoring phases. A declaration of only the Research or the Reader Subagent generates no Author Subagent, so it asks for no entry.
 - The deciding repository is the one that contains the target, then the session's. Supervisor sessions of this repository write in sibling worktrees, where the session's own Spec Root would let every call through.
 - Removal leaves emptied containers, as the Flow Command List edit does; the installation never deletes the file.
-- The Run Exemption Proof is a live test behind an environment switch plus the hermetic test, and Build Order step 7 depends on it.
+- On 2026-12-12 at 22:25 BRT, Marcio deferred actual Claude Code tests (Praetor, ai-memory `01a26d01-cb0b-7743-bb61-2bbea7570c42`) — “vamos skipar os testes do claude code e deixar para fazer na segunda em diante e se precisar de fix, fazemos outra spec depois”. The live proof gates later activation. Local verification and final QA remain in 0450.
 - No ADR is added. ADR-0493 and ADR-0494 hold the decisions, and the choices above are their mechanism.
 
-Sources consulted, as `docs/agents/secondbrain.md` requires:
+For this amendment, the local Secondbrain checkout, Indexus and Exa MCP were unavailable. The scope change follows the supplied decision and repository records.
+
+The original design used the following sources under `docs/agents/secondbrain.md`.
 
 - Secondbrain: `wiki/index.md` could not be read first, because this machine holds no checkout of the Secondbrain. The Indexus search `pesquisar_acervos` answered on 2026-12-11 with `wiki` results. `concepts/claude-code-hooks-e-automacao.md` supports a hook before the tool call as the deterministic form of a rule; `sources/jev-engineering-claude-code-2026-09-25.md` describes a `PreToolUse` gate with its hard rules in code. Neither holds anything about a hook that tells the calling subagent apart. The pages were read as the search's excerpts and not opened.
 - Exa: not consulted. The Research Subagent's session exposed no Exa tool; it used web search and page fetch on primary documentation, which does not satisfy that requirement.

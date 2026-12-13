@@ -10,31 +10,34 @@ complexity: high
 
 ## Overview
 
-Execute the `qa-gate` skill as this Spec's authored terminal gate, after every other Task settled. The gate proves the Authoring Write Guard through the built product and a real Claude Code session, the installation's byte-preserving edit, the Doctor line and the rule texts, and closes the glossary check.
+Run the `qa-gate` skill after every implementation Task settles. Exercise the built product locally and report the two declared evidence gaps. Leave this repository's guard inactive.
 
 ## Requirements
 
-1. MUST execute the `qa-gate` skill and write the dated QA report in this Spec folder.
-2. MUST reproduce Surface Transcripts 1, 2, 3 and 4 of the TechSpec through the built `roundfix` binary at the repository root, each compared line by line with the TechSpec.
-3. MUST prove Success Metric 1: in a headless Claude Code session on Sonnet, in a scratch repository that declares the four authoring phases, with the built `roundfix` first on `PATH` and the skills installed, the session's own `Write` or `Edit` is refused for 5 of the 5 kinds of Authoring Artifact, and a session started as an Author Subagent writes 5 of 5. When the Run's machine cannot drive a signed-in Claude Code, record the row as blocked by the environment, name the supervising session as the owner of that evidence, and do not mark it passed.
-4. MUST prove Success Metric 2 through the built binary: on a settings file that holds a person's permission rules and hooks, a first installation, a second installation and a removal leave 0 bytes outside Roundfix's entry changed.
+1. MUST execute the `qa-gate` skill and write the dated QA report in this Spec folder. Keep `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF` unset and launch no Claude Code session.
+2. MUST rebuild `roundfix` from the candidate and reproduce Surface Transcripts 1, 2, 3 and 4 with that binary. Compare stdout and stderr line by line and check each exit code against the TechSpec. Run Transcripts 1 to 3 at the repository root. Run Surface Transcript 4 only in a disposable fixture repository declaring all four phases, after installing once there. Require the second installation to report `Authoring Write Guard: .claude/settings.json unchanged`.
+3. MUST mark the actual headless Sonnet write matrix `blocked (declared: Success Metric 1)`. Cite the PRD's Unreachable Acceptance reason and owner. After the server transition, no earlier than 14 December 2026 BRT, the Supervisor checks all five session refusals and all five Author Subagent writes in a disposable repository. Local hook calls cannot establish this result.
+4. MUST prove Success Metric 2 with the built binary in a disposable fixture containing the Flow Command List, a person's permission rules and unrelated hooks. Compare bytes after the first installation, second installation and removal by reinstalling without the declaration. Require zero changes outside Roundfix's entry and exact restoration on removal.
 5. MUST check the Doctor Command's `authoring-write-guard` line in a scratch repository for the present, missing, other-form and unreadable cases, and that a repository without a declaration prints no such line.
 6. MUST check that the owned skills, the Baseline root block and this repository's guides state Core Features 2 to 6 and 22, and that no skill or guide tells a session with Author Subagents to write an Authoring Artifact itself.
-7. MUST carry Success Metric 3 as Unreachable Acceptance, with the owner the PRD names.
+7. MUST retain `blocked (declared: Success Metric 3)` with the PRD's existing reason and owner. The adopter's supervising session reads its Phase Record seven days after reinstall and reports the count to the maintainer.
 8. MUST run the glossary check of `docs/agents/domain.md` for the terms this Spec added or changed: **Authoring Artifact**, **Authoring Write Guard**, **Author Subagent**, **Harness Permission File** and **Declared Skill Header**.
-9. MUST keep the host toolchains under a fresh `HOME`: test-suite runs keep the session's own `HOME` and `TMPDIR`; a row that runs the built product under a fresh temporary `HOME` passes `GOMODCACHE` and `GOCACHE`, read before `HOME` changes, unchanged; a requirement that forbids reading the real home directory names those locations as its exception. The headless Claude Code row of Requirement 3 uses the session's own `HOME`, because it needs the machine's Claude Code sign-in.
-10. MUST compare any file it holds byte-identical with the Delivery Base, the merge base of the audited head with the default branch.
+9. MUST keep the session's own `HOME` and `TMPDIR` for test suites. Run the built product under a fresh temporary `HOME`, passing through `GOMODCACHE` and `GOCACHE` read before the change. Those locations are the only exceptions to isolation from the real home directory.
+10. MUST compare this repository's `.claude/settings.json` byte for byte with the Delivery Base, the merge base of the audited head with the default branch. Use that base for every repository byte invariant. Keep all installation and removal writes in disposable fixtures.
+11. MUST check the indexed Run Exemption Proof record against Task 06's deferred status, command, candidate and owner. Confirm the hermetic checks pass and the opt-in test skips without opt-in. Reject any claim of live success or repository activation.
+12. MUST audit the grant and changed paths and require every local row to pass. Apply normal QA settlement for a qualifying declared `partial` only. No failed, skipped or finding-blocked QA row qualifies. The expected opt-in test skip is evidence for the local check. Neither declaration excuses any other missing evidence. Use no QA Archive Override.
 
 ## Subtasks
 
-- [ ] Build the product and reproduce the four transcripts.
-- [ ] Run the headless Claude Code session for Success Metric 1.
-- [ ] Prove Success Metric 2 and the Doctor line.
-- [ ] Audit the texts and the glossary; write the QA report.
+- [ ] Rebuild the product and compare all four transcripts.
+- [ ] Verify the deferred record and both Unreachable Acceptance declarations.
+- [ ] Prove Success Metric 2, check Doctor and compare the repository settings with the Delivery Base.
+- [ ] Audit the texts and glossary and write the QA report.
 
 ## Acceptance Criteria
 
-- [ ] The QA report records each row with its evidence, and every blocked row with its reason and owner.
+- [ ] The report gives evidence for every local row, including four full transcript comparisons, the settings comparisons and all Doctor cases.
+- [ ] Both declared rows carry the exact labels, reasons and owners above. The report leaves both outcomes unproven and records any other gap under normal QA policy.
 
 ## Verification
 
@@ -43,4 +46,4 @@ Execute the `qa-gate` skill as this Spec's authored terminal gate, after every o
 ## References
 
 - `_prd.md` → Goals 1 to 5, User Stories 1 to 6, Success Metrics 1, 2 and 3, Unreachable Acceptance, Open Question 6, `## Glossary`.
-- `_techspec.md` → Surface Transcripts 1 to 4, API Contracts 1, 2 and 3, Testing Approach (QA, Success Metric 1).
+- `_techspec.md` → Surface Transcripts 1 to 4, API Contracts 1, 2 and 3, Build Order 7, Testing Approach (Final QA in Task 12).
