@@ -12,6 +12,8 @@ The Authoring Write Guard is one new command, `roundfix hook authoring-write`, t
 
 Decision 129 lets a project defer management of that entry on both installation routes. Roundfix alone opts in here. Skills and authors still refresh, but a missing guard stays missing and an existing entry survives even if the declaration goes away. Doctor continues to report the physical state. Test both routes only in disposable repositories. Preserve the existence, bytes and mode of this repository's `.claude/settings.json` against the Delivery Base. Live Claude Code tests wait until at least 2026-12-14 BRT regardless of migration. Activation requires separate authorization.
 
+Decision 144 groups the five standing findings from the Correction Review of `3dd92fbf` into one official Run. Tasks 20 and 21 can proceed independently. Task 12 must audit their combined result and record each installation route separately.
+
 The guard fails open. The entry's command ends in `|| exit 0`, so a Roundfix that does not know the command, a broken Project Config or any other error lets the call through. A released Roundfix exits 2 on an unknown command, and Claude Code reads exit 2 from this hook as a refusal; without the suffix, every file write of a session on a machine with an older Roundfix would be refused. The cost is that a broken guard is silent for the session and only the Doctor Command shows it. This is the Delegated Decision of 2026-12-11 on the PRD's Open Question 2.
 
 The adopted Backlog Entry is [the waiting entry of 2026-12-11](references/2026-12-11-spec-artifacts-are-written-only-by-their-author-subagent-and-the-baseline-lists-and-trims-its-required-skills.md); its list-and-trim parts belong to Spec 0451.
@@ -158,6 +160,22 @@ func baselineAuthoringLoader(environment commandEnvironment, stderr io.Writer) f
 4. Inside the existing project branch, true skips `authoringguard.PlanFile`, guard `PrepareDirectory` and both `Apply` sites. Do no settings inspection, validation, locking, creation, chmod, replacement or removal. Put `deferred` only in the successful installation report, never in `FilePlan.Action`. Keep cancellation, skill writes, `prepareAuthoringInstall`, `authoring.apply`, generated file cleanup, lock recording and their failures intact. A nil declaration still defers removal.
 5. Otherwise retain preflight before writes, confined access, shared writer exclusion and snapshot revalidation. Remove the entry before removing authors. Publish additions and replacements only after skills and authors succeed. A stale plan preserves the newer file and requires a fresh install. Deferral changes neither hook decisions nor Doctor inspection.
 
+### Settings writer and effective YAML policy (Task 20)
+
+1. `3dd92fbf:F1` affects both apply and removal in `flowpermissions.Apply`. Task 17 (`5019dd97`) locked the opened checkout but still used its external name for I/O. Redirecting that name could send a confirmed write to a different checkout under the wrong lock. Review found the mismatch in source. No lost write was observed.
+2. Keep the same open `*os.Root` that `authoringguard.LockSettingsRoot` locks. Anchor both authoritative plan reads, component and target checks, directory creation, mode lookup, temporary file creation, writes, cleanup and atomic rename to that root until unlock on every exit. Never resolve the checkout name again inside the critical section. Keep the preview digest over exact bytes or absence, check it before mutation and again before replacement, and return `ErrPreviewChanged` on mismatch. Preserve confined directory links, refuse target links and escapes, and preserve unrelated bytes, modes and existing error and contention behavior. The lock still cannot exclude a noncooperating editor. Leave the Flow Command List, confirmation contract and other harnesses unchanged.
+3. `3dd92fbf:F2` concerns Task 19 (`79563739`). A top-level YAML merge supplied `skills` to typed decoding past the direct-key checks. The isolated probe rejected direct project `"on"` but accepted the inherited string as true. It ignored direct user skills but failed on an inherited invalid sequence.
+4. Give `prepareAuthoringConfig`, `validateAuthoringMapping` and typed decoding the same effective mapping. Resolve merge keys and aliases with the pinned decoder's precedence, retaining scalar tags. Explicit keys win regardless of order and earlier mappings in a merge sequence win over later ones. Validate the winning project values under the Task 19 rules before coercion. Strip all effective User Config `skills` before validation and typed decoding, including any inherited fallback hidden by a direct key. Emit the existing warning once. Preserve independent keys, shared alias data, strict error handling and project precedence.
+
+### Hermetic Run Exemption Proof collector (Task 21)
+
+Task 16 (`ddfff690`) rejected every update after completion and applied identifier restrictions to paths. The isolated control returned `hooks-not-loaded`. Adding the pinned adapter's late diff or placing the target under a Unix directory named `[fixture]` made the same evidence inconclusive.
+
+1. Keep the existing successful session checks in `hookProofOutcome`. Cross-check structured Run Events against their envelopes for Run, ACP session, tool call ID, kind and state. Require exactly one native `Write` or `Edit`, one start, a known `rawInput.file_path` at start or by same-call refinement before success, and one explicit `completed` outcome in order. Omitted fields may retain established facts. Every started call must finish successfully.
+2. For `3dd92fbf:F3`, allow only the pinned 0.84.0 PostToolUse refinement after that success. A `tool_call_update` on the same identity with status omitted may supply a final `content` array containing a `diff` whose `path` resolves to the established target and whose `newText` agrees with the exact prompted bytes. It cannot establish or change the tool, target, bytes or outcome. Reject any supplied status (including empty or null), second result, reopened state, error, unrelated update, repeated input in place of a diff, conflicting data or ambiguity. A diff cannot repair a missing start, path or completion.
+3. For `3dd92fbf:F4`, keep identifier validation for IDs. Parse supplied input, location and diff paths as filesystem paths. Resolve relative paths against the disposable working directory and require every path to resolve to its exact `prompted.txt`. Permit literal Unix brackets and native Windows separators. Reject absent required evidence, empty, null, malformed or redacted fields, other directories and conflicting locations. Neither a basename match nor locations alone establish the target.
+4. Keep the live acceptance test unchanged. Independently require a regular target containing exactly the five bytes `proof` with no newline before reading the probe. Only an exact Run Marker in a regular probe yields `marker-seen`, and only genuine absence yields `hooks-not-loaded`. All other outcomes remain inconclusive. Keep payloads and file contents out of diagnostics.
+
 ### Data Models
 
 Only Project Config gains the optional boolean. The stored entry remains one element of `hooks.PreToolUse`:
@@ -234,8 +252,8 @@ The Doctor Command has no transcript: its other lines and its exit code depend o
 ## Coverage Map
 
 - Goal 1, Story 1, Story 2, Core Feature 8, Core Feature 9, Core Feature 11, Core Feature 13 → Guard Decision, Guard Command.
-- Goal 2, Story 3, Story 4, Core Feature 15, Core Feature 16, Core Feature 17, Core Feature 18 → Project installation policy, Installation Step and default Hook Entry Edit.
-- Goal 3, Story 5, Core Feature 10 → Guard Decision (invariant 1), Run Exemption Proof (hermetic checks in Task 06, live observation pending before activation).
+- Goal 2, Story 3, Story 4, Core Feature 15, Core Feature 16, Core Feature 17, Core Feature 18 → Project installation policy, Installation Step, default Hook Entry Edit and Task 20's settings writer and effective YAML policy.
+- Goal 3, Story 5, Core Feature 10 → Guard Decision (invariant 1), Run Exemption Proof (hermetic checks in Tasks 06, 15, 16 and 21, live observation pending before activation).
 - Goal 4, Core Feature 2, Core Feature 3, Core Feature 4, Core Feature 5, Core Feature 6, Core Feature 24 → Rule Texts, Baseline Texts; the user guide pages of Build Order steps 1 to 3 and the Task 19 guides cover the guard and deferral.
 - Goal 5, Core Feature 22 → Baseline Texts.
 - Story 6, Core Feature 20 → Doctor Guard Check and the Task 19 guide warning.
@@ -248,7 +266,7 @@ The Doctor Command has no transcript: its other lines and its exit code depend o
 - Core Feature 23 → no component: nothing in the design writes the Authoring Model Declaration, and the Update Check is not touched.
 - Core Feature 25 → Build Order step 1 (`CONTEXT.md`) and Task 19 (amendment and local rule).
 - Success Metric 1 → Guard Command, Installation Step and the deferred headless write matrix under Testing Approach. The PRD declares this live row under `## Unreachable Acceptance`.
-- Success Metric 2 → Hook Entry Edit (invariants 3, 5 and 6) and both routes in the Task 19 fixture matrix.
+- Success Metric 2 → Hook Entry Edit (invariants 3, 5 and 6) and the Task 19 fixture matrix repeated in three separate Task 12 route rows.
 - Success Metric 3 → the Phase Record, which exists; the PRD declares it under `## Unreachable Acceptance`.
 
 Deviations from the PRD:
@@ -325,11 +343,35 @@ Use disposable fixtures and public entry points. Require each new named test to 
 | `./skills` · `TestInstallDefersClaudeAuthoringGuard` | Exercise the settings matrix below through `Install`. Verify reports, generated files, unrelated preflight failures and repeat results. Keep `TestInstallOrdersGuardPublication` green outside deferral. |
 | `./internal/cli` · `TestSkillsInstallDefersClaudeAuthoringGuard` and `TestBaselineUpdateDefersClaudeAuthoringGuard` | Exercise direct install from a nested directory and the Baseline skills stage for the specified repository. Assert API Contract 2, both declaration states, invalid policy errors, one warning for ignored user skills and no deferral outside the project route. Assert text and decoded Baseline JSON even when the guard is the only report item. |
 
+### Regression evidence for Tasks 20 and 21
+
+Before the Run, use `roundfix spec check 0450-spec-artifacts-are-written-by-their-author-subagent --strict --run-verification` on the committed plan. Each new Verification command must fail on the unchanged candidate. Demonstrate each defect with the regression in place before repairing it, then require named passes with `go test -count=1 -v`. Record commands, exits and observations by reviewed head and finding. An empty selection, a skip or a passing observation of the old defect cannot prove a repair.
+
+- `3dd92fbf:F1`. In two disposable checkouts, deterministically redirect the external name after opening and locking the first root. Use distinguishable snapshots to prove which root supplies the read and identical initial bytes to catch publication to the wrong root even when digests match. Exercise apply, removal, stale refusal and retry. Check both trees, modes, guard and personal bytes and temporary file cleanup. Retain `TestClaudeSettingsWritersShareLock`, both writer orders, alias contention, distinct-root progress and path boundary tests. Use ordered operations without sleeps or production test switches.
+- `3dd92fbf:F2`. Through the real loader compare direct and inherited booleans, omission, quoted strings including `"on"`, malformed values and unknown keys. Cross valid and invalid winners with shadowed values, both key orders and merge sequences. Check ignored valid and malformed user skills, exactly one warning, surviving unrelated options and the effective project declaration and boolean.
+- `3dd92fbf:F3` and `3dd92fbf:F4`. Replay inert envelopes through the existing stream decoder and Run Event construction for both tools and both probe outcomes, with and without the final diff. Keep `TestHookProofRequiresNativeToolEvidence`, `TestHookProofAcceptsPinnedRendererUpdates` and every negative control. Mutate identity, chronology, status, target, diff data and on-disk bytes independently. Require inconclusive results for errors, missing completion, duplicate or ambiguous calls, arbitrary late updates, shell or summary evidence, bad probes and unsuccessful sessions. Exercise bracketed Unix paths and absolute Windows paths with backslashes. Distinguish parser fixtures, cross-builds and native execution. The review observed the Windows rejection in source only.
+
+After Task 21's last edit, recompute SHA-256 from `internal/agent/claude_hook_proof_test.go` and replace only the `candidate: sha256:` value in the [nine-line record](references/run-exemption-proof.md). Record the prior revision and digest in the Task Result. Compare every other byte with `3dd92fbf` and independently verify the unchanged `internal/agent/acpx_runner.go` digest. Preserve the index, Task 06/15/16 history, quota failure, owner, local outcomes, decision, retry terms, literal command as data and `verdict: deferred`. Keep the live switch unset. Require the probe settings and Run Marker tests to pass and only the opt-in test to skip.
+
 ### Final QA in Task 12
 
 Run every local row and test with the live switch unset. Recheck Task 06's evidence and reproduce all four Surface Transcripts with the built product. For Success Metric 2, require zero bytes changed outside the entry on both installations. Remove the fixture's declaration, reinstall and compare the result byte for byte with the saved original, including the Flow Command List, personal rules and unrelated hooks.
 
-For round 2 F3, use the rebuilt candidate in separate disposable Git checkouts with isolated homes, inert personal hooks and permissions, existing owned lock entries and a valid adopted Baseline fixture. Run `roundfix skills install --target project` in one and `roundfix baseline update --repo . --yes --no-history --format text` in the other. Repeat Baseline with `--format json`. Require the skills stage to execute. Capture each command, stdout, stderr and exit status separately. Check the exact text and JSON in API Contract 2.
+For `3dd92fbf:F5`, repeat the `f75cf91b:F3` matrix below. [Report 06](qa/qa-report-2026-12-13-06.md#row-22) had three executions and separate logs, but Row 22 combined them and named only Task 12 and Project Config as inputs. A code change could leave that pass eligible to carry. Preserve it as history. Require three new, independently observed `## Results` rows even if earlier rows carry.
+
+Run `make build` from the audited source after integrating both fixes. Record the audited commit as `build`, the absolute binary, its `--version` as `user_flow_binary` and the executables used. Preserve the seeded auditor fields. Use only this freshly built product in separate disposable Git fixtures with isolated homes, inert personal hooks and permissions, owned lock entries and independent copies of a valid offline adopted Baseline. Require actual installation in each route. A preview, skipped stage or summary alone cannot pass.
+
+| Results row and distinct linked log | Command using the audited binary | Route evidence beyond the common checks |
+| --- | --- | --- |
+| Direct project install | `roundfix skills install --target project` | Installed project targets and exact API Contract 2 text, including the single deferred line. Unsafe ordinary settings exit 2. |
+| Baseline text | `roundfix baseline update --repo . --yes --no-history --format text` | Applied skills stage, installed files and exact guard line once when deferred. Unsafe ordinary settings exit 1. |
+| Baseline JSON | `roundfix baseline update --repo . --yes --no-history --format json` | Applied skills stage, installed files and decoded `skills.authoring.writeGuard` object from API Contract 2, even as the sole authoring result. Unsafe ordinary settings exit 1. |
+
+Give each row its own ID, status, provenance, matching `### Row <id>` detail and direct relative link to its own new log in this report's evidence directory. Record each command, starting fixture and changes, policy, declaration, expected and observed results, full stdout and stderr separately, exit, before/after settings comparisons and repeat results. Check all actions, absences, failure diagnostics and success exit 0 against API Contract 2.
+
+Before executing each row, declare its own YAML `inputs` with a `repository_path` entry per dependency. Include this Spec's `task_12.md`, `_techspec.md`, `.roundfixrc.yml`, `go.mod`, `go.sum`, the compiled sources and embedded assets, and any repository fixture inputs. In particular bind all three to `internal/config/config.go`, `internal/config/authoring.go`, `skills/skills.go`, `skills/authoring.go`, `internal/authoringguard/entry.go`, `internal/cli/cli.go` and `internal/cli/authoring_models.go`. Both Baseline rows must also cover `internal/cli/baseline_update.go` and the Baseline implementation and assets they exercise. These are evidence inputs only. A change to a route's code must invalidate its observation.
+
+Independently repeat the regressions from Tasks 20 and 21, verify both proof hashes and audit each actual delta against decision 144. Require strict Spec checking and the Daemon's evidence binder. After the pass closes, the Supervisor checks `roundfix qa-report accept <path>` on the fresh report and inspects the Daemon-generated Evidence Snapshots for all three row IDs and their actual inputs at the audited commit. Reject combined rows, missing inputs, stale snapshots or borrowed logs even if the report parses. Never handwrite snapshots.
 
 | Deferral policy | Before each route | Required result |
 | --- | --- | --- |
@@ -341,7 +383,7 @@ On both paths verify installed skills, expected Declared Skill Headers, generate
 
 Check the Doctor Command in disposable fixtures for present, missing, other-form and unreadable settings and for silence without a declaration. Repeat with deferral enabled and require the same physical findings and no writes. Audit rule texts, glossary, the ADR amendment and the actual Task 19 delta against its file list and the antecedent grant. Verify that the only Project Config delta is the true boolean. Compare this repository's `.claude/settings.json` existence, bytes and mode and checked-in generated agents with the Delivery Base, the merge base of the audited head and Default Branch Head.
 
-Preserve prior reports and carry-forward provenance. The [prior QA report](qa/qa-report-2026-12-13-05.md) at `081a2726` recorded a qualifying declared `partial`, four passing transcripts, twelve focused batches with the expected live skip, Linux contention observations and three successful cross-builds. Native Windows exclusion remained unproved. Keep the whole-package Baseline and CLI failures recorded in Tasks 15–17 visible. Neither prior results nor this plan settle F3. Require fresh evidence on the implementation commit and official disposition under the configured two-round ceiling and Correction Review conditions before delivery.
+Preserve prior reports and carry-forward provenance. The [prior QA report](qa/qa-report-2026-12-13-05.md) at `081a2726` recorded a qualifying declared `partial`, four passing transcripts, twelve focused batches with the expected live skip, Linux contention observations and three successful cross-builds. Native Windows exclusion remained unproved. Keep the whole-package Baseline and CLI failures recorded in Tasks 15–17 visible. Retain the prior Clean Run and qualifying declared `partial` in Report 06 at `3dd92fbf` auditing `79563739`, including the earlier review evidence, limitations, Results and invalidations. QA supplies fresh evidence and leaves Review Finding Dispositions to the Supervisor.
 
 Match these two rows to separate criteria in the PRD's `## Unreachable Acceptance` and record the reason and evidence owner for each.
 
@@ -360,6 +402,8 @@ From 2026-12-14 BRT onward, the Supervisor collects two distinct results in the 
 The separate activation plan requires a safe verdict from the real Run Exemption Proof. Even a safe verdict leaves the boolean in place. Obtain separate express authorization both to lift deferral and to write the guard entry, including through the Baseline skills stage. Only the sanctioned installer may add the single deny-only entry. Preserve every other byte, change no other Harness Permission File and leave `roundfix permissions` and the Flow Command List unchanged. Spec 0450 authorizes no release or adopter rollout. Any fix the live tests reveal goes to a later Spec.
 
 ## Exact F3 implementation files
+
+This section records only `f75cf91b:F3` under decisions 129 and 132, implemented in `79563739`. Its file list and regeneration limits remain historical constraints on Task 19.
 
 Task 19 changes only these 16 paths. The two Governed Paths are first. Recheck the proposed ADR number before writing. If occupied, return the conflict to the Supervisor before changing scope.
 
@@ -384,6 +428,23 @@ Stop if any required fingerprint is missing or unchanged, if the record differs 
 
 Keep the antecedent `_authorization.md` amendment separate. Planning in this Spec covers `_prd.md`, `_techspec.md`, `_tasks.md`, `task_12.md` and new `task_19.md`. F3 changes no actual Claude settings, permissions, generated agents, dependencies, workflows, CI, versions or catalog.
 
+## Decision 144 scope and finding identities
+
+On 2026-12-13, delivery event `delivery-event-pbOIEn` parked the item before archive. Codex reviewed head `3dd92fbf2891eca61e2ffcba231419d539af1471` over `a809e0c8f00b1804a723ae7e99c0824ace89eb38` as the round 2 Correction Review of `f75cf91b3335c5a56b46aff62a4a906a62968312`. Match each ID in `standing-findings.json` by provider, base and reviewed head. Use the same `3dd92fbf:F1` through `3dd92fbf:F5` notation in the graph, Task requirements, Results and QA evidence. Keep the original IDs in the review record. Earlier unqualified F3 references in the Task 19 plan mean `f75cf91b:F3`, whose fixed disposition at `79563739` stands.
+
+| Standing finding | Correction | Exact authorized paths relative to the repository root |
+| --- | --- | --- |
+| `3dd92fbf:F1` | Task 20, locked settings writer | `internal/flowpermissions/plan.go`, `internal/flowpermissions/plan_test.go` |
+| `3dd92fbf:F2` | Task 20, effective YAML policy | `internal/config/authoring.go`, `internal/config/authoring_test.go`. Only if the loader must pass the same effective mapping to validation and typed decoding, `internal/config/config.go`. |
+| `3dd92fbf:F3`, `3dd92fbf:F4` | Task 21, hermetic collector and measured digest | `internal/agent/claude_hook_proof_test.go`, `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/run-exemption-proof.md` (collector provenance only) |
+| `3dd92fbf:F5` | Reopened Task 12, independent route evidence | `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_12.md` and normal 0450 QA outputs |
+
+The remaining planning paths are `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_techspec.md`, `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_tasks.md`, `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_20.md` and `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_21.md`. Only normal 0450 QA reports, state and evidence may be generated beyond these lists. Keep the diagnostic overlay outside the candidate.
+
+The production classifier in `observations.log` returned `governed=false` for all twelve paths. The verified antecedent grant at `a809e0c8` is unchanged through `3dd92fbf`. Keep its consumer, 34 Governed Paths and five operations intact. Decisions 129 and 132 otherwise stand. Leave ADRs, the grant, Behavior Surface Record, tooling and configuration unchanged. Keep deferral true and preserve the existence, bytes and modes of real settings and checked-in agents, including all personal permissions and hooks.
+
+All five findings stand until official disposition. For each, the Supervisor must bind the original ID at the reviewed head to its actual fixing commit in the integrated candidate and fresh evidence, including the corrected QA Report commit for `3dd92fbf:F5`. Keep the configured Codex policy, two-round ceiling, queue order and all delivery gates. This lineage has used its one Correction Review. No third round, second Correction Review, reset or automatic dismissal follows. Record any `ceiling-closed` outcome explicitly. Decision 139 is spent.
+
 ## Build Order
 
 1. Guard Decision and Guard Command: `internal/authoringguard` (`Kind`, `Decide`), `roundfix hook authoring-write` with the root usage, the `hookInput` seam and a Named Exclusion for `roundfix hook` in `internal/flowpermissions/list.go`; `docs/user-guide/commands/hook.md` and its row in `docs/user-guide/commands.md`; the Roundfix skill names the command in `SKILL.md` and `references/setup.md`, with its mirror, its version and the skill coverage record; `CONTEXT.md` gains the terms of `## Glossary` in the PRD and here.
@@ -393,7 +454,9 @@ Keep the antecedent `_authorization.md` amendment separate. Planning in this Spe
 5. Rule Texts (depends on: 3): Core Features 2 to 6 in the six owned skills and the references the Tooling authority row lists, the tests that pin their wording, `make skills-sync`, the version record and `make baseline-digests`.
 6. Baseline Texts (depends on: 5): the root block template and its index entry, the record clause of `spec-workflow.json`, the two clauses of `autonomous-work.json`, the module record command, `make baseline-digests`, the Managed Refresh of this repository with `--no-skills`, and the rule of `docs/agents/specific-repository.md` about who writes.
 7. Project deferral (depends on: 2, 3, 4, 6 and the corrections through Tasks 16 and 18). After the Supervisor proves grant ancestry, Task 19 implements the policy, tests, guides, local rule and amendment together within the exact F3 list. After the source edits and before Verification, regenerate `docs/references/behavior-surfaces.json` in Task 19 with the command already in the grant, `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`. Stop unless the generated diff matches the four fingerprints in [Exact F3 implementation files](#exact-f3-implementation-files).
-8. Final QA (depends on: 4, 6, 7). Retain all existing dependencies and add Task 19 to Task 12. The Supervisor reopens the gate through Roundfix. Run all local rows, the four transcripts and the F3 matrix, and report both declared rows. Task 11 stays retired.
+8. Task 20 (depends on: 7 and the settled writer work in Tasks 17 and 18). Correct the Claude settings writer and effective YAML policy together.
+9. Task 21 (depends on: 4 and the settled collector work in Task 16). Correct the hermetic collector and refresh its digest together. Tasks 20 and 21 share no source dependency and run in the same wave of one official Run.
+10. Fresh Task 12 (depends on: 4, 6, 7, 8, 9). Retain every existing edge including Task 19 and add both `task_20` and `task_21` to its `needs`. After adding the edges the Supervisor uses `roundfix reopen --spec 0450-spec-artifacts-are-written-by-their-author-subagent`, leaving status and invalidation to Roundfix. Run QA once after both settle. Repeat all local rows, four transcripts, three route observations and both declared rows. Task 11 stays retired.
 
 ## Risks & Considerations
 
@@ -425,6 +488,8 @@ Keep the antecedent `_authorization.md` amendment separate. Planning in this Spe
 - Decision 125 (2026-12-13 08:06 BRT) authorized planning only for round 2 F3 on `f75cf91b`. Decision 129 (Marcio, 08:17 BRT, `01a26f1f-9ffb-7c43-b101-b374e6b35c09` answering `01a26f1b-ecec-7182-889a-46c39952d60a`, quoted in the [PRD](_prd.md#decisions)) authorized the exact plan and official delivery through `implement`, `commit`, `push`, `pull_request` and `merge` with all gates. No activation, earlier live proof or release. Task 19 owns the amendment. This phase writes and reserves no ADR.
 - The operative `plano-f3.md` matched SHA-256 `1ec4a33ff18fe8b8ec32360b28fc65c1f09352680518939de9dd89f07ad15f03`. The supplied `governed-paths.txt` measured the scope against `56cc33c4`. Only Project Config fell outside the original grant. Recheck actual scope against the delivery ancestry.
 - Marcio’s decision 132 (2026-12-13 08:39 BRT, ai-memory `01a26f34-1621-7711-a1f1-61f45c5021a5` replying to `01a26f31-1773-79d0-b0ca-edfdd8be5a77`) adds only the generated Behavior Surface Record to Task 19. Decision 129’s pinned plan, Governed Paths and ADR limits otherwise stand.
+
+- Marcio's decision 144 on 2026-12-13 at 11:13 BRT, ai-memory `01a26fc0-efdf-7002-90a6-f02919b5aaa9` replying to `01a26fae-eec2-7fa0-ac59-c2ba8501a8d8`, expressly authorizes the grouped correction in `0450-correction-review-3dd92fbf/plano-correcao.md` (verified SHA-256 `d63ca6dea7c8ff30b49ebb15db136c9072f8f609cccc61442a5cba2cd06aa0fa`). The companion `standing-findings.json` and `observations.log` establish the review identities, observations and path classification. This offline amendment uses those sources without new external research. Live proof, activation and release remain reserved.
 
 For the 2026-12-13 amendment, the isolated checkout lacked `wiki/index.md`. Indexus and Exa MCP were unavailable. The amendment uses the supplied decisions, measured plan, PRD and local code without new external validation.
 

@@ -55,9 +55,15 @@ graph:
     - id: task_19
       file: task_19.md
       needs: [task_04, task_05, task_06, task_10, task_16, task_18]
+    - id: task_20
+      file: task_20.md
+      needs: [task_17, task_18, task_19]
+    - id: task_21
+      file: task_21.md
+      needs: [task_06, task_16, task_19]
     - id: task_12
       file: task_12.md
-      needs: [task_06, task_10, task_13, task_14, task_15, task_16, task_17, task_18, task_19]
+      needs: [task_06, task_10, task_13, task_14, task_15, task_16, task_17, task_18, task_19, task_20, task_21]
 ---
 
 # Tasks — Spec artifacts are written by their Author Subagent
@@ -81,16 +87,20 @@ graph:
 | task_17 | Preserve shared settings and resolve equivalent checkout paths              | backend | high       | task_15          |
 | task_18 | Serialize Claude settings writers on Windows                               | backend | high       | task_17          |
 | task_19 | Defer the Authoring Write Guard during project skills installation          | backend | high       | task_04, task_05, task_06, task_10, task_16, task_18 |
-| task_12 | Run the final QA gate                                                      | qa      | high       | task_06, task_10, task_13, task_14, task_15, task_16, task_17, task_18, task_19 |
+| task_20 | Bind Claude settings writes to the locked root and validate effective policy | backend | high | task_17, task_18, task_19 |
+| task_21 | Validate native tool paths and final diffs in the Run Exemption Proof | test | high | task_06, task_16, task_19 |
+| task_12 | Run the final QA gate                                                      | qa      | high       | task_06, task_10, task_13, task_14, task_15, task_16, task_17, task_18, task_19, task_20, task_21 |
 
-Waves: 1 → task_01 · 2 → task_02, task_03 · 3 → task_04, task_06 · 4 → task_05 · 5 → task_07 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_13 · 10 → task_14 · 11 → task_15 · 12 → task_16, task_17 · 13 → task_18 · 14 → task_19 · 15 → task_12
+Waves: 1 → task_01 · 2 → task_02, task_03 · 3 → task_04, task_06 · 4 → task_05 · 5 → task_07 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_13 · 10 → task_14 · 11 → task_15 · 12 → task_16, task_17 · 13 → task_18 · 14 → task_19 · 15 → task_20, task_21 · 16 → task_12
 
 Tasks 14 and 15 retain the first Codex review (gZdT1M, 2026-12-13) and its evidence. Task 11 stays retired and reserved.
 
 Codex round 2 of 2026-12-13 reviewed `f75cf91b3335c5a56b46aff62a4a906a62968312`. Task 16 covers F1 and F2. Task 17 covers F4, F5 and F6. Their ordinary interfaces are disjoint. The [QA report at d7b99217](qa/qa-report-2026-12-13-04.md) observed F4 exclusion on Linux only. Task 18 completes the Windows portion of that same review finding within Task 17's scope. The [QA report at 081a2726](qa/qa-report-2026-12-13-05.md) records the subsequent declared partial and leaves native Windows exclusion unproved.
 
-Decision 125 approved planning alone. Marcio’s decision 129 of 2026-12-13 authorized Task 19 and official delivery within the measured scope. Before implementation the Supervisor must prove the separate amendment landed on main and the original Item’s Delivery Base carries that grant. The planning copy grants no protected write. With the new edge in place the Supervisor reopens Task 12 through `roundfix reopen --spec 0450-spec-artifacts-are-written-by-their-author-subagent`. QA runs after Task 19.
+Decision 125 approved planning alone. Decisions 129 and 132 covered Task 19 and its derived record. The disposition of `f75cf91b:F3` as fixed by Task 19 at `79563739` stands. Preserve its grant ancestry and the [qualifying declared partial](qa/qa-report-2026-12-13-06.md) at `3dd92fbf` as history.
 
-F3 remains standing with the Supervisor. Disposition requires the actual fix commit, fresh QA evidence and official review of the current candidate under the existing two-round ceiling and Correction Review conditions. QA cannot dispose of F3. Delivery requires resolution of all standing findings and all existing gates.
+Decision 144 (Marcio, 2026-12-13 11:13 BRT) covers the [Codex Correction Review](_techspec.md#decision-144-scope-and-finding-identities) of `3dd92fbf` over `a809e0c8`. Task 19 is the common starting point for one Run with two independent corrections. Task 20 addresses `3dd92fbf:F1` and `3dd92fbf:F2`. Task 21 addresses `3dd92fbf:F3` and `3dd92fbf:F4`. Task 12 addresses `3dd92fbf:F5` with three fresh route rows after both settle.
+
+With both edges in place the Supervisor reopens the gate through `roundfix reopen --spec 0450-spec-artifacts-are-written-by-their-author-subagent`. Before the Run, check the committed plan with `roundfix spec check 0450-spec-artifacts-are-written-by-their-author-subagent --strict --run-verification`. Require each new command to fail on its own unchanged subject. Keep queue order and every gate. The Supervisor binds each standing finding to its actual fix commit and fresh evidence, including the new QA Report commit for F5. The two rounds and one Correction Review are spent. Record any `ceiling-closed` outcome without a reset, further round or automatic dismissal.
 
 [Repository activation](references/repository-activation.md) remains outside this graph. The Supervisor owns the real Run Exemption Proof from 2026-12-14 BRT onward. Success leaves deferral in place. Lifting it and writing the guard through either route require separate express activation authority. Decision 129 grants no release.

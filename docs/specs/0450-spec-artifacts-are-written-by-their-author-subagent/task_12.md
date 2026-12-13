@@ -1,7 +1,7 @@
 ---
 task: task_12
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: completed
+status: pending
 type: qa
 complexity: high
 ---
@@ -24,19 +24,25 @@ Run the `qa-gate` skill after every implementation Task settles. Exercise the bu
 8. MUST run the glossary check of `docs/agents/domain.md` for the terms this Spec added or changed: **Authoring Artifact**, **Authoring Write Guard**, **Author Subagent**, **Harness Permission File** and **Declared Skill Header**.
 9. MUST keep the session's own `HOME` and `TMPDIR` for test suites. Run the built product under a fresh temporary `HOME`, passing through `GOMODCACHE` and `GOCACHE` read before the change. Those locations are the only exceptions to isolation from the real home directory.
 10. MUST compare this repository's `.claude/settings.json` byte for byte with the Delivery Base, the merge base of the audited head with the default branch. Use that base for every repository byte invariant. Keep all installation and removal writes in disposable fixtures.
-11. MUST check the indexed Run Exemption Proof record against Task 06's deferred status, command and owner, Task 15's preserved history and Task 16's current candidate. Confirm the hermetic checks pass and the opt-in test skips without opt-in. Reject any claim of live success or repository activation.
+11. MUST check the indexed Run Exemption Proof record against Task 06's deferred status, command and owner, Tasks 15 and 16's preserved history and Task 21's final collector. Confirm the hermetic checks pass and the opt-in test skips without opt-in. Reject any claim of live success or repository activation.
 12. MUST audit the grant and changed paths and require every local row to pass. Apply normal QA settlement for a qualifying declared `partial` only. No failed, skipped or finding-blocked QA row qualifies. The expected opt-in test skip is evidence for the local check. Neither declaration excuses any other missing evidence. Use no QA Archive Override.
 13. MUST rerun the local prerequisites and collect fresh independent evidence for Codex round 2 findings F1, F2, F4, F5 and F6 dated 2026-12-13 at head `f75cf91b3335c5a56b46aff62a4a906a62968312` (`review-f75cf91b.json`). Identify the repaired candidate separately. Use disposable fixtures for every product exercise. Preserve earlier reports, evidence, Results and carry-forward provenance. Reconcile Tasks 16–18 against the original grant and actual Git deltas.
-14. MUST report round 2 F3 as standing with the Supervisor. Decision 125 covered planning alone. Decision 129 authorized the scoped implementation and official delivery. Require the actual Task 19 fix commit and fresh independent evidence from the audited candidate. QA cannot fix, dismiss or otherwise dispose of F3. Keep the configured current-candidate review, the existing two-round ceiling, Correction Review conditions, resolution of standing findings and all delivery checks and approvals.
+14. MUST retain the fixed disposition of `f75cf91b:F3` at `79563739`. Decision 125 covered planning alone. Decisions 129 and 132 covered Task 19 and its derived record. Verify the actual fix commit and repeat the independent checks on the audited candidate. The later `3dd92fbf:F3` concerns native tool evidence. QA supplies evidence and leaves disposition to the Supervisor. Keep the configured current-candidate review, the existing two-round ceiling, Correction Review conditions, resolution of standing findings and all delivery checks and approvals.
 15. MUST audit Task 19 separately against the original Item’s Delivery Base and the antecedent amendment. Prove from Git that the amendment landed separately on main and was present at that base before the protected write. Compare the operative record and frozen grant, consumer, five operations, paths and limits. Preserve the earlier 33-path audit. The amendment adds one Governed Path for the boolean and confirms the existing local rule. A planning copy or a grant introduced by the consuming change cannot supply authority.
 16. MUST repeat both installation routes and ordinary adoption in separate disposable checkouts with the rebuilt binary as specified below. Apply the TechSpec’s Project installation policy, API Contracts 2 and 3 and Final QA in Task 12. Keep Transcript 4 in its ordinary adopter fixture with deferral absent or false. Require new observations even for carried rows. Keep all earlier reports, including the [prior declared partial](qa/qa-report-2026-12-13-05.md), its Windows limitation and the whole-package failures recorded by Tasks 15–17 visible.
 17. MUST confirm that the Supervisor retains the real Run Exemption Proof from 2026-12-14 BRT onward under the recorded runner, adapter and native event requirements, independent of migration and without disrupting ongoing Runs. This proof remains distinct from the headless matrix. Even a successful proof leaves deferral in place. Lifting it and writing the entry by either route require separate express activation authority. No activation or release belongs to this gate.
+18. MUST verify `3dd92fbf:F1` and `3dd92fbf:F2` from the Codex Correction Review of 2026-12-13 with fresh locked-root and effective YAML policy observations under decision 144.
+19. MUST verify `3dd92fbf:F3` and `3dd92fbf:F4` from that review with fresh hermetic native event and path checks, both source digests and all live prerequisites still deferred.
+20. MUST verify direct project installation in its own new numbered Results row and log for `3dd92fbf:F5` (Codex Correction Review, 2026-12-13).
+21. MUST verify applied Baseline text in a second new numbered Results row and log for `3dd92fbf:F5`.
+22. MUST verify applied Baseline JSON in a third new numbered Results row and log for `3dd92fbf:F5`.
+23. MUST verify the actual fixing commits, current Delivery Base, decision 144 scope and candidate evidence as specified below. Preserve every earlier report, Result, invalidation, carry-forward record and historical limitation, including the prior Clean Run and [Report 06](qa/qa-report-2026-12-13-06.md) at `3dd92fbf` auditing `79563739`. Its qualifying declared partial is historical.
 
 ### Independent checks and evidence
 
 After preconditions, record the Daemon's static result and supplied Pull Request fact. Preserve the seeded `auditing_binary` and `auditor_staleness` lines. For each row record the command or source, expectation, observation and outcome. Keep both streams and the exit of each product call.
 
-Run the local audit independently of the build. Start both fixtures and the hook rows as soon as the binary is built. No row waits for focused tests. Continue independent checks after failures. During suites collect logs outside the checkout to keep the tree stable, then attach evidence to the dated report.
+Run the local audit independently of the build. Start the disposable fixtures and hook rows as soon as the binary is built. No row waits for focused tests. Continue independent checks after failures. During suites collect logs outside the checkout to keep the tree stable, then attach evidence to the dated report.
 
 Preserve every seeded carry-forward disposition and its provenance. Leave carried rows intact and execute all re-run rows. Add fresh local evidence for each 2026-12-13 gZdT1M finding F1–F10 on the repaired candidate, even when a prior row is carried. Keep earlier reports separate. Record each finding's inputs, named test results, observations and disposition. A missing local proof blocks qualification.
 
@@ -45,16 +51,36 @@ Preserve every seeded carry-forward disposition and its provenance. Leave carrie
 - F6. Compare the original indexed deferral in Git with the current record and hashes below. Require only the candidate digest to move. Inspect the dormant runner's use of captured events and the pending activation note. Check positive native Write and Edit fixtures for the exact prompted path, same tool call ID through successful completion and exact bytes before either probe outcome. Require inconclusive fixtures to fail the proof. Preserve the prior quota fact and all retry conditions.
 - F7–F9. Repeat the wording sweep across changed sources, guides, mirrors and rendered goldens. Check the conditional reinstall and project hold for real proof and separate authorization. Inspect actual disposable generated definitions with partial and full declarations against the four skill briefs, including the requested phase, matching-author precedence and unchanged role metadata. Check both Settle repair routes. Repeat the glossary and grant audits including Tasks 13–15, actual deltas and sanctioned outputs against the original 33 Governed Paths. Compare checked-in agents and settings with the Delivery Base and the working tree with HEAD.
 
-#### Round 2 evidence
+#### Round 2 evidence at `f75cf91b`
 
 Keep the two review rounds distinct. For each row below record the inputs, expected and observed behavior, named results and exit status, including skips. Inspect the repaired code and actual fixture outputs independently of the Task Results. A carried row or earlier report cannot supply these observations.
 
 - F1. Compare the rule metadata with the independent expectation of 2 and check that the Baseline test changed only that literal. Require both the parent and `the_rule` to pass.
 - F2. Compare the fixture with Task 16's supplied frozen [v0.84.0 renderer reference](https://github.com/agentclientprotocol/claude-agent-acp/blob/v0.84.0/src/tool-calls/renderer.ts#L152-L217) or locally matched adapter evidence. Use the recorded sequence offline. A native start with ID can precede input, the same-session same-ID path refinement omits status, and an explicit successful result completes the call. Check both tools and probe outcomes, incomplete and conflicting streams, wrong bytes and unsuccessful results. Compare the nine lines to the reviewed revision and recompute both hashes. Only the candidate digest may change. Keep the real proof deferred.
-- F3. Attach the new route evidence and scope audit below to the dated report. Identify the reviewed head, Task 19 commit, audited head and rebuilt product separately. Leave disposition to the Supervisor even if every local check passes.
+- F3. Attach the new route evidence and scope audit below to the dated report. Identify the reviewed head, Task 19 commit, audited head and rebuilt product separately. Preserve the Supervisor's fixed disposition.
 - F4. Check the shared critical section from revalidation through rename. Require fresh named passes under `TestClaudeSettingsWritersShareLock` for `apply` and `remove` in `contention`, `guard_first` and `permissions_first`, plus `contention/prepare` and `contention/checkout_identity`. Verify independent contenders, alias exclusion, distinct-root progress, unchanged bytes and observed modes, no residue, stale refusals and retries preserving both updates. Inspect Task 18's Windows identity, wait, thread ownership and cleanup paths and confirm neither contention branch bypasses Windows. Repeat `GOOS="$os" go build -buildvcs=false ./internal/authoringguard ./internal/flowpermissions` for each of `linux`, `darwin` and `windows`. Record host observations separately from each build. Preserve the earlier Linux observation and the race with noncooperating editors. On Linux report Windows as build-only, with runtime exclusion unproved. Record any native Windows run separately only if already available.
 - F5. Require `macos_alias`. Repeat the external Spec Root case with the rebuilt hook in a disposable checkout reached by physical and symlink paths. Compare both full responses to the same checkout-relative refusal, including stderr and exit. Verify silence for an allowed author and preserve foreign checkout priority.
 - F6. Require `split_root` and `split_nested`. Compare actual inserted keys to the first sibling key's indentation when its value starts on another line. Check exact surrounding bytes, reinstall, replacement and removal against independent expectations.
+
+#### Correction Review at `3dd92fbf`
+
+For Requirements 18, 19 and 23, use the [decision 144 scope](_techspec.md#decision-144-scope-and-finding-identities). Match provider, reviewed base and head before using a finding ID. Record actual Git commit IDs and inspected deltas for F1 and F2 in Task 20 and F3 and F4 in Task 21. Check ancestry in the audited build. Distinguish the introducing commits, planning changes and Task settlements. Declare `commit_range` inputs for the scope audit. Compare with the current Delivery Base as well as each Task's parent. Reconcile the five planning paths, Task 20's four writer and policy files (plus a justified loader change if needed), Task 21's collector and candidate digest, and normal 0450 QA outputs. Account for Daemon-owned state separately. Reject additional scope, diagnostic overlays, grant changes, regeneration or new protected edits. Recheck the 34 Governed Paths, five operations and decisions 129 and 132.
+
+Repeat the following checks from the integrated tree under the checking setup. Apply the focused batch's exit, per-name PASS and no-skip rules. Inspect the actual assertions and negative controls, including each new subtest in Tasks 20 and 21. Compare with the recorded failing observations before repair. Keep every original batch below.
+
+```sh
+unset ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF
+go test -count=1 -v ./internal/flowpermissions -run '^(TestClaudeSettingsUseLockedRoot|TestPermissionPathBoundary)$'
+go test -count=1 -v ./internal/config -run '^TestEffectiveSkillsPolicy$'
+go test -count=1 -v ./internal/agent -run '^(TestHookProofAcceptsPostToolUseDiff|TestHookProofValidatesNativePaths)$'
+```
+
+- `3dd92fbf:F1`. Trace the locked root through both reads, validation, writes, cleanup and rename. Check redirected names with different and matching snapshots, missing settings, both actions, stale refusals and retries. Verify both trees, observed modes and preserved personal and guard bytes alongside the existing contention checks.
+- `3dd92fbf:F2`. Check the real loader and repeat direct and merged policies in disposable route fixtures. Require strict project booleans before coercion, ignored malformed user skills, a single warning, explicit and merge-sequence precedence, preserved declarations, unrelated keys and aliases. Check invalid winning values fail before installation.
+- `3dd92fbf:F3`. Replay both tools with and without the pinned statusless final diff. Require matching identity, established path, ordered explicit completion and exact new text. Check that missing facts, repeated input, second results, errors, changed state or conflicting data remain inconclusive.
+- `3dd92fbf:F4`. Check relative and absolute input, location and diff paths against the exact target. Require Unix brackets and Windows separator cases, strict identifiers and refusal of wrong directories, malformed, redacted or contradictory evidence. Separate parser coverage, builds and actual native observations. Leave native Windows behavior unproved where unavailable.
+
+Inspect the unchanged dormant live test and [activation prerequisites](references/repository-activation.md) offline. Preserve the Run's acpx runner, pinned 0.84.0 adapter, existing sign-in, Sonnet with medium effort, runtime-default access, disposable directory, cancellation on context end or five minutes and cleanup. The future Supervisor observation requires the activation candidate, date, command, Claude Code and adapter versions, test output and successful session with native Run Events. A regular `prompted.txt` must hold exactly `proof` without a newline before reading the probe. Require the exact Run Marker in a regular probe for `marker-seen` or genuine absence for `hooks-not-loaded`. Reject all other outcomes, including a quota refusal. Keep all three live cases unobserved. Neither this audit nor the separate headless matrix supplies a safe verdict.
 
 #### Checking environment
 
@@ -110,17 +136,28 @@ Run `"${rf[@]}" skills install --target project` at each step in this fixture. R
 2. Reinstall unchanged. Compare Surface Transcript 4 in full, including the unchanged line and empty stderr. Require `cmp expected "$settings"` and `cmp first "$settings"`.
 3. Run `printf '{}\n' > .roundfixrc.yml` before reinstalling. Require `entry removed` and `cmp original "$settings"`. Preserve full stdout and stderr. Expect the standard held-model-or-effort notices for all four newly undeclared skills. Only the second installation requires empty stderr.
 
-#### Round 2 F3 installation evidence
+#### Installation evidence for `f75cf91b:F3` and `3dd92fbf:F5`
+
+Rebuild after both fixes. Record the audited commit in `build`, the absolute product path, `user_flow_binary` and executables used. Plan Requirements 20, 21 and 22 as three fresh `pending` rows under `## Results`, each with a distinct unused numeric ID, its own status, provenance naming its Requirement and matching `### Row <id>` detail. Use 24, 25 and 26 respectively if free. Respect seeded IDs. Preserve the prior combined Row 22 as history and execute any seeded re-run separately. Neither a carried row nor a shared summary satisfies a route.
+
+Before each execution put one fenced YAML `inputs:` list under that row's detail. Repeat the common inputs in **each** row as separate `kind: repository_path` entries with repository-relative `ref` values. Include all compiled sources, embedded assets and fixture inputs the observation depends on. Bind at least the following files explicitly in all three rows.
+
+- `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_12.md`, `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_techspec.md`, `.roundfixrc.yml`, `go.mod` and `go.sum`.
+- `internal/config/config.go` and `internal/config/authoring.go` for loading and policy.
+- `skills/skills.go`, `skills/authoring.go` and `internal/authoringguard/entry.go` for installation and guard publication.
+- `internal/cli/cli.go` and `internal/cli/authoring_models.go` for dispatch, policy projection and reporting.
+
+In **both** Baseline rows also include `internal/cli/baseline_update.go`, the Baseline implementation including `internal/baseline/plan.go` and `internal/baseline/apply.go`, and the Baseline assets exercised. These inputs grant no edit authority. Link directly from each detail to its own new relative log in this report's evidence directory.
 
 Give direct install, Baseline text and Baseline JSON separate rows and logs. Use clean disposable Git fixtures outside the audited tree and the isolated product prefix above. Seed inert personal settings as in Installation and removal, existing owned skill lock entries and a valid adopted Baseline with offline inputs. Use independent copies for the two Baseline formats so the first call cannot consume the second case. Record the starting inputs and every change between calls.
 
-| Route | Command from the fixture root | Evidence of execution |
+| Route and distinct log | Command from the fixture root | Evidence of execution |
 | --- | --- | --- |
-| Project | `"${rf[@]}" skills install --target project` | Installed targets, skill bytes, headers and generated authors for the declaration |
-| Baseline text | `"${rf[@]}" baseline update --repo . --yes --no-history --format text` | Applied skills stage, installed files and guard line |
-| Baseline JSON | `"${rf[@]}" baseline update --repo . --yes --no-history --format json` | Applied skills stage, installed files and decoded guard object |
+| Direct project install, `direct-project.log` | `"${rf[@]}" skills install --target project` | Installed targets, skill bytes, headers and generated authors for the declaration |
+| Baseline text, `baseline-text.log` | `"${rf[@]}" baseline update --repo . --yes --no-history --format text` | Applied skills stage, installed files and guard line |
+| Baseline JSON, `baseline-json.log` | `"${rf[@]}" baseline update --repo . --yes --no-history --format json` | Applied skills stage, installed files and decoded guard object |
 
-For every invocation save the command, route, policy, declaration, fixture state, full stdout, stderr and exit separately. Before and after each call record absence explicitly or save the settings bytes, SHA-256 and observed mode and compare them. Never substitute an empty file for absence. Record the installed skill hashes, Declared Skill Headers, generated author bytes or cleanup, owned lock entries and Project Config. Repeat every success and compare these outputs for convergence. Reject preview, skipped refresh or a success line alone as evidence for an applied stage.
+For every invocation save the command, route, policy, declaration, fixture state, expected and observed results, full stdout, stderr and exit separately. Require exit 0 on every success. Before and after each call record absence explicitly or save the settings bytes, SHA-256 and observed mode and compare them. Never substitute an empty file for absence. Record the installed skill hashes, Declared Skill Headers, generated author bytes or cleanup, owned lock entries and Project Config. Repeat every success and compare these outputs for convergence. Reject preview, skipped refresh or a success line alone as evidence for an applied stage.
 
 1. Set `defer_claude_authoring_guard: true` under `skills`. Cross declared and undeclared phases with missing settings, personal entries, an existing guard and invalid JSON. Require exit 0, unchanged existence, bytes and mode, including on withdrawal with an entry present. Verify ordinary installation and cleanup independently. Require exactly one `Authoring Write Guard: .claude/settings.json deferred` on text stdout. In Baseline JSON require the object at skills → authoring → writeGuard to equal `{"path":".claude/settings.json","action":"deferred"}`, including a repeat with no other authoring result. Check stderr notices separately.
 2. Replay identical starting fixtures changing just the project boolean to false, then omitting it. With a declaration require creation for absence, addition for personal settings, replacement for an earlier guard and unchanged reinstall for a current entry. Check the single current group against Data Models, exact text and decoded actions against API Contract 2 and every byte outside the entry. Unsafe settings must fail preflight without installation writes or a deferred success. Check the reason and retry diagnostic, exit 2 for direct install and 1 for Baseline.
@@ -135,6 +172,8 @@ go test -count=1 -v ./internal/config -run '^(TestDeferClaudeAuthoringGuardProje
 go test -count=1 -v ./skills -run '^(TestInstallDefersClaudeAuthoringGuard|TestInstallOrdersGuardPublication)$'
 go test -count=1 -v ./internal/cli -run '^(TestSkillsInstallDefersClaudeAuthoringGuard|TestBaselineUpdateDefersClaudeAuthoringGuard)$'
 ```
+
+Require `roundfix spec check 0450-spec-artifacts-are-written-by-their-author-subagent --strict` to pass and the Daemon to bind the new evidence. Never write snapshots by hand. After settlement the Supervisor runs `roundfix qa-report accept <path>` on the new report, requires exit 0 and inspects the Daemon-generated Evidence Snapshots for all three row IDs, declared inputs and matching content at the audited commit. Reject missing dependencies, combined observations, borrowed logs or stale snapshots even if acceptance exits 0. The Supervisor then verifies the actual QA Report commit for `3dd92fbf:F5` and binds it and the four implementation findings to their respective fixes and evidence. Keep the configured Codex policy and queue order. The Correction Review is spent. Record any `ceiling-closed` outcome without a third round, another Correction Review, reset or automatic dismissal.
 
 #### Doctor
 
@@ -154,7 +193,7 @@ In a separate disposable Git repository repeat the four-phase config and create 
 - For Row 7 repeat Task 13's sweep and cases on both skill copies and all four guide passages. Record the writer for each of the five kinds with the phase declared, only another author declared and none listed. Check the pending phase on failed start or exhausted fallback, who decides and who records, the intact delivery quote with its amendment route, and the separate Spec heading and paragraph. Reject conflicting text even when the expected words also appear.
 - Resolve `base="$(git merge-base HEAD origin/main)"` using the audited default branch. Require `git diff --exit-code "$base" HEAD -- .claude/settings.json` and `git diff --exit-code HEAD -- .claude/settings.json`.
 - Inspect `git log --reverse --format='%H %s%n%b' "$base"..HEAD`, `git diff --name-status "$base" HEAD` and `git status --short`. Separate administrative Spec changes from Task commits. Reconcile the seeded authorization table with every Task including carry-forwards. Apply qa-gate's rules for uncovered commits and earlier Runs using `git diff-tree --no-commit-id --name-only -r "$commit"`. Check actual paths and current deltas against Context and disclose Recorded paths. Verify Project Constraints, prior grant ancestry, operations, bounded Governed Paths, sanctioned outputs, limits and repair order. Report all discrepancies.
-- Follow the Task 06 row in `references/_index.md` (owner `0450`) to `references/run-exemption-proof.md`. Run `shasum -a 256 internal/agent/claude_hook_proof_test.go internal/agent/acpx_runner.go` and match the hashes to `candidate` and `runner` respectively. Compare the whole record with Task 06 Requirement 5, including the deferred verdict, Supervisor, literal retry command, local outcomes, quota failure, decision and retry conditions. Never execute the recorded command.
+- Follow the Task 06 row in `references/_index.md` (owner `0450`) to `references/run-exemption-proof.md`. Run `shasum -a 256 internal/agent/claude_hook_proof_test.go internal/agent/acpx_runner.go` and match the hashes to `candidate` and `runner` respectively. Compare Task 21’s predecessor and final nine-line records. Require the candidate digest to change and every other byte to survive. Compare the whole record with Task 06 Requirement 5, including the deferred verdict, Supervisor, literal retry command, local outcomes, quota failure, decision and retry conditions. Never execute the recorded command.
 
 #### Focused tests
 
@@ -188,11 +227,13 @@ Require the Task 13 subtests for partial declarations in both copies of all four
 - [ ] Verify the deferred record and both Unreachable Acceptance declarations.
 - [ ] Prove Success Metric 2, check Doctor and compare the repository settings with the Delivery Base.
 - [ ] Audit the texts and glossary and write the QA report.
+- [ ] Recheck both corrections, audit the actual fixes and record each route with independent inputs and evidence.
 
 ## Acceptance Criteria
 
 - [ ] The report gives evidence for every local row, including four full transcript comparisons, the settings comparisons and all Doctor cases.
-- [ ] The report separates fresh round 2 observations for F1, F2, F4, F5 and F6 from the first review. F3 remains standing and activation remains pending.
+- [ ] The report separates fresh round 2 observations for F1, F2, F4, F5 and F6 from the first review. It preserves the fixed `f75cf91b:F3` disposition. Activation remains pending.
+- [ ] The five Correction Review findings have distinct evidence on the repaired candidate. The three installation rows have different numbers, logs and route-specific inputs. The report identifies the integrated fixes and current Delivery Base and preserves the deferred proof and existing scope limits.
 - [ ] Both declared rows carry the exact labels, reasons and owners above. The report leaves both outcomes unproven and records any other gap under normal QA policy.
 
 ## Verification
@@ -202,7 +243,7 @@ Require the Task 13 subtests for partial declarations in both copies of all four
 ## References
 
 - `_prd.md` → Goals 1 to 5, User Stories 1 to 6, Success Metrics 1, 2 and 3, Unreachable Acceptance, Open Question 6, `## Glossary`.
-- `_techspec.md` → Surface Transcripts 1 to 4, API Contracts 1, 2 and 3, Build Order 7, Testing Approach (Final QA in Task 12).
+- `_techspec.md` → Surface Transcripts 1 to 4, API Contracts 1, 2 and 3, Build Order 7–10, Testing Approach (Regression evidence for Tasks 20 and 21, Final QA in Task 12), Decision 144 scope and finding identities.
 
 ## Invalidation
 
@@ -227,3 +268,9 @@ Require the Task 13 subtests for partial declarations in both copies of all four
 - Date: `2026-12-13`
 - QA Report: `qa/qa-report-2026-12-13-05.md`
 - Dependencies not completed: `task_19`
+
+## Invalidation
+
+- Date: `2026-12-13`
+- QA Report: `qa/qa-report-2026-12-13-06.md`
+- Dependencies not completed: `task_20`, `task_21`
