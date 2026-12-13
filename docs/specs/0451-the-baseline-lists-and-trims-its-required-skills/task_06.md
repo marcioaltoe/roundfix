@@ -1,7 +1,7 @@
 ---
 task: task_06
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: completed
+status: pending
 type: qa
 complexity: high
 ---
@@ -27,6 +27,7 @@ Execute the `qa-gate` skill as this Spec's authored terminal gate, after every o
 11. MUST include task_08 and task_09 in Q1. Keep the round-1 identities F1a, F1b, F2 and F3. For Codex Pre-PR Review round 2 (2026-12-13), plan fresh observations R2F1a (absent), R2F1b (installed and locked), R2F2 (dispositions) and R2F3 (guide passage) even if related rows carry. Run the task_09 disk checks and both public adopter flows in Q5. Missing or skipped cases prove nothing.
 12. MUST verify round-2 F2 (2026-12-13) in each new report. Preserve the Daemon-seeded `## Row carry-forward` section verbatim, including every prior ID, order and `Disposition` of `carried` or `re-run: <reason>`. Write current row outcomes solely in `## Results`. Keep seeded carried Results and their establishing citations unchanged. Execute every re-run and new row. Leave historical reports, evidence and Daemon-owned snapshots untouched.
 13. MUST verify round-2 F3 (2026-12-13) by bounding each row's typed inputs to what it reads. The guide-only F3 check and its fresh R2F3 observation each depend solely on `docs/user-guide/commands/baseline.md`. Apply the Q1 input rules before execution and audit the declarations at closure.
+14. MUST cover Codex Correction Review `cAcWTr` (2026-12-13, head `ff30fc5963d3de9b224dc97f411d2d1479d89161`) and task_10 in Q1. Check F1 (catalog inputs), F2 (Q4 and Q8 paths) and F3 (Delivery Base) before execution and at closure. In Q5 record fresh, distinct Results for F4 as CRF4a (absent) and CRF4b (installed and locked) and for F5 as CRF5 (named disk checks and isolated approvals). Use the same fresh captures for overlapping checks.
 
 ## QA recovery run order
 
@@ -58,9 +59,13 @@ For each executed row, save the command, stdout, stderr, exit, comparison and in
 
 Save the original seeded disposition table for R2F2 comparison before updating the report. Confirm the terminal node and completed dependencies. Expand Requirement 1 against the TechSpec Coverage Map, every implementation Task's criteria and Result, including all three task_07 assertions, and the skill's mandatory rows. Check coverage in both directions, including Q16 (task_01's quoted Go documentation and Core Feature 6's ADR-0350 evidence). Resolve `head` to the audited revision and `base` to its Delivery Base with `git merge-base "$head" "$default_branch_head"`. Check the mechanical audit against the grant and actual scope, using `git diff-tree --no-commit-id --name-only -r <commit>` for Task commits the skill requires auditing by hand.
 
-Plan re-runs and new rows as pending in the seeded report with provenance and expected observations. Follow Q2–Q9 for rows due to run. Count a seeded carried row once as passed without executing it again. Start with re-runs. In Q2 keep F1a for the unexpected argument after help and F1b for the invalid format followed by a valid one. In Q5 keep F2 for the real skills stage. In Q8 keep F3 for the adopter passage. Never repurpose a prior ID.
+Plan re-runs and new rows as pending in the seeded report with provenance and expected observations. Follow Q2–Q9 for rows due to run. Count a validated seeded carry once without executing that row again. Start with re-runs. In Q2 keep F1a for the unexpected argument after help and F1b for the invalid format followed by a valid one. In Q5 keep F2 for the real skills stage. In Q8 keep F3 for the adopter passage. Never repurpose a prior ID.
 
-Save the full matrix before execution. For every pending row declare one nonempty fenced YAML `inputs:` list under the matching `### <row-id>`. Give every input a supported `kind` and concrete `ref`. Use `repository_path` for the actual files read, including compiled sources, embedded assets, test inputs and module manifests where applicable. Use exact paths or narrowly bounded patterns covering only those files. No recursive wildcards, repository-wide globs, report or evidence output trees. Split unrelated checks. Never expand inputs after observation.
+Save the full matrix before execution. For every pending row declare one nonempty fenced YAML `inputs:` list under the matching `### <row-id>`. Give every input a supported `kind` and concrete `ref`. Use `repository_path` for the actual files read, including compiled sources, embedded assets, test inputs and module manifests where applicable. Use exact paths or narrowly bounded patterns covering only those files. Check that each matches. No bracket expressions (the matcher reads them literally), recursive wildcards, repository-wide globs, report or evidence output trees. Split unrelated checks. Never expand inputs after observation.
+
+For Correction Review F1, derive compiled and embedded inputs from `go list -deps -json ./cmd/roundfix` and the relevant test packages with their build tags. For Q2a, Q2b, Q3 and every other observation using the validated catalog, include every shipped `EmbedFiles` entry from `go list -json ./internal/baseline`, relative to that package under `internal/baseline/`, including `internal/baseline/assets/templates/index.json`. Check coverage against the actual build. Binary-dependent rows may also use the exact audited Delivery Base to head `commit_range` to force fresh observation across candidate or base changes. Retain the scoped source inputs.
+
+Check each seeded carry against the establishing inputs and the actual dependencies at both revisions. If any input is unproven or changed, preserve the seed and plan a distinct fresh row for that observation. Only the fresh result can establish the claim. Never rely on a prior catalog pass across an unvalidated change.
 
 Use `commit_range` for actual Task commit, authorization and changed-scope comparisons. Record the Daemon's current Q10 once with exact provenance `repository Verification` and the audited change range for that verification. Do not rerun it. Use `Pull Request row` for Q11 and `live_service` for live state. Use `external_repository` for another repository and `elapsed_time` for a time window where applicable. Keep the current Pull Request fact and assess approval, checks and status, unresolved threads, Merge-Ready acceptance and review-artifact ancestry separately against the claimed head. Record missing evidence explicitly. Never infer absence from an unresolved lookup.
 
@@ -96,6 +101,8 @@ go test -count=1 -v ./internal/baseline -run '^(TestRequiredSkillsListPairsEachM
 
 ### Q4 — check staging and selection
 
+For Correction Review F2, declare the workflow and actual implementation, harness, selection and build inputs. Q4 reads no ADR.
+
 In `.github/workflows/release.yml`, check that `Stage the Required Skills List` follows `Cross-compile and stage` immediately and precedes `Compare published packages` and `Publish to npm`. The `requiredSkillsHarness` cases must show exact JSON arguments and byte-preserving staging, then failure with no asset on nonzero exit or empty output. Expect no platform or checksum selection of the JSON asset.
 
 ```sh
@@ -107,9 +114,20 @@ go test -count=1 -v ./internal/cli -run '^TestSelectPlatformAssetResolvesRelease
 
 Run `go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$'`. Require named passes for the parent, `absent` and `installed_and_locked`, both nested `after_owned_hashes` and `approved_update` checks, `absent/absent_on_disk` and `installed_and_locked/installed_on_disk`. Retain the verbose output for R2F1a and R2F1b.
 
+For CRF5, inspect `internal/cli/baseline_update_skills_that_left_test.go` alongside the full run. Confirm the named callback owns final validation, failure stops that variant before preview and only a skipped callback triggers the parent fallback. Confirm each variant tracks callback entry and checks the final state exactly once. Check both parent guards and require a named `approved_update` pass in each separate selection with the sibling checks excluded.
+
+```sh
+go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^absent$/^approved_update$'
+go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^installed_and_locked$/^approved_update$'
+```
+
 Trace the fixture from owned entries through `baseline.RecordInstalledOwnedSkills` and the fresh absence check before optional insertion. Confirm that the final decode reads the very bytes saved as `beforeLock` from disk and checks no directory, file or key in R2F1a and exact file contents and complete expected hash entry in R2F1b. Verify that preview makes no stage call and both digest approvals reach `runBaselineUpdateSkillsStage` once offline with verified results. Check full lock and tree equality against those original snapshots after each operation and Doctor readiness in both variants.
 
+For Correction Review F3, each of Q5, R2F1a, R2F1b and any other public fixture row (including CRF4a and CRF4b) must declare `kind: commit_range` with `ref` equal to the two full audited SHAs in `$base..$head` order, expanded before execution. Re-observe both flows every pass. After detached checkout and before fixture changes, verify that each clone's HEAD equals Q1's selected Delivery Base.
+
 Independently exercise the audited binary in two disposable adopters. For each, set `adopter` to a new path under a fresh temporary directory. Run `git clone --no-hardlinks --no-checkout "$root" "$adopter"` and `git -C "$adopter" checkout --detach "$base"`. Keep the installed and locked base copy for R2F1b. Prepare R2F1a without the optional `golang-lint` tree, harness entry or lock key only in its disposable fixture. Leave required skills intact. Commit the absent fixture preparation in that disposable clone with a fixture-local Git identity to start preview from a clean tree. Before preview, read the filesystem and decode the lock independently to prove each state. Inventory all 22 names, their installed bytes and full entries, including absences.
+
+For CRF4a and CRF4b, independently record existence and type with `lstat` for `golang-lint` under each of `.agents/skills`, `.claude/skills` and `.codex/skills` before preview, after preview, after approval and after the converged preview. In CRF4a require missing paths throughout. Even an empty directory or dangling link fails. In CRF4b verify the installed directory and preserve each harness path's base state, including any absent path. Only a missing path proves absence. File and lock equality cannot prove directory state.
 
 From each clone run `"$rf" baseline update --repo . --no-history --format json`. Require exit 3, `state: plan_ready` and a nonempty `planDigest`. Review the plan before applying it only in that clone with `"$rf" baseline update --repo . --no-history --format json --yes`. Require exit 0, `approvedPlanDigest` equal to that clone's preview digest and a verified skills stage.
 
@@ -134,6 +152,12 @@ inputs:
 ```
 
 Read only the adopter passage for the literal invocations `roundfix upgrade`, `roundfix baseline update` and `roundfix doctor`, in order, with preview and approval, readiness and a second preview planning no change. Record the passage as evidence. Command titles or matches elsewhere cannot satisfy this row. Keep the broader Q8 comparisons separate.
+
+For Correction Review F2, declare Q8's guide, both skill references, actual code and contract inputs, and exactly these three ADR paths.
+
+- `docs/adr/0322-a-python-profile-imports-the-published-upstream-python-preset.md`
+- `docs/adr/0380-a-skill-the-catalog-replaces-is-followed-to-its-replacements-and-retired.md`
+- `docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md`
 
 Compare `List required skills` in `docs/user-guide/commands/baseline.md` with Q2–Q4 and the command in `.agents/skills/roundfix/references/baseline.md` and its mirror. Check the guide's `Skills the Baseline no longer requires` against Core Features 5 and 12, including optional manual removal. Read the decision record named in Requirement 8 and both `amended_by` entries and amendment notices in ADR-0380 and ADR-0322 for five of seven Inngest skills, seven of nine Python skills and no retirement. Run `go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestEveryCommandIsNamedInTheRoundfixSkill|TestTheSkillCoverageMapIsCurrent)$'`.
 
@@ -181,3 +205,9 @@ Finish the sweep of all nine groups before closing. Record any failure or proved
 - Date: `2026-12-13`
 - QA Report: `qa/qa-report-2026-12-13-03.md`
 - Dependencies not completed: `task_09`
+
+## Invalidation
+
+- Date: `2026-12-13`
+- QA Report: `qa/qa-report-2026-12-13-04.md`
+- Dependencies not completed: `task_10`
