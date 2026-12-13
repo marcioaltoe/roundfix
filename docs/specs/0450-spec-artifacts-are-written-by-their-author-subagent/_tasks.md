@@ -34,9 +34,12 @@ graph:
     - id: task_10
       file: task_10.md
       needs: [task_09]
+    - id: task_13
+      file: task_13.md
+      needs: [task_10]
     - id: task_12
       file: task_12.md
-      needs: [task_06, task_10]
+      needs: [task_06, task_10, task_13]
 ---
 
 # Tasks — Spec artifacts are written by their Author Subagent
@@ -53,8 +56,9 @@ graph:
 | task_08 | Route the session's records and plan corrections through an Author Subagent | docs   | medium     | task_07          |
 | task_09 | Route a Task's execution record and Verification fixes through an Author Subagent | docs | medium | task_08          |
 | task_10 | State the rule in the Baseline and refresh this repository's guides        | docs    | high       | task_09          |
-| task_12 | Run the final QA gate                                                      | qa      | high       | task_06, task_10 |
+| task_13 | Correct who writes Authoring Artifacts in the skills and guides            | docs    | medium     | task_10          |
+| task_12 | Run the final QA gate                                                      | qa      | high       | task_06, task_10, task_13 |
 
-Waves: 1 → task_01 · 2 → task_02, task_03 · 3 → task_04, task_06 · 4 → task_05 · 5 → task_07 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_12
+Waves: 1 → task_01 · 2 → task_02, task_03 · 3 → task_04, task_06 · 4 → task_05 · 5 → task_07 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_13 · 10 → task_12
 
 [Repository activation](references/repository-activation.md) remains outside this graph. The Supervisor must obtain a successful live Run Exemption Proof before separately tracked activation can proceed.

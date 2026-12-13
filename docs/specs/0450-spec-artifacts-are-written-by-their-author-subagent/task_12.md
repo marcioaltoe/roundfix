@@ -33,6 +33,8 @@ After preconditions, record the Daemon's static result and supplied Pull Request
 
 Run the local audit independently of the build. Start both fixtures and the hook rows as soon as the binary is built. No row waits for focused tests. Continue independent checks after failures. During suites collect logs outside the checkout to keep the tree stable, then attach evidence to the dated report.
 
+Use fresh evidence from the repaired candidate for Rows 5–7, 9 and 11–13. Exercise installation, reinstall and exact restoration directly with the rebuilt binary and run all five Doctor cases in the separate fixture. Repeat the glossary and grant audits below, including Task 13's actual paths and sanctioned outputs against the original 33 Governed Paths. Keep the prior report separate.
+
 #### Checking environment
 
 In each checking shell or tool for `make build`, product calls or the focused batch, run this setup once at the audited root. Reuse one writable temporary `GOCACHE` throughout. Explicitly pass both exported paths to new tools or repeat setup there. Never rely on the read-only default.
@@ -102,6 +104,7 @@ In a separate disposable Git repository repeat the four-phase config and create 
 #### Local audit
 
 - Check the five definitions in Requirement 8 at the start of glossary entries in `CONTEXT.md`. Run `git grep -nEi 'Author Subagent|Authoring Artifact|author here|authored in the session|Authoring Write Guard' -- .agents/skills skills AGENTS.md docs/agents docs/user-guide internal/baseline/assets/templates/root internal/baseline/assets/modules`. Read wrapped passages in context. Check Tasks 07–10's wording and mirrors against Core Features 2–6 and 22, including typed skills, fixes, records, corrections, exhausted fallbacks and reinstall. Report any conflicting instructions.
+- For Row 7 repeat Task 13's sweep and cases on both skill copies and all four guide passages. Record the writer for each of the five kinds with the phase declared, only another author declared and none listed. Check the pending phase on failed start or exhausted fallback, who decides and who records, the intact delivery quote with its amendment route, and the separate Spec heading and paragraph. Reject conflicting text even when the expected words also appear.
 - Resolve `base="$(git merge-base HEAD origin/main)"` using the audited default branch. Require `git diff --exit-code "$base" HEAD -- .claude/settings.json` and `git diff --exit-code HEAD -- .claude/settings.json`.
 - Inspect `git log --reverse --format='%H %s%n%b' "$base"..HEAD`, `git diff --name-status "$base" HEAD` and `git status --short`. Separate administrative Spec changes from Task commits. Reconcile the seeded authorization table with every Task including carry-forwards. Apply qa-gate's rules for uncovered commits and earlier Runs using `git diff-tree --no-commit-id --name-only -r "$commit"`. Check actual paths and current deltas against Context and disclose Recorded paths. Verify Project Constraints, prior grant ancestry, operations, bounded Governed Paths, sanctioned outputs, limits and repair order. Report all discrepancies.
 - Follow the Task 06 row in `references/_index.md` (owner `0450`) to `references/run-exemption-proof.md`. Run `shasum -a 256 internal/agent/claude_hook_proof_test.go internal/agent/acpx_runner.go` and match the hashes to `candidate` and `runner` respectively. Compare the whole record with Task 06 Requirement 5, including the deferred verdict, Supervisor, literal retry command, local outcomes, quota failure, decision and retry conditions. Never execute the recorded command.
@@ -119,7 +122,7 @@ go test -count=1 -v ./internal/baseline -run '^(TestCatalogMutation|TestCatalogD
 go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines|TestTheSkillCoverageMapIsCurrent)$'
 ```
 
-Match probe-settings PASS, Run Marker PASS and opt-in SKIP to the indexed results. Finish every local row before applying Requirement 12. Keep only the declared gaps in Requirements 3 and 7, each with its own PRD reason and owner.
+Require the Task 13 subtests for partial declarations in both copies of all four skills and for the guide amendment in the focused logs. Match probe-settings PASS, Run Marker PASS and opt-in SKIP to the indexed results. Finish every local row before applying Requirement 12. Keep only the declared gaps in Requirements 3 and 7, each with its own PRD reason and owner.
 
 ## Subtasks
 
