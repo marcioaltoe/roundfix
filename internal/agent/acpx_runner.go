@@ -147,6 +147,7 @@ type ACPXRunner struct {
 	ensuredSessions     map[string]struct{}
 	warmedSessions      map[string]struct{}
 	workStartedSessions map[string]struct{}
+	codexSelections     map[string]codexSelectionState
 	sessionSelections   map[string]SelectionAssignment
 	codexSpawn          codexSpawnDependencies
 	codexResolutions    map[string]codexSpawnResolution
@@ -202,7 +203,8 @@ type ACPXPromptRequest struct {
 	// queue owner, never to perform Agent work. It withholds every tool and
 	// denies every permission request for that invocation only; the Agent
 	// Session keeps its normal capabilities for the work turns that follow.
-	Inert bool
+	Inert          bool
+	savedCodexPair bool
 }
 
 // BatchFailureError is returned when acpx reports an Agent/Batch-level
@@ -1295,7 +1297,27 @@ func (runner *ACPXRunner) ensureSession(ctx context.Context, req ExecuteRequest,
 		}
 		return selectionPreflightError(req.Runtime, "apply advertised selection", err)
 	}
-	proof, err := runner.applySessionSelection(ctx, SessionSelectionRequest{Runtime: req.Runtime, Session: session, Capabilities: capabilities}, codexEnv)
+	var proof SelectionProof
+	if explicitCodexEffort(req.Runtime) {
+		var assignment SelectionAssignment
+		assignment, err = PlanSelectionAssignment(req.Runtime, capabilities)
+		if err == nil && assignment.Encoding == SelectionEncodingIndependent {
+			var saved codexSelectionState
+			if !boundedCapabilityID(capabilities.recordID) || !boundedCapabilityID(capabilities.sessionID) {
+				err = codexSelectionError("initial session identity")
+			} else {
+				saved, err = runner.saveCodexPair(ctx, req.Runtime, session, assignment, capabilities.recordID, codexEnv)
+			}
+			if err == nil {
+				runner.storeCodexSelection(sessionName, saved)
+				proof.Assignment = assignment
+			}
+		} else if err == nil {
+			proof, err = runner.applySessionSelection(ctx, SessionSelectionRequest{Runtime: req.Runtime, Session: session, Capabilities: capabilities}, codexEnv)
+		}
+	} else {
+		proof, err = runner.applySessionSelection(ctx, SessionSelectionRequest{Runtime: req.Runtime, Session: session, Capabilities: capabilities}, codexEnv)
+	}
 	if err != nil {
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 			return err
@@ -1478,6 +1500,24 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 	classifyFailure := func(agentOutput bool, failure error) error {
 		return runner.classifyNoOutputFailure(ctx, req.ExecuteRequest, sink, agentOutput, failure)
 	}
+	selectionProof, err := runner.prepareCodexPrompt(ctx, req, codexEnv)
+	if err != nil {
+		return result, err
+	}
+	if selectionProof != nil {
+		req.savedCodexPair = true
+		defer func() {
+			if err != nil {
+				return
+			}
+			if proofErr := runner.verifyCodexPrompt(ctx, req, codexEnv, selectionProof); proofErr != nil {
+				err = proofErr
+				return
+			}
+			result.ACPSessionID = selectionProof.prompted
+			err = runner.publishSelectionReceipt(ctx, req.ExecuteRequest, sink, selectionProof.assignment, selectionProof.assignment.ReasoningValue)
+		}()
+	}
 	cmd, err := runner.promptCommand(req, codexEnv)
 	if err != nil {
 		return result, err
@@ -1508,7 +1548,7 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 		// it while the reader is mid-read races into "file already closed"
 		// and can drop tail output (observed on slow CI runners). Both
 		// channels are buffered, so this goroutine never blocks on delivery.
-		streamCh <- runner.readPromptStream(ctx, streamReq, sink, stdout, logWriter, !req.Inert)
+		streamCh <- runner.readPromptStream(ctx, streamReq, sink, stdout, logWriter, !req.Inert, selectionProof)
 		waitCh <- cmd.Wait()
 	}()
 
@@ -1536,6 +1576,12 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 	result.Usage = stream.usage
 	result.ACPSessionID = stream.acpSessionID
 	result.BackgroundTasks = stream.backgroundTasks
+	if selectionProof != nil && selectionProof.prompts == 1 {
+		result.ACPSessionID = selectionProof.prompted
+	}
+	if selectionProof != nil && ctx.Err() == nil && !selectionProof.streamProven() {
+		return result, codexPairMismatch("prompt stream: missing or contradictory identity, model, effort or response", selectionProof.assignment, selectionProof.states[selectionProof.prompted])
+	}
 	if waitErr != nil {
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return result, StopError{LogPath: req.LogPath, Output: result.Output, Err: ctxErr}
@@ -1577,7 +1623,7 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 	return result, nil
 }
 
-func (runner *ACPXRunner) readPromptStream(ctx context.Context, req ExecuteRequest, sink runevent.Sink, stdout io.Reader, logFile io.Writer, publishWorkStarted bool) acpxStreamResult {
+func (runner *ACPXRunner) readPromptStream(ctx context.Context, req ExecuteRequest, sink runevent.Sink, stdout io.Reader, logFile io.Writer, publishWorkStarted bool, proof *codexPromptEvidence) acpxStreamResult {
 	var output bytes.Buffer
 	var messages agentMessageLog
 	var stopReason string
@@ -1602,7 +1648,13 @@ func (runner *ACPXRunner) readPromptStream(ctx context.Context, req ExecuteReque
 				streamErr = fmt.Errorf("capture acpx stdout: %w", err)
 			}
 			var notification acpxJSONRPCMessage
+			ignoreResumeError := false
 			if json.Unmarshal(line, &notification) == nil {
+				if proof != nil && notification.Error != nil {
+					request, ok := proof.pending[string(notification.ID)]
+					ignoreResumeError = ok && (request.method == "session/resume" || request.method == "session/load")
+				}
+				proof.observe(notification)
 				threadStatus.observe(notification)
 				backgroundTasks.observe(notification)
 				if !sessionUpdateSeen && notification.Method == acpMethodSessionUpdate {
@@ -1613,10 +1665,15 @@ func (runner *ACPXRunner) readPromptStream(ctx context.Context, req ExecuteReque
 					}
 				}
 			}
-			lineOutput, err := runner.handleStdoutLine(ctx, req, sink, line, &messages, &stopReason, &promptResultParsed, &usage, publishWorkStarted)
-			agentOutput = agentOutput || lineOutput
-			if err != nil && streamErr == nil {
-				streamErr = err
+			// A failed resume may be followed by acpx's successful session/new.
+			// The invocation-local proof, rather than this setup response, owns
+			// the verdict for a prepared Codex prompt.
+			if !ignoreResumeError {
+				lineOutput, err := runner.handleStdoutLine(ctx, req, sink, line, &messages, &stopReason, &promptResultParsed, &usage, publishWorkStarted)
+				agentOutput = agentOutput || lineOutput
+				if err != nil && streamErr == nil {
+					streamErr = err
+				}
 			}
 		}
 		if readErr != nil {
@@ -1837,6 +1894,7 @@ func (runner *ACPXRunner) clearSessionState(sessionName string) {
 	delete(runner.warmedSessions, sessionName)
 	delete(runner.workStartedSessions, sessionName)
 	delete(runner.sessionSelections, sessionName)
+	delete(runner.codexSelections, sessionName)
 	delete(runner.codexResolutions, sessionName)
 	unlock()
 }
@@ -1940,7 +1998,7 @@ func acpxPromptArgs(req ACPXPromptRequest) ([]string, error) {
 	} else {
 		return nil, fmt.Errorf("unsupported Agent Session access %q", req.Access)
 	}
-	if model := strings.TrimSpace(req.Runtime.Model); model != "" {
+	if model := strings.TrimSpace(req.Runtime.Model); model != "" && !req.savedCodexPair {
 		args = append(args, "--model", model)
 	}
 	args = append(args, agentArgs...)
