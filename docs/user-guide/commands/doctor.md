@@ -618,3 +618,5 @@ An unreadable or invalid settings file also warns: repair the file, then run
 `roundfix doctor` again. An unknown home directory produces `skipped`.
 This check never changes Doctor's exit code. No line appears when no Claude
 model is used.
+
+Doctor prints `authoring-write-guard` after `authoring-models` when Claude authoring phases are declared. It reads .claude/settings.json without changing it: present entries require Claude Code 2.1.69 or newer; missing or older entries recommend `roundfix skills install --target project`. Unreadable or invalid JSON recommends fixing the file before reinstalling. Research-only and reader-only declarations omit the check.

@@ -1,7 +1,7 @@
 ---
 task: task_05
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: backend
 complexity: medium
 ---
@@ -65,3 +65,28 @@ Add the Doctor Guard Check: one line, `authoring-write-guard`, after `authoring-
 - `_prd.md` → Goal 5, User Story 6, Core Features 20 and 23.
 - `_techspec.md` → Build Order 3, System Architecture: Doctor Guard Check, API Contract 3, Testing Approach.
 - ADR-0465, ADR-0371.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+Added the read-only Doctor check immediately after authoring-models for declared Claude authoring phases. It uses authoringguard.Inspect and prints the four exact contract messages; missing files report missing entries. No changes to skills.InspectAuthoring or Update Check.
+
+Acceptance evidence: TestDoctorReportsTheAuthoringWriteGuard covers present, missing, other-form and invalid strict JSON, checks unchanged file bytes and the models/guard/compact sequence. TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration covers absent declarations and research-only declarations. Both use the hermetic health fixture and parallel isolated tests.
+
+Updated the two named order expectations and the additional transcript-order assertion in internal/cli/doctor_transcript_test.go discovered by the whole-package run. The first CLI run failed on that old adjacency assertion; the final whole-package run passed after its correction.
+
+Checks: GOCACHE=/tmp/task05-go-cache go test ./internal/cli passed. GOCACHE=/tmp/task05-go-cache go test -tags docscontract ./internal/docscontract ./skills passed (both whole packages). make skills-sync, the required owned-version recording command and the required skill-coverage recording command succeeded. The coverage map itself remained unchanged; the generated behavior surface fingerprint changed. git diff --check passed. Default cache access was read-only, so checks used /tmp; canonical skill updates used approved escalation.
+
+Updated Doctor documentation and the canonical setup reference, synchronized its mirror, and raised Roundfix skill version to 0.1.311. Status remains Daemon-owned; declared Verification was not run. No commit or external message was sent.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/cli/doctor_transcript_test.go`
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T001117Z_a717e1a91dcfc238`
+- Source commit: `29232f981e51b6431e15f1335f36fab41010545e`
