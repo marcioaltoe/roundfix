@@ -89,6 +89,7 @@ regeneration:
     outputs:
       - .claude/settings.json
 promoted: []
+pull_request: "1100"
 type: feat
 ---
 
