@@ -119,8 +119,8 @@ A person who wants a session to author in a repository takes the declaration out
 ## Unreachable Acceptance
 
 - criterion: Success Metric 1
-  reason: Marcio deferred the live headless Claude Code write matrix until after the server transition, no earlier than 14 December 2026 BRT
-  satisfied-by: after the transition, on or after 14 December 2026 BRT, the Supervisor runs the headless Sonnet matrix with the built product and installed skills in a disposable repository and records whether Claude Code refused all five session writes and allowed all five Author Subagent writes to land
+  reason: Marcio deferred the live headless Claude Code write matrix to the Supervisor from 14 December 2026 BRT onward, regardless of the server migration
+  satisfied-by: on or after 14 December 2026 BRT, the Supervisor uses the available environment to run the headless Sonnet matrix in a disposable repository with the built product and installed skills, without disrupting ongoing Runs. The Supervisor records whether Claude Code refused all five session writes and allowed all five Author Subagent writes to land
 
 - criterion: Success Metric 3
   reason: it needs seven days of real sessions in an adopter after the release, which a Run cannot reach
@@ -173,6 +173,7 @@ A person who wants a session to author in a repository takes the declaration out
 - 2026-12-11: Is the rule about who writes a Spec's authoring files only written in the skills, or enforced? — "Spec nova que impõe" (DECISÃO DE MARCIO, ai-memory message `01a264d7`, relayed by the Praetor). The option chosen, as the brief of the supervising session states it: the session never writes `_idea.md`, `_prd.md`, `_techspec.md`, `_tasks.md` or `task_*.md` of a Spec except through the phase's Author Subagent; it is an enforcement and not only a written rule; the authoring models and today's fallbacks do not change; adopters receive it through the Baseline and reinstall their skills; the QA proves the flow in a session on Sonnet.
 - 2026-12-11: When does the release that changes the Baseline ship? — Once, after Spec 0448 and the two new Specs are merged (DECISÃO DE MARCIO, ai-memory message `01a264e2`, relayed by the Praetor).
 - 2026-12-12: When do the live Claude Code tests run? — “vamos skipar os testes do claude code e deixar para fazer na segunda em diante e se precisar de fix, fazemos outra spec depois” (Marcio, relayed by the Praetor in ai-memory message `01a26d01-cb0b-7743-bb61-2bbea7570c42`, received at 22:25 BRT). Only tests that actually start Claude Code move to the Supervisor after the server transition, from 14 December 2026 BRT onward. Any fixes they uncover belong in a separate Spec.
+- 2026-12-12: Must live Claude Code tests wait for the server migration? — No. Marcio’s decision 104 at 22:42 BRT (ai-memory message `01a26d11-1ecf-7172-bcc3-f64dfbfa8f41`) supersedes only the server transition prerequisite in decision 101 at 22:25 BRT. From 14 December 2026 BRT onward, the Supervisor runs the deferred tests in the available environment without disrupting ongoing Runs. `dev-runs-test` remains available through 15 December 2026 BRT.
 - delegated: 2026-12-11, prd
   - question: What happens to the record of a Task that a session executes itself, outside a Run?
   - options: (a) no exception, the write is refused and the session hands the record to an Author Subagent or sends the Task to a Run; (b) the guard lets a session change only the execution record of an existing Task file; (c) a Roundfix command writes the record

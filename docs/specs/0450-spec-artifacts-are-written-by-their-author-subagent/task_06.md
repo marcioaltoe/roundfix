@@ -10,7 +10,7 @@ complexity: medium
 
 ## Overview
 
-Implement the probe and check its configuration locally. Marcio deferred actual Claude Code sessions on 12 December 2026 at 22:25 BRT. The Supervisor owns the live proof after the server transition, no earlier than 14 December 2026 BRT. Run safety remains unproven.
+Implement the probe and check its configuration locally. Marcio deferred actual Claude Code sessions on 12 December 2026 at 22:25 BRT. The Supervisor owns the live proof from 14 December 2026 BRT onward and uses the available environment regardless of migration status, preserving ongoing Runs. Run safety remains unproven.
 
 ## Requirements
 
@@ -29,7 +29,7 @@ command: ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF=1 go test -count=1 -v ./internal/agent 
 local: probe settings PASS, opt-in test SKIP, Run Marker PASS
 prior attempt: weekly quota exhausted before prompted file verification
 decision: Marcio 2026-12-12 22:25 BRT
-retry: after server transition, no earlier than 2026-12-14 BRT
+retry: no earlier than 2026-12-14 BRT, use the available environment regardless of migration status and preserve ongoing Runs
 ```
 
 ## Rehearsal Cases
@@ -66,7 +66,7 @@ None. The Task adds tests and a record without changing a Shared Contract.
 ## Verification
 
 - `f="$(mktemp)" || exit 1; trap 'rm -f "$f"' EXIT; env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF go test -count=1 -v ./internal/agent ./internal/cli -run '^(TestTheHookProbeSettingsHoldAWriteEditHandler|TestAClaudeAgentSessionHookSeesTheRunMarker|TestHookAuthoringWriteLetsARunThrough)$' > "$f" 2>&1 || { cat "$f"; exit 1; }; grep -q -- "--- PASS: TestTheHookProbeSettingsHoldAWriteEditHandler " "$f" && grep -q -- "--- PASS: TestHookAuthoringWriteLetsARunThrough " "$f" && grep -q -- "--- SKIP: TestAClaudeAgentSessionHookSeesTheRunMarker " "$f"` — expected: exit 0.
-- `d=docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references; r="$d/run-exemption-proof.md"; test -s "$r" || exit 1; grep -Eq '[|] *0450 *[|][^|]*[|] *run-exemption-proof[.]md *[|] *$' "$d/_index.md" || exit 1; t="$(shasum -a 256 < internal/agent/claude_hook_proof_test.go)" || exit 1; a="$(shasum -a 256 < internal/agent/acpx_runner.go)" || exit 1; printf '%s\n' "verdict: deferred" "owner: Supervisor" "candidate: sha256:${t%% *}" "runner: sha256:${a%% *}" "command: ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF=1 go test -count=1 -v ./internal/agent -run '^TestAClaudeAgentSessionHookSeesTheRunMarker$'" "local: probe settings PASS, opt-in test SKIP, Run Marker PASS" "prior attempt: weekly quota exhausted before prompted file verification" "decision: Marcio 2026-12-12 22:25 BRT" "retry: after server transition, no earlier than 2026-12-14 BRT" | cmp - "$r"` — expected: exit 0 only for the exact indexed deferral.
+- `d=docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references; r="$d/run-exemption-proof.md"; test -s "$r" || exit 1; grep -Eq '[|] *0450 *[|][^|]*[|] *run-exemption-proof[.]md *[|] *$' "$d/_index.md" || exit 1; t="$(shasum -a 256 < internal/agent/claude_hook_proof_test.go)" || exit 1; a="$(shasum -a 256 < internal/agent/acpx_runner.go)" || exit 1; printf '%s\n' "verdict: deferred" "owner: Supervisor" "candidate: sha256:${t%% *}" "runner: sha256:${a%% *}" "command: ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF=1 go test -count=1 -v ./internal/agent -run '^TestAClaudeAgentSessionHookSeesTheRunMarker$'" "local: probe settings PASS, opt-in test SKIP, Run Marker PASS" "prior attempt: weekly quota exhausted before prompted file verification" "decision: Marcio 2026-12-12 22:25 BRT" "retry: no earlier than 2026-12-14 BRT, use the available environment regardless of migration status and preserve ongoing Runs" | cmp - "$r"` — expected: exit 0 only for the exact indexed deferral.
 
 ## Recovery Evidence
 

@@ -4,7 +4,9 @@ The Supervisor owns the follow-up to retired Task 11 of Spec 0450. Marcio deferr
 
 ## Evidence before activation
 
-After the server transition, no earlier than 14 December 2026 BRT, the Supervisor runs the opt-in test recorded in the Run Exemption Proof on the candidate proposed for activation. Use the pinned Claude ACP adapter, a real signed-in Claude Code session, the Run's runner and a disposable working directory. Keep the existing host permissions. Record the candidate identity, exact command, date, Claude Code and adapter versions, output and observation.
+Marcio's decision 104 (12 December 2026, 22:42 BRT, ai-memory `01a26d11-1ecf-7172-bcc3-f64dfbfa8f41`) removes the migration prerequisite from decision 101. Use the available environment and preserve ongoing Runs. `dev-runs-test` remains available through 15 December 2026 BRT.
+
+From 14 December 2026 BRT onward, the Supervisor runs the opt-in test recorded in the Run Exemption Proof on the candidate proposed for activation. Use the pinned Claude ACP adapter, a real signed-in Claude Code session, the Run's runner and a disposable working directory. Keep the existing host permissions. Record the candidate identity, exact command, date, Claude Code and adapter versions, output and observation.
 
 Require the test to pass and the prompted file to exist. Accept only a probe containing the exact Run Marker (`marker-seen`) or no probe file (`hooks-not-loaded`). An empty or incorrect marker, missing prompted file, skipped test, quota refusal or other failure leaves activation pending. A deferred record cannot establish safety. Track any needed fix in another Spec.
 

@@ -10,7 +10,7 @@ created: 2026-12-11
 
 The Authoring Write Guard is one new command, `roundfix hook authoring-write`, that Claude Code runs before each `Write` and `Edit` call, and one entry in `.claude/settings.json` that the skills installation adds, replaces and removes with a byte-span edit. The command decides from four facts it is given or can read cheaply: the Run Marker, the target's file name, the repository's Project Config and the `agent_type` Claude Code puts in the hook input. The Doctor Command gains one check that reads the same entry. The rest of the Spec is text: the owned skills, the Baseline root block and two Baseline guides state the rule of the PRD's Core Features 2 to 6.
 
-Spec 0450 keeps the installer and tests it only in disposable repositories. This repository's `.claude/settings.json` stays byte-identical to the Delivery Base. Only tests that start Claude Code are deferred until after the server transition, no earlier than 2026-12-14 BRT. Repository activation remains pending under a separate plan.
+Spec 0450 keeps the installer and tests it only in disposable repositories. This repository's `.claude/settings.json` stays byte-identical to the Delivery Base. Only tests that start Claude Code remain deferred until 2026-12-14 BRT, regardless of the server migration. Repository activation remains pending under a separate plan.
 
 The guard fails open. The entry's command ends in `|| exit 0`, so a Roundfix that does not know the command, a broken Project Config or any other error lets the call through. A released Roundfix exits 2 on an unknown command, and Claude Code reads exit 2 from this hook as a refusal; without the suffix, every file write of a session on a machine with an older Roundfix would be refused. The cost is that a broken guard is silent for the session and only the Doctor Command shows it. This is the Delegated Decision of 2026-12-11 on the PRD's Open Question 2.
 
@@ -297,14 +297,14 @@ Check the Doctor Command in disposable fixtures for present, missing, other-form
 
 Match these two rows to separate criteria in the PRD's `## Unreachable Acceptance` and record the reason and evidence owner for each.
 
-- `blocked (declared: Success Metric 1)` covers only the live headless write matrix. The Supervisor owns it after the server transition, from 2026-12-14 BRT onward. The local transcripts cannot prove Claude Code's behavior.
+- `blocked (declared: Success Metric 1)` covers only the live headless write matrix. Under decision 104, the Supervisor can run it from 2026-12-14 BRT onward, regardless of migration status. The local transcripts cannot prove Claude Code's behavior.
 - `blocked (declared: Success Metric 3)` retains the adopter's supervising session as owner. It reads the Phase Record seven days after reinstall and reports the count to the maintainer.
 
 Both rows remain unproven. Normal delivery and merge require a qualifying declared `partial` and the usual checks and approvals. No QA Archive Override applies. A failed, skipped or finding-blocked QA row prevents qualification. The expected opt-in test skip is part of Task 06's local check.
 
 ### Live evidence and pending activation
 
-After the transition, no earlier than 2026-12-14 BRT, the Supervisor collects two distinct results.
+From 2026-12-14 BRT onward, the Supervisor collects two distinct results in the available environment without waiting for the migration or interrupting ongoing Runs. `dev-runs-test` remains available through 2026-12-15 BRT.
 
 1. On the candidate proposed for activation, run the retained test with `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF=1` through the Run's acpx runner and pinned adapter, using the existing Claude Code sign-in, Sonnet with medium effort and the runtime-default access policy. Confine the prompt to its disposable directory. Cancel the session when its context ends or five minutes elapse and remove the directory even on failure. The fixture's `Write|Edit` probe writes `$ROUNDFIX_RUN_ID` to a file. Require a successful real run and the prompted file. Record the candidate, command, date, Claude Code and adapter versions and test output. Only then can `observed: marker-seen` (the exact marker) or `observed: hooks-not-loaded` (no probe file) support `verdict: safe`. An empty or wrong marker, a missing prompted file or an unsuccessful run leaves safety unproven.
 2. For Success Metric 1, install the skills in a scratch repository declaring all four phases with the built product first on `PATH`. Record actual headless Claude Code results on Sonnet for each artifact kind. Require the session's own `Write` or `Edit` to be refused for 5 of 5 kinds and a session started as an Author Subagent to write 5 of 5.
@@ -346,7 +346,8 @@ The separate activation plan requires a safe verdict from the real Run Exemption
 - The guard exists where `skills.authoring.claude` declares at least one of the four authoring phases. A declaration of only the Research or the Reader Subagent generates no Author Subagent, so it asks for no entry.
 - The deciding repository is the one that contains the target, then the session's. Supervisor sessions of this repository write in sibling worktrees, where the session's own Spec Root would let every call through.
 - Removal leaves emptied containers, as the Flow Command List edit does; the installation never deletes the file.
-- On 2026-12-12 at 22:25 BRT, Marcio deferred actual Claude Code tests (Praetor, ai-memory `01a26d01-cb0b-7743-bb61-2bbea7570c42`) — “vamos skipar os testes do claude code e deixar para fazer na segunda em diante e se precisar de fix, fazemos outra spec depois”. The live proof gates later activation. Local verification and final QA remain in 0450.
+- On 2026-12-12 at 22:25 BRT, Marcio deferred actual Claude Code tests in decision 101 (Praetor, ai-memory `01a26d01-cb0b-7743-bb61-2bbea7570c42`) — “vamos skipar os testes do claude code e deixar para fazer na segunda em diante e se precisar de fix, fazemos outra spec depois”.
+- On 2026-12-12 at 22:42 BRT, Marcio's decision 104 (ai-memory `01a26d11-1ecf-7172-bcc3-f64dfbfa8f41`) superseded only the migration prerequisite in decision 101. The earliest live test date remains 2026-12-14 BRT. The live proof gates later activation. Local verification and final QA remain in 0450.
 - No ADR is added. ADR-0493 and ADR-0494 hold the decisions, and the choices above are their mechanism.
 
 For this amendment, the local Secondbrain checkout, Indexus and Exa MCP were unavailable. The scope change follows the supplied decision and repository records.
