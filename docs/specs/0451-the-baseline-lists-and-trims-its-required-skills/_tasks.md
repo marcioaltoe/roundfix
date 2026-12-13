@@ -31,9 +31,12 @@ graph:
     - id: task_10
       file: task_10.md
       needs: [task_09]
+    - id: task_11
+      file: task_11.md
+      needs: [task_10]
     - id: task_06
       file: task_06.md
-      needs: [task_03, task_05, task_07, task_08, task_09, task_10]
+      needs: [task_03, task_05, task_07, task_08, task_09, task_10, task_11]
 ---
 
 # Tasks — The Context-Driven Baseline lists and trims its required skills
@@ -49,6 +52,7 @@ graph:
 | task_08 | Correct the Required Skills List validation and adopter checks                                         | backend | medium     | task_05                   |
 | task_09 | Verify the optional skill on disk before Baseline update                                                | test    | low        | task_08                   |
 | task_10 | Report invalid adopter fixtures in the named disk checks                                                | test    | low        | task_09                   |
-| task_06 | Run the final QA gate                                                                                   | qa      | high       | task_03, task_05, task_07, task_08, task_09, task_10 |
+| task_11 | Correct the backend Inngest requirement in the Roundfix skill                                          | docs    | low        | task_10                   |
+| task_06 | Run the final QA gate                                                                                   | qa      | high       | task_03, task_05, task_07, task_08, task_09, task_10, task_11 |
 
-Waves: 1 → task_01 · 2 → task_02 · 3 → task_03, task_04 · 4 → task_07 · 5 → task_05 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_06
+Waves: 1 → task_01 · 2 → task_02 · 3 → task_03, task_04 · 4 → task_07 · 5 → task_05 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_11 · 10 → task_06
