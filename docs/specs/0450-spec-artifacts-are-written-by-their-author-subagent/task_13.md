@@ -1,7 +1,7 @@
 ---
 task: task_13
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: docs
 complexity: medium
 verification: independent
@@ -91,3 +91,11 @@ For checks and regeneration use a writable temporary `GOCACHE` if the default is
 - `_prd.md` → Goal 4, User Stories 1 and 2, Core Features 2–5, 7 and 24, Decisions on verification and activation.
 - `_techspec.md` → Rule Texts, Build Order 5 and 7, Testing Approach (Texts and Final QA in Task 12).
 - Task 01 Requirement 4, Tasks 07–09, Task 12 Requirement 6, ADR-0494.
+
+## Result
+
+Skills loaded: implement-task, tech-writer, golang-testing, testing-boss, evidence-gate.
+
+- The four declared-model sections now retain the phase author when declared, select the first declared author in phase order otherwise, and reserve inline writing for zero authors. The phase guide leaves failed starts pending; both follow passages route recording and later answers through an author, and the delivery correction keeps the CLI quote intact with an adjacent handoff.
+- The Spec reference heading is separate from its routing paragraph. The delegation test checks the partial declaration and forbids the old branch; the recovery test compares the complete action to the canonical reference and checks the adjacent handoff. Prior text contained all four unconditional branches, the fallback assent exception, both direct recording passages, and the joined heading. A whitespace-normalized search of owned skills and mirrors, agent guides, Baseline markdown and user guides found no remaining instances of those former phrases. The new subtests were not run against the prior text.
+- `make skills-sync`, the skill version recorder, a second sync, `make baseline-digests`, and the guide fingerprint recorder ran successfully; baseline digests reported unchanged. The recorder initially hit the read-only default cache; a temporary `GOCACHE` and authorized escalation for canonical skill writes resolved it. `go test ./skills` passed, as did the focused delivery recovery test and `git diff --check`. Full `go test -tags docscontract ./internal/docscontract` was interrupted after running without output for several minutes; it has no result and remains to be run. The final changed paths match the listed interfaces and this Task record; status was left daemon-owned.

@@ -92,7 +92,7 @@ An Open Authoring Question is a question the author of a PRD, a TechSpec or a Ta
 | `authoring.open_questions` | What happens with nobody present |
 | --- | --- |
 | `wait`, or absent | The Spec waits: no artifact of that phase is written, and an open Backlog Entry names the Spec, holds the question and carries a Waiting Declaration. Other work goes on. |
-| `follow` | The session adopts the option the author recommends and records it in the PRD as a Delegated Decision. The Spec goes on through authoring and delivery inside the authorization it already holds. |
+| `follow` | The session adopts the option the author recommends as a Delegated Decision. If the session lists an Author Subagent, it gives that author the exact Delegated Decision to record in the PRD. Otherwise the session records it in the PRD. The Spec goes on through authoring and delivery inside the authorization it already holds. |
 
 In a project that declares nothing, the `unattended` Skill Mode asks once before the flow, with waiting as the recommended option, and the answer holds for the Specs of that flow.
 
@@ -109,7 +109,7 @@ A Delegated Decision is an entry of the PRD's `## Decisions`, never a dated answ
   - answer: none yet
 ```
 
-The report of the session lists every Delegated Decision of the flow, and `roundfix follow-up --status` lists the ones of every active Spec. The user's later answer wins: it replaces `none yet` as `YYYY-MM-DD, kept` or `YYYY-MM-DD, changed` with the user's words while no Run and no delivery of the Spec has started; after that a changed answer becomes a correction of the Spec in delivery or a Backlog Entry ([ADR-0442](../adr/0442-an-open-authoring-question-waits-unless-the-project-declares-that-the-session-follows-the-author.md)).
+The report of the session lists every Delegated Decision of the flow, and `roundfix follow-up --status` lists the ones of every active Spec. The user's later answer wins. If the session lists an Author Subagent, it gives that author the exact later answer to record; otherwise the session records it. The answer replaces `none yet` as `YYYY-MM-DD, kept` or `YYYY-MM-DD, changed` with the user's words while no Run and no delivery of the Spec has started; after that a changed answer becomes a correction of the Spec in delivery or a Backlog Entry ([ADR-0442](../adr/0442-an-open-authoring-question-waits-unless-the-project-declares-that-the-session-follows-the-author.md)).
 
 ### Knowledge a repository publishes
 

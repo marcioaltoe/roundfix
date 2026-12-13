@@ -1545,6 +1545,10 @@
       {
         "version": "0.1.314",
         "digest": "8dc26a7e61e27d651adcbf811171c531800abfe419b79e94ca6521a76e5bfca0"
+      },
+      {
+        "version": "0.1.315",
+        "digest": "72d8f0a4c827a9ec25eaed74fc885a94dfd9559262c66e7addf5f029e61b90dc"
       }
     ],
     "setup-context-driven": [
@@ -1669,6 +1673,10 @@
       {
         "version": "0.0.21",
         "digest": "b385a697cb1fc476c2255aa17b436d0c981c389d5070cff872c1ccaa09309bb0"
+      },
+      {
+        "version": "0.0.22",
+        "digest": "907471ae383d558ea272948413778eb93be106e0fa285b636c524c902f17a0fc"
       }
     ],
     "write-prd": [
@@ -1803,6 +1811,10 @@
       {
         "version": "0.0.34",
         "digest": "920274c1bc364cb153cf8939ac1e265c92cd8cf87cf6f6fd973afac8b5d0ed78"
+      },
+      {
+        "version": "0.0.35",
+        "digest": "39a92474c5e6fafe3506f294ad4403c3d9b4e6a747daf105d7aba4f423c7be19"
       }
     ],
     "write-tasks": [
@@ -1989,6 +2001,10 @@
       {
         "version": "0.0.48",
         "digest": "c78ab6c6ba7274e6b154c1c01098180409abfde0f63e435675219cfbc2e489cf"
+      },
+      {
+        "version": "0.0.49",
+        "digest": "9c8c9c0ab9cc3690ba17e03df803af265bc4a3427ef7fe340e169a1ca1b52d8a"
       }
     ],
     "write-techspec": [
@@ -2119,6 +2135,10 @@
       {
         "version": "0.0.33",
         "digest": "54b688575fc8d164d294c7bff876eaa674c433a4b3596b3558261587033f721f"
+      },
+      {
+        "version": "0.0.34",
+        "digest": "49bca6ae24fd6bffc2c72305ae075e97033c87adbe1b1e9d1712adf32a020fb7"
       }
     ]
   }

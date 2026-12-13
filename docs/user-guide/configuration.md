@@ -1353,7 +1353,7 @@ A Roundfix older than the release that introduces this key refuses a Project Con
 
 ## Open authoring questions
 
-`authoring.open_questions` is a Project Config value, `wait` when absent. It says what a session does when the author of a PRD, a TechSpec or a Task Graph ends its phase with a question that no source settles and nobody is present. With `wait`, the Spec waits for the user. With `follow`, the session adopts the option the author recommends and records it in the PRD as a Delegated Decision. A Reserved Question waits with either value; the [CONTEXT-driven workflow guide](context-driven-development.md) lists them.
+`authoring.open_questions` is a Project Config value, `wait` when absent. It says what a session does when the author of a PRD, a TechSpec or a Task Graph ends its phase with a question that no source settles and nobody is present. With `wait`, the Spec waits for the user. With `follow`, the session adopts the option the author recommends as a Delegated Decision. If the session lists an Author Subagent, it gives that author the exact Delegated Decision to record in the PRD. Otherwise the session records it in the PRD. A Reserved Question waits with either value; the [CONTEXT-driven workflow guide](context-driven-development.md) lists them.
 
 ```yaml
 authoring:

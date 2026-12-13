@@ -1,4 +1,6 @@
-## Spec Consistency CheckWhen the session lists an Author Subagent, route records and corrections to Authoring Artifacts through it. The session gives the Author Subagent the exact text or the decision; the Author Subagent writes it. The session itself writes the authorization record, which is not an Authoring Artifact.
+## Spec Consistency Check
+
+When the session lists an Author Subagent, route records and corrections to Authoring Artifacts through it. The session gives the Author Subagent the exact text or the decision; the Author Subagent writes it. The session itself writes the authorization record, which is not an Authoring Artifact.
 
 
 
