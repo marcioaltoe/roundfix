@@ -21,6 +21,31 @@ Make adopters learn the rule from the Context-Driven Baseline: the root block fo
 5. MUST add to `docs/agents/specific-repository.md` the rule that in this repository only an Author Subagent writes an Authoring Artifact, with the Authoring Write Guard as its enforcement in Claude Code.
 6. SHOULD rebase on Spec 0448 if it merged first: both Specs raise the module version of `autonomous-work.json`, so the record command and `make baseline-digests` run again on the rebased tree.
 
+### If a write is refused
+
+Try each write normally. If the Go build cache refuses writes, use a writable
+temporary cache for Agent checks and regeneration. Set
+`GOCACHE="$(mktemp -d)" || exit 1` and `export GOCACHE` in the checking shell.
+Keep `GOMODCACHE` unchanged.
+
+Only if the sandbox refuses a required repository write, ask through the
+runtime's normal approval tool with `require_escalated` for that one command.
+Name the exact affected paths in Context and cite `_authorization.md`.
+Limit direct edits to the template and index in Requirement 1, the two
+modules and conditional catalog test change in Requirement 2, and the
+repository guide in Requirement 5. Keep Governed Paths within the grant.
+
+For a refused regeneration, request only the affected command exactly as
+written in Requirement 4. Run those three commands in order, recording
+module versions first, then running `make baseline-digests`, then the
+Managed Refresh. Limit each to its listed outputs under Sanctioned
+regeneration. Never hand-edit derived files.
+
+No approval carries over. If approval is refused, stop and report the
+command, paths and refusal as `Decision needed`. Do not bypass the refusal,
+change profiles or sandbox policy, use `chmod` or `sudo`, or request full
+access.
+
 ## Subtasks
 
 - [ ] Add the rule to the root block template and raise its versions.

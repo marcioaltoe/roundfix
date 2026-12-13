@@ -27,6 +27,38 @@ Run the `qa-gate` skill after every implementation Task settles. Exercise the bu
 11. MUST check the indexed Run Exemption Proof record against Task 06's deferred status, command, candidate and owner. Confirm the hermetic checks pass and the opt-in test skips without opt-in. Reject any claim of live success or repository activation.
 12. MUST audit the grant and changed paths and require every local row to pass. Apply normal QA settlement for a qualifying declared `partial` only. No failed, skipped or finding-blocked QA row qualifies. The expected opt-in test skip is evidence for the local check. Neither declaration excuses any other missing evidence. Use no QA Archive Override.
 
+### Execution order and evidence checkpoints
+
+Record each row separately in the dated report as you go. Capture the
+command or source, expected result, observation and outcome for each.
+
+1. Run `make build` in the audited Run Worktree. Use only the resulting
+   `./bin/roundfix` for every public CLI row. Invoke it by absolute path
+   in fixtures. Prepend its directory to `PATH` only for a fixture subprocess
+   that needs to find that same binary. Record its `--version` line as
+   `user_flow_binary`. Keep the seeded `auditing_binary` and `auditor_staleness`
+   lines unchanged. Apply Requirement 9 throughout. Keep the live switch
+   unset and launch no Claude Code session.
+2. Run Transcripts 1–3 at the repository root with the TechSpec's Run Marker
+   settings. In the disposable fixture, save the original settings, install
+   once, then run Transcript 4 as the second install. Compare bytes outside
+   the entry after each install. For each of the four transcripts, record
+   separate full stdout and stderr comparisons, including empty streams,
+   and the exit code.
+3. Remove the fixture declaration, reinstall and compare all bytes with the
+   original. Record each Doctor case, including silence without a declaration.
+   Compare repository settings against the Delivery Base.
+4. Check the five glossary definitions, search the skill and guide sources
+   for conflicting instructions and audit changed paths against the grant.
+   Follow `references/_index.md` to `run-exemption-proof.md`. Match Task 06's
+   deferred verdict, owner, command and both source digests. Recheck probe
+   settings and the Run Marker. Record both results and the expected opt-in
+   skip without running the live command.
+5. Finish every local row before deciding the verdict. Use only
+   `blocked (declared: Success Metric 1)` and `blocked (declared: Success Metric 3)`
+   as declared gaps, each with its own PRD reason and owner. Apply Requirement
+   12 without an override.
+
 ## Subtasks
 
 - [ ] Rebuild the product and compare all four transcripts.

@@ -21,6 +21,37 @@ Change the implement-task skill and the Roundfix skill's settle, deliver and spe
 5. MUST update the tests whose pinned wording changes, including `internal/docscontract/deliver_recovery_lines_test.go` when its pinned text changes, and MUST NOT change any Governed test file.
 6. MUST run `make skills-sync` and the `-record-skill-versions` step, `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`.
 
+### Retry after a refused write
+
+The terminal failed worktree `run_20261213T021634Z_6dc14da1a11996d0.task_09`
+recorded refusals on both attempts to write the canonical skills and the Go
+build cache. Neither attempt left a source diff. Tasks 07 and 08 settled in
+that Run using command-specific `require_escalated` approvals and writable
+Go caches. Task 07's retry guidance landed in `9b183405`. Task 08 used a
+temporary cache.
+
+For Agent checks and regeneration, set `GOCACHE="$(mktemp -d)" || exit 1`
+and `export GOCACHE` in the checking shell. Keep `GOMODCACHE` unchanged.
+
+If the sandbox refuses a required write, ask through the runtime's normal
+approval tool with `require_escalated` for that command alone. Name the
+exact affected paths from Context and cite `_authorization.md`. Limit direct
+edits to `.agents/skills/implement-task/SKILL.md`,
+`.agents/skills/roundfix/references/settle.md`,
+`.agents/skills/roundfix/references/deliver.md`,
+`.agents/skills/roundfix/references/spec-delivery.md` and, only if its pin
+changes, `internal/docscontract/deliver_recovery_lines_test.go`.
+
+For regeneration, request only the refused command exactly as written in
+Requirement 6 and only for its sanctioned outputs in Context. Let the
+recorder update version fields, including `.agents/skills/roundfix/SKILL.md`.
+Never hand-edit mirrors or the version record.
+
+Prior approvals grant no access here. If approval is refused, stop and
+report the command, paths and refusal as `Decision needed`. Do not bypass
+the refusal, change profiles or sandbox policy, use `chmod` or `sudo`, or
+request full access.
+
 ## Subtasks
 
 - [ ] Rewrite the standalone execution passages of `implement-task`.
