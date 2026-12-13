@@ -1,49 +1,19 @@
 {
   "schemaVersion": "setup-context-driven/module-v3",
   "id": "rust",
-  "version": 5,
+  "version": 6,
   "kind": "language-runtime",
   "title": "Rust repository guidance",
   "dependsOn": ["core"], "conflictsWith": [], "requiredSkills": [
-    "clap-rust",
-    "cut-release",
-    "rust-expert",
-    "rust-cli"
+    "rust-expert"
   ],
   "skillDispatch": [
-    {
-      "skill": "clap-rust",
-      "triggers": [
-        {
-          "id": "trigger.rust.clap-rust",
-          "when": "Designing or changing Rust command parsing with Clap."
-        }
-      ]
-    },
-    {
-      "skill": "cut-release",
-      "triggers": [
-        {
-          "id": "trigger.rust.cut-release",
-          "when": "Preparing or publishing a Rust CLI release."
-        }
-      ]
-    },
     {
       "skill": "rust-expert",
       "triggers": [
         {
           "id": "trigger.rust.rust-expert",
           "when": "Writing or reviewing general Rust implementation and Cargo behavior."
-        }
-      ]
-    },
-    {
-      "skill": "rust-cli",
-      "triggers": [
-        {
-          "id": "trigger.rust.rust-cli",
-          "when": "Changing Rust CLI structure, behavior, packaging, or command tests."
         }
       ]
     }

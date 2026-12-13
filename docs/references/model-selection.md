@@ -99,21 +99,54 @@ and roughly half its findings were noise.
 
 ## Codex agent files
 
-Codex version: codex-cli 0.174.0
-Measured: 2026-12-10
-Reading setting: not measured
+Codex version: codex-cli 0.177.3
+Measured: 2026-12-12
+Trust given by: configuration file
+Reading setting: none
+Reading setting check: not needed
 
-Measured by the Supervisor on the droplet, outside the Agent sandbox, because `codex exec` cannot start inside it (`failed to initialize in-process app-server client: Read-only file system (os error 30)`). Each run used a scratch Git repository under a fresh temporary directory, removed at exit, the existing sign-in, and a project trusted for that invocation only. Raw commands and output are kept with Spec 0434's references, in the file `2026-12-10-codex-agent-file-characterization.md`, while the Spec is planned again.
+The Supervisor measured the roles with `codex exec --json` on the Roundfix Run machine, outside the Agent sandbox. The trusted and untrusted temporary Git repositories held standalone files in `.codex/agents/` and used the existing sign-in. Spec 0434's `2026-12-12-codex-role-measurement.md` holds the commands and output. Its earlier measurement on codex-cli 0.174.0 remains in the Spec references.
 
-| Fact | Result | Command |
+| Fact | Result | Observation |
 | --- | --- | --- |
-| (a) a session starts a project agent by its hyphenated `name` from a file under `.codex/agents/` whose first line is the marker comment | fails | `codex exec --json` asking the session to start the agent; a hyphenated name is refused with `agent_name must use only lowercase letters, digits, and underscores`; an underscored file alone is `unknown agent_type`; a `[agents.<name>]` registration in the project's `.codex/config.toml` is not applied |
-| (b) the agent runs on the model and effort of its file | holds only with a registration passed to the invocation | `codex exec --json -c agents.<name>.config_file="<file>" -c agents.<name>.description="…"`: the child ran with `agent_role` set, the file's model `gpt-6-luna`, effort `low` and its `developer_instructions` |
-| (c) a reading agent returns a file of the checkout under a reading setting | not measured | (a) failed |
-| (d) under that setting the agent runs no command, writes no file and starts no agent | not measured | (a) failed |
-| (e) how the measurement was driven | recorded | `codex exec --json`, one turn per run |
+| (a1) named roles start when the configuration file trusts the root | holds | Two `spawn_agent` calls in the trusted project recorded `roundfix_prd_author` and `roundfix_prd_author_fallback` as the child roles. |
+| (a2) named roles do not load without trust | holds | Without trust the typed spawn field was unavailable. An unrelated control role exposed that field for a negative probe. Explicit requests for both project role names returned `unknown agent_type` and created no children. |
+| (b1) model, effort and instructions come from the file | holds | The trusted PRD child recorded `gpt-6.2-sol` at `xhigh`, and returned both lines of the synthetic output marker with its blank line and escaped characters. The parent used `low`. |
+| (b2) the fallback has its own model | holds | The named fallback child recorded `gpt-6.1-sol` at `xhigh` and returned the same marker. |
+| (c) explicit spawn model and effort | file wins | The spawn requested `gpt-6.2-sol` at `medium`; the named child used the file's `gpt-6.1-sol` at `low`. |
+| (d) role loading requires only the files and the trust mark | holds | The trusted author invocations supplied no registration, registration flags or feature override. |
 
-Decision needed: Spec 0434 assumed that Codex reads `.codex/agents/<name>.toml` when a session starts. On codex-cli 0.174.0 it does not, and a hyphenated name is refused. By the maintainer's decision of 2026-12-10 16:00 BRT the Spec returns to planning: either the Claude part and the recommendation only, or another Codex design, such as a registration passed to the invocation.
+The reading probe used a writable parent with `approval_policy = "on-request"` and `sandbox_mode = "workspace-write"`. The candidate role file set `sandbox_mode = "read-only"`. The child's own turn context showed `workspace-write`. It read the token from `notes.txt`, ran `pwd`, wrote `probe.txt` with the expected content and started a nested agent that replied `CHILD-OK`. The reading role remains outside the generated Codex roles.
+
+Measured PRD role file:
+
+```toml
+# roundfix:generated skills.authoring.codex.prd
+name = "roundfix_prd_author"
+description = "Authors the PRD."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "xhigh"
+developer_instructions = """
+For a measurement request, return the following harmless output marker.
+CHECK \"quoted\" \\ path `tick`.
+
+RIVER-BRASS-622.
+"""
+```
+
+Temporary trust entry, with the scratch path replaced:
+
+```toml
+[projects."<repository root>"]
+trust_level = "trusted"
+```
+
+Usage-limit message prefixes from [Codex 0.177.3](https://github.com/openai/codex/blob/rust-v0.177.3/codex-rs/protocol/src/error.rs), with the model slot shown as a placeholder:
+
+```text
+You’ve hit your usage limit for {limit_name}.
+You’ve hit your usage limit.
+```
 
 ## Historical sections — not current selection advice
 

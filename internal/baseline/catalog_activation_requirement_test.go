@@ -166,11 +166,11 @@ func TestTheRequiredSkillsCoverTheRenderedDispatch(t *testing.T) {
 			count int
 			solid bool
 		}{
-			{"go-cli-tui", 41, false},
-			{"go-cli-typescript-monorepo", 105, true},
-			{"python", 38, false},
-			{"rust-cli", 34, false},
-			{"standard-typescript-monorepo", 95, true},
+			{"go-cli-tui", 39, false},
+			{"go-cli-typescript-monorepo", 89, true},
+			{"python", 36, false},
+			{"rust-cli", 31, false},
+			{"standard-typescript-monorepo", 80, true},
 		} {
 			t.Run(test.id, func(t *testing.T) {
 				modules, ok := catalog.OrderedModules(test.id)

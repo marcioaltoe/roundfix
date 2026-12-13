@@ -1,7 +1,7 @@
 {
   "schemaVersion": "setup-context-driven/module-v3",
   "id": "go",
-  "version": 6,
+  "version": 7,
   "kind": "language-runtime",
   "title": "Go repository guidance",
   "dependsOn": [
@@ -14,7 +14,6 @@
     "golang-context",
     "golang-dependency-management",
     "golang-error-handling",
-    "golang-lint",
     "golang-safety",
     "golang-structs-interfaces",
     "golang-testing"
@@ -62,15 +61,6 @@
         {
           "id": "trigger.go.golang-error-handling",
           "when": "Creating, wrapping, matching, logging, or exposing Go errors."
-        }
-      ]
-    },
-    {
-      "skill": "golang-lint",
-      "triggers": [
-        {
-          "id": "trigger.go.golang-lint",
-          "when": "Changing Go lint configuration or adding a lint suppression."
         }
       ]
     },

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "setup-context-driven/module-v3",
   "id": "python",
-  "version": 2,
+  "version": 3,
   "kind": "language-runtime",
   "title": "Python repository guidance",
   "dependsOn": [
@@ -17,9 +17,7 @@
     "pytest",
     "python-services",
     "typer",
-    "fastapi",
-    "python-file-pipelines",
-    "developing-with-streamlit"
+    "python-file-pipelines"
   ],
   "skillDispatch": [
     {
@@ -77,29 +75,11 @@
       ]
     },
     {
-      "skill": "fastapi",
-      "triggers": [
-        {
-          "id": "trigger.python.fastapi",
-          "when": "Only when the repository's HTTP service already uses FastAPI: adding or changing its routes, dependencies, Pydantic models, or their tests."
-        }
-      ]
-    },
-    {
       "skill": "python-file-pipelines",
       "triggers": [
         {
           "id": "trigger.python.python-file-pipelines",
           "when": "Only when the repository ingests or reconciles files or generates reports in a Python pipeline, such as CSV, XML, ZIP, SQLite, XLSX, or DOCX processing."
-        }
-      ]
-    },
-    {
-      "skill": "developing-with-streamlit",
-      "triggers": [
-        {
-          "id": "trigger.python.developing-with-streamlit",
-          "when": "Only when the repository ships a Streamlit internal tool or prototype the maintainer asked for: creating or changing that Streamlit app."
         }
       ]
     }

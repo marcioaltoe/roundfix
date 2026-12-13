@@ -32,14 +32,14 @@ func TestThePythonModuleDispatchesItsSkills(t *testing.T) {
 	if err := json.Unmarshal(asset.Data, &module); err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"uv", "ruff", "ty", "pytest", "python-services", "typer", "fastapi", "python-file-pipelines", "developing-with-streamlit"}
+	want := []string{"uv", "ruff", "ty", "pytest", "python-services", "typer", "python-file-pipelines"}
 	if !slices.Equal(module.RequiredSkills, want) {
 		t.Fatalf("required skills = %v, want %v", module.RequiredSkills, want)
 	}
 	if len(module.SkillDispatch) != len(want) {
 		t.Fatalf("dispatch count = %d, want %d", len(module.SkillDispatch), len(want))
 	}
-	conditional := []string{"typer", "fastapi", "python-file-pipelines", "developing-with-streamlit"}
+	conditional := []string{"typer", "python-file-pipelines"}
 	for index, dispatch := range module.SkillDispatch {
 		if dispatch.Skill != want[index] {
 			t.Errorf("dispatch %d = %q, want %q", index, dispatch.Skill, want[index])
@@ -92,7 +92,7 @@ func TestThePythonProfileRendersThePythonGuide(t *testing.T) {
 		}
 	}
 	dispatch := string(planPostimage(t, *outcome.Plan, "docs/agents/skill-dispatch.md").Content)
-	for _, skill := range []string{"uv", "ruff", "ty", "pytest", "python-services", "typer", "fastapi", "python-file-pipelines", "developing-with-streamlit"} {
+	for _, skill := range []string{"uv", "ruff", "ty", "pytest", "python-services", "typer", "python-file-pipelines"} {
 		if !strings.Contains(dispatch, "`"+skill+"`") {
 			t.Errorf("dispatch guide lacks %s", skill)
 		}

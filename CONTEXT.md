@@ -1061,8 +1061,12 @@ _Avoid_: Merged setup, custom setup
 A repository tooling file, such as a Makefile, a Project Config or a CI workflow, that a Baseline module offers and `roundfix baseline starters` creates only where the path does not exist, after the maintainer confirms the exact preview; once written the repository owns it, and no refresh changes it ([ADR-0323](docs/adr/0323-a-profile-starter-file-is-written-only-where-absent-and-only-on-a-confirmed-preview.md)).
 _Avoid_: Scaffold, template file, managed tooling
 
+**Required Skills List**:
+The list of skills each module of the Context-Driven Baseline itself requires, printed by `roundfix baseline skills list` and published with each release as `baseline-required-skills.json` ([ADR-0495](docs/adr/0495-the-baseline-publishes-the-skills-each-module-requires-as-one-list-that-a-command-prints-and-each-release-ships.md)).
+_Avoid_: installed skills list
+
 **Retired Skill**:
-A skill the Baseline no longer requires although the upstream catalog may still list it. No module requires or dispatches it, the asset sync drops it from every Setup Snapshot, and an approved `roundfix baseline update` deletes a copy it proves unedited against `skills-lock.json` and keeps an edited or unrecorded copy for the adopter ([ADR-0350](docs/adr/0350-an-approved-baseline-update-deletes-the-retired-skills-it-proves-unedited.md)). A skill the catalog replaces with skills it names, as it replaced `inngest` with the seven `inngest-*` skills, becomes a Retired Skill, and the module that required it requires the replacements ([ADR-0380](docs/adr/0380-a-skill-the-catalog-replaces-is-followed-to-its-replacements-and-retired.md)).
+A skill retired only when Roundfix names it in the Retired Skills; a skill that only leaves a module's required skills is not a Retired Skill. An approved `roundfix baseline update` deletes a retired copy it proves unedited and keeps an edited or unrecorded copy ([ADR-0350](docs/adr/0350-an-approved-baseline-update-deletes-the-retired-skills-it-proves-unedited.md)). The `backend` module requires five of the seven `inngest-*` skills ([ADR-0496](docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md)).
 _Avoid_: Deprecated skill, obsolete skill
 
 **Stale User Skill Copy**:

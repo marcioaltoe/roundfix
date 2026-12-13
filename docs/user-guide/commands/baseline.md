@@ -6,6 +6,7 @@ reconcile names the Setup Snapshot revision. Restoration uses `create-link`
 and never moves an installed skill.
 
 ```text
+roundfix baseline skills list [--format <text|json>]
 roundfix baseline [--repo <path>] [--format <text|json>]
 roundfix baseline update [--repo <path>] [--format <text|json>] [--yes | --confirm-plan <digest>] [--adopt-suggested] [--decision <id=value> ...] [--no-skills] [--no-history] [--skills-source-dir <path>]
 roundfix baseline plan --profile <id> [--decision <id=value> ...] [--decision-file <path> ...] [--repo <path>] [--format <text|json>]
@@ -585,6 +586,22 @@ A second update of the same tree reports nothing to do.
 `--no-history` does not skip the documentation part.
 Neither does `--no-skills`; no flag, configuration key or exit code is added.
 
+### Skills the Baseline no longer requires
+
+The Baseline no longer requires these twenty-two skills:
+
+- `backend`: `inngest-middleware`, `inngest-setup`, `vertical-slice-architecture`.
+- `frontend`: `core-web-vitals`, `fixing-motion-performance`, `frontend-docs`, `motion`, `react-hook-form-zod`, `tanstack-table`, `wcag-audit-patterns`, `web-design-guidelines`.
+- `go`: `golang-lint`.
+- `python`: `fastapi`, `developing-with-streamlit`.
+- `rust`: `clap-rust`, `cut-release`, `rust-cli`.
+- `tui-surface`: `bubbletea`.
+- `typescript`: `architectural-analysis`, `business-storyteller`, `git-rebase`, `typescript-advanced`.
+
+Run `roundfix upgrade`, then run `roundfix baseline update` to preview the changes. Review the preview and approve it with `roundfix baseline update --confirm-plan <digest>`, using the Plan Digest from the preview. Run `roundfix doctor` to check that the Repository Skill Set reports `skills: ok`, then run `roundfix baseline update` again and confirm that the second preview plans no change.
+
+Installed copies remain. Removing one is your choice; no Roundfix command removes it. To remove a copy by hand, delete the skill's folder, its harness entry and its lock entry.
+
 ### Retired skills
 
 A Retired Skill is a skill the Baseline no longer requires although the
@@ -592,7 +609,7 @@ upstream catalog may still list it: `council` and `the-fool` since 0.52.0;
 `design-patterns`, `diagnosing-bugs`, `fixing-metadata`,
 `game-changing-features`, `refactoring-analysis`, `tdd` and `to-prompt`
 since 0.127.0, which the catalog removed; and the Roundfix-owned
-`implement-spec` since 0.127.0. `inngest` joined them when the catalog replaced it with seven `inngest-*` skills, which the `backend` module requires instead.
+`implement-spec` since 0.127.0. `inngest` joined them when the catalog replaced it with seven `inngest-*` skills, five of which the `backend` module requires.
 No module requires or dispatches it, and the asset sync drops it from every
 Setup Snapshot.
 
@@ -731,3 +748,7 @@ when the target checkout does not govern. Existing directory aliases resolve
 consistently for the Spec Root and target parent; uncreated directory suffixes
 remain valid. The guard still covers only Write/Edit on the five Authoring
 Artifact kinds directly inside a Spec folder, with archive paths excluded.
+
+## List required skills
+
+`roundfix baseline skills list` prints the embedded catalog’s Required Skills List without a repository. Text is the default; `--format json` prints a document with `schema` set to `roundfix/baseline-required-skills/v1` and a `modules` array of objects containing `module` and `skills`. Modules and their direct skills are sorted by identifier. A module without skills has an empty JSON array and prints `<module>: none` in text. Each release publishes `baseline-required-skills.json` containing exactly the bytes printed by `--format json`.

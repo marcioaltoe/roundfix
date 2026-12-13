@@ -65,9 +65,7 @@ func TestTheSkillGuidesStateThePersonOnlySkillClause(t *testing.T) {
 			if !strings.Contains(text, want) {
 				t.Errorf("%s skill guide lacks mandatory person-only skill guidance", profileID)
 			}
-			if profileID == "rust-cli" && (!strings.Contains(text, "- `cut-release`:") || !strings.Contains(text, "`trigger.rust.cut-release`")) {
-				t.Error("Rust skill guide lost its cut-release dispatch")
-			}
+
 		})
 	}
 }

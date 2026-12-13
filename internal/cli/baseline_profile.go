@@ -73,12 +73,14 @@ func runBaselineCommand(ctx context.Context, args []string, stdout, stderr io.Wr
 		if len(args) == 1 {
 			printBaselineUsageError(
 				"baseline skills",
-				"baseline skills requires the restore or reconcile command",
+				"baseline skills requires the restore, reconcile or list command",
 				stderr,
 			)
 			return exitPreflight
 		}
 		switch args[1] {
+		case "list":
+			return runBaselineSkillsList(ctx, args[2:], stdout, stderr)
 		case "restore":
 			return runBaselineSkillsRestoreCommand(ctx, args[2:], stdout, stderr)
 		case "reconcile":
@@ -86,7 +88,7 @@ func runBaselineCommand(ctx context.Context, args []string, stdout, stderr io.Wr
 		default:
 			printBaselineUsageError(
 				"baseline skills",
-				"baseline skills requires the restore or reconcile command",
+				"baseline skills requires the restore, reconcile or list command",
 				stderr,
 			)
 			return exitPreflight

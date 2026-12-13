@@ -115,7 +115,7 @@
         {
           "code": "catalog.profile.formatter.goldenDigest.mismatch",
           "subject": "standard-typescript-monorepo",
-          "detail": "got a802979779dfa8cbeac0bfc8b732e348653a0173dd2239773504d25f638c1efb, want 5636bd6da992ee44b8bdd92fd5555cdc7bbb1e1d8c212a67d5522b7c3e571165"
+          "detail": "got c38b9e5ffd6f632736c7ad600ce4aded740c11903b63661755a460bde631fb69, want 170f70f0c61b521ba05000299b27d30171072551006fecc9d9dbc85d86d9fa46"
         }
       ]
     },

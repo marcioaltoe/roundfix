@@ -18,7 +18,7 @@ import (
 	"roundfix/skills"
 )
 
-func TestTheBackendModuleRequiresTheSevenInngestSkills(t *testing.T) {
+func TestTheBackendModuleRequiresFiveOfTheSevenInngestSkills(t *testing.T) {
 	t.Parallel()
 	repo := t.TempDir()
 	writeBaselinePlanTestFile(t, repo, "docs/agents/setup-context.json", `{"modules":["typescript","backend"]}`)
@@ -26,10 +26,12 @@ func TestTheBackendModuleRequiresTheSevenInngestSkills(t *testing.T) {
 	if err != nil || !manifest {
 		t.Fatalf("required skills = %v, manifest = %t, err = %v", required, manifest, err)
 	}
-	if slices.Contains(required, "inngest") {
-		t.Error("backend still requires inngest")
+	for _, removed := range []string{"inngest", "inngest-middleware", "inngest-setup"} {
+		if slices.Contains(required, removed) {
+			t.Errorf("backend still requires %s", removed)
+		}
 	}
-	for _, name := range []string{"inngest-cli", "inngest-durable-functions", "inngest-events", "inngest-flow-control", "inngest-middleware", "inngest-setup", "inngest-steps"} {
+	for _, name := range []string{"inngest-cli", "inngest-durable-functions", "inngest-events", "inngest-flow-control", "inngest-steps"} {
 		if !slices.Contains(required, name) {
 			t.Errorf("backend does not require %s", name)
 		}

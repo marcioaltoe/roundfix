@@ -46,13 +46,11 @@ func TestRunDoctorDerivesExternalSkillRequirementFromSetupManifest(t *testing.T)
 	ownedCount := len(skills.Names())
 	goTUISkills := []string{
 		"agentic-cli-design",
-		"bubbletea",
 		"golang-cli",
 		"golang-concurrency",
 		"golang-context",
 		"golang-dependency-management",
 		"golang-error-handling",
-		"golang-lint",
 		"golang-safety",
 		"golang-structs-interfaces",
 		"golang-testing",

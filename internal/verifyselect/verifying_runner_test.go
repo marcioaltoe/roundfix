@@ -138,7 +138,7 @@ func TestTheReleaseVerifiesBeforeItBuildsOrPublishes(t *testing.T) {
 			t.Errorf("verify step must be unconditional: %+v", step)
 		}
 	}
-	wantOrder := []string{"actions/checkout", "actions/setup-go", "actions/setup-node", "Guard Trusted Publishing runtime", "Validate tag", "Publication preflight", "Cross-compile and stage", "Compare published packages", "Publish to npm", "GitHub Release"}
+	wantOrder := []string{"actions/checkout", "actions/setup-go", "actions/setup-node", "Guard Trusted Publishing runtime", "Validate tag", "Publication preflight", "Cross-compile and stage", "Stage the Required Skills List", "Compare published packages", "Publish to npm", "GitHub Release"}
 	var gotOrder []string
 	for _, step := range release.Steps {
 		name := step.Name

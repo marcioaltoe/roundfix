@@ -8,7 +8,7 @@
   },
   "profile": "go-cli-tui",
   "profileDigest": "sha256:6867b0c395c609d594fef82c9909705090cef44c7235d95c17cf91b494f9a2c5",
-  "catalogDigest": "sha256:65c404c9d1df5070b942666337ec326c9c9a7261bcde2226f6ea5da465bc41fe",
+  "catalogDigest": "sha256:4627fd612ef0f55d4b1128e9d0362ee8053638d6aa6f8f8ac8403b83fbe6d3a6",
   "modules": [
     "core",
     "context-workflow",
@@ -69,7 +69,7 @@
       "module": "core",
       "template": "template.guide.skill-dispatch",
       "version": "0.0.1",
-      "digest": "193652e757a7149077b2c4de44d0b363a1d8643d1f29e231f2f090ba876be429"
+      "digest": "b098666845e7184f20ed4bd2bd7fff23cab3bbf136e0050134f78c50e31bd6ab"
     },
     {
       "id": "root.core",
