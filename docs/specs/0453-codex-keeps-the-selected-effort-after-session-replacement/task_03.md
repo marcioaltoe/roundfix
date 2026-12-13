@@ -43,13 +43,11 @@ Correct F1–F3 together in the settled Task 01 implementation: bind proof to th
 
 ## Consumers
 
-- Selection proof and runner outcomes — consumers: `TestCodexSelectionProofCorrection`, `TestCodexPromptSelection`, and the full `internal/agent` package suite.
+None. Existing runner and event contracts remain unchanged.
 
 ## Verification
 
-- `f="$(mktemp)"; go test -count=1 -v ./internal/agent -run '^TestCodexSelectionProofCorrection' > "$f" 2>&1 || { cat "$f"; exit 1; }; grep -qE -- '^--- PASS: TestCodexSelectionProofCorrection[^ /]* ' "$f" || { cat "$f"; exit 1; }` — expected: at least one named top-level correction test runs and passes.
-- `f="$(mktemp)"; go test -count=1 -v ./internal/agent -run '^TestCodexPromptSelection$' > "$f" 2>&1 || { cat "$f"; exit 1; }; grep -q -- '--- PASS: TestCodexPromptSelection ' "$f" || { cat "$f"; exit 1; }` — expected: the existing selection matrix runs and passes.
-- `go test -count=1 ./internal/agent` — expected: the full agent package passes.
+- `f="$(mktemp)" || exit 1; trap 'rm -f "$f"' 0; go test -count=1 -v ./internal/agent > "$f" 2>&1 || { cat "$f"; exit 1; }; grep -qE -- '^--- PASS: TestCodexSelectionProofCorrection[^ /]* ' "$f" || { printf '%s\n' 'Missing top-level PASS for TestCodexSelectionProofCorrection' >&2; exit 1; }; grep -q -- '^--- PASS: TestCodexPromptSelection ' "$f" || { printf '%s\n' 'Missing top-level PASS for TestCodexPromptSelection' >&2; exit 1; }` — expected: the full agent package passes with a top-level PASS for at least one correction test and for the existing selection matrix.
 
 ## References
 
