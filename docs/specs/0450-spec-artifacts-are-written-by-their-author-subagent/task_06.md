@@ -1,7 +1,7 @@
 ---
 task: task_06
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: test
 complexity: medium
 ---
@@ -90,3 +90,22 @@ The quota failure established no live result. Marcio's decision supersedes any r
 - `_prd.md` → Goal 3, User Story 5, Core Feature 10, Open Question 4.
 - `_techspec.md` → Build Order 4, Integration Points (the Claude ACP adapter), Testing Approach, Live evidence and pending activation.
 - ADR-0283.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, golang-context, testing-boss, tech-writer, evidence-gate.
+
+Retained the opt-in pinned-adapter probe from the preserved candidate, using RuntimeFor with sonnet/medium and runtime-default access. It creates a disposable directory, restricts the prompt to that directory, bounds the session to five minutes with cancellation and cleanup, and rejects an empty or incorrect existing marker. No live session was launched; all three rehearsal cases remain unobserved and Run safety remains unproven.
+
+Acceptance evidence:
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/task06-go-cache go test -count=1 -v ./internal/agent` passed the whole package, including probe settings PASS and explicit live SKIP.
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/task06-go-cache go test -count=1 -v ./internal/cli -run '^TestHookAuthoringWriteLetsARunThrough$'` passed the Run Marker test.
+- Generated the exact deferred record using Python hashlib SHA-256 over both source files and indexed it with owner 0450. No safe verdict or live observation is claimed.
+- `git diff --quiet HEAD -- .claude/settings.json` exited 0; this Task leaves settings untouched.
+
+The first checks encountered a read-only default Go cache; using a disposable cache resolved that environment issue. An initial whole-package run detected concurrent documentation writes through suiteguard; the subsequent whole-package run held sources stable and passed. Declared Verification is reserved for the Daemon. Task status remains unchanged.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T021634Z_6dc14da1a11996d0`
+- Source commit: `d438c6f53b735b2d3252a88c8b989ac7dadf0974`
