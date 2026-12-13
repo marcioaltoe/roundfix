@@ -1,0 +1,6 @@
+{
+  "exists": true,
+  "sha256": "c7351b48b87414927600879b4cb7a42f81205d239d2721c37ab0165cad5cb66c",
+  "mode": "0o644",
+  "bytes": "{\n  \"hooks\": {\n    \"PreToolUse\": [{\"matcher\":\"Write|Edit\",\"hooks\":[{\"type\":\"command\",\"command\":\"roundfix hook authoring-write || exit 0\",\"timeout\":10}]}]\n  }\n}\n"
+}

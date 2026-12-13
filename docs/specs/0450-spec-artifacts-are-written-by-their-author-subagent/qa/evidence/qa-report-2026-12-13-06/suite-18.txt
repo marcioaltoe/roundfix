@@ -1,0 +1,66 @@
+$ go test -count=1 -v ./internal/cli -run '^(TestSkillsInstallDefersClaudeAuthoringGuard|TestBaselineUpdateDefersClaudeAuthoringGuard)$'
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard
+=== PAUSE TestSkillsInstallDefersClaudeAuthoringGuard
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard
+=== PAUSE TestBaselineUpdateDefersClaudeAuthoringGuard
+=== CONT  TestSkillsInstallDefersClaudeAuthoringGuard
+=== CONT  TestBaselineUpdateDefersClaudeAuthoringGuard
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/missing/declared=false
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/missing/declared=false
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/missing/declared=true
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/missing/declared=true
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/personal/declared=false
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/personal/declared=false
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/personal/declared=true
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/personal/declared=true
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/guarded/declared=false
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/guarded/declared=false
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/guarded/declared=true
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/guarded/declared=true
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/invalid/declared=false
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/invalid/declared=false
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/invalid/declared=true
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/invalid/declared=true
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/independent_failure
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/ordinary/explicit_false=false
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/independent_failure
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/ordinary/explicit_false=false
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/ordinary/explicit_false=true
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/ordinary/explicit_false=true
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/late_lock_failure
+=== RUN   TestBaselineUpdateDefersClaudeAuthoringGuard/applied_command_and_skips
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/late_lock_failure
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/override/project
+=== RUN   TestSkillsInstallDefersClaudeAuthoringGuard/override/claude
+--- PASS: TestSkillsInstallDefersClaudeAuthoringGuard (0.65s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/missing/declared=false (0.06s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/missing/declared=true (0.06s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/personal/declared=false (0.06s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/personal/declared=true (0.07s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/guarded/declared=false (0.07s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/guarded/declared=true (0.07s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/invalid/declared=false (0.05s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/invalid/declared=true (0.05s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/independent_failure (0.00s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/ordinary/explicit_false=false (0.06s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/ordinary/explicit_false=true (0.06s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/late_lock_failure (0.01s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/override/project (0.01s)
+    --- PASS: TestSkillsInstallDefersClaudeAuthoringGuard/override/claude (0.01s)
+--- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard (1.56s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/missing/declared=false (0.06s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/missing/declared=true (0.06s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/personal/declared=false (0.06s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/personal/declared=true (0.06s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/guarded/declared=false (0.06s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/guarded/declared=true (0.07s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/invalid/declared=false (0.06s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/invalid/declared=true (0.05s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/independent_failure (0.00s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/ordinary/explicit_false=false (0.05s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/ordinary/explicit_false=true (0.05s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/late_lock_failure (0.01s)
+    --- PASS: TestBaselineUpdateDefersClaudeAuthoringGuard/applied_command_and_skips (0.95s)
+PASS
+suiteguard: guard cost: measured 4295 paths; fingerprint took 456.175094ms before and 378.847471ms after
+ok  	roundfix/internal/cli	2.430s

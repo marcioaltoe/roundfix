@@ -1,0 +1,11 @@
+Installed Roundfix skill for project: /tmp/qa06-flow-0hddohr3/project-true-True-guarded/.agents/skills (43 file(s))
+Applied declared header: write-idea (model fable)
+Applied declared header: write-prd (model fable)
+Applied declared header: write-techspec (model fable)
+Applied declared header: write-tasks (model opus)
+Generated subagent: .claude/agents/roundfix-idea-author.md
+Generated subagent: .claude/agents/roundfix-prd-author.md
+Generated subagent: .claude/agents/roundfix-techspec-author.md
+Generated subagent: .claude/agents/roundfix-tasks-author.md
+Authoring Write Guard: .claude/settings.json deferred
+Claude skill symlink skipped: /tmp/qa06-flow-0hddohr3/project-true-True-guarded/.claude/skills/roundfix already exists

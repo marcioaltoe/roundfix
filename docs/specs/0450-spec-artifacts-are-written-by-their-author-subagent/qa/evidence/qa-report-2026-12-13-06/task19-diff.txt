@@ -1,0 +1,1308 @@
+commit 795637394736c5040e97cc0d5b7e0d7758e4ce67
+Author:     Marcio Altoe <marcio.altoe@gmail.com>
+AuthorDate: Sun Dec 13 12:48:25 2026 +0000
+Commit:     Marcio Altoe <marcio.altoe@gmail.com>
+CommitDate: Sun Dec 13 12:48:25 2026 +0000
+
+    feat: defer the Authoring Write Guard during project skills installation
+    
+    Roundfix-Spec: 0450-spec-artifacts-are-written-by-their-author-subagent
+    Roundfix-Task: task_19
+
+diff --git a/.roundfixrc.yml b/.roundfixrc.yml
+index 57088d9e..e1322f4e 100644
+--- a/.roundfixrc.yml
++++ b/.roundfixrc.yml
+@@ -267,6 +267,7 @@ authoring:
+   open_questions: follow
+ 
+ skills:
++  defer_claude_authoring_guard: true
+   authoring:
+     claude:
+       idea:
+diff --git a/docs/adr/0493-the-skills-installation-keeps-one-deny-only-hook-entry-in-a-projects-claude-code-settings-file.md b/docs/adr/0493-the-skills-installation-keeps-one-deny-only-hook-entry-in-a-projects-claude-code-settings-file.md
+index d2398d79..d197b555 100644
+--- a/docs/adr/0493-the-skills-installation-keeps-one-deny-only-hook-entry-in-a-projects-claude-code-settings-file.md
++++ b/docs/adr/0493-the-skills-installation-keeps-one-deny-only-hook-entry-in-a-projects-claude-code-settings-file.md
+@@ -1,5 +1,6 @@
+ ---
+ status: accepted
++amended_by: [ADR-0501]
+ knowledge: true
+ created_at: 2026-12-11T14:20:00Z
+ updated_at: 2026-12-11T14:20:00Z
+@@ -45,6 +46,12 @@ and the skills stage of `roundfix baseline update` write the entry only when
+ Project Config declares `skills.authoring.claude`. Where the declaration is
+ absent they write none, and they remove the entry a former declaration left.
+ 
++Amended by ADR-0501 (2026-12-13): this remains the default. A project may set
++`skills.defer_claude_authoring_guard: true` to suspend entry creation, addition,
++replacement and removal through both installation routes. Deferral preserves
++any existing entry and changes neither the deny-only rule nor ADR-0494.
++
++
+ **One entry, and nothing else.** The installation adds, replaces and removes
+ its own entry. It creates the file when none exists. In a file that exists it
+ changes no other byte: the keys, the permission rules and the hooks a person
+diff --git a/docs/adr/0501-a-project-may-defer-installation-of-its-authoring-write-guard.md b/docs/adr/0501-a-project-may-defer-installation-of-its-authoring-write-guard.md
+new file mode 100644
+index 00000000..d82c7967
+--- /dev/null
++++ b/docs/adr/0501-a-project-may-defer-installation-of-its-authoring-write-guard.md
+@@ -0,0 +1,42 @@
++---
++status: accepted
++created_at: 2026-12-13T12:23:31Z
++updated_at: 2026-12-13T12:23:31Z
++deprecated_at: null
++superseded_by: null
++---
++
++# A project may defer installation of its Authoring Write Guard
++
++Marcio’s decision 129 of 2026-12-13 permits Project Config to set
++`skills.defer_claude_authoring_guard: true` while skills and authors refresh.
++This narrowly amends ADR-0493: the declaration remains sufficient by default,
++but explicit project deferral suspends creation, addition, replacement and
++removal of the entry through `roundfix skills install --target project` and
++the applied skills stage of `roundfix baseline update`.
++
++The key is a YAML boolean, defaults to false and is ignored in User Config
++before validation with the existing skills warning. True skips all guard
++planning, inspection, directory preparation, locking and publication, even
++without authors. It preserves existing settings, including a preinstalled
++entry on declaration withdrawal. Ordinary skill installation, Declared Skill
++Headers, generated authors, cleanup and lock recording retain their behavior
++and independent failures. A successful deferred installation reports
++`Authoring Write Guard: .claude/settings.json deferred`; Baseline JSON records
++`skills.authoring.writeGuard` as
++`{"path":".claude/settings.json","action":"deferred"}` even when it is the
++sole authoring result. Deferral is a policy report, never a file action,
++evidence of guard installation or a disabled guard.
++
++Removing the key or setting false resumes ADR-0493, including removal of an
++owned entry on declaration withdrawal. Doctor still reports physical settings
++and reinstall cannot clear a missing-entry warning during deferral. Hook
++decisions, the deny-only rule, personal permissions and hooks, the Flow
++Command List and ADR-0494 remain unchanged. Baseline preview and `--no-skills`
++perform no skills installation and report no deferral.
++
++For Roundfix itself, the local hold stays until the Supervisor obtains the
++real successful Run Exemption Proof from 2026-12-14 BRT onward, independent of
++migration and preserving ongoing Runs, and separate express activation
++authority. Fixture success confers no activation authority. This decision
++ships no settings entry and authorizes no release or rollout.
+diff --git a/docs/agents/specific-repository.md b/docs/agents/specific-repository.md
+index 0b3d2a0c..1d8d7e29 100644
+--- a/docs/agents/specific-repository.md
++++ b/docs/agents/specific-repository.md
+@@ -152,3 +152,5 @@ while the Praetor, the Jarvis and the Censor stay on the global model.
+ ## Authoring Write Guard activation hold
+ 
+ - **mandatory**: Marcio’s decision of 2026-12-12 22:25 BRT keeps activation pending. The Supervisor owns the real successful Run Exemption Proof from 2026-12-14 BRT onward, independent of migration and preserving ongoing Runs. Roundfix itself must wait for that proof and separate authorization before activation, including through the Baseline skills stage. Fixtures confer no activation authority.
++
++- **mandatory**: Marcio’s decision 129 of 2026-12-13 sets `skills.defer_claude_authoring_guard: true` in this repository. Keep that hold through both project skills installation and the Baseline skills stage, even after successful fixture checks. The Supervisor owns the real successful Run Exemption Proof from 2026-12-14 BRT onward, independent of migration and preserving ongoing Runs. Lifting deferral and publishing the entry through either route require that proof and separate express activation authority; this decision authorizes no activation or release. Preserve the existence, bytes and mode of the shared Claude settings and checked-in agents.
+diff --git a/docs/references/behavior-surfaces.json b/docs/references/behavior-surfaces.json
+index 8e007472..4a7a1e82 100644
+--- a/docs/references/behavior-surfaces.json
++++ b/docs/references/behavior-surfaces.json
+@@ -71,12 +71,12 @@
+     "command window clear": "sha256:2a24998173825a66d34793f6c6e5a08057adab252ba5afecb716393ffb300376",
+     "command window set": "sha256:2a24998173825a66d34793f6c6e5a08057adab252ba5afecb716393ffb300376",
+     "command window show": "sha256:2a24998173825a66d34793f6c6e5a08057adab252ba5afecb716393ffb300376",
+-    "config keys": "sha256:e71b756d2b3de0a63fb6d3282fca1c88b0de0c29c7952b74759dcb5e45a97309",
++    "config keys": "sha256:7d4caeb78de7489168721b31913143a083686aeda00d7d7e5238f5270b937381",
+     "exit codes": "sha256:f0dd69d1cc88884b819d234b8716fd430373beb3bfad775009b16d4345dcf596",
+     "guide docs/user-guide/commands.md": "sha256:28814e6c174d7c24f82f0eb2083c1f2ede8c7fcc823c80db55a18f930e9ad453",
+     "guide docs/user-guide/commands/archive.md": "sha256:53aafac5535bc807a0fc8e06bff22b145d272ccfceedefcfea6b6c616eb2c478",
+     "guide docs/user-guide/commands/attach.md": "sha256:a403aec8c685762bb1e359fdd093dbdca65969ee725747a11a7f71328d2642ee",
+-    "guide docs/user-guide/commands/baseline.md": "sha256:54431e493dfd273e48f927d30408e42c5937e993dfb44b443fac8ca90c65a79e",
++    "guide docs/user-guide/commands/baseline.md": "sha256:c0f3fb6916837de3398aa5dda9036e87bc62d9705ea0b057cdd7f15f17bf1faf",
+     "guide docs/user-guide/commands/cancel.md": "sha256:0dc91c42c47a2540fbd47859636324ac742622f7b009c2df04f48ec6cb735df0",
+     "guide docs/user-guide/commands/corrections.md": "sha256:7c77ae5117dcd0c391c9360fc64170b3b1ef6c01c033503464ee3df0e89b7483",
+     "guide docs/user-guide/commands/deliver.md": "sha256:7fb2b500bb55ef59645abbe053833e3072c0cc55983c40f525d56972b8ce5130",
+@@ -103,7 +103,7 @@
+     "guide docs/user-guide/commands/runs.md": "sha256:665054e2758ec864e3c9c2eb3a401cd59bb98dfc0abe546bf2b6fe0567ea84d2",
+     "guide docs/user-guide/commands/settle.md": "sha256:816ea2ccd76235d2c84c0ab89ed15a7c3b6b41d252f0861901e7fa50a7983ed2",
+     "guide docs/user-guide/commands/setup.md": "sha256:73fcdeef8a20c910798f4cd33967a5548545f6dea538e2d48692a02b244530ac",
+-    "guide docs/user-guide/commands/skills.md": "sha256:263bd46acfe7ed608af04b9241a3a92578a4f01e846b35ea2e1338f8bde8199b",
++    "guide docs/user-guide/commands/skills.md": "sha256:f7004620a91c5575cc2db53e0c4dec44b7b2f34e9dff32fcd12ab553f0c86465",
+     "guide docs/user-guide/commands/spec-audit.md": "sha256:bf0a7bac7acfca7c69fcabe0756db5452e9d2bb77026903535814422bb9dd80c",
+     "guide docs/user-guide/commands/spec.md": "sha256:f39c65161b6fe6ba9d8afe14af54791fa6643417edeb65f8c712b5372d142029",
+     "guide docs/user-guide/commands/stop.md": "sha256:49af0109d4ab0c31daf6ad1e26f8c12e4584f245d0cfb76d6d460d3ee06b6a94",
+@@ -113,7 +113,7 @@
+     "guide docs/user-guide/commands/upgrade.md": "sha256:66d3f31d0c37925b377198a2d357db9ed57accc9a8cf9f1d7d02207094d50031",
+     "guide docs/user-guide/commands/watch.md": "sha256:decc0d2e07e312f51ac71a6fd4870d02baa285f3dbaab4c1b9dc763281a4b039",
+     "guide docs/user-guide/commands/window.md": "sha256:014d27df6f10984a662548bd543b4d888a3547325487e9cbd574824454bfe004",
+-    "guide docs/user-guide/configuration.md": "sha256:789c568148f1bfaa8319a0e1a9693ff09d4e44385dd6ff60f4bd12c09a0c1157",
++    "guide docs/user-guide/configuration.md": "sha256:bf175be949743a46d40f8f59b2fe43fb34e331777c5da04c2c8443fd38b99132",
+     "guide docs/user-guide/context-driven-development.md": "sha256:b3619d37dea447f5867508270cdd5a05d85882a1b2e7fe6c522ad667a2cbdf46",
+     "guide docs/user-guide/release-runbook.md": "sha256:02d1379f518f4fdb5fb31e1e2e3c1ddd05c9088a15cb71294fe3d508419e3a81",
+     "guide docs/user-guide/run-database-lifecycle.md": "sha256:b6be401ecef6c94df9d725cbd1da2d362c9b78f47a73766c142651f5582ca1b6",
+diff --git a/docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_19.md b/docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_19.md
+index aef15d10..f2bb76ac 100644
+--- a/docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_19.md
++++ b/docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_19.md
+@@ -1,7 +1,7 @@
+ ---
+ task: task_19
+ spec: 0450-spec-artifacts-are-written-by-their-author-subagent
+-status: pending
++status: completed
+ type: backend
+ complexity: high
+ ---
+@@ -107,3 +107,116 @@ A skills refresh can publish a guard before the Supervisor knows whether a Run c
+ - [PRD](_prd.md) → Goal 2, User Stories 3, 4 and 6, Core Features 7, 15–20, 24 and 25, Success Metric 2, Decisions 125 and 129 and Verification of F3 under decision 129.
+ - [TechSpec](_techspec.md) → Project installation policy, Entry invariants, API Contracts 2 and 3, Targeted acceptance for Task 19, Final QA in Task 12, Exact F3 implementation files, Build Order step 7 and decision 132.
+ - [Authorization](_authorization.md) → Decision 129, Sanctioned regeneration and Limits. [Pending activation](references/repository-activation.md) remains separate.
++
++
++## Result
++
++Skills loaded: implement-task, coding-guidelines, agentic-cli-design, golang-cli, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, systematic-debugging, no-workarounds, tech-writer, domain-modeling, evidence-gate.
++
++Implemented the project-only deferral policy through the shared config loader,
++direct project installation and applied Baseline skills stage. The installer
++skips guard planning, inspection, directory preparation and both publications
++under deferral, independently of the declaration. Skills, headers, generated
++authors and cleanup still run. Deferred success output waits for lock recording
++and the remaining route work, so a late failure cannot report successful
++deferral. Default and false keep the existing guard algorithm and ordering.
++
++Authorization and scope evidence:
++
++- Ran Requirement 1's read-only ancestry/digest/blob checks before protected
++  writes. Delivery Base: `a809e0c8f00b1804a723ae7e99c0824ace89eb38`.
++  The grant is an ancestor of both HEAD and that base. The record matched
++  SHA-256 `b0a8be0f56f1da444b07b030833ffa513a8f08e70858c76784f5d4f2dd6c8fef`
++  and all three committed blobs. Its output was approved for this consuming
++  Spec, both governed paths, and exactly implement/commit/push/pull_request/merge.
++  Decision 129 and Limits were read and retained; the grant was not edited.
++- Rechecked ADR-0501 against the ADR tree and active Spec claims. Only this
++  Spec claimed the prospective ordinal; no collision was present.
++- The governed delta is one true boolean under the existing skills mapping
++  and the dated local hold under the existing activation-hold heading.
++  All models, efforts and fallbacks retain their bytes.
++- Compared `.claude/settings.json` and every tracked `.claude/agents` file
++  against the Delivery Base using `git ls-tree`, `git hash-object`, filesystem
++  permission mode checks and `git diff`. Existence, bytes and tracked modes
++  match. No installation ran against this checkout and no Claude Code started.
++  All exercised installations use disposable fixtures and isolated product
++  homes; `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF` was unset for all Go checks.
++
++Acceptance evidence:
++
++1. The diff stays in the 16 Exact F3 implementation paths plus this Task's
++   Result (the pre-existing daemon status change is preserved). No settings,
++   agents, dependencies, workflows, catalog, versions or other Task changed.
++2. `TestDeferClaudeAuthoringGuardProjectConfig` covers absent/false/true with
++   and without declarations, rejected scalar and collection values, and true
++   or invalid user values ignored with one warning. The unknown-key test only
++   changes its expected skills-key list; its other cases remain intact.
++3. `TestInstallDefersClaudeAuthoringGuard` and both new route tests compare
++   settings absence or exact bytes, SHA-256 and mode for missing, personal,
++   guarded and invalid settings, with and without declarations. Repeats retain
++   their installed tree, headers, author presence/cleanup, lock hashes and
++   Project Config. The same route fixtures replay with only true changed to
++   false. Withdrawal preserves an installed entry during deferral.
++4. Route tests require the exact deferred text line once, success exit 0,
++   the decoded Baseline JSON path/action even as the sole authoring result,
++   nested direct callers and distinct Baseline callers/targets. Controls cover
++   explicit directories, non-project installation, preview, `--no-skills`,
++   invalid policy, independent installation errors and late lock failures.
++   Existing uncovered-header notices remain expected on first withdrawal.
++5. Both routes replay absent and explicit false through creation, addition,
++   replacement, unchanged reinstall, strict refusal without mutation and
++   withdrawal. A seeded personal hook array is restored byte for byte; a
++   second withdrawal produces no guard report. Existing publication-order
++   tests continue to exercise ordinary preflight, cancellation, late failures
++   and fresh retry.
++6. New fixture assertions compare installed lock hashes and author/header
++   presence after repeats; all stderr and failure observations remain separate
++   from successful text/JSON reports. An applied Baseline command fixture runs
++   the real owned-skill installer, with external restoration kept inert.
++7. Ran the exact authorized `go test -count=1 -tags docscontract
++   ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$'
++   -record-skill-coverage` regeneration after source edits, with a writable
++   `/tmp/task19-go-cache` and the live switch unset. It exited 0. A parsed
++   before/after comparison confirms exactly the four required existing
++   fingerprints changed: config keys and the three named guides. No other
++   record field or generated file changed. The record was never hand-edited.
++8. ADR-0493 remains accepted with `amended_by: [ADR-0501]` and its dated notice;
++   accepted ADR-0501, the local hold and all three guides agree on the narrow
++   publication exception, default, withdrawal, reports, Doctor warning and
++   Baseline skips. The real proof and express activation authority remain
++   outstanding; fixture success does not lift the hold. F3 remains standing
++   for official disposition and fresh Task 12 QA.
++
++Focused checks (whole units; Daemon Verification was not executed):
++
++- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/task19-go-cache go test -count=1 ./internal/config ./skills ./internal/cli`:
++  config passed (1.992s), skills passed (2.484s). This early CLI run reported
++  fixture-expectation failures and repository-boundary changes while
++  implementation edits were still being made (355.625s). The fixture
++  corrections are described below; this run is superseded by the final run
++  against stable source bytes.
++- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/task19-go-cache go test -count=1 -tags docscontract ./internal/docscontract`:
++  passed (224.194s), including the coverage comparison without the record flag.
++- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/task19-go-cache go test -count=1 ./internal/cli`:
++  passed (373.471s) after the last implementation/test edit. This is the final
++  whole CLI unit run, superseding the earlier iterations.
++- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/task19-go-cache go test -count=1 -v ./internal/cli -run 'DefersClaudeAuthoringGuard'`:
++  passed (3.180s), with both new CLI tests explicitly reporting PASS and no
++  skipped new cases; the final whole-package run supersedes this selection.
++- `git diff --check`: passed.
++
++The initial default-cache test attempt could not write the host Go cache;
++subsequent checks use the writable isolated cache above. Focused test iterations
++also corrected fixture assumptions about the existing withdrawal notice,
++optional Project Config, inert external skills and header-aware hash checks.
++
++Scope discrepancies for the Supervisor (left unchanged):
++
++- `docs/user-guide/commands/hook.md:36` still states unconditional guard removal
++  on withdrawal.
++- `skills/roundfix/references/setup.md:352` and `:362`, and its mirror
++  `.agents/skills/roundfix/references/setup.md:352` and `:362`, still describe
++  unconditional removal and omit deferral. Both copies are outside Exact F3.
++
++No cross-project message, commit, push, pull request, release or activation
++was performed. Task status and the Task Graph remain Daemon-owned.
+diff --git a/docs/user-guide/commands/baseline.md b/docs/user-guide/commands/baseline.md
+index 8b1e295b..27467c03 100644
+--- a/docs/user-guide/commands/baseline.md
++++ b/docs/user-guide/commands/baseline.md
+@@ -715,12 +715,41 @@ The Next action names `packages/backend`: inspect the named files, shrink or
+ split route sources, or move test code under one of those skipped names, then
+ rerun the command.
+ 
+-The Authoring Write Guard is installed in `.claude/settings.json` when
++Project Config may set `skills.defer_claude_authoring_guard: true` (a YAML
++boolean, default `false`). Both `roundfix skills install --target project` and
++the applied skills stage of `roundfix baseline update` read the target
++project's setting, even without an authoring declaration. User Config's entire
++`skills` mapping is ignored before validation, with one warning:
++`config: skills in User Config is ignored; set skills in Project Config`.
++Quoted booleans and other non-boolean project values fail before installation
++with `skills.defer_claude_authoring_guard must be a boolean`.
++
++While true, installation skips all guard inspection and writes, including
++removal on declaration withdrawal; it preserves a preinstalled entry. Skills,
++headers, generated authors, cleanup and lock recording still run. Each
++successful project installation prints exactly once on stdout:
++`Authoring Write Guard: .claude/settings.json deferred`.
++Baseline JSON includes `skills.authoring.writeGuard` as
++`{"path":".claude/settings.json","action":"deferred"}`, even when this is the
++only authoring result. Deferred is a policy report, not a file action or proof
++of installation, and does not disable an existing guard. Failed installation
++never reports successful deferral. Direct install is text only; success exits
++0. Existing stderr notices and failure exits remain: direct install exits 2,
++and a failed Baseline skills stage exits 1. Reports contain no settings text.
++
++Doctor continues to inspect the physical entry. Reinstalling cannot clear its
++missing-entry warning while deferral holds. Remove the key or set it to false
++to resume normal management, including entry removal when the declaration is
++withdrawn. Non-project targets and explicit directory overrides do not use this
++policy. Baseline preview and `--no-skills` skip installation and report no
++deferral.
++
++By default, the Authoring Write Guard is installed in `.claude/settings.json` when
+ `skills.authoring.claude` declares an authoring phase. Installation reports
+ `Authoring Write Guard: .claude/settings.json created`, or `entry added`,
+ `entry replaced`, `entry removed`, or `unchanged`. Baseline JSON includes
+ `skills.authoring.writeGuard` with `path` and `action`.
+-Remove the declaration and reinstall to leave the guard. With no declaration
++Outside deferral, remove the declaration and reinstall to remove the guard entry. With no declaration
+ and no entry, no report is printed. Settings that cannot be edited safely stop
+ the skills installation before any installation file is written; fix the file
+ and run `roundfix skills install --target project` again.
+@@ -728,10 +757,10 @@ and run `roundfix skills install --target project` again.
+ 
+ Settings access stays confined to the intended checkout: linked or non-regular
+ settings paths and changed directory identities are refused. Doctor uses the
+-same confinement for read-only inspection. All settings and generated-author
++same confinement for read-only inspection. Outside deferral, all settings and generated-author
+ preflight checks finish before installation writes. A preflight refusal writes
+ no installation files. Installation publishes a new or replacement guard only
+-after skills and authors succeed; withdrawal removes the guard before authors.
++after skills and authors succeed; outside deferral, withdrawal removes the guard before authors.
+ 
+ If settings change during installation, publication is refused and the newer
+ file is preserved. This late failure can leave skills or authors installed;
+diff --git a/docs/user-guide/commands/skills.md b/docs/user-guide/commands/skills.md
+index 7f5cc7e4..4dd5da3f 100644
+--- a/docs/user-guide/commands/skills.md
++++ b/docs/user-guide/commands/skills.md
+@@ -229,12 +229,41 @@ matching lock entry exists. Each name whose hash changed is reported as
+ 
+ Roundfix reads a `skills-lock.json` of version 1 or 2, the version the skills CLI 1.8 writes; every `computedHash` it writes into the lock or compares with an installed folder follows the hash algorithm of the version the file declares, and it never changes that version.
+ 
+-The Authoring Write Guard is installed in `.claude/settings.json` when
++Project Config may set `skills.defer_claude_authoring_guard: true` (a YAML
++boolean, default `false`). Both `roundfix skills install --target project` and
++the applied skills stage of `roundfix baseline update` read the target
++project's setting, even without an authoring declaration. User Config's entire
++`skills` mapping is ignored before validation, with one warning:
++`config: skills in User Config is ignored; set skills in Project Config`.
++Quoted booleans and other non-boolean project values fail before installation
++with `skills.defer_claude_authoring_guard must be a boolean`.
++
++While true, installation skips all guard inspection and writes, including
++removal on declaration withdrawal; it preserves a preinstalled entry. Skills,
++headers, generated authors, cleanup and lock recording still run. Each
++successful project installation prints exactly once on stdout:
++`Authoring Write Guard: .claude/settings.json deferred`.
++Baseline JSON includes `skills.authoring.writeGuard` as
++`{"path":".claude/settings.json","action":"deferred"}`, even when this is the
++only authoring result. Deferred is a policy report, not a file action or proof
++of installation, and does not disable an existing guard. Failed installation
++never reports successful deferral. Direct install is text only; success exits
++0. Existing stderr notices and failure exits remain: direct install exits 2,
++and a failed Baseline skills stage exits 1. Reports contain no settings text.
++
++Doctor continues to inspect the physical entry. Reinstalling cannot clear its
++missing-entry warning while deferral holds. Remove the key or set it to false
++to resume normal management, including entry removal when the declaration is
++withdrawn. Non-project targets and explicit directory overrides do not use this
++policy. Baseline preview and `--no-skills` skip installation and report no
++deferral.
++
++By default, the Authoring Write Guard is installed in `.claude/settings.json` when
+ `skills.authoring.claude` declares an authoring phase. Installation reports
+ `Authoring Write Guard: .claude/settings.json created`, or `entry added`,
+ `entry replaced`, `entry removed`, or `unchanged`. Baseline JSON includes
+ `skills.authoring.writeGuard` with `path` and `action`.
+-Remove the declaration and reinstall to leave the guard. With no declaration
++Outside deferral, remove the declaration and reinstall to remove the guard entry. With no declaration
+ and no entry, no report is printed. Settings that cannot be edited safely stop
+ the skills installation before any installation file is written; fix the file
+ and run `roundfix skills install --target project` again.
+@@ -242,10 +271,10 @@ and run `roundfix skills install --target project` again.
+ 
+ Settings access stays confined to the intended checkout: linked or non-regular
+ settings paths and changed directory identities are refused. Doctor uses the
+-same confinement for read-only inspection. All settings and generated-author
++same confinement for read-only inspection. Outside deferral, all settings and generated-author
+ preflight checks finish before installation writes. A preflight refusal writes
+ no installation files. Installation publishes a new or replacement guard only
+-after skills and authors succeed; withdrawal removes the guard before authors.
++after skills and authors succeed; outside deferral, withdrawal removes the guard before authors.
+ 
+ If settings change during installation, publication is refused and the newer
+ file is preserved. This late failure can leave skills or authors installed;
+diff --git a/docs/user-guide/configuration.md b/docs/user-guide/configuration.md
+index 48015c91..a57bf222 100644
+--- a/docs/user-guide/configuration.md
++++ b/docs/user-guide/configuration.md
+@@ -1364,12 +1364,41 @@ authoring:
+ 
+ A Roundfix older than the release that introduces this key refuses a Project Config that holds it. Declare it only after every machine that runs Roundfix for the repository has upgraded to that release or later.
+ 
+-The Authoring Write Guard is installed in `.claude/settings.json` when
++Project Config may set `skills.defer_claude_authoring_guard: true` (a YAML
++boolean, default `false`). Both `roundfix skills install --target project` and
++the applied skills stage of `roundfix baseline update` read the target
++project's setting, even without an authoring declaration. User Config's entire
++`skills` mapping is ignored before validation, with one warning:
++`config: skills in User Config is ignored; set skills in Project Config`.
++Quoted booleans and other non-boolean project values fail before installation
++with `skills.defer_claude_authoring_guard must be a boolean`.
++
++While true, installation skips all guard inspection and writes, including
++removal on declaration withdrawal; it preserves a preinstalled entry. Skills,
++headers, generated authors, cleanup and lock recording still run. Each
++successful project installation prints exactly once on stdout:
++`Authoring Write Guard: .claude/settings.json deferred`.
++Baseline JSON includes `skills.authoring.writeGuard` as
++`{"path":".claude/settings.json","action":"deferred"}`, even when this is the
++only authoring result. Deferred is a policy report, not a file action or proof
++of installation, and does not disable an existing guard. Failed installation
++never reports successful deferral. Direct install is text only; success exits
++0. Existing stderr notices and failure exits remain: direct install exits 2,
++and a failed Baseline skills stage exits 1. Reports contain no settings text.
++
++Doctor continues to inspect the physical entry. Reinstalling cannot clear its
++missing-entry warning while deferral holds. Remove the key or set it to false
++to resume normal management, including entry removal when the declaration is
++withdrawn. Non-project targets and explicit directory overrides do not use this
++policy. Baseline preview and `--no-skills` skip installation and report no
++deferral.
++
++By default, the Authoring Write Guard is installed in `.claude/settings.json` when
+ `skills.authoring.claude` declares an authoring phase. Installation reports
+ `Authoring Write Guard: .claude/settings.json created`, or `entry added`,
+ `entry replaced`, `entry removed`, or `unchanged`. Baseline JSON includes
+ `skills.authoring.writeGuard` with `path` and `action`.
+-Remove the declaration and reinstall to leave the guard. With no declaration
++Outside deferral, remove the declaration and reinstall to remove the guard entry. With no declaration
+ and no entry, no report is printed. Settings that cannot be edited safely stop
+ the skills installation before any installation file is written; fix the file
+ and run `roundfix skills install --target project` again.
+@@ -1377,10 +1406,10 @@ and run `roundfix skills install --target project` again.
+ 
+ Settings access stays confined to the intended checkout: linked or non-regular
+ settings paths and changed directory identities are refused. Doctor uses the
+-same confinement for read-only inspection. All settings and generated-author
++same confinement for read-only inspection. Outside deferral, all settings and generated-author
+ preflight checks finish before installation writes. A preflight refusal writes
+ no installation files. Installation publishes a new or replacement guard only
+-after skills and authors succeed; withdrawal removes the guard before authors.
++after skills and authors succeed; outside deferral, withdrawal removes the guard before authors.
+ 
+ If settings change during installation, publication is refused and the newer
+ file is preserved. This late failure can leave skills or authors installed;
+diff --git a/internal/cli/authoring_models.go b/internal/cli/authoring_models.go
+index 8b88734a..92cd820d 100644
+--- a/internal/cli/authoring_models.go
++++ b/internal/cli/authoring_models.go
+@@ -11,13 +11,24 @@ import (
+ 	roundskills "roundfix/skills"
+ )
+ 
+-func loadAuthoringDeclaration(environment commandEnvironment, root string, stderr io.Writer) (*roundskills.AuthoringDeclaration, error) {
++type authoringInstallPolicy struct {
++	Declaration               *roundskills.AuthoringDeclaration
++	DeferClaudeAuthoringGuard bool
++}
++
++func loadAuthoringInstallPolicy(environment commandEnvironment, root string, stderr io.Writer) (authoringInstallPolicy, error) {
+ 	environment.workDir, environment.workDirErr = root, nil
+ 	loaded, err := loadCommandConfig(environment, stderr)
+ 	if err != nil {
+-		return nil, err
++		return authoringInstallPolicy{}, err
+ 	}
+-	return authoringDeclaration(loaded.Config.Skills), nil
++	settings := loaded.Config.Skills
++	return authoringInstallPolicy{Declaration: authoringDeclaration(settings), DeferClaudeAuthoringGuard: settings.DeferClaudeAuthoringGuard}, nil
++}
++
++func loadAuthoringDeclaration(environment commandEnvironment, root string, stderr io.Writer) (*roundskills.AuthoringDeclaration, error) {
++	policy, err := loadAuthoringInstallPolicy(environment, root, stderr)
++	return policy.Declaration, err
+ }
+ 
+ func authoringDeclaration(settings config.Skills) *roundskills.AuthoringDeclaration {
+@@ -91,12 +102,12 @@ func authoringInstallReport(result roundskills.AuthoringInstall) *roundskills.Au
+ 	return &result
+ }
+ 
+-func baselineAuthoringLoader(environment commandEnvironment, stderr io.Writer) func(context.Context, string) (*roundskills.AuthoringDeclaration, error) {
+-	return func(ctx context.Context, root string) (*roundskills.AuthoringDeclaration, error) {
++func baselineAuthoringLoader(environment commandEnvironment, stderr io.Writer) func(context.Context, string) (authoringInstallPolicy, error) {
++	return func(ctx context.Context, root string) (authoringInstallPolicy, error) {
+ 		if err := ctx.Err(); err != nil {
+-			return nil, err
++			return authoringInstallPolicy{}, err
+ 		}
+-		return loadAuthoringDeclaration(environment, root, stderr)
++		return loadAuthoringInstallPolicy(environment, root, stderr)
+ 	}
+ }
+ 
+diff --git a/internal/cli/authoring_models_test.go b/internal/cli/authoring_models_test.go
+index a2f57f6d..aa615689 100644
+--- a/internal/cli/authoring_models_test.go
++++ b/internal/cli/authoring_models_test.go
+@@ -2,11 +2,14 @@ package cli
+ 
+ import (
+ 	"bytes"
++	"context"
++	"crypto/sha256"
+ 	"encoding/json"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+@@ -440,3 +443,373 @@ func TestSurfaceTranscript3InstallRefusesAReaderFallback(t *testing.T) {
+ 		t.Fatalf("exit=%d stdout=%s stderr=%s want=%s", code, &stdout, &stderr, want)
+ 	}
+ }
++
++func TestSkillsInstallDefersClaudeAuthoringGuard(t *testing.T) {
++	t.Parallel()
++	testDeferredAuthoringRoute(t, false)
++	testOrdinaryGuardRoute(t, false)
++	testGuardDeferralRouteControls(t, false)
++}
++
++func TestBaselineUpdateDefersClaudeAuthoringGuard(t *testing.T) {
++	t.Parallel()
++	testDeferredAuthoringRoute(t, true)
++	testOrdinaryGuardRoute(t, true)
++	testGuardDeferralRouteControls(t, true)
++}
++
++func testDeferredAuthoringRoute(t *testing.T, baselineRoute bool) {
++	t.Helper()
++	for _, state := range []string{"missing", "personal", "guarded", "invalid"} {
++		for _, declared := range []bool{false, true} {
++			t.Run(fmt.Sprintf("%s/declared=%v", state, declared), func(t *testing.T) {
++				home, root := withCLIWorkspace(t)
++				writeAuthoringCommandFile(t, home, ".roundfix/config.yml", "skills: {defer_claude_authoring_guard: [ignored]}\n")
++				writeAuthoringCommandLock(t, root)
++				if state == "guarded" {
++					if _, err := roundskills.Install(t.Context(), roundskills.InstallRequest{ProjectDir: root, Authoring: &roundskills.AuthoringDeclaration{Harness: "claude", Entries: map[string]roundskills.AuthoringEntry{"prd": {Model: "opus"}}}}); err != nil {
++						t.Fatal(err)
++					}
++				} else if state != "missing" {
++					content := `{"permissions":{"allow":["Bash(echo *)"]},"hooks":{"PreToolUse":[]}}`
++					if state == "invalid" {
++						content = "{"
++					}
++					writeAuthoringCommandFile(t, root, ".claude/settings.json", content)
++				}
++				settings := filepath.Join(root, ".claude/settings.json")
++				if state != "missing" {
++					if err := os.Chmod(settings, 0600); err != nil {
++						t.Fatal(err)
++					}
++				}
++				before := deferredCLISettings(t, settings)
++				configText := "skills:\n  defer_claude_authoring_guard: true\n"
++				if declared {
++					configText += "  authoring: {claude: {prd: {model: opus}}}\n"
++				}
++				writeAuthoringCommandFile(t, root, ".roundfixrc.yml", configText)
++				// Baseline's target differs from its caller; direct install starts nested.
++				caller := t.TempDir()
++				if !baselineRoute {
++					caller = filepath.Join(root, "nested")
++					if err := os.Mkdir(caller, 0755); err != nil {
++						t.Fatal(err)
++					}
++				}
++				setCommandWorkDirForTest(t, caller)
++				expectDeferred := true
++				invoke := func() (int, string, string) {
++					var stdout, stderr bytes.Buffer
++					if !baselineRoute {
++						code := runCLI(t, []string{"skills", "install", "--target", "project"}, &stdout, &stderr)
++						return code, stdout.String(), stderr.String()
++					}
++					stage, err := runBaselineUpdateSkillsStageWith(t.Context(), baselineUpdateSkillsRequest{Repository: root}, authoringStageDependencies(t, root, &stderr))
++					if err != nil {
++						return 1, "", stderr.String() + err.Error()
++					}
++					report := newBaselineUpdateResult()
++					report.Skills = stage
++					if err := writeBaselineUpdateResult(report, true, &stdout); err != nil {
++						t.Fatal(err)
++					}
++					var decoded struct {
++						Skills struct {
++							Authoring struct {
++								WriteGuard *roundskills.WriteGuardReport `json:"writeGuard"`
++							} `json:"authoring"`
++						} `json:"skills"`
++					}
++					if err := json.Unmarshal(stdout.Bytes(), &decoded); err != nil {
++						t.Fatal(err)
++					}
++					guard := decoded.Skills.Authoring.WriteGuard
++					if expectDeferred && (guard == nil || *guard != (roundskills.WriteGuardReport{Path: ".claude/settings.json", Action: "deferred"})) {
++						t.Fatalf("json=%s", &stdout)
++					}
++					stdout.Reset()
++					if err := writeBaselineUpdateResult(report, false, &stdout); err != nil {
++						t.Fatal(err)
++					}
++					return 0, stdout.String(), stderr.String()
++				}
++				var installedTree string
++				for i := 0; i < 2; i++ {
++					code, out, errout := invoke()
++					wantStderr := "config: skills in User Config is ignored; set skills in Project Config\n"
++					if i == 0 && state == "guarded" && !declared {
++						wantStderr += "roundfix: notice: .agents/skills/write-prd/SKILL.md held model or effort lines that no declaration covers; declare skills.authoring.claude.prd in .roundfixrc.yml to keep them\n"
++					}
++					if code != 0 || strings.Count(out, "Authoring Write Guard: .claude/settings.json deferred\n") != 1 || errout != wantStderr {
++						t.Fatalf("exit=%d stdout=%s stderr=%s", code, out, errout)
++					}
++					if deferredCLISettings(t, settings) != before {
++						t.Fatal("settings changed")
++					}
++					assertDeferredInstallFiles(t, root, declared)
++					tree := baselinePlanTestTree(t, root)
++					if i == 0 {
++						installedTree = tree
++					} else if tree != installedTree {
++						t.Fatal("repeat changed skills, authors, lock or Project Config")
++					}
++
++				}
++				// Invalid Project Config must fail before installation or reporting.
++				writeAuthoringCommandFile(t, root, ".roundfixrc.yml", strings.Replace(configText, "true", `"true"`, 1))
++				code, out, errout := invoke()
++				if code == 0 || strings.Contains(out, "deferred") || !strings.Contains(errout, "skills.defer_claude_authoring_guard must be a boolean") {
++					t.Fatalf("exit=%d stdout=%s stderr=%s", code, out, errout)
++				}
++				if deferredCLISettings(t, settings) != before {
++					t.Fatal("invalid policy changed settings")
++				}
++				// Replay the same project with only the boolean changed.
++				expectDeferred = false
++				writeAuthoringCommandFile(t, root, ".roundfixrc.yml", strings.Replace(configText, "true", "false", 1))
++				code, out, errout = invoke()
++				if strings.Contains(out, "deferred") {
++					t.Fatalf("false reported deferral: %s", out)
++				}
++				if state == "invalid" {
++					if code == 0 || deferredCLISettings(t, settings) != before {
++						t.Fatal("false failed to restore strict settings preflight")
++					}
++				} else if code != 0 {
++					t.Fatalf("false exit=%d stderr=%s", code, errout)
++				}
++
++			})
++		}
++	}
++	t.Run("independent_failure", func(t *testing.T) {
++		_, root := withCLIWorkspace(t)
++		writeAuthoringCommandFile(t, root, ".roundfixrc.yml", "skills: {defer_claude_authoring_guard: true}\n")
++		writeAuthoringCommandFile(t, root, ".agents", "block")
++		var stdout, stderr bytes.Buffer
++		if baselineRoute {
++			result, err := runBaselineUpdateSkillsStageWith(t.Context(), baselineUpdateSkillsRequest{Repository: root}, authoringStageDependencies(t, root, &stderr))
++			if err == nil || result.Authoring != nil {
++				t.Fatalf("result=%+v error=%v", result, err)
++			}
++		} else if code := runCLI(t, []string{"skills", "install", "--target", "project"}, &stdout, &stderr); code != 2 || strings.Contains(stdout.String(), "deferred") {
++			t.Fatalf("exit=%d stdout=%s stderr=%s", code, &stdout, &stderr)
++		}
++	})
++}
++
++type deferredCLISettingsState struct {
++	Exists bool
++	Bytes  string
++	Hash   [32]byte
++	Mode   os.FileMode
++}
++
++func deferredCLISettings(t *testing.T, path string) deferredCLISettingsState {
++	t.Helper()
++	info, err := os.Stat(path)
++	if os.IsNotExist(err) {
++		return deferredCLISettingsState{}
++	}
++	if err != nil {
++		t.Fatal(err)
++	}
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return deferredCLISettingsState{true, string(data), sha256.Sum256(data), info.Mode()}
++}
++
++func testOrdinaryGuardRoute(t *testing.T, baselineRoute bool) {
++	t.Helper()
++	for _, explicit := range []bool{false, true} {
++		t.Run(fmt.Sprintf("ordinary/explicit_false=%v", explicit), func(t *testing.T) {
++			home, root := withCLIWorkspace(t)
++			writeAuthoringCommandFile(t, home, ".roundfix/config.yml", "skills: {defer_claude_authoring_guard: true}\n")
++			configText := authoringCommandFixture
++			if explicit {
++				configText = strings.Replace(configText, "skills:\n", "skills:\n  defer_claude_authoring_guard: false\n", 1)
++			}
++			writeAuthoringCommandFile(t, root, ".roundfixrc.yml", configText)
++			settings := filepath.Join(root, ".claude/settings.json")
++			call := func(want string, fail bool) {
++				t.Helper()
++				var out, diag bytes.Buffer
++				if baselineRoute {
++					result, err := runBaselineUpdateSkillsStageWith(t.Context(), baselineUpdateSkillsRequest{Repository: root}, authoringStageDependencies(t, root, &diag))
++					if fail {
++						if err == nil || result.Authoring != nil {
++							t.Fatalf("result=%+v error=%v", result, err)
++						}
++						return
++					}
++					if err != nil {
++						t.Fatal(err)
++					}
++					report := newBaselineUpdateResult()
++					report.Skills = result
++					if err := writeBaselineUpdateResult(report, false, &out); err != nil {
++						t.Fatal(err)
++					}
++				} else {
++					code := runCLI(t, []string{"skills", "install", "--target", "project"}, &out, &diag)
++					if fail {
++						if code != 2 || strings.Contains(out.String(), "Authoring Write Guard:") {
++							t.Fatalf("exit=%d stdout=%s stderr=%s", code, &out, &diag)
++						}
++						return
++					}
++					if code != 0 {
++						t.Fatalf("exit=%d stderr=%s", code, &diag)
++					}
++				}
++				if strings.Contains(out.String(), "deferred") || (want == "" && strings.Contains(out.String(), "Authoring Write Guard:")) || (want != "" && strings.Count(out.String(), "Authoring Write Guard: .claude/settings.json "+want+"\n") != 1) {
++					t.Fatalf("stdout=%s", &out)
++				}
++			}
++			call("created", false)
++			call("unchanged", false)
++			// Seed an array with personal hooks on both sides; withdrawal restores it exactly.
++			original := "{\n \"permissions\":{\"allow\":[\"Bash(echo *)\"]},\n \"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read\",\"hooks\":[]},{\"matcher\":\"Bash\",\"hooks\":[]}]}\n}\n"
++			writeAuthoringCommandFile(t, root, ".claude/settings.json", original)
++			call("entry added", false)
++			data, err := os.ReadFile(settings)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(settings, bytes.Replace(data, []byte("Write|Edit"), []byte("Write"), 1), 0644); err != nil {
++				t.Fatal(err)
++			}
++			call("entry replaced", false)
++			call("unchanged", false)
++			invalid := "{"
++			writeAuthoringCommandFile(t, root, ".claude/settings.json", invalid)
++			before := deferredCLISettings(t, settings)
++			call("", true)
++			if deferredCLISettings(t, settings) != before {
++				t.Fatal("refusal changed settings")
++			}
++			if err := os.WriteFile(settings, data, 0644); err != nil {
++				t.Fatal(err)
++			}
++			withdraw := ""
++			if explicit {
++				withdraw = "skills: {defer_claude_authoring_guard: false}\n"
++			}
++			writeAuthoringCommandFile(t, root, ".roundfixrc.yml", withdraw)
++			call("entry removed", false)
++			restored, err := os.ReadFile(settings)
++			if err != nil || string(restored) != original {
++				t.Fatalf("withdrawal did not restore original: %v", err)
++			}
++			call("", false)
++		})
++	}
++}
++
++func testGuardDeferralRouteControls(t *testing.T, baselineRoute bool) {
++	t.Helper()
++	t.Run("late_lock_failure", func(t *testing.T) {
++		_, root := withCLIWorkspace(t)
++		writeAuthoringCommandFile(t, root, ".roundfixrc.yml", "skills: {defer_claude_authoring_guard: true}\n")
++		writeAuthoringCommandFile(t, root, "skills-lock.json", "{")
++		var out, diag bytes.Buffer
++		if baselineRoute {
++			result, err := runBaselineUpdateSkillsStageWith(t.Context(), baselineUpdateSkillsRequest{Repository: root}, authoringStageDependencies(t, root, &diag))
++			if err == nil || result.Authoring != nil {
++				t.Fatalf("result=%+v error=%v", result, err)
++			}
++		} else if code := runCLI(t, []string{"skills", "install", "--target", "project"}, &out, &diag); code != 2 || strings.Contains(out.String(), "deferred") {
++			t.Fatalf("exit=%d stdout=%s stderr=%s", code, &out, &diag)
++		}
++	})
++	if !baselineRoute {
++		for _, target := range []string{"project", "claude"} {
++			t.Run("override/"+target, func(t *testing.T) {
++				_, root := withCLIWorkspace(t)
++				writeAuthoringCommandFile(t, root, ".roundfixrc.yml", "skills: {defer_claude_authoring_guard: true}\n")
++				var out, diag bytes.Buffer
++				code := runCLI(t, []string{"skills", "install", "--target", target, "--dir", t.TempDir()}, &out, &diag)
++				if code != 0 || strings.Contains(out.String(), "Authoring Write Guard:") {
++					t.Fatalf("exit=%d stdout=%s stderr=%s", code, &out, &diag)
++				}
++			})
++		}
++		return
++	}
++	t.Run("applied_command_and_skips", func(t *testing.T) {
++		home, _ := withCLIWorkspace(t)
++		root := newBaselineUpdateRepository(t)
++		configPath := filepath.Join(root, ".roundfixrc.yml")
++		data, err := os.ReadFile(configPath)
++		if err != nil && !os.IsNotExist(err) {
++			t.Fatal(err)
++		}
++		writeAuthoringCommandLock(t, root)
++		configText := string(data) + "\nskills: {defer_claude_authoring_guard: true}\n"
++		writeAuthoringCommandFile(t, root, ".roundfixrc.yml", configText)
++		setCommandEnvironmentForTest(t, home, t.TempDir())
++		for _, args := range [][]string{
++			{"--repo", root, "--no-history", "--format", "json"},
++			{"--repo", root, "--yes", "--no-history", "--no-skills", "--format", "json"},
++			{"--repo", root, "--yes", "--no-history", "--format", "text"},
++			{"--repo", root, "--yes", "--no-history", "--format", "json"},
++		} {
++			var out, diag bytes.Buffer
++			stage := func(ctx context.Context, request baselineUpdateSkillsRequest) (baselineUpdateSkillsResult, error) {
++				return runBaselineUpdateSkillsStageWith(ctx, request, authoringStageDependencies(t, request.Repository, &diag))
++			}
++			code := runBaselineUpdateCommandWithSkillsStage(t.Context(), args, &out, &diag, commandEnvironmentForTest(t), stage)
++			applied := !slices.Contains(args, "--no-skills") && slices.Contains(args, "--yes")
++			if code != 0 && code != exitUnverified {
++				t.Fatalf("exit=%d stdout=%s stderr=%s", code, &out, &diag)
++			}
++			if applied {
++				if code != 0 || !strings.Contains(out.String(), "deferred") {
++					t.Fatalf("applied exit=%d stdout=%s stderr=%s", code, &out, &diag)
++				}
++			} else if strings.Contains(out.String(), "deferred") {
++				t.Fatalf("skip reported deferral: %s", &out)
++			}
++		}
++	})
++}
++
++func assertDeferredInstallFiles(t *testing.T, root string, declared bool) {
++	t.Helper()
++	data, err := os.ReadFile(filepath.Join(root, "skills-lock.json"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	var lock struct {
++		Skills map[string]struct {
++			Hash string `json:"computedHash"`
++		} `json:"skills"`
++	}
++	if err := json.Unmarshal(data, &lock); err != nil {
++		t.Fatal(err)
++	}
++	for _, name := range []string{"roundfix", "write-prd"} {
++		hash, err := roundskills.SkillFolderHash(t.Context(), filepath.Join(root, ".agents/skills", name))
++		if err != nil {
++			t.Fatal(err)
++		}
++		if lock.Skills[name].Hash != hash {
++			t.Fatalf("%s lock hash differs from installed tree", name)
++		}
++	}
++	author := filepath.Join(root, ".claude/agents/roundfix-prd-author.md")
++	_, err = os.Stat(author)
++	if declared && err != nil || !declared && !os.IsNotExist(err) {
++		t.Fatalf("author presence: %v", err)
++	}
++	header, err := os.ReadFile(filepath.Join(root, ".agents/skills/write-prd/SKILL.md"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	if bytes.Contains(header, []byte("\nmodel: opus\n")) != declared {
++		t.Fatal("declared skill header differs")
++	}
++}
+diff --git a/internal/cli/baseline_update.go b/internal/cli/baseline_update.go
+index 45ebd1db..ac418b66 100644
+--- a/internal/cli/baseline_update.go
++++ b/internal/cli/baseline_update.go
+@@ -84,7 +84,7 @@ type baselineUpdateSkillsStage func(
+ ) (baselineUpdateSkillsResult, error)
+ 
+ type baselineUpdateSkillsDependencies struct {
+-	loadAuthoring      func(context.Context, string) (*roundskills.AuthoringDeclaration, error)
++	loadAuthoring      func(context.Context, string) (authoringInstallPolicy, error)
+ 	stderr             io.Writer
+ 	recordLock         func(context.Context, string, []string) (baseline.OwnedSkillsLockUpdate, error)
+ 	resolveProjectRoot func(context.Context, string) (string, error)
+@@ -614,24 +614,27 @@ func runBaselineUpdateSkillsStageWith(
+ 		result.Status = baselineUpdateSkillsFailed
+ 		return result, fmt.Errorf("resolve repository root for skills refresh: %w", err)
+ 	}
+-	var declaration *roundskills.AuthoringDeclaration
++	var policy authoringInstallPolicy
+ 	if dependencies.loadAuthoring != nil {
+-		declaration, err = dependencies.loadAuthoring(ctx, root)
++		policy, err = dependencies.loadAuthoring(ctx, root)
+ 		if err != nil {
+ 			result.Status = baselineUpdateSkillsFailed
+ 			return result, fmt.Errorf("apply the Authoring Model Declaration: %w", err)
+ 		}
+ 	}
+ 	installed, installErr := dependencies.install(ctx, roundskills.InstallRequest{
+-		Target:     "project",
+-		ProjectDir: root,
+-		Authoring:  declaration,
++		Target:                    "project",
++		ProjectDir:                root,
++		Authoring:                 policy.Declaration,
++		DeferClaudeAuthoringGuard: policy.DeferClaudeAuthoringGuard,
+ 	})
+ 	if installErr != nil {
+ 		result.Status = baselineUpdateSkillsFailed
+ 		return result, fmt.Errorf("apply the Authoring Model Declaration: %w", installErr)
+ 	}
+-	result.Authoring = authoringInstallReport(installed.Authoring)
++	if !policy.DeferClaudeAuthoringGuard {
++		result.Authoring = authoringInstallReport(installed.Authoring)
++	}
+ 	if dependencies.stderr != nil {
+ 		writeUncoveredAuthoringNotices(installed.Authoring, dependencies.stderr)
+ 	}
+@@ -657,6 +660,9 @@ func runBaselineUpdateSkillsStageWith(
+ 		return result, errors.New("resolve external Repository Skill Set: Setup Manifest is unavailable")
+ 	}
+ 	if len(external) == 0 {
++		if policy.DeferClaudeAuthoringGuard {
++			result.Authoring = authoringInstallReport(installed.Authoring)
++		}
+ 		return result, nil
+ 	}
+ 
+@@ -695,6 +701,9 @@ func runBaselineUpdateSkillsStageWith(
+ 	if len(result.Drifted) != 0 {
+ 		result.Status = baselineUpdateSkillsWarning
+ 	}
++	if policy.DeferClaudeAuthoringGuard {
++		result.Authoring = authoringInstallReport(installed.Authoring)
++	}
+ 	return result, nil
+ }
+ 
+diff --git a/internal/cli/cli.go b/internal/cli/cli.go
+index fcfecc44..60444f44 100644
+--- a/internal/cli/cli.go
++++ b/internal/cli/cli.go
+@@ -2,6 +2,7 @@ package cli
+ 
+ import (
+ 	"bufio"
++	"bytes"
+ 	"context"
+ 	"encoding/json"
+ 	"errors"
+@@ -1439,7 +1440,7 @@ func runSkillsInstall(ctx context.Context, args []string, stdout, stderr io.Writ
+ 		targetDirs[targetValue] = strings.TrimSpace(*dir)
+ 	}
+ 	projectRoot := ""
+-	var declaration *roundskills.AuthoringDeclaration
++	var policy authoringInstallPolicy
+ 	if targetValue == "project" && strings.TrimSpace(*dir) == "" {
+ 		var err error
+ 		workDir, workDirErr := environment.resolveWorkDir("resolve work directory")
+@@ -1452,26 +1453,33 @@ func runSkillsInstall(ctx context.Context, args []string, stdout, stderr io.Writ
+ 			fmt.Fprintf(stderr, "%s: skills install failed: %v\n", app.Name, err)
+ 			return exitPreflight
+ 		}
+-		declaration, err = loadAuthoringDeclaration(environment, projectRoot, stderr)
++		policy, err = loadAuthoringInstallPolicy(environment, projectRoot, stderr)
+ 		if err != nil {
+ 			fmt.Fprintf(stderr, "%s: skills install failed: %v\n", app.Name, err)
+ 			return exitPreflight
+ 		}
+ 	}
+ 	result, err := roundskills.Install(ctx, roundskills.InstallRequest{
+-		Target:     targetValue,
+-		TargetDirs: targetDirs,
+-		ProjectDir: projectRoot,
+-		Authoring:  declaration,
++		Target:                    targetValue,
++		TargetDirs:                targetDirs,
++		ProjectDir:                projectRoot,
++		Authoring:                 policy.Declaration,
++		DeferClaudeAuthoringGuard: policy.DeferClaudeAuthoringGuard,
+ 	})
+ 	if err != nil {
+ 		fmt.Fprintf(stderr, "%s: skills install failed: %v\n", app.Name, err)
+ 		return exitPreflight
+ 	}
++	// Defer success output until lock recording and project setup also succeed.
++	successOutput := stdout
++	var deferredOutput bytes.Buffer
++	if result.Authoring.WriteGuard != nil && result.Authoring.WriteGuard.Action == "deferred" {
++		stdout = &deferredOutput
++	}
+ 	for _, installed := range result.Targets {
+ 		fmt.Fprintf(stdout, "Installed Roundfix skill for %s: %s (%d file(s))\n", installed.Target, installed.Dir, installed.Files)
+ 	}
+-	writeAuthoringInstall(result.Authoring, declaration, stdout, stderr)
++	writeAuthoringInstall(result.Authoring, policy.Declaration, stdout, stderr)
+ 	if targetValue == "project" && projectRoot != "" {
+ 		updated, err := baseline.RecordInstalledOwnedSkills(ctx, projectRoot, roundskills.Names())
+ 		if err != nil {
+@@ -1489,6 +1497,9 @@ func runSkillsInstall(ctx context.Context, args []string, stdout, stderr io.Writ
+ 			return exitPreflight
+ 		}
+ 	}
++	if deferredOutput.Len() != 0 {
++		fmt.Fprint(successOutput, deferredOutput.String())
++	}
+ 	return exitOK
+ }
+ 
+diff --git a/internal/config/authoring.go b/internal/config/authoring.go
+index de42f6cb..584fd44e 100644
+--- a/internal/config/authoring.go
++++ b/internal/config/authoring.go
+@@ -26,7 +26,8 @@ type authoringOverlay struct {
+ 
+ // Skills contains declarations applied to this repository's installed skills.
+ type Skills struct {
+-	Authoring AuthoringModels `yaml:"authoring"`
++	Authoring                 AuthoringModels `yaml:"authoring"`
++	DeferClaudeAuthoringGuard bool            `yaml:"defer_claude_authoring_guard"`
+ }
+ type AuthoringModels struct {
+ 	Claude *AuthoringHarness `yaml:"claude"`
+@@ -100,8 +101,14 @@ func validateAuthoringMapping(node *yaml.Node, path string) error {
+ 		child := path + "." + key
+ 		switch path {
+ 		case "skills":
++			if key == "defer_claude_authoring_guard" {
++				if value.Kind != yaml.ScalarNode || value.Tag != "!!bool" {
++					return fmt.Errorf("skills.defer_claude_authoring_guard must be a boolean")
++				}
++				continue
++			}
+ 			if key != "authoring" {
+-				return fmt.Errorf("%s is not a supported key; expected authoring", child)
++				return fmt.Errorf("%s is not a supported key; expected authoring or defer_claude_authoring_guard", child)
+ 			}
+ 		case "skills.authoring":
+ 			if key != "claude" {
+diff --git a/internal/config/authoring_test.go b/internal/config/authoring_test.go
+index df5c7f6e..45f62981 100644
+--- a/internal/config/authoring_test.go
++++ b/internal/config/authoring_test.go
+@@ -67,7 +67,7 @@ func TestTheAuthoringModelDeclarationIsReadFromProjectConfig(t *testing.T) {
+ func TestTheAuthoringModelDeclarationRefusesWhatItDoesNotKnow(t *testing.T) {
+ 	t.Parallel()
+ 	cases := []struct{ name, text, message string }{
+-		{"skills_key", "skills: {other: {}}", "skills.other is not a supported key; expected authoring"},
++		{"skills_key", "skills: {other: {}}", "skills.other is not a supported key; expected authoring or defer_claude_authoring_guard"},
+ 		{"harness", "skills: {authoring: {codex: {}}}", "skills.authoring.codex is not a supported harness; this Roundfix supports claude"},
+ 		{"phase_key", "skills: {authoring: {claude: {other: {}}}}", "skills.authoring.claude.other is not a supported key; expected idea, prd, techspec, tasks, research or reader"},
+ 		{"phase_field", "skills: {authoring: {claude: {prd: {effort: high}}}}", "skills.authoring.claude.prd.effort is not a supported key; expected model, reasoning_effort or fallback"},
+@@ -157,3 +157,42 @@ func TestTheReaderEntryHoldsOnlyAModelAndAnEffort(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestDeferClaudeAuthoringGuardProjectConfig(t *testing.T) {
++	t.Parallel()
++	for _, declared := range []bool{false, true} {
++		for _, value := range []string{"", "false", "true", `"true"`, `"false"`, "null", "~", "0", "1", "yes", "other", "[]", "{}"} {
++			t.Run(fmt.Sprintf("declared=%v/value=%s", declared, value), func(t *testing.T) {
++				home, root := t.TempDir(), t.TempDir()
++				gittest.MarkRepository(t, root)
++				text := "skills:\n"
++				if value != "" {
++					text += "  defer_claude_authoring_guard: " + value + "\n"
++				}
++				if declared {
++					text += "  authoring: {claude: {prd: {model: opus}}}\n"
++				} else if value == "" {
++					text = ""
++				}
++				mustWrite(t, filepath.Join(root, ".roundfixrc.yml"), text)
++				for _, user := range []string{"true", "[invalid]"} {
++					mustMkdir(t, filepath.Join(home, ".roundfix"))
++					mustWrite(t, filepath.Join(home, ".roundfix/config.yml"), "skills: {defer_claude_authoring_guard: "+user+"}\n")
++					var warnings bytes.Buffer
++					got, err := Load(LoadOptions{HomeDir: home, WorkDir: root, Stderr: &warnings})
++					valid := value == "" || value == "false" || value == "true"
++					if !valid {
++						if err == nil || !strings.Contains(err.Error(), "skills.defer_claude_authoring_guard must be a boolean") {
++							t.Fatalf("error=%v", err)
++						}
++					} else if err != nil || got.Config.Skills.DeferClaudeAuthoringGuard != (value == "true") || (got.Config.Skills.Authoring.Claude != nil) != declared {
++						t.Fatalf("loaded=%+v error=%v", got.Config.Skills, err)
++					}
++					if warnings.String() != "config: skills in User Config is ignored; set skills in Project Config\n" {
++						t.Fatalf("warnings=%s", &warnings)
++					}
++				}
++			})
++		}
++	}
++}
+diff --git a/skills/authoring_test.go b/skills/authoring_test.go
+index f743892e..3e5397b3 100644
+--- a/skills/authoring_test.go
++++ b/skills/authoring_test.go
+@@ -3,6 +3,7 @@ package skills
+ import (
+ 	"bytes"
+ 	"context"
++	"crypto/sha256"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -807,3 +808,100 @@ func TestInstalledAuthorsHonorTheRequestedPhase(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestInstallDefersClaudeAuthoringGuard(t *testing.T) {
++	t.Parallel()
++	for _, state := range []string{"missing", "personal", "guarded", "invalid"} {
++		for _, declared := range []bool{false, true} {
++			t.Run(fmt.Sprintf("%s/declared=%v", state, declared), func(t *testing.T) {
++				root := t.TempDir()
++				settings := filepath.Join(root, ".claude/settings.json")
++				if state == "personal" {
++					writeAuthoringFixture(t, root, ".claude/settings.json", "{\n  \"permissions\": {\"allow\": [\"Bash(echo *)\"]}, \"hooks\": {\"PreToolUse\": []}\n}\n")
++				}
++				if state == "invalid" {
++					writeAuthoringFixture(t, root, ".claude/settings.json", "{")
++				}
++				if state == "guarded" {
++					if _, err := Install(t.Context(), InstallRequest{ProjectDir: root, Authoring: authoringFixtureDeclaration()}); err != nil {
++						t.Fatal(err)
++					}
++				}
++				if state != "missing" {
++					if err := os.Chmod(settings, 0600); err != nil {
++						t.Fatal(err)
++					}
++				}
++				before := deferredSettingsSnapshot(t, settings)
++				var declaration *AuthoringDeclaration
++				if declared {
++					declaration = authoringFixtureDeclaration()
++				}
++				req := InstallRequest{ProjectDir: root, Authoring: declaration, DeferClaudeAuthoringGuard: true}
++				for i := 0; i < 2; i++ {
++					result, err := Install(t.Context(), req)
++					if err != nil || result.Authoring.WriteGuard == nil || *result.Authoring.WriteGuard != (WriteGuardReport{Path: ".claude/settings.json", Action: "deferred"}) {
++						t.Fatalf("result=%+v error=%v", result, err)
++					}
++					if got := deferredSettingsSnapshot(t, settings); got != before {
++						t.Fatalf("settings changed: %s", state)
++					}
++					author := filepath.Join(root, ".claude/agents/roundfix-prd-author.md")
++					if _, err := os.Stat(author); declared && err != nil || !declared && !os.IsNotExist(err) {
++						t.Fatalf("author: %v", err)
++					}
++					if i == 0 {
++						snapshot := inspectAuthoringTreeSnapshot(t, root)
++						if _, err := Install(t.Context(), req); err != nil {
++							t.Fatal(err)
++						}
++						if !reflect.DeepEqual(snapshot, inspectAuthoringTreeSnapshot(t, root)) {
++							t.Fatal("repeat changed installed files")
++						}
++					}
++				}
++				// The same input with the switch off resumes settings management.
++				req.DeferClaudeAuthoringGuard = false
++				result, err := Install(t.Context(), req)
++				if state == "invalid" {
++					if err == nil || deferredSettingsSnapshot(t, settings) != before {
++						t.Fatalf("ordinary refusal: %v", err)
++					}
++				} else if err != nil || result.Authoring.WriteGuard != nil && result.Authoring.WriteGuard.Action == "deferred" {
++					t.Fatalf("ordinary result=%+v error=%v", result, err)
++				}
++			})
++		}
++	}
++	t.Run("unrelated_failure", func(t *testing.T) {
++		root := t.TempDir()
++		writeAuthoringFixture(t, root, ".agents", "block installation")
++		result, err := Install(t.Context(), InstallRequest{ProjectDir: root, DeferClaudeAuthoringGuard: true})
++		if err == nil || result.Authoring.WriteGuard != nil {
++			t.Fatalf("result=%+v error=%v", result, err)
++		}
++	})
++}
++
++type deferredSettingsState struct {
++	Exists bool
++	Hash   [32]byte
++	Bytes  string
++	Mode   fs.FileMode
++}
++
++func deferredSettingsSnapshot(t *testing.T, path string) deferredSettingsState {
++	t.Helper()
++	info, err := os.Stat(path)
++	if os.IsNotExist(err) {
++		return deferredSettingsState{}
++	}
++	if err != nil {
++		t.Fatal(err)
++	}
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return deferredSettingsState{true, sha256.Sum256(data), string(data), info.Mode()}
++}
+diff --git a/skills/skills.go b/skills/skills.go
+index 0ac0a816..4dfe0052 100644
+--- a/skills/skills.go
++++ b/skills/skills.go
+@@ -80,10 +80,11 @@ type openAIManifest struct {
+ }
+ 
+ type InstallRequest struct {
+-	Authoring  *AuthoringDeclaration
+-	Target     string
+-	TargetDirs map[string]string
+-	ProjectDir string
++	Authoring                 *AuthoringDeclaration
++	DeferClaudeAuthoringGuard bool
++	Target                    string
++	TargetDirs                map[string]string
++	ProjectDir                string
+ }
+ 
+ type InstalledTarget struct {
+@@ -481,9 +482,11 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
+ 				}
+ 			}
+ 		}
+-		guard, err = authoringguard.PlanFile(req.ProjectDir, declared)
+-		if err != nil {
+-			return InstallResult{}, &WriteGuardError{Reason: err}
++		if !req.DeferClaudeAuthoringGuard {
++			guard, err = authoringguard.PlanFile(req.ProjectDir, declared)
++			if err != nil {
++				return InstallResult{}, &WriteGuardError{Reason: err}
++			}
+ 		}
+ 		authoring, err = prepareAuthoringInstall(ctx, req.ProjectDir, req.Authoring, files)
+ 		if err != nil {
+@@ -494,13 +497,17 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
+ 		if err := ctx.Err(); err != nil {
+ 			return InstallResult{}, err
+ 		}
+-		if err := guard.PrepareDirectory(); err != nil {
+-			return InstallResult{}, &WriteGuardError{Reason: err}
++		if !req.DeferClaudeAuthoringGuard {
++			if err := guard.PrepareDirectory(); err != nil {
++				return InstallResult{}, &WriteGuardError{Reason: err}
++			}
+ 		}
+ 	}
+ 	result := InstallResult{Targets: make([]InstalledTarget, 0, len(targets))}
+ 	result.Authoring = authoring.result
+-	if guard.Action != "" {
++	if project && req.DeferClaudeAuthoringGuard {
++		result.Authoring.WriteGuard = &WriteGuardReport{Path: ".claude/settings.json", Action: "deferred"}
++	} else if guard.Action != "" {
+ 		result.Authoring.WriteGuard = &WriteGuardReport{Path: ".claude/settings.json", Action: string(guard.Action)}
+ 	}
+ 	for _, target := range orderedTargets(targets) {
+@@ -526,7 +533,7 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
+ 		if err := ctx.Err(); err != nil {
+ 			return InstallResult{}, err
+ 		}
+-		if guard.Action == "removed" {
++		if !req.DeferClaudeAuthoringGuard && guard.Action == "removed" {
+ 			if err := guard.Apply(); err != nil {
+ 				return InstallResult{}, &WriteGuardError{Reason: err}
+ 			}
+@@ -537,7 +544,7 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
+ 		if err := ctx.Err(); err != nil {
+ 			return InstallResult{}, err
+ 		}
+-		if guard.Action != "removed" && guard.Action != "" {
++		if !req.DeferClaudeAuthoringGuard && guard.Action != "removed" && guard.Action != "" {
+ 			if err := guard.Apply(); err != nil {
+ 				return InstallResult{}, &WriteGuardError{Reason: err}
+ 			}

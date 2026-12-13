@@ -1,0 +1,10 @@
+commit a809e0c8f00b1804a723ae7e99c0824ace89eb38
+Author:     Marcio Altoé <marcio.altoe@gmail.com>
+AuthorDate: Sun Dec 13 08:32:11 2026 -0300
+Commit:     GitHub <noreply@github.com>
+CommitDate: Sun Dec 13 08:32:11 2026 -0300
+
+    docs: authorize the 0450 project guard deferral (#1099)
+
+ .../_authorization.md                                     | 15 ++++++++++++---
+ 1 file changed, 12 insertions(+), 3 deletions(-)

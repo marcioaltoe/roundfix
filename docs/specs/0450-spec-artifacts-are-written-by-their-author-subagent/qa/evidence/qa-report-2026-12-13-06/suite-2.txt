@@ -1,0 +1,39 @@
+$ go test -count=1 -v ./skills -run '^(TestInstallDefersClaudeAuthoringGuard|TestInstallOrdersGuardPublication)$'
+=== RUN   TestInstallOrdersGuardPublication
+=== PAUSE TestInstallOrdersGuardPublication
+=== RUN   TestInstallDefersClaudeAuthoringGuard
+=== PAUSE TestInstallDefersClaudeAuthoringGuard
+=== CONT  TestInstallOrdersGuardPublication
+=== RUN   TestInstallOrdersGuardPublication/preflight
+=== CONT  TestInstallDefersClaudeAuthoringGuard
+=== RUN   TestInstallDefersClaudeAuthoringGuard/missing/declared=false
+=== RUN   TestInstallOrdersGuardPublication/cancelled
+=== RUN   TestInstallOrdersGuardPublication/first
+=== RUN   TestInstallDefersClaudeAuthoringGuard/missing/declared=true
+=== RUN   TestInstallOrdersGuardPublication/replacement
+=== RUN   TestInstallDefersClaudeAuthoringGuard/personal/declared=false
+=== RUN   TestInstallOrdersGuardPublication/withdrawal
+=== RUN   TestInstallDefersClaudeAuthoringGuard/personal/declared=true
+--- PASS: TestInstallOrdersGuardPublication (0.11s)
+    --- PASS: TestInstallOrdersGuardPublication/preflight (0.00s)
+    --- PASS: TestInstallOrdersGuardPublication/cancelled (0.01s)
+    --- PASS: TestInstallOrdersGuardPublication/first (0.03s)
+    --- PASS: TestInstallOrdersGuardPublication/replacement (0.03s)
+    --- PASS: TestInstallOrdersGuardPublication/withdrawal (0.04s)
+=== RUN   TestInstallDefersClaudeAuthoringGuard/guarded/declared=false
+=== RUN   TestInstallDefersClaudeAuthoringGuard/guarded/declared=true
+=== RUN   TestInstallDefersClaudeAuthoringGuard/invalid/declared=false
+=== RUN   TestInstallDefersClaudeAuthoringGuard/invalid/declared=true
+=== RUN   TestInstallDefersClaudeAuthoringGuard/unrelated_failure
+--- PASS: TestInstallDefersClaudeAuthoringGuard (0.24s)
+    --- PASS: TestInstallDefersClaudeAuthoringGuard/missing/declared=false (0.03s)
+    --- PASS: TestInstallDefersClaudeAuthoringGuard/missing/declared=true (0.03s)
+    --- PASS: TestInstallDefersClaudeAuthoringGuard/personal/declared=false (0.03s)
+    --- PASS: TestInstallDefersClaudeAuthoringGuard/personal/declared=true (0.03s)
+    --- PASS: TestInstallDefersClaudeAuthoringGuard/guarded/declared=false (0.03s)
+    --- PASS: TestInstallDefersClaudeAuthoringGuard/guarded/declared=true (0.03s)
+    --- PASS: TestInstallDefersClaudeAuthoringGuard/invalid/declared=false (0.02s)
+    --- PASS: TestInstallDefersClaudeAuthoringGuard/invalid/declared=true (0.03s)
+    --- PASS: TestInstallDefersClaudeAuthoringGuard/unrelated_failure (0.00s)
+PASS
+ok  	roundfix/skills	0.262s

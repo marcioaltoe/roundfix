@@ -1,0 +1,17 @@
+{
+  "base": "a809e0c8f00b1804a723ae7e99c0824ace89eb38",
+  "grant": {
+    "commit": "a809e0c8f00b1804a723ae7e99c0824ace89eb38",
+    "current_base": "a809e0c8f00b1804a723ae7e99c0824ace89eb38",
+    "antecedent": true,
+    "original_paths": 33,
+    "current_paths": 34,
+    "operations": "  - implement\n  - commit\n  - push\n  - pull_request\n  - merge",
+    "record_sha256": "b0a8be0f56f1da444b07b030833ffa513a8f08e70858c76784f5d4f2dd6c8fef"
+  },
+  "proof": "deferred; only candidate line changed from b2fe42c3; both hashes match",
+  "settings_and_agents": "byte/mode tree identical to Delivery Base and HEAD",
+  "scope": "all classified per-task governed changes bounded",
+  "glossary": "five definitions present",
+  "platform": "Linux runtime only; Darwin and Windows build-only; noncooperating editor race remains"
+}

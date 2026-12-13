@@ -1,0 +1,4 @@
+roundfix: notice: .agents/skills/write-idea/SKILL.md held model or effort lines that no declaration covers; declare skills.authoring.claude.idea in .roundfixrc.yml to keep them
+roundfix: notice: .agents/skills/write-prd/SKILL.md held model or effort lines that no declaration covers; declare skills.authoring.claude.prd in .roundfixrc.yml to keep them
+roundfix: notice: .agents/skills/write-techspec/SKILL.md held model or effort lines that no declaration covers; declare skills.authoring.claude.techspec in .roundfixrc.yml to keep them
+roundfix: notice: .agents/skills/write-tasks/SKILL.md held model or effort lines that no declaration covers; declare skills.authoring.claude.tasks in .roundfixrc.yml to keep them

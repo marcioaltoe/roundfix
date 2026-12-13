@@ -1,7 +1,7 @@
 ---
 task: task_12
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: qa
 complexity: high
 ---

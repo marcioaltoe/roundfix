@@ -1,0 +1,42 @@
+$ go test -count=1 -v ./internal/cli -run '^(TestGuardSettingsRefusalStreams|TestDoctorConfinesGuardInspection|TestHookStopsAtTheGoverningRepository|TestHookComparesResolvedSpecFolders|TestHookUsesTheSessionOnlyWhenNeeded|TestHookCanonicalizesExternalSpecRootAliases)$'
+=== RUN   TestGuardSettingsRefusalStreams
+=== PAUSE TestGuardSettingsRefusalStreams
+=== RUN   TestDoctorConfinesGuardInspection
+=== PAUSE TestDoctorConfinesGuardInspection
+=== RUN   TestHookStopsAtTheGoverningRepository
+=== PAUSE TestHookStopsAtTheGoverningRepository
+=== RUN   TestHookComparesResolvedSpecFolders
+=== PAUSE TestHookComparesResolvedSpecFolders
+=== RUN   TestHookUsesTheSessionOnlyWhenNeeded
+=== PAUSE TestHookUsesTheSessionOnlyWhenNeeded
+=== RUN   TestHookCanonicalizesExternalSpecRootAliases
+=== PAUSE TestHookCanonicalizesExternalSpecRootAliases
+=== CONT  TestGuardSettingsRefusalStreams
+=== CONT  TestHookStopsAtTheGoverningRepository
+=== RUN   TestHookStopsAtTheGoverningRepository/#00
+=== CONT  TestHookComparesResolvedSpecFolders
+=== CONT  TestHookCanonicalizesExternalSpecRootAliases
+=== RUN   TestHookCanonicalizesExternalSpecRootAliases/macos_alias
+=== RUN   TestHookStopsAtTheGoverningRepository/#00/target
+=== RUN   TestHookStopsAtTheGoverningRepository/roundfix-prd-author
+=== RUN   TestHookStopsAtTheGoverningRepository/roundfix-prd-author/target
+--- PASS: TestGuardSettingsRefusalStreams (0.01s)
+=== CONT  TestHookUsesTheSessionOnlyWhenNeeded
+--- PASS: TestHookComparesResolvedSpecFolders (0.01s)
+=== CONT  TestDoctorConfinesGuardInspection
+=== RUN   TestDoctorConfinesGuardInspection/false
+--- PASS: TestHookStopsAtTheGoverningRepository (0.01s)
+    --- PASS: TestHookStopsAtTheGoverningRepository/#00 (0.01s)
+        --- PASS: TestHookStopsAtTheGoverningRepository/#00/target (0.00s)
+    --- PASS: TestHookStopsAtTheGoverningRepository/roundfix-prd-author (0.01s)
+        --- PASS: TestHookStopsAtTheGoverningRepository/roundfix-prd-author/target (0.01s)
+--- PASS: TestHookUsesTheSessionOnlyWhenNeeded (0.00s)
+=== RUN   TestDoctorConfinesGuardInspection/true
+--- PASS: TestDoctorConfinesGuardInspection (0.01s)
+    --- PASS: TestDoctorConfinesGuardInspection/false (0.00s)
+    --- PASS: TestDoctorConfinesGuardInspection/true (0.00s)
+--- PASS: TestHookCanonicalizesExternalSpecRootAliases (0.06s)
+    --- PASS: TestHookCanonicalizesExternalSpecRootAliases/macos_alias (0.06s)
+PASS
+suiteguard: guard cost: measured 4289 paths; fingerprint took 423.69401ms before and 395.571406ms after
+ok  	roundfix/internal/cli	0.912s

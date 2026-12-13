@@ -1,0 +1,4 @@
+Installed Roundfix skill for project: /tmp/qa06-probe-0jpvxo_8/physical/.agents/skills (43 file(s))
+Applied declared header: write-prd (model opus)
+Generated subagent: .claude/agents/roundfix-prd-author.md
+Authoring Write Guard: .claude/settings.json created
