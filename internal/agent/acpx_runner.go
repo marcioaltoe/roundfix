@@ -1515,7 +1515,7 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 				return
 			}
 			result.ACPSessionID = selectionProof.prompted
-			err = runner.publishSelectionReceipt(ctx, req.ExecuteRequest, sink, selectionProof.assignment, selectionProof.assignment.ReasoningValue)
+			err = runner.publishSelectionReceipt(ctx, req.ExecuteRequest, sink, selectionProof.assignment, selectionProof.states[selectionProof.prompted].effort)
 		}()
 	}
 	cmd, err := runner.promptCommand(req, codexEnv)
@@ -1579,13 +1579,27 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 	if selectionProof != nil && selectionProof.prompts == 1 {
 		result.ACPSessionID = selectionProof.prompted
 	}
-	if selectionProof != nil && ctx.Err() == nil && !selectionProof.streamProven() {
-		return result, codexPairMismatch("prompt stream: missing or contradictory identity, model, effort or response", selectionProof.assignment, selectionProof.states[selectionProof.prompted])
-	}
 	if waitErr != nil {
 		if ctxErr := ctx.Err(); ctxErr != nil {
 			return result, StopError{LogPath: req.LogPath, Output: result.Output, Err: ctxErr}
 		}
+		if exitCode, ok := commandExitCode(waitErr); ok && exitCode == 130 {
+			return result, StopError{LogPath: req.LogPath, Output: result.Output, Err: context.Canceled}
+		}
+	}
+	// A parsed result can tolerate a transport anomaly, but cannot erase
+	// a correlated protocol or provider failure earlier in the stream.
+	if selectionProof != nil && stream.promptResultParsed {
+		if stream.err != nil {
+			failure := &BatchFailureError{Reason: stream.err.Error(), Stderr: stderr.String()}
+			return result, classifyFailure(stream.agentOutput, failure)
+		}
+		if stream.providerSystemError != nil {
+			failure := &BatchFailureError{Reason: ProviderSystemErrorReason, Protocol: stream.providerSystemError, Stderr: stderr.String()}
+			return result, classifyFailure(stream.agentOutput, failure)
+		}
+	}
+	if waitErr != nil {
 		exitCode, ok := commandExitCode(waitErr)
 		if !ok {
 			return result, fmt.Errorf("wait for acpx prompt: %w", waitErr)
@@ -1648,11 +1662,11 @@ func (runner *ACPXRunner) readPromptStream(ctx context.Context, req ExecuteReque
 				streamErr = fmt.Errorf("capture acpx stdout: %w", err)
 			}
 			var notification acpxJSONRPCMessage
-			ignoreResumeError := false
+			selectionControlError := false
 			if json.Unmarshal(line, &notification) == nil {
 				if proof != nil && notification.Error != nil {
 					request, ok := proof.pending[string(notification.ID)]
-					ignoreResumeError = ok && (request.method == "session/resume" || request.method == "session/load")
+					selectionControlError = ok && (request.method == "session/resume" || request.method == "session/load" || request.method == "session/set_config_option" || request.method == "session/set_model")
 				}
 				proof.observe(notification)
 				threadStatus.observe(notification)
@@ -1666,9 +1680,10 @@ func (runner *ACPXRunner) readPromptStream(ctx context.Context, req ExecuteReque
 				}
 			}
 			// A failed resume may be followed by acpx's successful session/new.
-			// The invocation-local proof, rather than this setup response, owns
-			// the verdict for a prepared Codex prompt.
-			if !ignoreResumeError {
+			// Selection control rejections are retained by the proof as terminal
+			// selection errors, so submitted work cannot become retry eligible.
+			// Prompt and unrelated errors keep their original failure path.
+			if !selectionControlError {
 				lineOutput, err := runner.handleStdoutLine(ctx, req, sink, line, &messages, &stopReason, &promptResultParsed, &usage, publishWorkStarted)
 				agentOutput = agentOutput || lineOutput
 				if err != nil && streamErr == nil {

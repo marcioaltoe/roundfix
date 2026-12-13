@@ -175,9 +175,14 @@ func (runner *ACPXRunner) prepareCodexPrompt(ctx context.Context, req ACPXPrompt
 	return &codexPromptEvidence{initial: state, assignment: a, pending: map[string]codexRPCRequest{}, states: map[string]codexSelectionState{state.id: state}}, nil
 }
 
-type codexRPCRequest struct{ method, id string }
+type codexRPCRequest struct {
+	method, id string
+	generation int
+}
 
 type codexPromptEvidence struct {
+	established       string
+	generation        int
 	initial           codexSelectionState
 	assignment        SelectionAssignment
 	pending           map[string]codexRPCRequest
@@ -186,6 +191,7 @@ type codexPromptEvidence struct {
 	prompted          string
 	requests, prompts int
 	proven, result    bool
+	optionError       error
 	invalid           bool
 }
 
@@ -194,15 +200,28 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 		return
 	}
 	var params struct {
-		ID     string `json:"sessionId"`
+		ID       string `json:"sessionId"`
+		CWD      string `json:"cwd"`
+		ConfigID string `json:"configId"`
+		Value    string `json:"value"`
+		ModelID  string `json:"modelId"`
+		Prompt   []struct {
+			Type     string `json:"type"`
+			Text     string `json:"text"`
+			MimeType string `json:"mimeType"`
+			Data     string `json:"data"`
+		} `json:"prompt"`
 		Update struct {
 			Kind    string                   `json:"sessionUpdate"`
 			Options []acpSelectOptionPayload `json:"configOptions"`
 		} `json:"update"`
 	}
-	_ = json.Unmarshal(m.Params, &params)
 	key := string(m.ID)
 	if m.Method == "session/update" {
+		if json.Unmarshal(m.Params, &params) != nil {
+			proof.invalid = true
+			return
+		}
 		if params.Update.Kind == "config_option_update" {
 			model, effort, ok := codexPair(params.Update.Options)
 			if state, exists := proof.states[params.ID]; exists && (!ok || state.model != model || state.effort != effort) {
@@ -217,6 +236,18 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 	if m.Method != "" {
 		switch m.Method {
 		case "session/new", "session/resume", "session/load", "session/set_config_option", "session/set_model", "session/prompt":
+			// Do not retain partially decoded identities: a malformed resume
+			// must not suppress its correlated error in readPromptStream.
+			if json.Unmarshal(m.Params, &params) != nil || strings.TrimSpace(string(m.Params)) == "null" ||
+				(m.Method != "session/new" && !boundedCapabilityID(params.ID)) {
+				proof.invalid = true
+				return
+			}
+			if m.Method == "session/set_config_option" && (!boundedCapabilityID(params.ConfigID) || !boundedCapabilityValue(params.Value)) ||
+				m.Method == "session/set_model" && !boundedCapabilityID(params.ModelID) {
+				proof.invalid = true
+				return
+			}
 			proof.requests++
 			if key == "" || key == "null" || len(key) > maxCapabilityIDBytes || len(proof.pending) >= 64 || proof.requests > 128 || len(proof.states) > 16 {
 				proof.invalid = true
@@ -230,15 +261,18 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 				proof.seen = map[string]bool{}
 			}
 			proof.seen[key] = true
-			proof.pending[key] = codexRPCRequest{method: m.Method, id: params.ID}
+			proof.pending[key] = codexRPCRequest{method: m.Method, id: params.ID, generation: proof.generation}
 			if m.Method == "session/set_config_option" || m.Method == "session/set_model" {
+				if proof.prompts > 0 {
+					proof.invalid = true
+				}
 				delete(proof.states, params.ID)
 			}
 			if m.Method == "session/prompt" {
 				proof.prompts++
 				proof.prompted = params.ID
 				state, ok := proof.states[params.ID]
-				proof.proven = ok && state.matches(proof.assignment) && boundedCapabilityID(params.ID) && len(proof.pending) == 1
+				proof.proven = proof.established == params.ID && ok && state.matches(proof.assignment) && boundedCapabilityID(params.ID) && len(proof.pending) == 1
 				if proof.prompts != 1 {
 					proof.invalid = true
 				}
@@ -255,10 +289,13 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 		var result struct {
 			Stop string `json:"stopReason"`
 		}
-		proof.result = m.Error == nil && json.Unmarshal(m.Result, &result) == nil && result.Stop != ""
+		proof.result = m.Error == nil && json.Unmarshal(m.Result, &result) == nil && result.Stop != "" && request.generation == proof.generation
 		return
 	}
 	if m.Error != nil {
+		if request.method == "session/set_config_option" || request.method == "session/set_model" {
+			proof.optionError = fmt.Errorf("acpx JSON-RPC error %d: %.256s", m.Error.Code, m.Error.Message)
+		}
 		if request.method != "session/resume" && request.method != "session/load" {
 			proof.invalid = true
 		}
@@ -269,14 +306,14 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 		ID      string                   `json:"sessionId"`
 		Options []acpSelectOptionPayload `json:"configOptions"`
 	}
-	if json.Unmarshal(m.Result, &result) != nil {
+	if json.Unmarshal(m.Result, &result) != nil || strings.TrimSpace(string(m.Result)) == "null" {
+		proof.invalid = true
 		delete(proof.states, request.id)
 		return
 	}
 	id := request.id
 	if request.method == "session/new" {
 		id = result.ID
-		clear(proof.states)
 	} else if result.ID != "" && result.ID != id {
 		proof.invalid = true
 		return
@@ -284,6 +321,26 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 	if !boundedCapabilityID(id) {
 		proof.invalid = true
 		return
+	}
+	switch request.method {
+	case "session/new", "session/resume", "session/load":
+		// Every acknowledgement starts a generation, even when new reuses
+		// an ID. Only the first successful resume/load can reuse the live
+		// snapshot; subsequent lifecycle changes require fresh pair evidence.
+		stable := proof.generation == 0 && request.method != "session/new" && id == proof.initial.id
+		proof.generation++
+		proof.established = id
+		if !stable {
+			clear(proof.states)
+		}
+		if proof.prompts > 0 {
+			proof.invalid = true
+		}
+	default:
+		if proof.established != id || request.generation == 0 || request.generation != proof.generation {
+			proof.invalid = true
+			return
+		}
 	}
 	if result.Options != nil {
 		model, effort, ok := codexPair(result.Options)
@@ -301,7 +358,11 @@ func (proof *codexPromptEvidence) streamProven() bool {
 
 func (runner *ACPXRunner) verifyCodexPrompt(ctx context.Context, req ACPXPromptRequest, env []string, proof *codexPromptEvidence) error {
 	if !proof.streamProven() {
-		return codexSelectionError("prompt stream identity or effective pair")
+		failure := codexPairMismatch("prompt stream identity or effective pair", proof.assignment, proof.states[proof.prompted])
+		if proof.optionError != nil {
+			return fmt.Errorf("%w: %v", failure, proof.optionError)
+		}
+		return failure
 	}
 	final, err := runner.readCodexSelection(ctx, req.Runtime, SessionRef{Name: req.Session, WorkDir: req.GitRoot}, env)
 	if err != nil {
