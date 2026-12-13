@@ -23,6 +23,18 @@ Change the `Declared model`, `Phase boundary` and `Open authoring questions` sec
 7. MUST NOT change `skills/baseline_skill_contract_test.go`, any other Governed test file, `.agents/skills/roundfix/references/baseline.md`, or any declared model, effort or fallback.
 8. MUST run `make skills-sync` and the `-record-skill-versions` step, `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`.
 
+The default Codex ACP sandbox refused writes to canonical `.agents/skills`
+files. Task 05 settled in Run `run_20261213T001117Z_a717e1a91dcfc238` after
+using the runtime's existing per-command approval tool with `require_escalated`
+for its named authorized writes and version regeneration.
+
+If the sandbox refuses direct writes, request the runtime's normal per-command
+approval with `require_escalated` only for the exact allowed paths named by
+this Task and `_authorization.md`, and for the two sanctioned regeneration
+commands in Requirement 8 where needed. Keep every required check. If the tool
+refuses approval, stop and report the failure as `Decision needed`. Global
+full access, `chmod`, sandbox-policy edits and workarounds are prohibited.
+
 ## Subtasks
 
 - [ ] Rewrite the `Declared model` sections of the four authoring skills.

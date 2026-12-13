@@ -61,6 +61,21 @@ The exact pinned launcher for `@agentclientprotocol/claude-agent-acp@0.84.0` rep
 
 The candidate from `run_20261212T221143Z_eb862a5e0a9b84fb` uses the same pin with `sonnet` and `medium`, and the cached pinned adapter passed lineage offline. The Run sandbox returned `EROFS` when ACPX tried to create its session lock under `~/.acpx/sessions`. With writable ACPX state on the Supervisor host, the same opt-in test reached a pre-prompt access-policy refusal because its hand-built `RuntimeSpec` requested `full-access` without declaring the capability.
 
+On 2026-12-13, the Supervisor invoked the same opt-in live proof on the host
+from the preserved Task worktree, using the same candidate, the exact npm-cached
+`@agentclientprotocol/claude-agent-acp@0.84.0`, the existing Claude Code sign-in,
+`sonnet` with `medium` effort and the runtime-default access policy, and the
+offline npm setup. Adapter lineage and runtime selection passed. The invocation
+reached `session/prompt`, which returned JSON-RPC `-32603` with
+"You've hit your weekly limit · resets 11pm (UTC)". The invocation exited with
+status 1 in 23.319s before verifying the prompted file.
+
+The live proof remains `not proven`. This planning recovery evidence records
+the quota failure. Only the successful live evidence in Requirement 4 can
+support a safe verdict. Rerun the same bounded live proof once quota is
+available. Use the real pinned adapter and session, with no substitute or fake,
+and stop further live calls while quota exhaustion is confirmed.
+
 ## References
 
 - `_prd.md` → Goal 3, User Story 5, Core Feature 10, Open Question 4.
