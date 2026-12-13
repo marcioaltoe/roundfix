@@ -27,37 +27,99 @@ Run the `qa-gate` skill after every implementation Task settles. Exercise the bu
 11. MUST check the indexed Run Exemption Proof record against Task 06's deferred status, command, candidate and owner. Confirm the hermetic checks pass and the opt-in test skips without opt-in. Reject any claim of live success or repository activation.
 12. MUST audit the grant and changed paths and require every local row to pass. Apply normal QA settlement for a qualifying declared `partial` only. No failed, skipped or finding-blocked QA row qualifies. The expected opt-in test skip is evidence for the local check. Neither declaration excuses any other missing evidence. Use no QA Archive Override.
 
-### Execution order and evidence checkpoints
+### Independent checks and evidence
 
-Record each row separately in the dated report as you go. Capture the
-command or source, expected result, observation and outcome for each.
+After preconditions, record the Daemon's static result and supplied Pull Request fact. Preserve the seeded `auditing_binary` and `auditor_staleness` lines. For each row record the command or source, expectation, observation and outcome. Keep both streams and the exit of each product call.
 
-1. Run `make build` in the audited Run Worktree. Use only the resulting
-   `./bin/roundfix` for every public CLI row. Invoke it by absolute path
-   in fixtures. Prepend its directory to `PATH` only for a fixture subprocess
-   that needs to find that same binary. Record its `--version` line as
-   `user_flow_binary`. Keep the seeded `auditing_binary` and `auditor_staleness`
-   lines unchanged. Apply Requirement 9 throughout. Keep the live switch
-   unset and launch no Claude Code session.
-2. Run Transcripts 1–3 at the repository root with the TechSpec's Run Marker
-   settings. In the disposable fixture, save the original settings, install
-   once, then run Transcript 4 as the second install. Compare bytes outside
-   the entry after each install. For each of the four transcripts, record
-   separate full stdout and stderr comparisons, including empty streams,
-   and the exit code.
-3. Remove the fixture declaration, reinstall and compare all bytes with the
-   original. Record each Doctor case, including silence without a declaration.
-   Compare repository settings against the Delivery Base.
-4. Check the five glossary definitions, search the skill and guide sources
-   for conflicting instructions and audit changed paths against the grant.
-   Follow `references/_index.md` to `run-exemption-proof.md`. Match Task 06's
-   deferred verdict, owner, command and both source digests. Recheck probe
-   settings and the Run Marker. Record both results and the expected opt-in
-   skip without running the live command.
-5. Finish every local row before deciding the verdict. Use only
-   `blocked (declared: Success Metric 1)` and `blocked (declared: Success Metric 3)`
-   as declared gaps, each with its own PRD reason and owner. Apply Requirement
-   12 without an override.
+Run the local audit independently of the build. Start both fixtures and the hook rows as soon as the binary is built. No row waits for focused tests. Continue independent checks after failures. During suites collect logs outside the checkout to keep the tree stable, then attach evidence to the dated report.
+
+#### Checking environment
+
+In each checking shell or tool for `make build`, product calls or the focused batch, run this setup once at the audited root. Reuse one writable temporary `GOCACHE` throughout. Explicitly pass both exported paths to new tools or repeat setup there. Never rely on the read-only default.
+
+```bash
+unset ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF
+GOMODCACHE="$(go env GOMODCACHE)" || exit 1
+GOCACHE="$(mktemp -d)" || exit 1
+export GOMODCACHE GOCACHE
+test -w "$GOCACHE" || exit 1
+bin="$PWD/bin/roundfix"
+```
+
+Keep the original module cache, `HOME` and `TMPDIR` for builds and suites. Run `make build` once. Use only that absolute binary. Prepend its directory to PATH only for a fixture subprocess needing that binary. For each product row use the following Bash prefix with a fresh home outside the checkout. Record `"${rf[@]}" --version` as `user_flow_binary`. Clean up temporary directories after their last use.
+
+```bash
+home="$(mktemp -d)" || exit 1
+rf=(/usr/bin/env HOME="$home" GOMODCACHE="$GOMODCACHE" GOCACHE="$GOCACHE" "$bin")
+```
+
+#### Hook transcripts and outside evidence
+
+At the repository root feed the TechSpec inputs to `env -u ROUNDFIX_RUN_ID "${rf[@]}" hook authoring-write` for Transcripts 1 and 2 and `env ROUNDFIX_RUN_ID=run-1 "${rf[@]}" hook authoring-write` for Transcript 3. Give each transcript, including 4 below, its own row. Compare all lines of both streams in order, including empty streams, and the exit. Allow only the TechSpec's stated variations.
+
+For the outside-evidence row, cite the Claude Code [Hooks reference, How hooks work](https://code.claude.com/docs/en/hooks#how-hooks-work) from the TechSpec's Decisions. Use this published passage offline.
+
+> Claude Code reads the JSON decision, blocks the tool call, and shows Claude the reason.
+
+Compare fresh Transcript 1 to the documented `PreToolUse` decision. Require exit 0, empty stderr and one JSON line with only `hookSpecificOutput` containing `hookEventName: PreToolUse`, `permissionDecision: deny` and the exact four-line `permissionDecisionReason` of API Contract 1. Reject approval or input changes. Require silence for 2 and 3. This checks only the local deny-only response. Actual harness enforcement remains deferred.
+
+#### Installation and removal
+
+Start in an empty temporary directory outside the checkout. Seed the Flow Command List from a read-only preview. The personal rule and unrelated hooks precede the new entry. Require successful setup before installing.
+
+```bash
+git init -q
+mkdir .claude
+printf '%s\n' 'skills:' '  authoring:' '    claude:' '      idea: {model: fable}' '      prd: {model: fable}' '      techspec: {model: fable}' '      tasks: {model: opus}' > .roundfixrc.yml
+settings=.claude/settings.json
+"${rf[@]}" permissions --harness claude --format json > preview.json
+jq -ec '.harnesses[0] | select(.harness=="claude" and (.add|length)>0 and (.addGuards|length)>0) |
+  {permissions:{allow:(.add+["Read"]),ask:.addGuards},
+   hooks:{Stop:[{hooks:[{type:"command",command:"echo personal"}]}],
+          PreToolUse:[{matcher:"Read",hooks:[{type:"command",command:"echo read"}]}]}}' preview.json > original
+cp original "$settings"
+sed 's/]}}$/, {"matcher":"Write|Edit","hooks":[{"type":"command","command":"roundfix hook authoring-write || exit 0","timeout":10}]}]}}/' original > expected
+```
+
+Run `"${rf[@]}" skills install --target project` at each step in this fixture. Require exit 0 each time.
+
+1. Require `entry added` and `cmp expected "$settings"`. Save `cp "$settings" first`.
+2. Reinstall unchanged. Compare Surface Transcript 4 in full, including the unchanged line and empty stderr. Require `cmp expected "$settings"` and `cmp first "$settings"`.
+3. Run `printf '{}\n' > .roundfixrc.yml` before reinstalling. Require `entry removed` and `cmp original "$settings"`. Preserve full stdout and stderr. Expect the standard held-model-or-effort notices for all four newly undeclared skills. Only the second installation requires empty stderr.
+
+#### Doctor
+
+In a separate disposable Git repository repeat the four-phase config and create `.claude`. Restrict Doctor's PATH to Git so profile checks cannot start Claude Code. Set `git_only="$(mktemp -d)"` and `ln -s "$(command -v git)" "$git_only/git"`. For each case save the input, run `PATH="$git_only" "${rf[@]}" doctor` and `cmp` settings with the saved bytes. Record any nonzero exit from unrelated health checks separately. Compare the full `authoring-write-guard:` line after `authoring-models:` against API Contract 3.
+
+| Settings | Expected guard result |
+| --- | --- |
+| Data Models group in `hooks.PreToolUse` | present, `ok` with minimum version |
+| `{}` | missing, `warn` with reinstall command |
+| Same group with matcher `Write` | other-form, `warn` with reinstall command |
+| A lone `{` | unreadable, `warn` with repair and reinstall |
+| Valid settings and `{}` as Project Config | Doctor runs and omits the guard line |
+
+#### Local audit
+
+- Check the five definitions in Requirement 8 at the start of glossary entries in `CONTEXT.md`. Run `git grep -nEi 'Author Subagent|Authoring Artifact|author here|authored in the session|Authoring Write Guard' -- .agents/skills skills AGENTS.md docs/agents docs/user-guide internal/baseline/assets/templates/root internal/baseline/assets/modules`. Read wrapped passages in context. Check Tasks 07–10's wording and mirrors against Core Features 2–6 and 22, including typed skills, fixes, records, corrections, exhausted fallbacks and reinstall. Report any conflicting instructions.
+- Resolve `base="$(git merge-base HEAD origin/main)"` using the audited default branch. Require `git diff --exit-code "$base" HEAD -- .claude/settings.json` and `git diff --exit-code HEAD -- .claude/settings.json`.
+- Inspect `git log --reverse --format='%H %s%n%b' "$base"..HEAD`, `git diff --name-status "$base" HEAD` and `git status --short`. Separate administrative Spec changes from Task commits. Reconcile the seeded authorization table with every Task including carry-forwards. Apply qa-gate's rules for uncovered commits and earlier Runs using `git diff-tree --no-commit-id --name-only -r "$commit"`. Check actual paths and current deltas against Context and disclose Recorded paths. Verify Project Constraints, prior grant ancestry, operations, bounded Governed Paths, sanctioned outputs, limits and repair order. Report all discrepancies.
+- Follow the Task 06 row in `references/_index.md` (owner `0450`) to `references/run-exemption-proof.md`. Run `shasum -a 256 internal/agent/claude_hook_proof_test.go internal/agent/acpx_runner.go` and match the hashes to `candidate` and `runner` respectively. Compare the whole record with Task 06 Requirement 5, including the deferred verdict, Supervisor, literal retry command, local outcomes, quota failure, decision and retry conditions. Never execute the recorded command.
+
+#### Focused tests
+
+Use the checking setup once for this batch. Capture each exit and log separately without fail-fast or pipelines. Require exit 0 and a named `--- PASS:` for every selected test except the explicit `--- SKIP: TestAClaudeAgentSessionHookSeesTheRunMarker` for unset opt-in. A missing name, empty selection or other skip fails the check.
+
+```bash
+go test -count=1 -v ./internal/agent -run '^(TestTheHookProbeSettingsHoldAWriteEditHandler|TestAClaudeAgentSessionHookSeesTheRunMarker)$'
+go test -count=1 -v ./internal/cli -run '^(TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact|TestHookAuthoringWriteLetsAnAuthorSubagentThrough|TestHookAuthoringWriteLetsARunThrough|TestHookAuthoringWriteLetsEveryOtherCallThrough|TestHookAuthoringWriteDecidesForASiblingCheckout|TestSkillsInstallAddsTheWriteGuardEntryAndKeepsAPersonsSettings|TestSkillsInstallReportsTheWriteGuardEntryUnchanged|TestSkillsInstallRemovesTheWriteGuardEntryWithoutADeclaration|TestSkillsInstallRefusesASettingsFileItCannotEdit|TestBaselineUpdateReportsTheWriteGuardEntry|TestDoctorReportsTheAuthoringWriteGuard|TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration)$'
+go test -count=1 -v ./internal/authoringguard -run '^(TestKindNamesTheFiveAuthoringArtifacts|TestDecideRefusesTheSessionOnAnAuthoringArtifact|TestDecideLetsTheAuthorSubagentsThrough|TestDecideRefusesEveryOtherAgent|TestDecideLetsOtherFilesThrough|TestDecideUsesTheFirstCandidateThatGovernsTheTarget|TestEditKeepsEveryByteOutsideTheEntry|TestEditIsIdempotentAndRoundTrips|TestEditRefusesAFileItCannotEditSafely|TestInspectReportsTheEntryState|TestPlanFileAppliesAtomically)$'
+go test -count=1 -v ./skills -run '^(TestTheAuthoringSkillsDelegateADeclaredPhase|TestTheAuthoringSkillsSwitchToTheDeclaredFallback|TestTheAuthoringSkillsTreatAnOpenAuthoringQuestionAlike|TestTheRoundfixSkillRecordsEachPhaseAndStatesThePhaseBoundary|TestAuthorialSkillSync|TestEveryOwnedSkillVersionIsRecorded)$'
+go test -count=1 -v ./internal/baseline -run '^(TestCatalogMutation|TestCatalogDigest|TestEveryBaselineModuleVersionIsRecorded)$'
+go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines|TestTheSkillCoverageMapIsCurrent)$'
+```
+
+Match probe-settings PASS, Run Marker PASS and opt-in SKIP to the indexed results. Finish every local row before applying Requirement 12. Keep only the declared gaps in Requirements 3 and 7, each with its own PRD reason and owner.
 
 ## Subtasks
 
