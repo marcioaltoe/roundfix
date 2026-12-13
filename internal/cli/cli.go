@@ -79,6 +79,7 @@ Usage:
   roundfix baseline profile init --id <id> [--from <built-in-id>]
   roundfix baseline profile show <id> [--format <text|json>]
   roundfix baseline profile validate [<id>|<path>] [--format <text|json>]
+  roundfix baseline skills list [--format <text|json>]
   roundfix baseline skills restore --profile <id> [--skill <name> ...] [--source-dir <path>] [--confirm-plan <digest>] [--repo <path>] [--format <text|json>]
   roundfix baseline skills reconcile --profile <id> --source <owner/repo> --revision <commit> [--source-dir <path>] [--confirm-plan <digest>] [--repo <path>] [--format <text|json>]
   roundfix baseline starters --profile <id> [--confirm-plan <digest>] [--repo <path>] [--format <text|json>]
@@ -5723,6 +5724,7 @@ explicit post-QA authority.
   roundfix baseline profile init --id <id> [--from <built-in-id>]
   roundfix baseline profile show <id> [--format <text|json>]
   roundfix baseline profile validate [<id>|<path>] [--format <text|json>]
+  roundfix baseline skills list [--format <text|json>]
   roundfix baseline skills restore --profile <id> [--skill <name> ...] [--source-dir <path>] [--confirm-plan <digest>] [--repo <path>] [--format <text|json>]
   roundfix baseline skills reconcile --profile <id> --source <owner/repo> --revision <commit> [--source-dir <path>] [--confirm-plan <digest>] [--repo <path>] [--format <text|json>]
   roundfix baseline starters --profile <id> [--confirm-plan <digest>] [--repo <path>] [--format <text|json>]
@@ -5740,7 +5742,7 @@ Commands:
   apply    Automation: apply and verify exactly one approved portable Baseline Plan without prompting.
   capabilities  Re-check Profile capability evidence without decisions, prompts, or writes.
   profile  Author, inspect, and validate built-in or repository-owned Baseline Profiles.
-  skills   Restore external Repository Skill Set members or reconcile obsolete lock entries.
+  skills   Restore external Repository Skill Set members, reconcile obsolete lock entries, or list required skills.
   assets   Check or refresh Go-owned canonical Baseline setup snapshots.
 
 The interactive root command refuses redirected or absent terminal input.
@@ -5962,6 +5964,8 @@ Exit codes:
   2  Invalid arguments, unknown profile or unsupported format.
   1  Write or output failure; files created by a failed write are removed.
 `
+	case "baseline skills list":
+		return "Usage:\n  roundfix baseline skills list [--format <text|json>]\n\nPrint the Required Skills List from the embedded catalog.\n\nFlags:\n  --format  Output format: text or json (default text)\n"
 	case "baseline skills restore":
 		return `Usage:
   roundfix baseline skills restore --profile <id> [--skill <name> ...] [--source-dir <path>] [--confirm-plan <digest>] [--repo <path>] [--format <text|json>]

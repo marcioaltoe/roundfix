@@ -1,7 +1,7 @@
 {
   "schemaVersion": "setup-context-driven/module-v3",
   "id": "frontend",
-  "version": 8,
+  "version": 9,
   "kind": "application-surface",
   "title": "Frontend application guidance",
   "dependsOn": [
@@ -12,27 +12,19 @@
     "agent-browser",
     "baseline-ui",
     "building-components",
-    "core-web-vitals",
     "fixing-accessibility",
-    "fixing-motion-performance",
     "frontend-design",
-    "frontend-docs",
     "interaction-design",
     "interface-design",
-    "motion",
     "react",
     "react-best-practices",
     "react-composition-patterns",
-    "react-hook-form-zod",
     "shadcn",
     "solid",
     "tailwindcss",
     "tanstack-query",
     "tanstack-router",
-    "tanstack-table",
     "ui-ux-pro-max",
-    "wcag-audit-patterns",
-    "web-design-guidelines",
     "zustand"
   ],
   "skillDispatch": [
@@ -64,15 +56,6 @@
       ]
     },
     {
-      "skill": "core-web-vitals",
-      "triggers": [
-        {
-          "id": "trigger.frontend.core-web-vitals",
-          "when": "Measuring or improving frontend Core Web Vitals."
-        }
-      ]
-    },
-    {
       "skill": "fixing-accessibility",
       "triggers": [
         {
@@ -82,29 +65,11 @@
       ]
     },
     {
-      "skill": "fixing-motion-performance",
-      "triggers": [
-        {
-          "id": "trigger.frontend.fixing-motion-performance",
-          "when": "Diagnosing and fixing frontend motion performance."
-        }
-      ]
-    },
-    {
       "skill": "frontend-design",
       "triggers": [
         {
           "id": "trigger.frontend.frontend-design",
           "when": "Designing or implementing the visual design of marketing or other public pages."
-        }
-      ]
-    },
-    {
-      "skill": "frontend-docs",
-      "triggers": [
-        {
-          "id": "trigger.frontend.frontend-docs",
-          "when": "Writing frontend component or interaction documentation."
         }
       ]
     },
@@ -123,15 +88,6 @@
         {
           "id": "trigger.frontend.interface-design",
           "when": "Designing product UI hierarchy and controls: application screens, forms, and dashboards."
-        }
-      ]
-    },
-    {
-      "skill": "motion",
-      "triggers": [
-        {
-          "id": "trigger.frontend.motion",
-          "when": "Building or changing frontend motion and animation."
         }
       ]
     },
@@ -159,15 +115,6 @@
         {
           "id": "trigger.frontend.react-composition-patterns",
           "when": "Designing React component composition and reuse."
-        }
-      ]
-    },
-    {
-      "skill": "react-hook-form-zod",
-      "triggers": [
-        {
-          "id": "trigger.frontend.react-hook-form-zod",
-          "when": "Building validated React forms with React Hook Form and Zod."
         }
       ]
     },
@@ -217,38 +164,11 @@
       ]
     },
     {
-      "skill": "tanstack-table",
-      "triggers": [
-        {
-          "id": "trigger.frontend.tanstack-table",
-          "when": "Building or changing data tables with TanStack Table."
-        }
-      ]
-    },
-    {
       "skill": "ui-ux-pro-max",
       "triggers": [
         {
           "id": "trigger.frontend.ui-ux-pro-max",
           "when": "Designing or reviewing polished frontend UI and UX."
-        }
-      ]
-    },
-    {
-      "skill": "wcag-audit-patterns",
-      "triggers": [
-        {
-          "id": "trigger.frontend.wcag-audit-patterns",
-          "when": "Running a formal WCAG conformance audit of the frontend."
-        }
-      ]
-    },
-    {
-      "skill": "web-design-guidelines",
-      "triggers": [
-        {
-          "id": "trigger.frontend.web-design-guidelines",
-          "when": "When the person asks for a review of the frontend against web interface guidelines."
         }
       ]
     },

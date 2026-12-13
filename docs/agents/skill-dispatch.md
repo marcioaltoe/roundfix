@@ -35,8 +35,6 @@ Individual skill triggers:
   - `trigger.context-workflow.archive-spec`: Archiving a Spec under normal QA eligibility or an explicitly user-authorized QA Archive Override, with non-QA Tasks completed.
 - `brainstorming`:
   - `trigger.context-workflow.brainstorming`: Starting creative feature or behavior design before implementation.
-- `bubbletea`:
-  - `trigger.tui-surface.bubbletea`: Building or changing Bubble Tea models, commands, messages, or component composition.
 - `business-analyst`:
   - `trigger.context-workflow.business-analyst`: Evaluating product viability, options, KPIs, or business trade-offs.
 - `coding-guidelines`:
@@ -65,8 +63,6 @@ Individual skill triggers:
   - `trigger.go.golang-dependency-management`: Adding, upgrading, or removing Go dependencies, auditing vulnerabilities, resolving version conflicts, or configuring automated updates.
 - `golang-error-handling`:
   - `trigger.go.golang-error-handling`: Creating, wrapping, matching, logging, or exposing Go errors.
-- `golang-lint`:
-  - `trigger.go.golang-lint`: Changing Go lint configuration or adding a lint suppression.
 - `golang-safety`:
   - `trigger.go.golang-safety`: Writing or reviewing Go for nil safety, append aliasing, concurrent map access, numeric conversion overflow, defer in loops, or defensive copying.
 - `golang-structs-interfaces`:

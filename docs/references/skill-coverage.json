@@ -159,6 +159,18 @@
       "review": "2026-12-09 — unchanged: the Roundfix skill's baseline reference describes no HTTP route candidate collection; the bound refusal carries its own Next action and the user guide's baseline page describes it."
     },
     {
+      "id": "command baseline skills list",
+      "skills": [
+        ".agents/skills/roundfix/references/baseline.md"
+      ],
+      "sources": [
+        "docs/user-guide/commands/baseline.md",
+        "internal/cli/baseline_profile.go",
+        "internal/cli/baseline_skills_list.go"
+      ],
+      "review": "2026-12-13 — unchanged: the reference describes repository-independent text and JSON Required Skills List output; validating every argument preserves that grammar and its existing usage diagnostics."
+    },
+    {
       "id": "command baseline skills reconcile",
       "skills": [
         ".agents/skills/roundfix/references/baseline.md"
@@ -980,7 +992,7 @@
       "sources": [
         "docs/user-guide/commands/baseline.md"
       ],
-      "review": "2026-12-09 — unchanged: Spec 0435 adds the route-source bound refusal and its Next action to the baseline page; the Roundfix skill's baseline reference describes no HTTP route candidate collection, and an Agent follows the Next action the refusal prints."
+      "review": "2026-12-13 — unchanged: the reference already covers upgrade, update preview and digest approval, and Doctor; the guide now gives literal adopter invocations and optional manual removal. Neither skill copy conflicts with the rule that no command removes these optional copies."
     },
     {
       "id": "guide docs/user-guide/commands/cancel.md",

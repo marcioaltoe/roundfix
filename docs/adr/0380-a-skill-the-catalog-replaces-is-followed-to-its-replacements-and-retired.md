@@ -1,5 +1,6 @@
 ---
 status: accepted
+amended_by: [ADR-0496]
 knowledge: true
 created_at: 2026-11-09T12:00:00Z
 updated_at: 2026-11-09T12:00:00Z
@@ -51,6 +52,8 @@ replaced skill becomes a Retired Skill.**
   debounce to `inngest-flow-control`, project setup to `inngest-setup`, the
   local Dev Server and CLI to `inngest-cli`, and logging, tracing and
   dependency injection to `inngest-middleware`.
+
+Amended by ADR-0496 (2026-12-11): The backend module now requires five of the seven Inngest skills. A skill may leave the required skills without becoming a Retired Skill.
 
 ## Considered Options
 

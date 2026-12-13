@@ -20,6 +20,7 @@ func TestSelectPlatformAssetResolvesReleaseNamingScheme(t *testing.T) {
 		{Name: "roundfix-linux-amd64"},
 		{Name: "roundfix-windows-amd64.exe"},
 		{Name: "SHA256SUMS"},
+		{Name: "baseline-required-skills.json"},
 	}
 
 	cases := []struct {
@@ -33,6 +34,13 @@ func TestSelectPlatformAssetResolvesReleaseNamingScheme(t *testing.T) {
 	}
 
 	for _, c := range cases {
+		list := []app.ReleaseAsset{{Name: "baseline-required-skills.json"}}
+		if _, ok := selectPlatformAsset(list, c.goos, c.goarch); ok {
+			t.Fatalf("%s/%s selects the skills list as a binary", c.goos, c.goarch)
+		}
+		if _, ok := selectChecksumAsset(list); ok {
+			t.Fatal("skills list selected as checksum file")
+		}
 		got, ok := selectPlatformAsset(assets, c.goos, c.goarch)
 		if !ok {
 			t.Fatalf("no asset resolved for %s/%s", c.goos, c.goarch)

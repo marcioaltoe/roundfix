@@ -1,23 +1,13 @@
 {
   "schemaVersion": "setup-context-driven/module-v3",
   "id": "tui-surface",
-  "version": 3,
+  "version": 4,
   "kind": "application-surface",
   "title": "Terminal UI surface guidance",
   "dependsOn": ["cli-surface"], "conflictsWith": [], "requiredSkills": [
-    "bubbletea",
     "tui-design"
   ],
   "skillDispatch": [
-    {
-      "skill": "bubbletea",
-      "triggers": [
-        {
-          "id": "trigger.tui-surface.bubbletea",
-          "when": "Building or changing Bubble Tea models, commands, messages, or component composition."
-        }
-      ]
-    },
     {
       "skill": "tui-design",
       "triggers": [

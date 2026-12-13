@@ -237,8 +237,8 @@ func TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing(t *tes
 		if step.If != "${{ github.event_name == 'push' }}" {
 			t.Errorf("compare condition = %q, want push only", step.If)
 		}
-		if i == 0 || steps[i-1].Name != "Cross-compile and stage" || i+1 >= len(steps) || steps[i+1].Name != "Publish to npm" {
-			t.Errorf("compare at index %d must be directly between build and publish", i)
+		if i == 0 || steps[i-1].Name != "Stage the Required Skills List" || i+1 >= len(steps) || steps[i+1].Name != "Publish to npm" {
+			t.Errorf("compare at index %d must be directly between list staging and publish", i)
 		}
 	}
 	if count != 1 {

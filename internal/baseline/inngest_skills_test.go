@@ -1,5 +1,5 @@
 // Suite: official Inngest skills in the Baseline catalog.
-// Invariant: backend requires and dispatches all seven replacements and retires inngest.
+// Invariant: backend requires and dispatches five replacements and retires inngest.
 // Boundary IN: embedded module, restore profiles and Retired Skill set.
 // Boundary OUT: installed skill trees, network acquisition and CLI migration.
 
@@ -11,15 +11,13 @@ import (
 	"testing"
 )
 
-func TestTheBackendModuleTakesTheSevenOfficialInngestSkills(t *testing.T) {
+func TestTheBackendModuleTakesFiveOfTheSevenOfficialInngestSkills(t *testing.T) {
 	t.Parallel()
 	want := map[string]string{
 		"inngest-cli":               "Installing or running the Inngest CLI and its local Dev Server.",
 		"inngest-durable-functions": "Building or changing Inngest functions, their triggers, retries, and schedules.",
 		"inngest-events":            "Designing Inngest events, fan-out, and idempotent event handling.",
 		"inngest-flow-control":      "Configuring Inngest concurrency, throttling, rate limits, debounce, or batching.",
-		"inngest-middleware":        "Adding Inngest middleware for logging, tracing, error tracking, or dependency injection.",
-		"inngest-setup":             "Setting up Inngest in a project: the SDK, client configuration, environment variables, and the serve endpoint.",
 		"inngest-steps":             "Building or changing the steps of Inngest functions: step runs, sleeps, waits for events, and invocations.",
 	}
 	catalog, err := LoadEmbeddedCatalog()
@@ -43,12 +41,14 @@ func TestTheBackendModuleTakesTheSevenOfficialInngestSkills(t *testing.T) {
 	if err := json.Unmarshal(entry.Data, &module); err != nil {
 		t.Fatal(err)
 	}
-	if slices.Contains(module.RequiredSkills, "inngest") {
-		t.Error("backend still requires inngest")
+	for _, removed := range []string{"inngest", "inngest-middleware", "inngest-setup"} {
+		if slices.Contains(module.RequiredSkills, removed) {
+			t.Errorf("backend still requires %s", removed)
+		}
 	}
 	counts := make(map[string]int)
 	for _, dispatch := range module.SkillDispatch {
-		if dispatch.Skill == "inngest" {
+		if slices.Contains([]string{"inngest", "inngest-middleware", "inngest-setup"}, dispatch.Skill) {
 			t.Error("backend still dispatches inngest")
 		}
 		when, expected := want[dispatch.Skill]

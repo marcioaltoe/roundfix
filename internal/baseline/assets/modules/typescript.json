@@ -1,7 +1,7 @@
 {
   "schemaVersion": "setup-context-driven/module-v3",
   "id": "typescript",
-  "version": 11,
+  "version": 12,
   "kind": "language-runtime",
   "title": "TypeScript repository guidance",
   "dependsOn": [
@@ -9,43 +9,21 @@
   ],
   "conflictsWith": [],
   "requiredSkills": [
-    "architectural-analysis",
-    "business-storyteller",
     "clean-code",
     "codebase-design",
     "docker",
     "app-renderer-systems",
     "find-rules",
     "find-skills",
-    "git-rebase",
     "humanizer",
     "onioncry",
     "solid",
-    "typescript-advanced",
     "vite",
     "vitest",
     "writing-clearly-and-concisely",
     "zod"
   ],
   "skillDispatch": [
-    {
-      "skill": "architectural-analysis",
-      "triggers": [
-        {
-          "id": "trigger.typescript.architectural-analysis",
-          "when": "When the person asks for an analysis of the TypeScript repository architecture and dependency boundaries."
-        }
-      ]
-    },
-    {
-      "skill": "business-storyteller",
-      "triggers": [
-        {
-          "id": "trigger.typescript.business-storyteller",
-          "when": "Turning TypeScript product evidence into a decision-ready narrative."
-        }
-      ]
-    },
     {
       "skill": "clean-code",
       "triggers": [
@@ -101,15 +79,6 @@
       ]
     },
     {
-      "skill": "git-rebase",
-      "triggers": [
-        {
-          "id": "trigger.typescript.git-rebase",
-          "when": "Rebasing TypeScript repository work when explicitly authorized."
-        }
-      ]
-    },
-    {
       "skill": "humanizer",
       "triggers": [
         {
@@ -124,15 +93,6 @@
         {
           "id": "trigger.typescript.onioncry",
           "when": "Auditing architectural dependency direction in the TypeScript repository."
-        }
-      ]
-    },
-    {
-      "skill": "typescript-advanced",
-      "triggers": [
-        {
-          "id": "trigger.typescript.typescript-advanced",
-          "when": "Using advanced TypeScript types or language features."
         }
       ]
     },
