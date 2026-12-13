@@ -148,3 +148,7 @@ while the Praetor, the Jarvis and the Censor stay on the global model.
 - Plan review belongs to the Praetor.
 
 - In this repository only an Author Subagent writes an Authoring Artifact; the Authoring Write Guard enforces this rule in Claude Code.
+
+## Authoring Write Guard activation hold
+
+- **mandatory**: Marcio’s decision of 2026-12-12 22:25 BRT keeps activation pending. The Supervisor owns the real successful Run Exemption Proof from 2026-12-14 BRT onward, independent of migration and preserving ongoing Runs. Roundfix itself must wait for that proof and separate authorization before activation, including through the Baseline skills stage. Fixtures confer no activation authority.

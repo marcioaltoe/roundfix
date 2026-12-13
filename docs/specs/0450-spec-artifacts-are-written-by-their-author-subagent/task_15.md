@@ -1,7 +1,7 @@
 ---
 task: task_15
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: backend
 complexity: high
 verification: independent
@@ -112,3 +112,65 @@ A repository must know when to install, which skill the selected author runs and
 - `_prd.md` → User Stories 1–5, Core Features 2–7, 10, 22–24, Success Metrics 1 and 3, Unreachable Acceptance and Decisions on verification and activation.
 - `_techspec.md` → Rule Texts, Baseline Texts, Run Exemption Proof, Testing Approach, Live evidence and pending activation, Build Order 4–7.
 - Tasks 06–10 and 13, ADR-0431, ADR-0493 and ADR-0494.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, golang-error-handling, testing-boss, systematic-debugging, no-workarounds, tech-writer, evidence-gate, roundfix, setup-context-driven.
+
+Implemented the authorized F6–F9 corrections; an existing version assertion needs an additional ordinary interface, and the whole Baseline package also exposes clone/preimage and relocation failures. Task status and checkboxes remain Daemon-owned.
+
+- F6: the dormant live test captures the runner's Run Events and uses the same evidence interpreter as the hermetic test. It requires a successful session, a structured JSON-RPC `session/update` native Write/Edit start, the exact disposable target, and an ordered successful completion with the same nonempty, available call identity in that session. It checks exact `proof` bytes before reading the probe. Fixtures exercise Write and Edit, relative and absolute targets, both supported probe outcomes, missing lifecycle/prose-only/shell-only/generic tool evidence, failed or incomplete calls, mismatched identities, conflicting locations, unavailable fields, wrong bytes, and empty/incorrect markers. Diagnostics expose no payload or prompted contents. The runner, adapter pin, Sonnet/medium selection, default permissions, confined prompt, cancellation and cleanup remain intact.
+- Deferral provenance: only the candidate line of the exact nine-line indexed record changed. The Task 06 index row and runner digest are unchanged. Git revision `39de62beb953e1b18609a7efb865e85431540142` preserves the original record and original candidate test with former digest `sha256:ad63d26f3b4a659af4c9e83e9c241314b249fa0d57ba80557f36ce1a8510ff6f`. The weekly quota refusal describes that prior attempt. The command remains data, with the same dated decision, local evidence, owner, retry terms and deferred verdict. The pending activation note now requires native lifecycle, exact path, same tool call ID, completion and prompted bytes. The real proof and all three headless matrix cases remain unobserved; fixtures establish neither eligibility nor activation.
+- F7: portable template and routing clause retain the guard rule and put the reinstall command after Baseline update, conditional on activation prerequisites. Template/root block/guide/rule versions rose; the module recorder selected the next module version. The new render test covers sources, both plan postimages and both formatter goldens and rejects the old instruction even alongside the replacement. The mandatory repository-only hold preserves Marcio's date and Supervisor ownership, requires real proof and separate authorization, and includes the Baseline skills stage. Refreshed project files contain the conditional instruction; a read-only replan reports `state: current`, `fileChanges: []`.
+- F8: generated author descriptions and bodies now distinguish the selected role's own-phase default from a bounded requested phase. Skills and follow-up dispatch retain matching authors and use the first declared author only for an undeclared phase. Explicit phase, one Spec/request, decisions and user presence travel in the handoff; the fixed four-skill mapping, invalid/conflicting request refusal, own-role identity/model/effort, questions, fallbacks, Idea approval and cross-artifact duties remain. Full byte expectations were updated for authors and retained for Research/Reader. Installation tests exercise all sixteen declaration subsets, requested phases, stable order and identical second-install bytes, and reject contradictory own-skill-only instructions. Existing Codex/OpenCode, discovery, typed and activated-route tests remain.
+- F9: Settle discovers author availability, preserves the exact amendment handoff when any author is listed, and permits authorized inline repair only when none are listed. Both copies retain retry rereads, no-skip and QA settlement behavior. The new contract checks both branches and conflicting unconditional routes.
+
+Fresh focused-check evidence (the Task's authored Verification commands were not run):
+
+- `GOCACHE=/tmp/task15-gocache env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF go test -v ./internal/agent`: PASS; the opt-in proof explicitly SKIPped. No live proof was requested or run.
+- `GOCACHE=/tmp/task15-gocache go test ./skills`: PASS, whole package, including generated/installed authors, both skill copies, Settle routes and version records.
+- `GOCACHE=/tmp/task15-gocache env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF go test ./internal/baseline`: FAIL (whole package). `TestTheSpecWorkflowModuleCarriesTheOpenAuthoringQuestionClauses/the_rule` expects version 1 instead of required version 2. Four clone/profile checks (`TestProfileDraftPlanIncludesCanonicalRepositoryProfile`, `TestCrossClonePlanAcceptsMatchingIdentityAndPreimages`, `TestApplyCrossClone`, `TestBaselineReleaseGate/cross-clone_apply`) additionally report stale preimages at `.agents/skills/context7/SKILL.md`; `TestRelocationCitationsLeaveApplyUnchanged` reports differing applied trees. Their causes were not established in this slice and their implementation/test files remain unchanged. The new render contract reported no failure.
+- Temporary overlay probes invoking `speccheck.GovernedPath` on all 33 granted paths and all changed paths: PASS. No new governed path falls outside the grant; the additional test path below classifies as ordinary. No overlay file was written into the checkout.
+- Python byte comparisons: the exact nine-line proof record differs from HEAD only at `candidate`, matches the final test SHA-256, retains the runner digest, and retains its exact Task 06 index row. PASS.
+- Read-only `go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --no-history --format json`: exit 0, current, no file changes. Replan digest: `sha256:71d4d140b85a5361bc19300e2aa132a54c98108dba898d786c6ead19be6c1ec2`.
+- `git diff --check`: PASS. Shared settings, checked-in agents, configuration, permissions, bounded tests and release state retain their Git bytes. No project installation, commit, push, PR or cross-project message was made.
+
+Pre-change mismatches were file existence supplying native evidence, unconditional reinstall text, generated authors forcing their own skill despite partial declarations, and Settle unconditionally delegating Verification repair. Before regeneration, the new render contract failed on both stale goldens and their unconditional instruction.
+
+Decision needed: May Task 15 include the additional ordinary interface `internal/baseline/open_authoring_question_clauses_test.go` to update its hard-coded expected `rule.spec.open-authoring-question` version from 1 to the required version 2? Requirement 10 stops this undeclared write. The file remains unchanged; no version assertion was weakened or suppressed.
+
+Regeneration evidence and exact changed paths per command follow. A disposable local clone was measured first and removed on exit, without creating a commit. Every successful scratch command stayed within its exact sanctioned outputs. Logs and disposable fixtures stayed outside the checkout. The initial scratch refresh needed an existing HEAD; recreating the disposable copy as a local clone supplied provenance without a commit. The actual digest command's first run wrote the sanctioned derived outputs but its final suiteguard reported disappearing sandbox `.aws`/`.codex` directories; the same generator passed in the default sandbox, without further changes. Its first measurement window also included this Agent's concurrent ordinary edits to the proof record and author Go source/test; those three paths are explicitly distinguished below and are not generator outputs. The default-sandbox refresh then refused its Git-private transaction directory; the authorized elevated refresh succeeded. No other generator was used.
+
+Disposable measurement:
+
+```text
+scratch make skills-sync 0 ["skills/roundfix/references/modes.md", "skills/roundfix/references/settle.md", "skills/write-idea/SKILL.md", "skills/write-prd/SKILL.md", "skills/write-tasks/SKILL.md", "skills/write-techspec/SKILL.md"]
+scratch go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions 0 [".agents/skills/roundfix/SKILL.md", ".agents/skills/write-idea/SKILL.md", ".agents/skills/write-prd/SKILL.md", ".agents/skills/write-tasks/SKILL.md", ".agents/skills/write-techspec/SKILL.md", "skills/roundfix/SKILL.md", "skills/testdata/owned-skill-versions.json", "skills/write-idea/SKILL.md", "skills/write-prd/SKILL.md", "skills/write-tasks/SKILL.md", "skills/write-techspec/SKILL.md"]
+scratch make skills-sync 0 []
+scratch go test ./internal/baseline -run '^TestEveryBaselineModuleVersionIsRecorded$' -record-module-versions -count=1 0 ["internal/baseline/assets/modules/spec-workflow.json", "internal/baseline/module-versions.json"]
+scratch make baseline-digests 0 ["internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/AGENTS.md", "internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md", "internal/baseline/assets/profiles/standard-typescript-monorepo.json", "internal/baseline/testdata/catalog.diagnostics.golden.json", "internal/baseline/testdata/catalog.digest", "internal/baseline/testdata/catalog.normalized.json", "internal/baseline/testdata/plan-characterization/advisory-only-divergences.golden.json", "internal/baseline/testdata/plan-characterization/clean-adoption.golden.json", "internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json", "internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json"]
+scratch go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --no-history --yes --format text 0 ["AGENTS.md", "docs/agents/setup-context.json", "docs/agents/spec-routing.md"]
+```
+
+Initial actual sequence:
+
+```text
+actual make skills-sync 0 ["skills/roundfix/references/modes.md", "skills/roundfix/references/settle.md", "skills/write-idea/SKILL.md", "skills/write-prd/SKILL.md", "skills/write-tasks/SKILL.md", "skills/write-techspec/SKILL.md"]
+actual go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions 0 [".agents/skills/roundfix/SKILL.md", ".agents/skills/write-idea/SKILL.md", ".agents/skills/write-prd/SKILL.md", ".agents/skills/write-tasks/SKILL.md", ".agents/skills/write-techspec/SKILL.md", "skills/roundfix/SKILL.md", "skills/testdata/owned-skill-versions.json", "skills/write-idea/SKILL.md", "skills/write-prd/SKILL.md", "skills/write-tasks/SKILL.md", "skills/write-techspec/SKILL.md"]
+actual make skills-sync 0 []
+actual go test ./internal/baseline -run '^TestEveryBaselineModuleVersionIsRecorded$' -record-module-versions -count=1 0 ["internal/baseline/assets/modules/spec-workflow.json", "internal/baseline/module-versions.json"]
+actual make baseline-digests 2 ["docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/run-exemption-proof.md", "internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/AGENTS.md", "internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md", "internal/baseline/assets/profiles/standard-typescript-monorepo.json", "internal/baseline/testdata/catalog.diagnostics.golden.json", "internal/baseline/testdata/catalog.digest", "internal/baseline/testdata/catalog.normalized.json", "internal/baseline/testdata/plan-characterization/advisory-only-divergences.golden.json", "internal/baseline/testdata/plan-characterization/clean-adoption.golden.json", "internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json", "internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json", "skills/authoring.go", "skills/authoring_test.go"]
+```
+
+Default-sandbox retry:
+
+```text
+continuation make baseline-digests 0 []
+continuation go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --no-history --yes --format text 1 []
+```
+
+Authorized refresh:
+
+```text
+refresh go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --no-history --yes --format text 0 ["AGENTS.md", "docs/agents/setup-context.json", "docs/agents/spec-routing.md"]
+```

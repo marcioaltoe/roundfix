@@ -77,7 +77,7 @@ func TestTheAuthoringSkillsDelegateADeclaredPhase(t *testing.T) {
 					}
 				}
 				t.Run("partial_declaration", func(t *testing.T) {
-					for _, want := range []string{"use the first declared Author Subagent", "`idea`, `prd`, `techspec`, `tasks` order", "requested phase’s brief and decisions", "it is the author running that phase", "The session lists a subagent named `" + authoringSkill.subagent + "`"} {
+					for _, want := range []string{"exactly one valid requested phase", "Never infer another phase from a filename", "Return invalid or conflicting requests without writing", "`idea` to `write-idea`, `prd` to `write-prd`, `techspec` to `write-techspec`, `tasks` to `write-tasks`", "use the first declared Author Subagent", "`idea`, `prd`, `techspec`, `tasks` order", "requested phase’s brief and decisions", "it is the author running that phase", "The session lists a subagent named `" + authoringSkill.subagent + "`"} {
 						if !strings.Contains(section, want) {
 							t.Errorf("section omits %q", want)
 						}

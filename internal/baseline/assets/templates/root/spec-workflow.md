@@ -12,4 +12,4 @@
   This bullet does not apply to Codex or OpenCode, whose models come from
   the Agent Selection Profiles.
 
-- Where Author Subagents are declared for Claude Code, a session writes no Authoring Artifact; the Authoring Write Guard refuses the attempt. After the Baseline update that brings this text, run `roundfix skills install --target project`.
+- Where Author Subagents are declared for Claude Code, a session writes no Authoring Artifact; the Authoring Write Guard refuses the attempt. After the Baseline update, when the repository’s activation prerequisites are satisfied, run `roundfix skills install --target project`.

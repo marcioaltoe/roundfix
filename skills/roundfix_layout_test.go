@@ -156,3 +156,24 @@ func TestGuardInstallationGuidance(t *testing.T) {
 		})
 	}
 }
+
+func TestSettleRoutesVerificationRepairByAuthorAvailability(t *testing.T) {
+	t.Parallel()
+	for copy, source := range roundfixLayoutSources() {
+		data, err := fs.ReadFile(source, "roundfix/references/settle.md")
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := roundfixWhitespace(string(data))
+		for _, want := range []string{"discover the available Author Subagents first", "When any author is listed, have an Author Subagent fix", "The session gives the Author Subagent the exact text or the decision; the Author Subagent writes it.", "Only a session listing no Author Subagents may repair an authorized unsatisfiable Verification inline.", "Settle re-reads the task file on each invocation.", "There is no skip-verification flag"} {
+			if strings.Count(text, want) != 1 {
+				t.Errorf("%s lacks exclusive repair contract %q", copy, want)
+			}
+		}
+		for _, stale := range []string{"non-hermetic or impossible command, have an Author Subagent", "non-hermetic or impossible command, edit", "non-hermetic or impossible command, fix"} {
+			if strings.Contains(text, stale) {
+				t.Errorf("%s retains unconditional repair", copy)
+			}
+		}
+	}
+}

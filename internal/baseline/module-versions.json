@@ -361,6 +361,10 @@
       {
         "version": 31,
         "digest": "sha256:deaf641ae42c7babd137f9a541fd83d9a81d40697a74cb234831659fa58aee70"
+      },
+      {
+        "version": 32,
+        "digest": "sha256:2077156c144b03e5adc885266f2d4ef245b60cba58f1a8bf199bd94b78a3f36c"
       }
     ],
     "tui-surface": [

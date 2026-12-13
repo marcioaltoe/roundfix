@@ -29,7 +29,7 @@
     },
     {
       "id": "template.root.spec-workflow",
-      "version": 3,
+      "version": 4,
       "kind": "root-block",
       "path": "root/spec-workflow.md",
       "tokens": ["reference.spec-routing", "reference.issue-tracker"]

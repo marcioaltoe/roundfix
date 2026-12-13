@@ -8,7 +8,7 @@
   },
   "profile": "go-cli-tui",
   "profileDigest": "sha256:6867b0c395c609d594fef82c9909705090cef44c7235d95c17cf91b494f9a2c5",
-  "catalogDigest": "sha256:4144af03ae559caf387e88d105f8034202748e71c0d3496a8602c1c863f99b87",
+  "catalogDigest": "sha256:65c404c9d1df5070b942666337ec326c9c9a7261bcde2226f6ea5da465bc41fe",
   "modules": [
     "core",
     "context-workflow",
@@ -114,7 +114,7 @@
       "module": "spec-workflow",
       "template": "template.root.spec-workflow",
       "version": "0.0.1",
-      "digest": "2fa810f71f7a46984d259ca6f79f93580c19a7bbccac2d64cacb0d11f0d906b2"
+      "digest": "1e888d39a328510e6645ac8f0d86ce0a0a1b7fa275556617b14dd40aa0b45f98"
     },
     {
       "id": "guide.cli-surface",
@@ -177,7 +177,7 @@
       "module": "spec-workflow",
       "template": "template.guide.spec-routing",
       "version": "0.0.1",
-      "digest": "bd62e63935099671401320bc9d6d1fb63375ed1212b94cc853a764cddd4b1f00"
+      "digest": "8d93b7a0f14c406f62cc23db6c166bd99773f0cba45d3b57e504da3e3c3b9e9d"
     },
     {
       "id": "guide.issue-tracker",
