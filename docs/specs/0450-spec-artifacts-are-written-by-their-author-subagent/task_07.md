@@ -1,7 +1,7 @@
 ---
 task: task_07
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: docs
 complexity: high
 ---
@@ -85,3 +85,16 @@ full access, `chmod`, sandbox-policy edits and workarounds are prohibited.
 - `_prd.md` → Goal 4, User Story 1, Core Features 2, 4, 5, 7 and 24.
 - `_techspec.md` → Build Order 5, System Architecture: Rule Texts, Testing Approach (Texts), ADR Alternatives (ADR-0401, ADR-0408).
 - ADR-0494, ADR-0401, ADR-0408.
+
+## Result
+
+Skills loaded: implement-task, tech-writer, golang-testing, testing-boss, evidence-gate
+
+- The four authoring skills state the required delegation rule, retain the no-subagent route, and make an unavailable fallback wait; the shared questions text is aligned. The pinned delegation and fallback tests cover this wording.
+- The Roundfix modes and phase reference now route fixes and refactors and typed skills through the same author delegation. The boundary tests cover the removed exception.
+- `make skills-sync` and the required owned-skill version record command succeeded; `make baseline-digests` succeeded with no derived changes. `go test ./skills` passed after the last test edit. An initial direct rerun encountered a read-only Go cache; the successful rerun used the approved existing cache. The Daemon owns declared Verification.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T021634Z_6dc14da1a11996d0`
+- Source commit: `09cb8f4c2ef75b0ed279a33b2e788603d2b6fb36`

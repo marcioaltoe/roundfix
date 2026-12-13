@@ -25,11 +25,11 @@ func TestTheAuthoringSkillsDelegateADeclaredPhase(t *testing.T) {
 	}{
 		{name: "the_author_subagent_runs_the_phase", phrase: "run the phase here and never hand it on"},
 		{name: "a_missing_decision_returns_questions", phrase: "write no artifact and return the open questions"},
-		{name: "a_typed_skill_runs_on_the_header", phrase: "the header already put this turn on the declared model"},
+		{name: "a_typed_skill_runs_on_the_header", phrase: "A session that lists an Author Subagent writes no Authoring Artifact."},
 		{name: "an_activated_skill_does_not_author", phrase: "do not author here"},
 		{name: "the_decisions_are_gathered_first", phrase: "First gather from the user the decisions this phase needs"},
 		{name: "no_model_is_passed_to_the_author", phrase: "passing no model and no effort, with a brief that holds the request"},
-		{name: "a_failed_start_is_reported", phrase: "author here only if the user says so"},
+		{name: "a_failed_start_is_reported", phrase: "report the error and the phase waits"},
 		{name: "without_the_subagent_nothing_changes", phrase: "run the phase here, as before"},
 		{name: "no_model_is_passed_to_research", phrase: "when the session lists it, passing no model and no effort"},
 		{name: "the_author_keeps_the_synthesis", phrase: "keep the synthesis and every decision"},
@@ -96,9 +96,6 @@ func TestTheAuthoringSkillsDelegateADeclaredPhase(t *testing.T) {
 					t.Run(phrase.name, func(t *testing.T) {
 						t.Parallel()
 						want := 0
-						if authoringSkill.skill == "write-techspec" || authoringSkill.skill == "write-tasks" {
-							want = 1
-						}
 						if got := strings.Count(section, roundfixWhitespace(phrase.phrase)); got != want {
 							t.Errorf("phrase occurrence = %d, want %d", got, want)
 						}

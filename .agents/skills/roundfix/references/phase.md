@@ -106,10 +106,9 @@ fallback effort, pass no effort. The fallback entry is appended before the
 line prints and stays even when the restart fails.
 
 When it prints no fallback, or the subagent cannot start, report the error
-and author here only if the user says so. If the installed Roundfix does not
+and the phase waits. If the installed Roundfix does not
 know the commands, start passing no model and no effort and, on an error,
-report it as before. When a person typed the authoring skill, its header
-still chooses the model; these commands guide the Author Subagent hand-over.
+report it as before. Whether a person typed the skill or the session activated it, these commands guide the Author Subagent hand-over.
 
 | Command | Exit | Meaning |
 | --- | --- | --- |
