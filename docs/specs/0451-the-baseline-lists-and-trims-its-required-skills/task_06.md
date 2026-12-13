@@ -27,11 +27,29 @@ Execute the `qa-gate` skill as this Spec's authored terminal gate, after every o
 
 ## QA recovery run order
 
-The 2026-12-13 report left Q1–Q9 skipped. Its JSON and XML previews, its repository Verification and earlier Task results locate checks only. Never copy, replay or cite earlier evidence, scripts or executables as proof for this Run. Task Carry-Forward proves none of these rows.
+Run `run_20261213T030557Z_6ff980ec8eba4ce4` (QA report `qa-report-2026-12-13-01.md`, commit `2fa2efa2`) hit a read-only filesystem at the default Go build cache `/home/dev/.cache/go-build` before the named Q2–Q4 tests ran. Q1 and Q5–Q9 remained incompletely verified. Q10 passed in that Run. Use this diagnostic only to triage the checks. Never copy, replay or cite earlier evidence, scripts or executables as proof for this Run. Task Carry-Forward proves none of these rows.
 
-For the single build in Requirement 2, set `root=$(pwd -P)` and `rf="$root/bin/roundfix"` at the audited Run Worktree root. Use only `"$rf"` for every public CLI invocation, including from other directories. Never use a temporary binary, a binary from PATH or another Run's build. Preserve the seeded `auditing_binary` and `auditor_staleness`, record the exact `"$rf" --version` line as `user_flow_binary` and list `bin/roundfix` in `user_flow_executables`. Apply Requirement 5's HOME and cache rules throughout.
+At the audited Run Worktree root, set `root=$(pwd -P)` and `rf="$root/bin/roundfix"`. Run `make build` once as in Requirement 2. The checking shell does not inherit the cache that Make selects. Immediately after the build, run the following once in that shell before any named `go test` or fresh `HOME` invocation.
 
-After the skill's preconditions, work through the following groups. For each row, save the command, stdout, stderr, exit, comparison and independent confirmation under `qa/evidence/<report name>/` and update the dated report immediately. For each focused test command below, retain verbose output and check exit 0 and a named `--- PASS:` for every selected test. A skip or empty selection proves nothing. Tests supplement the public flows.
+```sh
+GOMODCACHE=$(go env GOMODCACHE) &&
+GOCACHE=$(mktemp -d "${TMPDIR:-/tmp}/roundfix-qa-go.XXXXXXXX") &&
+test -w "$GOCACHE" &&
+export GOMODCACHE GOCACHE &&
+printf 'GOCACHE=%s\nGOMODCACHE=%s\n' "$GOCACHE" "$GOMODCACHE"
+```
+
+Run every focused `go test` in Q2–Q8 in that same shell with both variables exported. Keep the session's `HOME` and `TMPDIR` for tests. Pass the same writable `GOCACHE` and original `GOMODCACHE` to every `"$rf"` invocation, setting a fresh temporary `HOME` only for the command as in Requirement 5.
+
+Exports do not persist across separate tool shells. In each new shell, prefix every `go test` and every `"$rf"` command with `GOCACHE='<printed scratch path>' GOMODCACHE='<printed module path>'`, substituting the two paths printed above. Never allocate another build cache or recompute either path under a fresh `HOME`.
+
+If cache setup fails, record the diagnostic and continue independent checks without falling back to the read-only cache. Remove the scratch cache after the last check.
+
+Use only `"$rf"` for every public CLI invocation, including from other directories. Never use a temporary binary, a binary from PATH or another Run's build. Preserve the seeded `auditing_binary` and `auditor_staleness`, record the exact `"$rf" --version` line as `user_flow_binary` and list `bin/roundfix` in `user_flow_executables`.
+
+After the skill's preconditions and Q1 matrix setup, triage the named Q2–Q4 checks first. Record any failure or blocker and continue with the Q5 adopter fixture, its public flow and every other independent check before investigating further. No QA Archive Override is authorized.
+
+For each row, save the command, stdout, stderr, exit, comparison and independent confirmation under `qa/evidence/<report name>/` and update the dated report immediately. For each focused test command below, retain verbose output and check exit 0 and a named `--- PASS:` for every selected test. A skip or empty selection proves nothing. Tests supplement the public flows.
 
 ### Q1 — open the matrix
 
@@ -77,7 +95,11 @@ go test -count=1 -v ./internal/cli -run '^TestSelectPlatformAssetResolvesRelease
 
 Run `go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$'`. Check both `absent` and `installed_and_locked` for `golang-lint`. The fixture uses `newBaselineUpdateRepository`, `installPreviewOwnedSkills` and `installRequiredExternalSkills`. Its skills stage and unrelated Doctor checks are simulated.
 
-For the public flow, set `adopter` to a new path under a fresh temporary directory. Run `git clone --no-hardlinks --no-checkout "$root" "$adopter"` and `git -C "$adopter" checkout --detach "$base"` to start with the prior adoption. Inventory installed copies and lock entries for the 22 names. From that clone run `"$rf" baseline update --repo . --no-history --format json`, repeat with `--yes` only there, then run `"$rf" doctor` and preview again. Check `skills.missing`, `skills.retired`, `skills.deleted` and `docs/agents/skill-dispatch.md` for zero cut names. Compare the inventoried bytes and entries, look for `skills: ok` and confirm no further change. Record unrelated Doctor diagnostics separately.
+For the public flow, set `adopter` to a new path under a fresh temporary directory. Run `git clone --no-hardlinks --no-checkout "$root" "$adopter"` and `git -C "$adopter" checkout --detach "$base"` to start with the prior adoption. Inventory installed copies and lock entries for the 22 names.
+
+From that clone run `"$rf" baseline update --repo . --no-history --format json`. Capture the exit code and JSON together. The initial preview expects exit `3` with `state: plan_ready`. This pair means the plan awaits approval. Check the plan before applying it with `"$rf" baseline update --repo . --no-history --format json --yes` only in that clone.
+
+Then run `"$rf" doctor` and preview again. Check `skills.missing`, `skills.retired`, `skills.deleted` and `docs/agents/skill-dispatch.md` for zero cut names. Compare the inventoried bytes and entries, look for `skills: ok` and confirm no further change. Record unrelated Doctor diagnostics separately.
 
 ### Q6 — check this repository without applying
 
