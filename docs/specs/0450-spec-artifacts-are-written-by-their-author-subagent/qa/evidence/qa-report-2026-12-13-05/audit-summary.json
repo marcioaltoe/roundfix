@@ -1,0 +1,15 @@
+{
+  "head": "081a2726a9614dc7a71e588c8292efe3ce4e8d2e",
+  "delivery_base": "56cc33c4173f7ca790541e888eb08f6822d7d115",
+  "candidate": "679a690349e7e7dd412d0beed023678f0ddfff87ec13a0ef0abc84887f7f5f01",
+  "runner": "f81e78142699266c5a1b7ea967f06857aefe29ae253b93d5b6108e2969bbe825",
+  "settings_and_authors_unchanged": true,
+  "original_grant_unchanged": true,
+  "glossary_defined": [
+    "Authoring Artifact",
+    "Authoring Write Guard",
+    "Author Subagent",
+    "Harness Permission File",
+    "Declared Skill Header"
+  ]
+}

@@ -1,0 +1,64 @@
+import os, pathlib, subprocess, tempfile, json, shutil, tarfile, io
+R=pathlib.Path.cwd(); E=R/'docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-05'; B=R/'bin/roundfix'; summary=[]
+baseenv=os.environ.copy();baseenv.pop('ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF',None);baseenv.pop('ROUNDFIX_RUN_ID',None)
+baseenv['GOCACHE']=pathlib.Path('/tmp/qa0450-cache').read_text().strip();baseenv['GOMODCACHE']=pathlib.Path('/tmp/qa0450-mod').read_text().strip()
+def call(name,cwd,args,data=None,extra=None):
+ with tempfile.TemporaryDirectory() as h:
+  en=baseenv.copy();en['HOME']=h;en.update(extra or {})
+  p=subprocess.run([str(B)]+args,cwd=cwd,env=en,input=data,capture_output=True)
+ for suffix,value in [('stdout',p.stdout),('stderr',p.stderr),('exit',str(p.returncode).encode())]: (E/f'{name}.{suffix}.txt').write_bytes(value)
+ summary.append(dict(name=name,command='./bin/roundfix '+' '.join(args),exit=p.returncode));return p
+cfg='skills:\n  authoring:\n    claude:\n      idea: {model: fable}\n      prd: {model: fable}\n      techspec: {model: fable}\n      tasks: {model: opus}\n'
+guard={'matcher':'Write|Edit','hooks':[{'type':'command','command':'roundfix hook authoring-write || exit 0','timeout':10}]}
+def fixture(p):
+ subprocess.run(['git','init','-q',str(p)],check=True);(p/'.claude').mkdir();(p/'.roundfixrc.yml').write_text(cfg)
+def reason(path,author='roundfix-prd-author'):
+ return f"Refused: {path} is an Authoring Artifact.\nIn this repository only an Author Subagent writes it.\nStart {author} and hand it the request or the exact text to record, each decision with its date and the user's words, the Spec folder and whether a person is present.\nDo not write this file with a shell command or another tool."
+def deny(path): return (json.dumps({'hookSpecificOutput':{'hookEventName':'PreToolUse','permissionDecision':'deny','permissionDecisionReason':reason(path)}},separators=(',',':'))+'\n').encode()
+v=call('version',R,['--version']);assert v.returncode==0
+with tempfile.TemporaryDirectory() as tmp:
+ t=pathlib.Path(tmp); c=t/'candidate';c.mkdir();subprocess.run(['git','archive','HEAD','-o',str(t/'head.tar')],check=True)
+ with tarfile.open(t/'head.tar') as tf: tf.extractall(c,filter='data')
+ subprocess.run(['git','init','-q',str(c)],check=True)
+ path='docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_prd.md'; data={'hook_event_name':'PreToolUse','tool_name':'Edit','tool_input':{'file_path':path}}
+ for n in (1,2,3):
+  d=json.loads(json.dumps(data));extra={}
+  if n==2:d['agent_type']='roundfix-tasks-author'
+  if n==3:d['tool_input']['file_path']=path.replace('_prd.md','task_01.md');extra['ROUNDFIX_RUN_ID']='run-1'
+  p=call(f'transcript{n}',c,['hook','authoring-write'],json.dumps(d).encode(),extra)
+  assert p.returncode==0 and p.stderr==b'' and p.stdout==(deny(path) if n==1 else b'')
+ f=t/'install';f.mkdir();fixture(f)
+ p=call('preview',f,['permissions','--harness','claude','--format','json']);assert p.returncode==0
+ h=json.loads(p.stdout)['harnesses'][0];assert h['harness']=='claude' and h['add'] and h['addGuards']
+ original=json.dumps({'permissions':{'allow':h['add']+['Read'],'ask':h['addGuards']},'hooks':{'Stop':[{'hooks':[{'type':'command','command':'echo personal'}]}],'PreToolUse':[{'matcher':'Read','hooks':[{'type':'command','command':'echo read'}]}]}},separators=(',',':'))+'\n'
+ inserted='{"matcher":"Write|Edit","hooks":[{"type":"command","command":"roundfix hook authoring-write || exit 0","timeout":10}]}'; expected=original[:-4]+', '+inserted+original[-4:]
+ s=f/'.claude/settings.json';s.write_text(original);s.chmod(0o640);(E/'settings-original.txt').write_text(original);(E/'settings-expected.txt').write_text(expected)
+ for n in (1,2):
+  p=call(f'install{n}',f,['skills','install','--target','project']);assert p.returncode==0,(p.stdout,p.stderr)
+  assert s.read_text()==expected;assert s.stat().st_mode&0o777==0o640
+  assert ('Authoring Write Guard: .claude/settings.json '+('entry added' if n==1 else 'unchanged')+'\n').encode() in p.stdout
+  if n==2:assert p.stderr==b''
+  (E/f'settings-install{n}.txt').write_bytes(s.read_bytes())
+ assert len(list((f/'.claude/agents').glob('roundfix-*-author.md')))==4
+ for a in (f/'.claude/agents').glob('roundfix-*-author.md'): (E/a.name.replace('.md','.txt')).write_bytes(a.read_bytes())
+ (f/'.roundfixrc.yml').write_text('{}\n');p=call('remove',f,['skills','install','--target','project']);assert p.returncode==0 and b'entry removed' in p.stdout and s.read_text()==original
+ assert not list((f/'.claude/agents').glob('roundfix-*-author.md'));(E/'settings-removed.txt').write_bytes(s.read_bytes())
+ d=t/'doctor';d.mkdir();fixture(d); g=t/'git-only';g.mkdir();(g/'git').symlink_to(shutil.which('git'))
+ cases={'present':json.dumps({'hooks':{'PreToolUse':[guard]}}),'missing':'{}','other-form':json.dumps({'hooks':{'PreToolUse':[dict(guard,matcher='Write')]}}),'unreadable':'{','undeclared':'{}'}
+ expectedlines={'present':'ok (.claude/settings.json holds the entry; it needs Claude Code 2.1.69 or newer)','missing':'warn (.claude/settings.json lacks the Authoring Write Guard entry; next: roundfix skills install --target project)','other-form':'warn (.claude/settings.json holds another form of the Authoring Write Guard entry; next: roundfix skills install --target project)','unreadable':'warn (.claude/settings.json cannot be read as strict JSON; next: fix the file, then run roundfix skills install --target project)'}
+ for name,value in cases.items():
+  (d/'.claude/settings.json').write_text(value);(d/'.roundfixrc.yml').write_text('{}\n' if name=='undeclared' else cfg)
+  p=call('doctor-'+name,d,['doctor'],extra={'PATH':str(g)});text=p.stdout.decode();assert (d/'.claude/settings.json').read_text()==value
+  lines=[x.strip() for x in text.splitlines() if 'authoring-write-guard:' in x]
+  if name=='undeclared':assert not lines
+  else:assert lines==['authoring-write-guard: '+expectedlines[name]],lines;assert text.index('authoring-models:')<text.index('authoring-write-guard:')
+ # Partial declaration: actual generated instructions and matching precedence.
+ q=t/'partial';q.mkdir();fixture(q);(q/'.roundfixrc.yml').write_text('skills:\n  authoring:\n    claude:\n      prd: {model: fable}\n');p=call('partial-install',q,['skills','install','--target','project']);assert p.returncode==0
+ authors=list((q/'.claude/agents').glob('roundfix-*-author.md'));assert len(authors)==1;body=authors[0].read_text();assert all(x in body for x in ['write-idea','write-prd','write-techspec','write-tasks']);(E/'partial-author.txt').write_text(body)
+ # Real external Spec Root, independently spelled physical and symlink checkout paths.
+ physical=t/'private'/'var';physical.mkdir(parents=True);logical=t/'var';logical.symlink_to(physical,target_is_directory=True);repo=physical/'project';repo.mkdir();fixture(repo);(physical/'specs').mkdir();(repo/'.roundfixrc.yml').write_text('specs:\n  root: ../specs\n'+cfg)
+ for spelling,name in [(repo,'physical'),(logical/'project','logical')]:
+  inp={'hook_event_name':'PreToolUse','tool_name':'Edit','cwd':str(spelling),'tool_input':{'file_path':str(spelling/'../specs/example/_prd.md')}}
+  p=call('alias-'+name,spelling,['hook','authoring-write'],json.dumps(inp).encode());assert p.returncode==0 and p.stderr==b'' and p.stdout==deny('../specs/example/_prd.md'),p.stdout
+  inp['agent_type']='roundfix-prd-author';p=call('alias-author-'+name,spelling,['hook','authoring-write'],json.dumps(inp).encode());assert p.returncode==0 and not p.stdout and not p.stderr
+(E/'flows-summary.json').write_text(json.dumps(summary,indent=2));print('All fixture flow assertions passed',flush=True)

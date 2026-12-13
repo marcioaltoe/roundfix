@@ -1,0 +1,92 @@
+[
+  {
+    "name": "version",
+    "command": "./bin/roundfix --version",
+    "exit": 0
+  },
+  {
+    "name": "transcript1",
+    "command": "./bin/roundfix hook authoring-write",
+    "exit": 0
+  },
+  {
+    "name": "transcript2",
+    "command": "./bin/roundfix hook authoring-write",
+    "exit": 0
+  },
+  {
+    "name": "transcript3",
+    "command": "./bin/roundfix hook authoring-write",
+    "exit": 0
+  },
+  {
+    "name": "preview",
+    "command": "./bin/roundfix permissions --harness claude --format json",
+    "exit": 0
+  },
+  {
+    "name": "install1",
+    "command": "./bin/roundfix skills install --target project",
+    "exit": 0
+  },
+  {
+    "name": "install2",
+    "command": "./bin/roundfix skills install --target project",
+    "exit": 0
+  },
+  {
+    "name": "remove",
+    "command": "./bin/roundfix skills install --target project",
+    "exit": 0
+  },
+  {
+    "name": "doctor-present",
+    "command": "./bin/roundfix doctor",
+    "exit": 1
+  },
+  {
+    "name": "doctor-missing",
+    "command": "./bin/roundfix doctor",
+    "exit": 1
+  },
+  {
+    "name": "doctor-other-form",
+    "command": "./bin/roundfix doctor",
+    "exit": 1
+  },
+  {
+    "name": "doctor-unreadable",
+    "command": "./bin/roundfix doctor",
+    "exit": 1
+  },
+  {
+    "name": "doctor-undeclared",
+    "command": "./bin/roundfix doctor",
+    "exit": 1
+  },
+  {
+    "name": "partial-install",
+    "command": "./bin/roundfix skills install --target project",
+    "exit": 0
+  },
+  {
+    "name": "alias-physical",
+    "command": "./bin/roundfix hook authoring-write",
+    "exit": 0
+  },
+  {
+    "name": "alias-author-physical",
+    "command": "./bin/roundfix hook authoring-write",
+    "exit": 0
+  },
+  {
+    "name": "alias-logical",
+    "command": "./bin/roundfix hook authoring-write",
+    "exit": 0
+  },
+  {
+    "name": "alias-author-logical",
+    "command": "./bin/roundfix hook authoring-write",
+    "exit": 0
+  }
+]

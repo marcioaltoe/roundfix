@@ -1,0 +1,131 @@
+go test -count=1 -v ./internal/authoringguard -run '^(TestKindNamesTheFiveAuthoringArtifacts|TestDecideRefusesTheSessionOnAnAuthoringArtifact|TestDecideLetsTheAuthorSubagentsThrough|TestDecideRefusesEveryOtherAgent|TestDecideLetsOtherFilesThrough|TestDecideUsesTheFirstCandidateThatGovernsTheTarget|TestEditKeepsEveryByteOutsideTheEntry|TestEditIsIdempotentAndRoundTrips|TestEditRefusesAFileItCannotEditSafely|TestInspectReportsTheEntryState|TestPlanFileAppliesAtomically)$'
+=== RUN   TestEditKeepsEveryByteOutsideTheEntry
+--- PASS: TestEditKeepsEveryByteOutsideTheEntry (0.00s)
+=== RUN   TestEditIsIdempotentAndRoundTrips
+--- PASS: TestEditIsIdempotentAndRoundTrips (0.00s)
+=== RUN   TestEditRefusesAFileItCannotEditSafely
+--- PASS: TestEditRefusesAFileItCannotEditSafely (0.00s)
+=== RUN   TestInspectReportsTheEntryState
+--- PASS: TestInspectReportsTheEntryState (0.00s)
+=== RUN   TestPlanFileAppliesAtomically
+--- PASS: TestPlanFileAppliesAtomically (0.00s)
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/_idea.md
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/_prd.md
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/_techspec.md
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/_tasks.md
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/task_01.md
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/_authorization.md
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/qa-report.md
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/task.md
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/tasks.md
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/_prd.md.bak
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/_PRD.md
+=== RUN   TestKindNamesTheFiveAuthoringArtifacts/task_01.txt
+--- PASS: TestKindNamesTheFiveAuthoringArtifacts (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/_idea.md (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/_prd.md (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/_techspec.md (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/_tasks.md (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/task_01.md (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/_authorization.md (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/qa-report.md (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/task.md (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/tasks.md (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/_prd.md.bak (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/_PRD.md (0.00s)
+    --- PASS: TestKindNamesTheFiveAuthoringArtifacts/task_01.txt (0.00s)
+=== RUN   TestDecideRefusesTheSessionOnAnAuthoringArtifact
+=== RUN   TestDecideRefusesTheSessionOnAnAuthoringArtifact/_idea.md
+=== RUN   TestDecideRefusesTheSessionOnAnAuthoringArtifact/_prd.md
+=== RUN   TestDecideRefusesTheSessionOnAnAuthoringArtifact/_techspec.md
+=== RUN   TestDecideRefusesTheSessionOnAnAuthoringArtifact/_tasks.md
+=== RUN   TestDecideRefusesTheSessionOnAnAuthoringArtifact/task_01.md
+--- PASS: TestDecideRefusesTheSessionOnAnAuthoringArtifact (0.00s)
+    --- PASS: TestDecideRefusesTheSessionOnAnAuthoringArtifact/_idea.md (0.00s)
+    --- PASS: TestDecideRefusesTheSessionOnAnAuthoringArtifact/_prd.md (0.00s)
+    --- PASS: TestDecideRefusesTheSessionOnAnAuthoringArtifact/_techspec.md (0.00s)
+    --- PASS: TestDecideRefusesTheSessionOnAnAuthoringArtifact/_tasks.md (0.00s)
+    --- PASS: TestDecideRefusesTheSessionOnAnAuthoringArtifact/task_01.md (0.00s)
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-idea-author/_idea.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-idea-author/_prd.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-idea-author/_techspec.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-idea-author/_tasks.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-idea-author/task_01.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-prd-author/_idea.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-prd-author/_prd.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-prd-author/_techspec.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-prd-author/_tasks.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-prd-author/task_01.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-techspec-author/_idea.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-techspec-author/_prd.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-techspec-author/_techspec.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-techspec-author/_tasks.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-techspec-author/task_01.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-tasks-author/_idea.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-tasks-author/_prd.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-tasks-author/_techspec.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-tasks-author/_tasks.md
+=== RUN   TestDecideLetsTheAuthorSubagentsThrough/roundfix-tasks-author/task_01.md
+--- PASS: TestDecideLetsTheAuthorSubagentsThrough (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-idea-author/_idea.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-idea-author/_prd.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-idea-author/_techspec.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-idea-author/_tasks.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-idea-author/task_01.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-prd-author/_idea.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-prd-author/_prd.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-prd-author/_techspec.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-prd-author/_tasks.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-prd-author/task_01.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-techspec-author/_idea.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-techspec-author/_prd.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-techspec-author/_techspec.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-techspec-author/_tasks.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-techspec-author/task_01.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-tasks-author/_idea.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-tasks-author/_prd.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-tasks-author/_techspec.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-tasks-author/_tasks.md (0.00s)
+    --- PASS: TestDecideLetsTheAuthorSubagentsThrough/roundfix-tasks-author/task_01.md (0.00s)
+=== RUN   TestDecideRefusesEveryOtherAgent
+=== RUN   TestDecideRefusesEveryOtherAgent/roundfix-research
+=== RUN   TestDecideRefusesEveryOtherAgent/roundfix-reader
+=== RUN   TestDecideRefusesEveryOtherAgent/Explore
+=== RUN   TestDecideRefusesEveryOtherAgent/fork
+=== RUN   TestDecideRefusesEveryOtherAgent/roundfix-prd-author-x
+--- PASS: TestDecideRefusesEveryOtherAgent (0.00s)
+    --- PASS: TestDecideRefusesEveryOtherAgent/roundfix-research (0.00s)
+    --- PASS: TestDecideRefusesEveryOtherAgent/roundfix-reader (0.00s)
+    --- PASS: TestDecideRefusesEveryOtherAgent/Explore (0.00s)
+    --- PASS: TestDecideRefusesEveryOtherAgent/fork (0.00s)
+    --- PASS: TestDecideRefusesEveryOtherAgent/roundfix-prd-author-x (0.00s)
+=== RUN   TestDecideLetsOtherFilesThrough
+=== RUN   TestDecideLetsOtherFilesThrough/references/_prd.md
+=== RUN   TestDecideLetsOtherFilesThrough/_authorization.md
+=== RUN   TestDecideLetsOtherFilesThrough/qa-report.md
+=== RUN   TestDecideLetsOtherFilesThrough/../_archived/_prd.md
+=== RUN   TestDecideLetsOtherFilesThrough/../../../_prd.md
+=== RUN   TestDecideLetsOtherFilesThrough/event
+=== RUN   TestDecideLetsOtherFilesThrough/tool
+=== RUN   TestDecideLetsOtherFilesThrough/empty
+=== RUN   TestDecideLetsOtherFilesThrough/repository0
+=== RUN   TestDecideLetsOtherFilesThrough/repository1
+--- PASS: TestDecideLetsOtherFilesThrough (0.00s)
+    --- PASS: TestDecideLetsOtherFilesThrough/references/_prd.md (0.00s)
+    --- PASS: TestDecideLetsOtherFilesThrough/_authorization.md (0.00s)
+    --- PASS: TestDecideLetsOtherFilesThrough/qa-report.md (0.00s)
+    --- PASS: TestDecideLetsOtherFilesThrough/../_archived/_prd.md (0.00s)
+    --- PASS: TestDecideLetsOtherFilesThrough/../../../_prd.md (0.00s)
+    --- PASS: TestDecideLetsOtherFilesThrough/event (0.00s)
+    --- PASS: TestDecideLetsOtherFilesThrough/tool (0.00s)
+    --- PASS: TestDecideLetsOtherFilesThrough/empty (0.00s)
+    --- PASS: TestDecideLetsOtherFilesThrough/repository0 (0.00s)
+    --- PASS: TestDecideLetsOtherFilesThrough/repository1 (0.00s)
+=== RUN   TestDecideUsesTheFirstCandidateThatGovernsTheTarget
+--- PASS: TestDecideUsesTheFirstCandidateThatGovernsTheTarget (0.00s)
+PASS
+ok  	roundfix/internal/authoringguard	0.012s
+
+exit: 0

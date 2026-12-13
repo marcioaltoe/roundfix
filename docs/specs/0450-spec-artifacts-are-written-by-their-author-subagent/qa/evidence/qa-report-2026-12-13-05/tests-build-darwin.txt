@@ -1,0 +1,3 @@
+GOOS=darwin go build -buildvcs=false ./internal/authoringguard ./internal/flowpermissions
+
+exit: 0

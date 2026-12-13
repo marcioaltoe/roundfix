@@ -1,0 +1,11 @@
+import os,subprocess,pathlib,re,json,shlex
+root=pathlib.Path.cwd(); out=pathlib.Path('/tmp/qa0450-suites'); out.mkdir(exist_ok=True)
+en=os.environ.copy(); en.pop('ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF',None); en['GOCACHE']=pathlib.Path('/tmp/qa0450-cache').read_text().strip(); en['GOMODCACHE']=pathlib.Path('/tmp/qa0450-mod').read_text().strip()
+s=(root/'docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_12.md').read_text().split('#### Focused tests')[1].split('## Subtasks')[0]
+commands=re.findall(r'^go test .+$',s,re.M); results=[]
+for n,c in enumerate(commands,1):
+ p=subprocess.run(shlex.split(c),env=en,stdout=subprocess.PIPE,stderr=subprocess.STDOUT); t=p.stdout.decode(); (out/f'suite{n}.txt').write_text(c+'\n'+t+'\nexit: '+str(p.returncode)+'\n')
+ names=re.search(r"-run '\^\((.*?)\)\$'",c).group(1).split('|'); missing=[x for x in names if not re.search(r'--- PASS: '+re.escape(x)+r' ',t) and not(x=='TestAClaudeAgentSessionHookSeesTheRunMarker' and '--- SKIP: '+x+' ' in t)]; skips=[x for x in re.findall(r'--- SKIP: (\S+)',t) if x!='TestAClaudeAgentSessionHookSeesTheRunMarker']; results.append(dict(command=c,exit=p.returncode,missing=missing,unexpected_skips=skips)); print(n,p.returncode,missing,skips,flush=True)
+for target in ['linux','darwin','windows']:
+ c=['go','build','-buildvcs=false','./internal/authoringguard','./internal/flowpermissions']; e=en.copy();e['GOOS']=target;p=subprocess.run(c,env=e,capture_output=True);(out/f'build-{target}.txt').write_bytes(('GOOS='+target+' '+' '.join(c)+'\n').encode()+p.stdout+p.stderr+('\nexit: '+str(p.returncode)).encode());results.append(dict(target=target,exit=p.returncode));print(target,p.returncode,flush=True)
+(out/'summary.json').write_text(json.dumps(results,indent=2))

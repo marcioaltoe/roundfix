@@ -1,0 +1,358 @@
+[
+  {
+    "commit": "f01135d5b6b3f672adba48aa36c9d11ae3065cd1",
+    "paths": [
+      "CONTEXT.md",
+      "internal/authoringguard/guard.go",
+      "internal/authoringguard/guard_test.go"
+    ],
+    "tasks": [
+      "task_01.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "d3df8985f97ed046d872e9cf2fd867192d073813",
+    "paths": [
+      "internal/authoringguard/entry.go",
+      "internal/authoringguard/entry_test.go"
+    ],
+    "tasks": [
+      "task_03.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "a71ac2758029f9135e312efc5ab6dbb2558d2c11",
+    "paths": [
+      ".agents/skills/roundfix/SKILL.md",
+      ".agents/skills/roundfix/references/setup.md",
+      "docs/references/behavior-surfaces.json",
+      "docs/references/skill-coverage.json",
+      "docs/user-guide/commands.md",
+      "docs/user-guide/commands/hook.md",
+      "docs/user-guide/commands/permissions.md",
+      "internal/cli/cli.go",
+      "internal/cli/hook.go",
+      "internal/cli/hook_test.go",
+      "internal/cli/permissions_test.go",
+      "internal/flowpermissions/list.go",
+      "skills/flow_permissions_reference_test.go",
+      "skills/roundfix/SKILL.md",
+      "skills/roundfix/references/setup.md",
+      "skills/testdata/owned-skill-versions.json"
+    ],
+    "tasks": [
+      "task_02.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "96808252846a634dd7180a3d4dff12468c4a7fcf",
+    "paths": [
+      ".agents/skills/roundfix/SKILL.md",
+      ".agents/skills/roundfix/references/setup.md",
+      "docs/references/behavior-surfaces.json",
+      "docs/user-guide/commands/baseline.md",
+      "docs/user-guide/commands/skills.md",
+      "docs/user-guide/configuration.md",
+      "internal/cli/authoring_models.go",
+      "internal/cli/authoring_models_test.go",
+      "internal/cli/authoring_write_guard_test.go",
+      "internal/cli/baseline_update.go",
+      "internal/cli/published_skill_test.go",
+      "skills/authoring.go",
+      "skills/authoring_test.go",
+      "skills/published_skill_test.go",
+      "skills/roundfix/SKILL.md",
+      "skills/roundfix/references/setup.md",
+      "skills/skills.go",
+      "skills/testdata/owned-skill-versions.json"
+    ],
+    "tasks": [
+      "task_04.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "516ed82345a843c0a4ba213161c8b710d6f2012f",
+    "paths": [
+      ".agents/skills/roundfix/SKILL.md",
+      ".agents/skills/roundfix/references/setup.md",
+      "docs/references/behavior-surfaces.json",
+      "docs/user-guide/commands/doctor.md",
+      "internal/cli/authoring_recommendation_test.go",
+      "internal/cli/authoring_research_tools_test.go",
+      "internal/cli/doctor.go",
+      "internal/cli/doctor_transcript_test.go",
+      "internal/cli/doctor_write_guard_test.go",
+      "skills/roundfix/SKILL.md",
+      "skills/roundfix/references/setup.md",
+      "skills/testdata/owned-skill-versions.json"
+    ],
+    "tasks": [
+      "task_05.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "1fe43f85a0200f86c580f016922d4bd241dbbeab",
+    "paths": [
+      "internal/agent/claude_hook_proof_test.go"
+    ],
+    "tasks": [
+      "task_06.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "170534765b8da0b8f1ce4281e6d9c8c642fbf950",
+    "paths": [
+      ".agents/skills/roundfix/SKILL.md",
+      ".agents/skills/roundfix/references/modes.md",
+      ".agents/skills/roundfix/references/phase.md",
+      ".agents/skills/write-idea/SKILL.md",
+      ".agents/skills/write-prd/SKILL.md",
+      ".agents/skills/write-tasks/SKILL.md",
+      ".agents/skills/write-techspec/SKILL.md",
+      "skills/authoring_delegation_test.go",
+      "skills/authoring_fallback_paragraph_test.go",
+      "skills/open_authoring_question_test.go",
+      "skills/phase_boundary_test.go",
+      "skills/roundfix/SKILL.md",
+      "skills/roundfix/references/modes.md",
+      "skills/roundfix/references/phase.md",
+      "skills/testdata/owned-skill-versions.json",
+      "skills/write-idea/SKILL.md",
+      "skills/write-prd/SKILL.md",
+      "skills/write-tasks/SKILL.md",
+      "skills/write-techspec/SKILL.md"
+    ],
+    "tasks": [
+      "task_07.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "4d974186b261669ee636281fb0f0e2a16af33a91",
+    "paths": [
+      ".agents/skills/roundfix/SKILL.md",
+      ".agents/skills/roundfix/references/modes.md",
+      ".agents/skills/roundfix/references/spec.md",
+      ".agents/skills/write-prd/SKILL.md",
+      ".agents/skills/write-prd/references/clarification-record.md",
+      ".agents/skills/write-tasks/SKILL.md",
+      ".agents/skills/write-techspec/SKILL.md",
+      "skills/roundfix/SKILL.md",
+      "skills/roundfix/references/modes.md",
+      "skills/roundfix/references/spec.md",
+      "skills/testdata/owned-skill-versions.json",
+      "skills/write-prd/SKILL.md",
+      "skills/write-prd/references/clarification-record.md",
+      "skills/write-tasks/SKILL.md",
+      "skills/write-techspec/SKILL.md"
+    ],
+    "tasks": [
+      "task_08.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "15c753c4b5364ba874ee2fe27a03023721846c46",
+    "paths": [
+      ".agents/skills/implement-task/SKILL.md",
+      ".agents/skills/roundfix/SKILL.md",
+      ".agents/skills/roundfix/references/deliver.md",
+      ".agents/skills/roundfix/references/settle.md",
+      ".agents/skills/roundfix/references/spec-delivery.md",
+      "skills/implement-task/SKILL.md",
+      "skills/roundfix/SKILL.md",
+      "skills/roundfix/references/deliver.md",
+      "skills/roundfix/references/settle.md",
+      "skills/roundfix/references/spec-delivery.md",
+      "skills/testdata/owned-skill-versions.json"
+    ],
+    "tasks": [
+      "task_09.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "724561caeee0cd3ecbe837b092d9caa55163755d",
+    "paths": [
+      "AGENTS.md",
+      "docs/agents/autonomous-work.md",
+      "docs/agents/setup-context.json",
+      "docs/agents/spec-routing.md",
+      "docs/agents/specific-repository.md",
+      "internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/AGENTS.md",
+      "internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md",
+      "internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md",
+      "internal/baseline/assets/modules/autonomous-work.json",
+      "internal/baseline/assets/modules/spec-workflow.json",
+      "internal/baseline/assets/profiles/standard-typescript-monorepo.json",
+      "internal/baseline/assets/templates/index.json",
+      "internal/baseline/assets/templates/root/spec-workflow.md",
+      "internal/baseline/catalog_test.go",
+      "internal/baseline/module-versions.json",
+      "internal/baseline/testdata/catalog.diagnostics.golden.json",
+      "internal/baseline/testdata/catalog.digest",
+      "internal/baseline/testdata/catalog.normalized.json",
+      "internal/baseline/testdata/plan-characterization/advisory-only-divergences.golden.json",
+      "internal/baseline/testdata/plan-characterization/clean-adoption.golden.json",
+      "internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json",
+      "internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json"
+    ],
+    "tasks": [
+      "task_10.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "8cf3683fc2665f99af7a3c4a941adfc97ecd056b",
+    "paths": [
+      ".agents/skills/roundfix/SKILL.md",
+      ".agents/skills/roundfix/references/spec.md",
+      ".agents/skills/write-idea/SKILL.md",
+      ".agents/skills/write-prd/SKILL.md",
+      ".agents/skills/write-tasks/SKILL.md",
+      ".agents/skills/write-techspec/SKILL.md",
+      "docs/references/behavior-surfaces.json",
+      "docs/user-guide/commands/deliver.md",
+      "docs/user-guide/commands/phase.md",
+      "docs/user-guide/configuration.md",
+      "docs/user-guide/context-driven-development.md",
+      "internal/docscontract/deliver_recovery_lines_test.go",
+      "skills/authoring_delegation_test.go",
+      "skills/roundfix/SKILL.md",
+      "skills/roundfix/references/spec.md",
+      "skills/testdata/owned-skill-versions.json",
+      "skills/write-idea/SKILL.md",
+      "skills/write-prd/SKILL.md",
+      "skills/write-tasks/SKILL.md",
+      "skills/write-techspec/SKILL.md"
+    ],
+    "tasks": [
+      "task_13.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "39de62beb953e1b18609a7efb865e85431540142",
+    "paths": [
+      ".agents/skills/roundfix/SKILL.md",
+      ".agents/skills/roundfix/references/setup.md",
+      "docs/references/behavior-surfaces.json",
+      "docs/user-guide/commands/baseline.md",
+      "docs/user-guide/commands/hook.md",
+      "docs/user-guide/commands/skills.md",
+      "docs/user-guide/configuration.md",
+      "internal/authoringguard/entry.go",
+      "internal/authoringguard/entry_test.go",
+      "internal/authoringguard/settings_lock_unix.go",
+      "internal/authoringguard/settings_lock_windows.go",
+      "internal/cli/authoring_write_guard_test.go",
+      "internal/cli/doctor.go",
+      "internal/cli/doctor_write_guard_test.go",
+      "internal/cli/hook.go",
+      "internal/cli/hook_test.go",
+      "skills/authoring.go",
+      "skills/authoring_test.go",
+      "skills/roundfix/SKILL.md",
+      "skills/roundfix/references/setup.md",
+      "skills/roundfix_layout_test.go",
+      "skills/skills.go",
+      "skills/testdata/owned-skill-versions.json"
+    ],
+    "tasks": [
+      "task_14.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "b2fe42c3bddb1af9da028f0475e23fc25944814a",
+    "paths": [
+      ".agents/skills/roundfix/SKILL.md",
+      ".agents/skills/roundfix/references/modes.md",
+      ".agents/skills/roundfix/references/settle.md",
+      ".agents/skills/write-idea/SKILL.md",
+      ".agents/skills/write-prd/SKILL.md",
+      ".agents/skills/write-tasks/SKILL.md",
+      ".agents/skills/write-techspec/SKILL.md",
+      "AGENTS.md",
+      "docs/agents/setup-context.json",
+      "docs/agents/spec-routing.md",
+      "docs/agents/specific-repository.md",
+      "internal/agent/claude_hook_proof_test.go",
+      "internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/AGENTS.md",
+      "internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md",
+      "internal/baseline/assets/modules/spec-workflow.json",
+      "internal/baseline/assets/profiles/standard-typescript-monorepo.json",
+      "internal/baseline/assets/templates/index.json",
+      "internal/baseline/assets/templates/root/spec-workflow.md",
+      "internal/baseline/authoring_root_statement_test.go",
+      "internal/baseline/module-versions.json",
+      "internal/baseline/testdata/catalog.diagnostics.golden.json",
+      "internal/baseline/testdata/catalog.digest",
+      "internal/baseline/testdata/catalog.normalized.json",
+      "internal/baseline/testdata/plan-characterization/advisory-only-divergences.golden.json",
+      "internal/baseline/testdata/plan-characterization/clean-adoption.golden.json",
+      "internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json",
+      "internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json",
+      "skills/authoring.go",
+      "skills/authoring_delegation_test.go",
+      "skills/authoring_test.go",
+      "skills/roundfix/SKILL.md",
+      "skills/roundfix/references/modes.md",
+      "skills/roundfix/references/settle.md",
+      "skills/roundfix_layout_test.go",
+      "skills/testdata/owned-skill-versions.json",
+      "skills/write-idea/SKILL.md",
+      "skills/write-prd/SKILL.md",
+      "skills/write-tasks/SKILL.md",
+      "skills/write-techspec/SKILL.md"
+    ],
+    "tasks": [
+      "task_15.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "ddfff69009cb112939fad46d017264e505496273",
+    "paths": [
+      "internal/agent/claude_hook_proof_test.go",
+      "internal/baseline/open_authoring_question_clauses_test.go"
+    ],
+    "tasks": [
+      "task_16.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "5019dd97c8df5b5301fa29177fddaefbbf4cf9f5",
+    "paths": [
+      "internal/authoringguard/entry.go",
+      "internal/authoringguard/entry_test.go",
+      "internal/cli/hook.go",
+      "internal/cli/hook_test.go",
+      "internal/flowpermissions/plan.go",
+      "internal/flowpermissions/plan_test.go"
+    ],
+    "tasks": [
+      "task_17.md"
+    ],
+    "unmentioned": []
+  },
+  {
+    "commit": "081a2726a9614dc7a71e588c8292efe3ce4e8d2e",
+    "paths": [
+      "internal/authoringguard/entry.go",
+      "internal/authoringguard/settings_lock_windows.go",
+      "internal/flowpermissions/plan_test.go"
+    ],
+    "tasks": [
+      "task_18.md"
+    ],
+    "unmentioned": []
+  }
+]
