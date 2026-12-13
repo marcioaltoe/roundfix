@@ -1,0 +1,30 @@
+.agents/skills/write-idea/SKILL.md: phase author retained; first-declared ordered fallback; explicit zero-author inline route. Mirror identical.
+.agents/skills/write-prd/SKILL.md: phase author retained; first-declared ordered fallback; explicit zero-author inline route. Mirror identical.
+.agents/skills/write-techspec/SKILL.md: phase author retained; first-declared ordered fallback; explicit zero-author inline route. Mirror identical.
+.agents/skills/write-tasks/SKILL.md: phase author retained; first-declared ordered fallback; explicit zero-author inline route. Mirror identical.
+_idea.md: all phases declared -> roundfix-idea-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_prd.md: all phases declared -> roundfix-prd-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_techspec.md: all phases declared -> roundfix-techspec-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_tasks.md: all phases declared -> roundfix-tasks-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-tasks-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+task_*.md: all phases declared -> roundfix-tasks-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-tasks-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_idea.md: all phases declared -> roundfix-idea-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_prd.md: all phases declared -> roundfix-prd-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_techspec.md: all phases declared -> roundfix-techspec-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_tasks.md: all phases declared -> roundfix-tasks-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-tasks-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+task_*.md: all phases declared -> roundfix-tasks-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-tasks-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_idea.md: all phases declared -> roundfix-idea-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_prd.md: all phases declared -> roundfix-prd-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_techspec.md: all phases declared -> roundfix-techspec-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_tasks.md: all phases declared -> roundfix-tasks-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-tasks-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+task_*.md: all phases declared -> roundfix-tasks-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-tasks-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_idea.md: all phases declared -> roundfix-idea-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_prd.md: all phases declared -> roundfix-prd-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_techspec.md: all phases declared -> roundfix-techspec-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-prd-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+_tasks.md: all phases declared -> roundfix-tasks-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-tasks-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+task_*.md: all phases declared -> roundfix-tasks-author; PRD only -> roundfix-prd-author; PRD+Tasks -> roundfix-tasks-author; none -> session. Applies to typed/activated skills, features, fixes and refactors.
+configuration.md: session adopts; author records; no-author and later-answer routes retained.
+context-driven-development.md: session adopts; author records; no-author and later-answer routes retained.
+phase.md: restart same author only on authorized fallback; recorded entry survives restart failure; no assent exception; phase/artifact pending on failure.
+Spec reference: separate heading and routing body; authorization record stays with session.
+deliver.md: intact CLI action and adjacent Author Subagent handoff confirmed by named guide/author_amendment PASS in suite5; both reference copies retained. Idea approval, one continuation, minimal PRD and promotion responsibilities retained.
+Wrapped sweep: owned skills, mirrored references, AGENTS.md, agent guides, Baseline root template/modules and user guides inspected. Baseline and guides state no session artifact writes and skills reinstall. General record/edit instructions inherit the governing author-route paragraph. No remaining contradictory writer instruction found. Reader language: exercised CLI output and changed user-facing documentation are English.

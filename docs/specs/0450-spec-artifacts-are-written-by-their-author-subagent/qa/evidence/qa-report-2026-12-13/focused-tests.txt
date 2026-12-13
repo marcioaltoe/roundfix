@@ -1,0 +1,10 @@
+# roundfix/internal/cli
+internal/cli/helper_lifeline_unix_test.go:21:2: open /home/dev/.cache/go-build/31/317fc4c89fa2aea5db700a3d815dcaceae70e32c0ee8fa574fbd40575a744c3f-d: read-only file system
+FAIL	roundfix/internal/cli [setup failed]
+# roundfix/internal/agent
+internal/cli/helper_lifeline_unix_test.go:21:2: open /home/dev/.cache/go-build/31/317fc4c89fa2aea5db700a3d815dcaceae70e32c0ee8fa574fbd40575a744c3f-d: read-only file system
+FAIL	roundfix/internal/agent [setup failed]
+testing: warning: no tests to run
+PASS
+ok  	roundfix/internal/authoringguard	0.005s [no tests to run]
+FAIL

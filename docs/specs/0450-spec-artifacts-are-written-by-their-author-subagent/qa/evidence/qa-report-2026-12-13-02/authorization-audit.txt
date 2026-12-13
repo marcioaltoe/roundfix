@@ -1,0 +1,299 @@
+f01135d5b6b3f672adba48aa36c9d11ae3065cd1 feat: decide one tool call on an Authoring Artifact
+CONTEXT.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_01.md
+internal/authoringguard/guard.go
+internal/authoringguard/guard_test.go
+
+Task: task_01
+Recorded paths: 
+Outside Context and Recorded: []
+Ungrant: []
+
+d3df8985f97ed046d872e9cf2fd867192d073813 feat: edit the guard's entry in a settings file without touching other bytes
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_03.md
+internal/authoringguard/entry.go
+internal/authoringguard/entry_test.go
+
+Task: task_03
+Recorded paths: 
+Outside Context and Recorded: []
+Ungrant: []
+
+e1f2cf9491fe2358d7b7fb91bd665ae693f71efc docs: fix the 0450 hook verification plan
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_02.md
+
+a71ac2758029f9135e312efc5ab6dbb2558d2c11 feat: refuse the session's write with roundfix hook authoring-write
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/setup.md
+docs/references/behavior-surfaces.json
+docs/references/skill-coverage.json
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_02.md
+docs/user-guide/commands.md
+docs/user-guide/commands/hook.md
+docs/user-guide/commands/permissions.md
+internal/cli/cli.go
+internal/cli/hook.go
+internal/cli/hook_test.go
+internal/cli/permissions_test.go
+internal/flowpermissions/list.go
+skills/flow_permissions_reference_test.go
+skills/roundfix/SKILL.md
+skills/roundfix/references/setup.md
+skills/testdata/owned-skill-versions.json
+
+Task: task_02
+Recorded paths: 
+Outside Context and Recorded: []
+Ungrant: []
+
+7acc12b986cf391b2c2bcbce6064808d03979902 docs: cover existing authoring guard output contracts in 0450
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_04.md
+
+231748166d429bd2173c2ad46c579ef92b999abc docs: pin the effort in the 0450 Claude hook proof
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_06.md
+
+96808252846a634dd7180a3d4dff12468c4a7fcf feat: install and remove the guard's entry with the skills installation
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/setup.md
+docs/references/behavior-surfaces.json
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_04.md
+docs/user-guide/commands/baseline.md
+docs/user-guide/commands/skills.md
+docs/user-guide/configuration.md
+internal/cli/authoring_models.go
+internal/cli/authoring_models_test.go
+internal/cli/authoring_write_guard_test.go
+internal/cli/baseline_update.go
+internal/cli/published_skill_test.go
+skills/authoring.go
+skills/authoring_test.go
+skills/published_skill_test.go
+skills/roundfix/SKILL.md
+skills/roundfix/references/setup.md
+skills/skills.go
+skills/testdata/owned-skill-versions.json
+
+Task: task_04
+Recorded paths: 
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `skills/authoring_test.go`
+- `skills/published_skill_test.go`
+
+Outside Context and Recorded: []
+Ungrant: []
+
+787aff69b616e250768d1a314118c0601c70afe0 docs: cover the existing Doctor report order in 0450
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_05.md
+
+4759e7aea9424472af9707b0381a9aad29fbaff3 docs: run the 0450 hook proof with default runtime access
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_06.md
+
+516ed82345a843c0a4ba213161c8b710d6f2012f feat: report a missing guard entry in the Doctor Command
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/setup.md
+docs/references/behavior-surfaces.json
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_05.md
+docs/user-guide/commands/doctor.md
+internal/cli/authoring_recommendation_test.go
+internal/cli/authoring_research_tools_test.go
+internal/cli/doctor.go
+internal/cli/doctor_transcript_test.go
+internal/cli/doctor_write_guard_test.go
+skills/roundfix/SKILL.md
+skills/roundfix/references/setup.md
+skills/testdata/owned-skill-versions.json
+
+Task: task_05
+Recorded paths: 
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/cli/doctor_transcript_test.go`
+
+Outside Context and Recorded: []
+Ungrant: []
+
+9b183405f5cc23df35595cc2f922296d256caeee docs: record the 0450 quota block and scoped write recovery
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_06.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_07.md
+
+a531049f45eb1c6e217d466fd80f31f928dbb95b docs: defer 0450 live Claude proof and separate activation
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_prd.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_tasks.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_techspec.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/_index.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/repository-activation.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_06.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_11.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_12.md
+
+ee8a70bf298d39b72fdfc1a35d0e962e514ead3c docs: decouple 0450 live proof timing from migration
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_prd.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_techspec.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/repository-activation.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_06.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_12.md
+
+1fe43f85a0200f86c580f016922d4bd241dbbeab test: keep the opt-in Run Exemption Proof and record its deferral
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/_index.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/run-exemption-proof.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_06.md
+internal/agent/claude_hook_proof_test.go
+
+Task: task_06
+Recorded paths: 
+Outside Context and Recorded: []
+Ungrant: []
+
+170534765b8da0b8f1ce4281e6d9c8c642fbf950 docs: route every authoring phase through its Author Subagent in the skills
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/modes.md
+.agents/skills/roundfix/references/phase.md
+.agents/skills/write-idea/SKILL.md
+.agents/skills/write-prd/SKILL.md
+.agents/skills/write-tasks/SKILL.md
+.agents/skills/write-techspec/SKILL.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_07.md
+skills/authoring_delegation_test.go
+skills/authoring_fallback_paragraph_test.go
+skills/open_authoring_question_test.go
+skills/phase_boundary_test.go
+skills/roundfix/SKILL.md
+skills/roundfix/references/modes.md
+skills/roundfix/references/phase.md
+skills/testdata/owned-skill-versions.json
+skills/write-idea/SKILL.md
+skills/write-prd/SKILL.md
+skills/write-tasks/SKILL.md
+skills/write-techspec/SKILL.md
+
+Task: task_07
+Recorded paths: 
+Outside Context and Recorded: []
+Ungrant: []
+
+4d974186b261669ee636281fb0f0e2a16af33a91 docs: route the session's records and plan corrections through an Author Subagent
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/modes.md
+.agents/skills/roundfix/references/spec.md
+.agents/skills/write-prd/SKILL.md
+.agents/skills/write-prd/references/clarification-record.md
+.agents/skills/write-tasks/SKILL.md
+.agents/skills/write-techspec/SKILL.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_08.md
+skills/roundfix/SKILL.md
+skills/roundfix/references/modes.md
+skills/roundfix/references/spec.md
+skills/testdata/owned-skill-versions.json
+skills/write-prd/SKILL.md
+skills/write-prd/references/clarification-record.md
+skills/write-tasks/SKILL.md
+skills/write-techspec/SKILL.md
+
+Task: task_08
+Recorded paths: 
+Outside Context and Recorded: []
+Ungrant: []
+
+7127dd0f688deb327736bd5ab32ba60d43009aa4 docs: record scoped recovery for 0450 verification
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_09.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_10.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_12.md
+
+15c753c4b5364ba874ee2fe27a03023721846c46 docs: route a Task's execution record and Verification fixes through an Author Subagent
+.agents/skills/implement-task/SKILL.md
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/deliver.md
+.agents/skills/roundfix/references/settle.md
+.agents/skills/roundfix/references/spec-delivery.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_09.md
+skills/implement-task/SKILL.md
+skills/roundfix/SKILL.md
+skills/roundfix/references/deliver.md
+skills/roundfix/references/settle.md
+skills/roundfix/references/spec-delivery.md
+skills/testdata/owned-skill-versions.json
+
+Task: task_09
+Recorded paths: 
+Outside Context and Recorded: []
+Ungrant: []
+
+724561caeee0cd3ecbe837b092d9caa55163755d docs: state the rule in the Baseline and refresh this repository's guides
+AGENTS.md
+docs/agents/autonomous-work.md
+docs/agents/setup-context.json
+docs/agents/spec-routing.md
+docs/agents/specific-repository.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_10.md
+internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/AGENTS.md
+internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/autonomous-work.md
+internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md
+internal/baseline/assets/modules/autonomous-work.json
+internal/baseline/assets/modules/spec-workflow.json
+internal/baseline/assets/profiles/standard-typescript-monorepo.json
+internal/baseline/assets/templates/index.json
+internal/baseline/assets/templates/root/spec-workflow.md
+internal/baseline/catalog_test.go
+internal/baseline/module-versions.json
+internal/baseline/testdata/catalog.diagnostics.golden.json
+internal/baseline/testdata/catalog.digest
+internal/baseline/testdata/catalog.normalized.json
+internal/baseline/testdata/plan-characterization/advisory-only-divergences.golden.json
+internal/baseline/testdata/plan-characterization/clean-adoption.golden.json
+internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json
+internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json
+
+Task: task_10
+Recorded paths: 
+Outside Context and Recorded: []
+Ungrant: []
+
+fed2848796f3a6895d5296e6ee771d3b363c9928 docs: use a writable Go cache for 0450 QA
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_12.md
+
+797eb062708069df05b97f98f716ca6f55a88124 docs: plan the 0450 author routing corrections
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_tasks.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_12.md
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_13.md
+
+8cf3683fc2665f99af7a3c4a941adfc97ecd056b docs: correct who writes Authoring Artifacts in the skills and guides
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/spec.md
+.agents/skills/write-idea/SKILL.md
+.agents/skills/write-prd/SKILL.md
+.agents/skills/write-tasks/SKILL.md
+.agents/skills/write-techspec/SKILL.md
+docs/references/behavior-surfaces.json
+docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_13.md
+docs/user-guide/commands/deliver.md
+docs/user-guide/commands/phase.md
+docs/user-guide/configuration.md
+docs/user-guide/context-driven-development.md
+internal/docscontract/deliver_recovery_lines_test.go
+skills/authoring_delegation_test.go
+skills/roundfix/SKILL.md
+skills/roundfix/references/spec.md
+skills/testdata/owned-skill-versions.json
+skills/write-idea/SKILL.md
+skills/write-prd/SKILL.md
+skills/write-tasks/SKILL.md
+skills/write-techspec/SKILL.md
+
+Task: task_13
+Recorded paths: 
+Outside Context and Recorded: []
+Ungrant: []
+
+git diff --exit-code 56cc33c4173f7ca790541e888eb08f6822d7d115 HEAD -- .claude/settings.json
+exit 0
+
+
+git diff --exit-code HEAD -- .claude/settings.json
+exit 0
+
+
+33 bounded Governed Paths; approved grant present at Delivery Base; operations implement, commit, push, pull_request, merge. No release/tag authority. No authorization change since Delivery Base.
+Discrepancies: []

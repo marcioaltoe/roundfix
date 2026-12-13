@@ -1,0 +1,5 @@
+repository_path: /home/dev/.roundfix/worktrees/roundfix-deliver-0450-spec-artifacts-are-written-by-their-author-subagent-183581bd3dd3fcac-fc5c08f7-5567d1e6/run_20261213T050519Z_4b9561a08c59d949
+cwd: /home/dev/.roundfix/worktrees/roundfix-deliver-0450-spec-artifacts-are-written-by-their-author-subagent-183581bd3dd3fcac-fc5c08f7-5567d1e6/run_20261213T050519Z_4b9561a08c59d949
+./bin/roundfix hook authoring-write
+HOME isolated; GOCACHE and GOMODCACHE passed through; ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF unset
+stdin: {"hook_event_name":"PreToolUse","tool_name":"Edit","agent_type":"roundfix-tasks-author","tool_input":{"file_path":"docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_prd.md"}}

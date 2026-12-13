@@ -1,0 +1,10 @@
+=== RUN   TestTheHookProbeSettingsHoldAWriteEditHandler
+=== PAUSE TestTheHookProbeSettingsHoldAWriteEditHandler
+=== RUN   TestAClaudeAgentSessionHookSeesTheRunMarker
+    claude_hook_proof_test.go:52: set ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF=1 for the local live proof
+--- SKIP: TestAClaudeAgentSessionHookSeesTheRunMarker (0.00s)
+=== CONT  TestTheHookProbeSettingsHoldAWriteEditHandler
+--- PASS: TestTheHookProbeSettingsHoldAWriteEditHandler (0.00s)
+PASS
+suiteguard: guard cost: measured 3774 paths; fingerprint took 330.626902ms before and 382.100729ms after
+ok  	roundfix/internal/agent	0.763s

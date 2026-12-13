@@ -1,0 +1,2 @@
+ad63d26f3b4a659af4c9e83e9c241314b249fa0d57ba80557f36ce1a8510ff6f  internal/agent/claude_hook_proof_test.go
+f81e78142699266c5a1b7ea967f06857aefe29ae253b93d5b6108e2969bbe825  internal/agent/acpx_runner.go

@@ -1,0 +1,12 @@
+=== RUN   TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines
+=== RUN   TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines/guide
+=== RUN   TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines/canonical_reference
+=== RUN   TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines/mirror_reference
+--- PASS: TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines (0.01s)
+    --- PASS: TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines/guide (0.00s)
+    --- PASS: TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines/canonical_reference (0.00s)
+    --- PASS: TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines/mirror_reference (0.00s)
+=== RUN   TestTheSkillCoverageMapIsCurrent
+--- PASS: TestTheSkillCoverageMapIsCurrent (0.22s)
+PASS
+ok  	roundfix/internal/docscontract	0.253s

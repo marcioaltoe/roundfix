@@ -1,0 +1,57 @@
+import os,json,pathlib,subprocess,tempfile,hashlib,re,shutil
+root=pathlib.Path.cwd(); spec=root/'docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent'; st=json.load(open('/tmp/qa0450-state.json')); tmp=pathlib.Path(st['temp']); logs=tmp/'local';logs.mkdir(exist_ok=True)
+env=os.environ.copy();env.pop('ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF',None);env.update(GOCACHE=st['cache'],GOMODCACHE=st['modcache']);home=pathlib.Path(tempfile.mkdtemp(prefix='qa0450-home-'));env['HOME']=str(home);env['PATH']=str(root/'bin')+':'+env['PATH'];binary=str(root/'bin/roundfix');results={}
+def call(name,args,cwd=root,data=None,marker=None,extra=None):
+ e=env.copy();e.pop('ROUNDFIX_RUN_ID',None);callhome=tempfile.mkdtemp(prefix='qa0450-call-home-');e['HOME']=callhome
+ if marker:e['ROUNDFIX_RUN_ID']=marker
+ if extra:e.update(extra)
+ r=subprocess.run([binary]+args,cwd=cwd,env=e,input=data,text=True,capture_output=True)
+ shutil.rmtree(callhome)
+ (logs/(name+'.stdout.txt')).write_text(r.stdout);(logs/(name+'.stderr.txt')).write_text(r.stderr);(logs/(name+'.exit.txt')).write_text(str(r.returncode)+'\n');(logs/(name+'.command.txt')).write_text('repository_path: '+str(root)+'\ncwd: '+str(cwd)+'\n./bin/roundfix '+' '.join(args)+'\nHOME isolated; GOCACHE and GOMODCACHE passed through; ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF unset\n'+('stdin: '+data+'\n' if data else ''))
+ return r
+
+def check(name,fn):
+ try:fn();results[name]='pass'
+ except Exception as ex:results[name]='FAIL: '+str(ex)
+ (logs/'checks.json').write_text(json.dumps(results,indent=2));print(name,results[name],flush=True)
+def require(v,msg):
+ if not v:raise AssertionError(msg)
+r=call('version',['--version']);(tmp/'version.txt').write_text(r.stdout.strip());print(r.stdout.strip(),flush=True)
+r=call('strict',['spec','check',spec.name,'--strict']);require(r.returncode==0,'strict failed: '+r.stdout+r.stderr)
+# Match streams exactly from authored transcript, no variation for 1-3.
+txt=(spec/'_techspec.md').read_text();blocks=re.findall(r'```transcript\n(.*?)```',txt,re.S)
+for i,b in enumerate(blocks[:3],1):
+ lines=[l[3:] if l.startswith('   ') else l for l in b.splitlines()];cmd=lines[0];data=re.search(r"printf '%s' '(.*?)'",cmd).group(1);expected='\n'.join(lines[lines.index('stdout:')+1:lines.index('stderr:')]);expected+= '\n' if expected else ''
+ r=call('transcript'+str(i),['hook','authoring-write'],data=data,marker='run-1' if i==3 else None)
+ check('transcript'+str(i),lambda r=r,expected=expected:require((r.returncode,r.stdout,r.stderr)==(0,expected,''),'stream or exit mismatch'))
+config='skills:\n  authoring:\n    claude:\n      idea: {model: fable}\n      prd: {model: fable}\n      techspec: {model: fable}\n      tasks: {model: opus}\n'
+fixture=pathlib.Path(tempfile.mkdtemp(prefix='qa0450-install-'));subprocess.run(['git','init','-q',str(fixture)],check=True);(fixture/'.claude').mkdir();(fixture/'.roundfixrc.yml').write_text(config)
+r=call('preview',['permissions','--harness','claude','--format','json'],cwd=fixture);require(r.returncode==0,'preview');pv=json.loads(r.stdout)['harnesses'][0];require(pv['harness']=='claude' and pv['add'] and pv['addGuards'],'preview not populated')
+# jq creates exactly the authored original and insertion expected bytes.
+original=subprocess.check_output(['jq','-ec','.harnesses[0] | {permissions:{allow:(.add+["Read"]),ask:.addGuards}, hooks:{Stop:[{hooks:[{type:"command",command:"echo personal"}]}],PreToolUse:[{matcher:"Read",hooks:[{type:"command",command:"echo read"}]}]}}'],input=r.stdout,text=True).encode()
+entry=b', {"matcher":"Write|Edit","hooks":[{"type":"command","command":"roundfix hook authoring-write || exit 0","timeout":10}]}'
+require(original.endswith(b']}}\n'),'original suffix');expected=original[:-4]+entry+b']}}\n';settings=fixture/'.claude/settings.json';settings.write_bytes(original)
+for step in range(1,4):
+ if step==3:(fixture/'.roundfixrc.yml').write_text('{}\n')
+ r=call('install'+str(step),['skills','install','--target','project'],cwd=fixture);actual=settings.read_bytes();(logs/('settings'+str(step)+'.txt')).write_bytes(actual)
+ exp=original if step==3 else expected
+ check('install'+str(step),lambda r=r,exp=exp,actual=actual,step=step:require(r.returncode==0 and actual==exp and ('Authoring Write Guard: .claude/settings.json '+{1:'entry added',2:'unchanged',3:'entry removed'}[step]) in r.stdout and (step!=2 or not r.stderr),'exit/output/byte comparison failed'))
+ if step==2:check('transcript4',lambda r=r:require(r.returncode==0 and not r.stderr and 'Authoring Write Guard: .claude/settings.json unchanged' in r.stdout.splitlines(),'transcript 4 mismatch'))
+(logs/'original-settings.txt').write_bytes(original);(logs/'expected-settings.txt').write_bytes(expected)
+doc=pathlib.Path(tempfile.mkdtemp(prefix='qa0450-doctor-'));subprocess.run(['git','init','-q',str(doc)],check=True);(doc/'.claude').mkdir();(doc/'.roundfixrc.yml').write_text(config);gitonly=pathlib.Path(tempfile.mkdtemp(prefix='qa0450-git-'));(gitonly/'git').symlink_to(shutil.which('git'))
+group={'matcher':'Write|Edit','hooks':[{'type':'command','command':'roundfix hook authoring-write || exit 0','timeout':10}]}
+present=json.dumps({'hooks':{'PreToolUse':[group]}});group['matcher']='Write';other=json.dumps({'hooks':{'PreToolUse':[group]}})
+expectations=[('present',present,'ok (.claude/settings.json holds the entry; it needs Claude Code 2.1.69 or newer)'),('missing','{}','warn (.claude/settings.json lacks the Authoring Write Guard entry; next: roundfix skills install --target project)'),('other-form',other,'warn (.claude/settings.json holds another form of the Authoring Write Guard entry; next: roundfix skills install --target project)'),('unreadable','{','warn (.claude/settings.json cannot be read as strict JSON; next: fix the file, then run roundfix skills install --target project)'),('undeclared',present,None)]
+for name,data,expectedline in expectations:
+ (doc/'.claude/settings.json').write_text(data)
+ if name=='undeclared':(doc/'.roundfixrc.yml').write_text('{}\n')
+ r=call('doctor-'+name,['doctor'],cwd=doc,extra={'PATH':str(gitonly)})
+ def validate(r=r,data=data,expectedline=expectedline):
+  lines=r.stdout.splitlines();hits=[(i,l) for i,l in enumerate(lines) if 'authoring-write-guard:' in l]
+  require((doc/'.claude/settings.json').read_text()==data,'doctor changed settings')
+  if expectedline is None:require(not hits,'unexpected guard line')
+  else:
+   require(len(hits)==1,'missing/duplicate guard line');i,l=hits[0];require(l.strip()=='authoring-write-guard: '+expectedline,'wrong line: '+l);require('authoring-models:' in lines[i-1],'not immediately after models')
+ check('doctor-'+name,validate)
+for p in [home,fixture,doc,gitonly]:shutil.rmtree(p)
+print('local checks finished',flush=True)
