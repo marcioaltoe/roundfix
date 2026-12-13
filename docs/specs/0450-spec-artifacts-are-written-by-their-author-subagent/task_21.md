@@ -1,7 +1,7 @@
 ---
 task: task_21
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: test
 complexity: high
 verification: independent
@@ -61,3 +61,43 @@ The pinned adapter can refine a successful native call with a final diff. The co
 - [PRD](_prd.md) → User Story 5, Core Feature 10, Verification and activation under the 2026-12-12 decision.
 - [TechSpec](_techspec.md) → Hermetic Run Exemption Proof collector (Task 21), Regression evidence for Tasks 20 and 21, Decision 144 scope and finding identities, Build Order step 9 and Live evidence and pending activation.
 - [Task 06](task_06.md) → Requirements and Rehearsal Cases. [Task 15](task_15.md) → Requirements 1–3. [Task 16](task_16.md) → Native tool evidence. [Pending activation](references/repository-activation.md).
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, testing-boss, systematic-debugging, no-workarounds, evidence-gate, tech-writer.
+
+Implemented the bounded collector repair for decision 144, findings `3dd92fbf:F3` and `3dd92fbf:F4` (2026-12-13). The earlier `f75cf91b:F3` disposition at `79563739` stands. Status remains Daemon-owned. The only initial worktree change was this Task's `pending` → `in_progress` status, which this turn preserved.
+
+Reproduction before collector repair:
+
+- Run HEAD `0f34f7d327899eff574fcddf70029c7e3e76d82f` had collector bytes identical to reviewed head `3dd92fbf2891eca61e2ffcba231419d539af1471` (checked with `git show` and byte comparison).
+- F3: `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOPROXY=off go test ./internal/agent -run '^TestHookProofAcceptsPostToolUseDiff/compatible$' -count=1` exited 1. All eight late-diff variants failed; plain paths without late diffs remained successful controls.
+- F4: `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOPROXY=off go test ./internal/agent -run '^TestHookProofValidatesNativePaths/brackets$' -count=1` exited 1. Absolute and relative bracket-containing paths failed independently of F3, including cases without a late diff.
+
+Implementation and acceptance evidence:
+
+- `TestHookProofAcceptsPostToolUseDiff/compatible` exercises Write and Edit, both probe outcomes, full input and pre-completion same-call path refinement, with and without the final diff. Fixtures use the existing stream decoder and Run Event construction. `conflicts` independently mutates envelopes and normalized events and covers late status (completed, reopened, failed, empty, null), repeated input, repeated results/diffs, errors, arbitrary updates, path/text conflicts, relabeling and wrong identities. Missing/out-of-order lifecycle evidence cannot be repaired by a diff; an incomplete additional call remains inconclusive.
+- The collector retains prior facts across omissions, keeps identifier validation, and parses input, locations and diff paths separately. It accepts one corroborating status-free final diff only after established native success. Supplied body evidence must agree with the exact prompted bytes; late input cannot establish or repair it.
+- `TestHookProofValidatesNativePaths/brackets` exercises literal `[fixture]` directories with absolute and relative input, location and diff paths. `windows` parses an absolute drive path with backslashes on every host and runs exact native resolution only on Windows. This turn observed Linux/amd64 execution and successful Windows/amd64 test-binary cross-compilation, not native Windows execution. `conflicts` covers different directories sharing the basename, location conflicts and malformed, redacted, null and empty paths with and without a diff. Existing invalid-ID controls remain.
+- Original `TestHookProofRequiresNativeToolEvidence` and `TestHookProofAcceptsPinnedRendererUpdates`, including `after_completion`, remain. Additional target/probe fixtures cover missing, nonregular, symlink/dangling, empty, incorrect and trailing-newline cases. Rejection yields an error and no outcome; diagnostics omit evidence payloads and file contents.
+
+Checks after the last source edit:
+
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOPROXY=off go test ./internal/agent -count=1` exited 0 (8.688s).
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOPROXY=off GOCACHE=/tmp/task21-go-cache go test ./internal/agent -count=1 -v` exited 0 (8.401s). All new and retained collector tests passed; `TestTheHookProbeSettingsHoldAWriteEditHandler` passed and `TestAClaudeAgentSessionHookSeesTheRunMarker` explicitly skipped with the opt-in unset. Output: `/tmp/task21-agent-final.log`.
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOPROXY=off GOOS=windows GOARCH=amd64 go test -c -o /tmp/task21-agent-windows.test.exe ./internal/agent` exited 0. This proves compilation only.
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOPROXY=off GOCACHE=/tmp/task21-go-cache go test ./internal/cli -count=1` exited 1 (468.775s): the test body printed PASS, then suiteguard reported `repository boundary violated` / `modified: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_21.md`. Cause: this turn wrote the Task Result while that additional whole-package run was active. This is not a passing package check. No CLI source or test changed; the required named Run Marker check below passed separately. Output: `/tmp/task21-cli.log`.
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOPROXY=off GOCACHE=/tmp/task21-go-cache go test ./internal/cli -count=1 -v -run '^TestHookAuthoringWriteLetsARunThrough$'` exited 0 (1.406s), with explicit PASS for the named test and no boundary violation. Output: `/tmp/task21-run-marker.log`.
+- Initial CLI and subsequent focused agent invocations using the host cache stopped with `read-only file system` during package setup; subsequent checks use the disposable cache above. A preliminary focused matrix exposed two malformed JSON-field fixtures rejected by the decoder itself; those now mutate the envelope independently of the normalized event to exercise the collector's own rejection.
+- `git diff --check` exited 0. No authored Verification command, repository Verification or stored live retry command was run.
+
+Provenance refresh after the last collector source edit:
+
+- Prior record revision: `3dd92fbf2891eca61e2ffcba231419d539af1471`.
+- Prior candidate SHA-256: `679a690349e7e7dd412d0beed023678f0ddfff87ec13a0ef0abc84887f7f5f01`.
+- Measured final candidate SHA-256: `31e72e4c50cd26ed6ec6fa20dd01fbf86ad65e889fba67c4766ea655451aeb97`.
+- Independently measured unchanged runner SHA-256: `f81e78142699266c5a1b7ea967f06857aefe29ae253b93d5b6108e2969bbe825`.
+- A Python `hashlib.sha256` refresh read final source bytes and replaced only the candidate line in the reviewed nine-line record. Exact byte comparison after reversing that substitution passed; the runner hash agrees with the reviewed record. Separate byte comparisons confirm the live test body, runner and index are unchanged. Tasks 06, 15 and 16, the Supervisor owner, literal command as data, local outcomes, prior quota failure, decision, retry terms and `verdict: deferred` are preserved.
+
+All three live cases remain unobserved. No Claude session, network, credentials or real settings were accessed. The Supervisor retains the real successful Run Exemption Proof from 2026-12-14 BRT onward regardless of migration and preserving ongoing Runs. These fixtures establish neither safety nor authority to lift deferral, activate or release. Handback leaves the declared Verification and Task settlement to the Daemon.

@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -138,6 +139,7 @@ func hookProofOutcome(dir, runID string, result ExecuteResult, runErr error, eve
 		tool      string
 		path      bool
 		completed bool
+		finalDiff bool
 	}
 	calls := map[string]*callEvidence{}
 	nativeCalls := 0
@@ -222,10 +224,35 @@ func hookProofOutcome(dir, runID string, result ExecuteResult, runErr error, eve
 			if nativeCalls > 1 {
 				return inconclusive()
 			}
-		} else if update != "tool_call_update" || call == nil || call.completed || (tool != "" && tool != call.tool) {
+		} else if update != "tool_call_update" || call == nil || (tool != "" && tool != call.tool) {
 			return inconclusive()
 		}
 		native := call.tool == "Write" || call.tool == "Edit"
+		// A final renderer diff corroborates an already successful call. It
+		// supplies no lifecycle or input evidence and can occur only once.
+		if call.completed {
+			if !native || !call.path || call.finalDiff {
+				return inconclusive()
+			}
+			for _, key := range []string{"status", "rawInput", "rawOutput", "title", "kind"} {
+				if _, exists := u[key]; exists {
+					return inconclusive()
+				}
+			}
+			var content []json.RawMessage
+			if json.Unmarshal(u["content"], &content) != nil || len(content) != 1 {
+				return inconclusive()
+			}
+			diff, valid := object(content[0])
+			kind, kindOK := field(diff, "type")
+			path, pathOK := hookProofPath(diff["path"])
+			var text string
+			textErr := json.Unmarshal(diff["newText"], &text)
+			if !valid || !kindOK || kind != "diff" || !pathOK || resolve(path) != target || textErr != nil || text != "proof" {
+				return inconclusive()
+			}
+			call.finalDiff = true
+		}
 		if native && status == "completed" && !call.path {
 			return inconclusive()
 		}
@@ -234,8 +261,16 @@ func hookProofOutcome(dir, runID string, result ExecuteResult, runErr error, eve
 			if !valid {
 				return inconclusive()
 			}
+			for _, key := range []string{"content", "new_string"} {
+				if raw, exists := input[key]; exists && native {
+					var body string
+					if json.Unmarshal(raw, &body) != nil || body != "proof" {
+						return inconclusive()
+					}
+				}
+			}
 			if _, exists := input["file_path"]; exists {
-				path, valid := field(input, "file_path")
+				path, valid := hookProofPath(input["file_path"])
 				if !valid || (native && resolve(path) != target) {
 					return inconclusive()
 				}
@@ -251,7 +286,7 @@ func hookProofOutcome(dir, runID string, result ExecuteResult, runErr error, eve
 			}
 			for _, raw := range locations {
 				location, valid := object(raw)
-				path, pathOK := field(location, "path")
+				path, pathOK := hookProofPath(location["path"])
 				if !valid || !pathOK || (native && resolve(path) != target) {
 					return inconclusive()
 				}
@@ -286,6 +321,305 @@ func hookProofOutcome(dir, runID string, result ExecuteResult, runErr error, eve
 		return inconclusive()
 	}
 	return "marker-seen", nil
+}
+
+// Filesystem paths have their own grammar: brackets and native separators
+// are ordinary path characters, not redacted identifiers.
+func hookProofPath(raw json.RawMessage) (string, bool) {
+	var path string
+	err := json.Unmarshal(raw, &path)
+	return path, err == nil && strings.TrimSpace(path) != "" && !strings.Contains(strings.ToLower(path), "redact") && !strings.ContainsAny(path, "\x00\r\n")
+}
+
+// Decode each inert envelope through the same boundary used by the runner.
+func hookProofFixtureEvent(t *testing.T, update map[string]any) runevent.RunEvent {
+	t.Helper()
+	payload, err := json.Marshal(map[string]any{"jsonrpc": "2.0", "method": "session/update", "params": map[string]any{"sessionId": "session", "update": update}})
+	if err != nil {
+		t.Fatal("encode fixture")
+	}
+	decoded, ok, err := streamUpdateFromSessionUpdatePayload(payload)
+	if err != nil || !ok {
+		t.Fatal("decode fixture")
+	}
+	return newAgentRunEvent(ExecuteRequest{RunID: "roundfix-hook-proof"}, decoded, payload, time.Time{})
+}
+
+func hookProofFixture(t *testing.T, dir, tool, path string, refined, diff, marker bool) []runevent.RunEvent {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "prompted.txt"), []byte("proof"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if marker {
+		if err := os.WriteFile(filepath.Join(dir, "hook-probe"), []byte("roundfix-hook-proof"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	start := map[string]any{"sessionUpdate": "tool_call", "toolCallId": "call", "status": "pending", "rawInput": map[string]any{"file_path": path, "content": "proof"}, "_meta": map[string]any{"claudeCode": map[string]any{"toolName": tool}}}
+	if refined {
+		start["rawInput"] = map[string]any{}
+	}
+	events := []runevent.RunEvent{hookProofFixtureEvent(t, start)}
+	if refined {
+		events = append(events, hookProofFixtureEvent(t, map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "call", "rawInput": map[string]any{"file_path": path}}))
+	}
+	events = append(events, hookProofFixtureEvent(t, map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "call", "status": "completed"}))
+	if diff {
+		events = append(events, hookProofFixtureEvent(t, map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "call", "content": []any{map[string]any{"type": "diff", "path": path, "newText": "proof"}}}))
+	}
+	return events
+}
+
+func hookProofCheck(t *testing.T, dir string, events []runevent.RunEvent, want string) {
+	t.Helper()
+	got, err := hookProofOutcome(dir, "roundfix-hook-proof", ExecuteResult{ACPSessionID: "session", StopReason: "end_turn"}, nil, events)
+	if want == "" {
+		if err == nil || got != "" {
+			t.Error("accepted inconclusive fixture")
+		}
+		return
+	}
+	if err != nil || got != want {
+		t.Error("rejected compatible fixture")
+	}
+}
+
+func TestHookProofAcceptsPostToolUseDiff(t *testing.T) {
+	t.Parallel()
+	t.Run("compatible", func(t *testing.T) {
+		for _, tool := range []string{"Write", "Edit"} {
+			for _, marker := range []bool{false, true} {
+				for _, refined := range []bool{false, true} {
+					for _, diff := range []bool{false, true} {
+						t.Run(fmt.Sprintf("%s/marker_%t/refined_%t/diff_%t", tool, marker, refined, diff), func(t *testing.T) {
+							dir := t.TempDir()
+							events := hookProofFixture(t, dir, tool, "prompted.txt", refined, diff, marker)
+							want := "hooks-not-loaded"
+							if marker {
+								want = "marker-seen"
+							}
+							hookProofCheck(t, dir, events, want)
+						})
+					}
+				}
+			}
+		}
+	})
+	t.Run("conflicts", func(t *testing.T) {
+		cases := []struct {
+			name   string
+			mutate func([]runevent.RunEvent) []runevent.RunEvent
+		}{
+			{"no_start", func(e []runevent.RunEvent) []runevent.RunEvent { return e[1:] }},
+			{"no_path", func(e []runevent.RunEvent) []runevent.RunEvent { return []runevent.RunEvent{e[0], e[2], e[3]} }},
+			{"no_completion", func(e []runevent.RunEvent) []runevent.RunEvent { return append(e[:2], e[3]) }},
+			{"late_path", func(e []runevent.RunEvent) []runevent.RunEvent { return []runevent.RunEvent{e[0], e[2], e[1], e[3]} }},
+			{"duplicate_start", func(e []runevent.RunEvent) []runevent.RunEvent { return append(e, e[0]) }},
+			{"second_result", func(e []runevent.RunEvent) []runevent.RunEvent { return append(e, e[2]) }},
+			{"second_diff", func(e []runevent.RunEvent) []runevent.RunEvent { return append(e, e[3]) }},
+			{"repeated_input", func(e []runevent.RunEvent) []runevent.RunEvent { return append(e[:3], e[1]) }},
+			{"normalized_run", func(e []runevent.RunEvent) []runevent.RunEvent { e[3].RunID = "other"; return e }},
+			{"normalized_id", func(e []runevent.RunEvent) []runevent.RunEvent { e[3].ToolID = "other"; return e }},
+			{"normalized_kind", func(e []runevent.RunEvent) []runevent.RunEvent { e[3].Kind = runevent.KindAgentToolStarted; return e }},
+			{"normalized_state", func(e []runevent.RunEvent) []runevent.RunEvent { e[3].ToolState = "completed"; return e }},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				dir := t.TempDir()
+				e := hookProofFixture(t, dir, "Write", "prompted.txt", true, true, true)
+				hookProofCheck(t, dir, tc.mutate(e), "")
+			})
+		}
+		for _, tc := range []struct {
+			name, key string
+			value     any
+		}{
+			{"completed", "status", "completed"}, {"reopened", "status", "in_progress"}, {"failed", "status", "failed"}, {"empty_status", "status", ""}, {"null_status", "status", nil},
+			{"error", "error", "fixture"}, {"error_flag", "isError", true}, {"output_error", "rawOutput", map[string]any{"isError": true}},
+			{"wrong_id", "toolCallId", "other"}, {"redacted_id", "toolCallId", "[REDACTED]"},
+			{"relabel", "_meta", map[string]any{"claudeCode": map[string]any{"toolName": "Edit"}}},
+			{"null_content", "content", nil}, {"empty_content", "content", []any{}}, {"arbitrary_content", "content", []any{map[string]any{"type": "text", "text": "proof"}}},
+			{"repeated_input_with_diff", "rawInput", map[string]any{"file_path": "prompted.txt"}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				dir := t.TempDir()
+				e := hookProofFixture(t, dir, "Write", "prompted.txt", true, true, true)
+				var env map[string]any
+				_ = json.Unmarshal(e[3].Payload, &env)
+				u := env["params"].(map[string]any)["update"].(map[string]any)
+				u[tc.key] = tc.value
+				e[3] = hookProofFixtureEvent(t, u)
+				hookProofCheck(t, dir, e, "")
+			})
+		}
+		for _, tc := range []struct {
+			name, key string
+			value     any
+		}{
+			{"wrong_path", "path", "../prompted.txt"}, {"empty_path", "path", ""}, {"null_path", "path", nil}, {"malformed_path", "path", 5}, {"redacted_path", "path", "[REDACTED]"},
+			{"wrong_text", "newText", "other"}, {"newline", "newText", "proof\n"}, {"null_text", "newText", nil}, {"empty_text", "newText", ""}, {"malformed_text", "newText", 5}, {"missing_text", "newText", nil},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				dir := t.TempDir()
+				e := hookProofFixture(t, dir, "Edit", "prompted.txt", true, true, true)
+				d := map[string]any{"type": "diff", "path": "prompted.txt", "newText": "proof"}
+				d[tc.key] = tc.value
+				if tc.name == "missing_text" {
+					delete(d, tc.key)
+				}
+				var env map[string]any
+				if err := json.Unmarshal(e[3].Payload, &env); err != nil {
+					t.Fatal("decode fixture envelope")
+				}
+				env["params"].(map[string]any)["update"].(map[string]any)["content"] = []any{d}
+				payload, err := json.Marshal(env)
+				if err != nil {
+					t.Fatal("encode fixture envelope")
+				}
+				e[3].Payload = payload
+				hookProofCheck(t, dir, e, "")
+			})
+		}
+		for _, tc := range []struct {
+			name   string
+			update map[string]any
+		}{
+			{"arbitrary_update", map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "call", "title": "Write"}},
+			{"late_location_conflict", map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "call", "content": []any{map[string]any{"type": "diff", "path": "prompted.txt", "newText": "proof"}}, "locations": []any{map[string]any{"path": "../prompted.txt"}}}},
+			{"body_conflict", map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "call", "rawInput": map[string]any{"file_path": "prompted.txt", "content": "wrong"}}},
+			{"incomplete_other_call", map[string]any{"sessionUpdate": "tool_call", "toolCallId": "second", "status": "pending", "_meta": map[string]any{"claudeCode": map[string]any{"toolName": "Bash"}}}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				dir := t.TempDir()
+				e := hookProofFixture(t, dir, "Write", "prompted.txt", true, true, true)
+				if tc.name == "body_conflict" {
+					e[1] = hookProofFixtureEvent(t, tc.update)
+				} else {
+					e = append(e[:3], hookProofFixtureEvent(t, tc.update))
+				}
+				hookProofCheck(t, dir, e, "")
+			})
+		}
+
+		t.Run("envelope_session", func(t *testing.T) {
+			dir := t.TempDir()
+			e := hookProofFixture(t, dir, "Write", "prompted.txt", true, true, true)
+			e[3].Payload = []byte(strings.Replace(string(e[3].Payload), `"sessionId":"session"`, `"sessionId":"other"`, 1))
+			hookProofCheck(t, dir, e, "")
+		})
+	})
+}
+
+func TestHookProofValidatesNativePaths(t *testing.T) {
+	t.Parallel()
+	t.Run("brackets", func(t *testing.T) {
+		dir := filepath.Join(t.TempDir(), "[fixture]")
+		if err := os.Mkdir(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+		for _, path := range []string{"prompted.txt", filepath.Join("..", "[fixture]", "prompted.txt"), filepath.Join(dir, "prompted.txt")} {
+			for _, diff := range []bool{false, true} {
+				e := hookProofFixture(t, dir, "Write", path, true, diff, false)
+				e[1] = hookProofFixtureEvent(t, map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "call", "rawInput": map[string]any{"file_path": path}, "locations": []any{map[string]any{"path": path}}})
+				hookProofCheck(t, dir, e, "hooks-not-loaded")
+			}
+		}
+	})
+	t.Run("target_and_probe", func(t *testing.T) {
+		for _, name := range []string{"target_missing", "target_directory", "target_symlink", "target_empty", "target_newline", "probe_directory", "probe_dangling", "probe_empty", "probe_wrong"} {
+			t.Run(name, func(t *testing.T) {
+				dir := t.TempDir()
+				e := hookProofFixture(t, dir, "Write", "prompted.txt", false, false, true)
+				target := filepath.Join(dir, "prompted.txt")
+				probe := filepath.Join(dir, "hook-probe")
+				switch name {
+				case "target_missing", "target_directory", "target_symlink":
+					if err := os.Remove(target); err != nil {
+						t.Fatal(err)
+					}
+					if name == "target_directory" {
+						if err := os.Mkdir(target, 0700); err != nil {
+							t.Fatal(err)
+						}
+					}
+					if name == "target_symlink" {
+						if err := os.Symlink("hook-probe", target); err != nil {
+							t.Fatal(err)
+						}
+					}
+				case "target_empty", "target_newline":
+					value := ""
+					if name == "target_newline" {
+						value = "proof\n"
+					}
+					if err := os.WriteFile(target, []byte(value), 0600); err != nil {
+						t.Fatal(err)
+					}
+				case "probe_directory", "probe_dangling":
+					if err := os.Remove(probe); err != nil {
+						t.Fatal(err)
+					}
+					if name == "probe_directory" {
+						if err := os.Mkdir(probe, 0700); err != nil {
+							t.Fatal(err)
+						}
+					} else {
+						if err := os.Symlink("absent", probe); err != nil {
+							t.Fatal(err)
+						}
+					}
+				case "probe_empty", "probe_wrong":
+					value := ""
+					if name == "probe_wrong" {
+						value = "wrong"
+					}
+					if err := os.WriteFile(probe, []byte(value), 0600); err != nil {
+						t.Fatal(err)
+					}
+				}
+				hookProofCheck(t, dir, e, "")
+			})
+		}
+	})
+
+	t.Run("windows", func(t *testing.T) {
+		// Parsing is host independent; resolution is deliberately host native.
+		raw := json.RawMessage(`"C:\\fixture\\prompted.txt"`)
+		path, ok := hookProofPath(raw)
+		if !ok || path != `C:\fixture\prompted.txt` {
+			t.Fatal("Windows path parser rejected separators")
+		}
+		dir := t.TempDir()
+		path = filepath.Join(dir, "prompted.txt")
+		if runtime.GOOS == "windows" {
+			for _, diff := range []bool{false, true} {
+				hookProofCheck(t, dir, hookProofFixture(t, dir, "Edit", path, false, diff, true), "marker-seen")
+			}
+			t.Log("native Windows resolution exercised")
+		} else {
+			t.Log("parser exercised; native Windows execution not observed")
+		}
+	})
+	t.Run("conflicts", func(t *testing.T) {
+		for i, path := range []any{"../prompted.txt", "elsewhere/prompted.txt", "", nil, 5, "[REDACTED]", "bad\x00path"} {
+			t.Run(fmt.Sprintf("path_%T_%d", path, i), func(t *testing.T) {
+				for _, diff := range []bool{false, true} {
+					dir := t.TempDir()
+					e := hookProofFixture(t, dir, "Write", "prompted.txt", true, diff, true)
+					e[1] = hookProofFixtureEvent(t, map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "call", "rawInput": map[string]any{"file_path": path}})
+					hookProofCheck(t, dir, e, "")
+				}
+			})
+		}
+		for _, diff := range []bool{false, true} {
+			t.Run(fmt.Sprintf("location_%t", diff), func(t *testing.T) {
+				dir := t.TempDir()
+				e := hookProofFixture(t, dir, "Edit", "prompted.txt", false, diff, true)
+				e = append(e[:1], append([]runevent.RunEvent{hookProofFixtureEvent(t, map[string]any{"sessionUpdate": "tool_call_update", "toolCallId": "call", "locations": []any{map[string]any{"path": "../prompted.txt"}}})}, e[1:]...)...)
+				hookProofCheck(t, dir, e, "")
+			})
+		}
+	})
 }
 
 // The pinned v0.84.0 renderer sends input refinements independently of status.
