@@ -15,15 +15,87 @@ Execute the `qa-gate` skill as this Spec's authored terminal gate, after every o
 ## Requirements
 
 1. MUST execute the `qa-gate` skill and derive its QA matrix from the PRD's Goals, User Stories 1 to 5, Core Features 1 to 13 and the Success Metrics, and from the evidence of task_01 to task_05 and from the three new assertions in task_07.
-2. MUST build the product once (`go build -buildvcs=false -o <tmp>/roundfix ./cmd/roundfix`) and reproduce, through that binary and outside any repository, the five Surface Transcripts of the TechSpec: Surface Transcript 1 (the JSON form), Surface Transcript 2 (the text form), Surface Transcript 3 (an unknown format), Surface Transcript 4 (the group without a command) and Surface Transcript 5 (the command's help), comparing stdout, stderr and exit code with each transcript and its declared elisions.
+2. MUST build the product once with `make build` at the audited Run Worktree root. From outside any repository, invoke that worktree's `./bin/roundfix` by absolute path to reproduce all five TechSpec Surface Transcripts. Compare stdout, stderr and exit code separately for Surface Transcript 1 (the JSON form), Surface Transcript 2 (the text form), Surface Transcript 3 (an unknown format), Surface Transcript 4 (the group without a command) and Surface Transcript 5 (the command's help), allowing only each transcript's declared elisions.
 3. MUST prove through the built binary that the JSON form decodes with `schema` equal to `roundfix/baseline-required-skills/v1`, holds one entry per embedded module sorted by name with each module's skills sorted, encodes `external-triage` with `"skills": []`, prints the same bytes on two runs, and names none of the twenty-two skills of Core Feature 5.
 4. MUST prove that the step `Stage the Required Skills List` of the release workflow precedes `Compare published packages` and `Publish to npm`, and that the tests task_03 added pass: the staged asset equals the binary's output, and a binary that fails or prints nothing fails the step and leaves no asset. The Upgrade Command selects the asset for no platform.
 5. MUST prove, in a disposable adopter repository created under a fresh temporary directory, that `roundfix baseline update` offers none of the twenty-two as a Missing Required Skill, deletes no installed copy and no lock entry of them and lists none as retired, that the adopter's skill dispatch guide holds no entry for any of them, and that `roundfix doctor` reports the Repository Skill Set ready. A row that runs the built product uses a fresh temporary `HOME`; every command under it receives `GOMODCACHE` and `GOCACHE` read before `HOME` changes, the exception named by the qa-gate skill's section "A fresh home keeps the host toolchains". Test-suite runs keep the session's `HOME` and `TMPDIR`.
 6. MUST prove that this repository's Baseline is current, that its skill dispatch guide holds no entry for `bubbletea` or `golang-lint`, and that its installed copies and lock entries of both are unchanged against the Delivery Base.
 7. MUST prove that no Setup Snapshot, Vendored Skill, `skills-lock.json` entry, `CHANGELOG.md`, version file, tag or release changed against the Delivery Base, and that the Retired Skills set is unchanged.
 8. MUST read the user guide of the Baseline Command and the Roundfix skill's Baseline reference for the `list` section and the adopters' passage of Core Feature 12, and the decision record 0496 with the amendments of ADR-0380 and ADR-0322, and check them against the PRD.
-9. MUST carry Success Metrics 1 to 4 as `rows_blocked_environment` with the reason the PRD's `## Unreachable Acceptance` gives: each needs the published release, the catalog's repository or an adopter's repository.
+9. MUST check Q12–Q15 individually against Success Metrics 1 to 4 in the PRD's `## Unreachable Acceptance`. When the declared reason holds (the published release, the catalog's repository or an adopter's repository is needed), record `blocked (declared: Success Metric N)` with the matching number, reason and `satisfied-by` action. Count these rows in `rows_blocked_declared`. Handle Q11 separately using the current Pull Request fact and the QA skill's equivalent evidence for each control. When the prompt confirms no open Pull Request, name `Pull Request row` in provenance, record `blocked (environment: no open Pull Request)` and count it in `rows_blocked_environment`.
 10. MUST run the glossary check of `docs/agents/domain.md`: the Required Skills List and the changed Retired Skill are defined in `CONTEXT.md`, and no other term the Spec coined, changed or dropped is left undefined.
+
+## QA recovery run order
+
+The 2026-12-13 report left Q1–Q9 skipped. Its JSON and XML previews, its repository Verification and earlier Task results locate checks only. Never copy, replay or cite earlier evidence, scripts or executables as proof for this Run. Task Carry-Forward proves none of these rows.
+
+For the single build in Requirement 2, set `root=$(pwd -P)` and `rf="$root/bin/roundfix"` at the audited Run Worktree root. Use only `"$rf"` for every public CLI invocation, including from other directories. Never use a temporary binary, a binary from PATH or another Run's build. Preserve the seeded `auditing_binary` and `auditor_staleness`, record the exact `"$rf" --version` line as `user_flow_binary` and list `bin/roundfix` in `user_flow_executables`. Apply Requirement 5's HOME and cache rules throughout.
+
+After the skill's preconditions, work through the following groups. For each row, save the command, stdout, stderr, exit, comparison and independent confirmation under `qa/evidence/<report name>/` and update the dated report immediately. For each focused test command below, retain verbose output and check exit 0 and a named `--- PASS:` for every selected test. A skip or empty selection proves nothing. Tests supplement the public flows.
+
+### Q1 — open the matrix
+
+Confirm the terminal node and completed dependencies. Expand Requirement 1 against the TechSpec Coverage Map, each implementation Task's criteria and Result, including all three task_07 assertions, and the skill's mandatory rows. Check coverage in both directions, including the outside-evidence source (Core Feature 6 quotes ADR-0350). Before executing rows, save the full pending matrix in the seeded report with provenance, expected observations and typed `inputs:` per row. Record the current Daemon-supplied repository Verification once as Q10 without rerunning it. Resolve `head` to the audited revision and `base` to its Delivery Base with `git merge-base "$head" "$default_branch_head"`. Check the mechanical audit against the grant and actual scope, using `git diff-tree --no-commit-id --name-only -r <commit>` for Task commits the skill requires auditing by hand.
+
+### Q2 — reproduce all five transcripts
+
+From an empty temporary directory outside any repository run each command separately. Give each Surface Transcript its own row. Compare both streams line by line with the matching TechSpec block, allowing only its declared elisions. Expect exits 0, 0, 2, 2 and 0 respectively, empty stderr on success and empty stdout on both usage errors.
+
+```sh
+"$rf" baseline skills list --format json
+"$rf" baseline skills list
+"$rf" baseline skills list --format xml
+"$rf" baseline skills
+"$rf" baseline skills list --help
+```
+
+Confirm the default output equals explicit `--format text`. From the worktree root run the focused checks.
+
+```sh
+go test -count=1 -v ./internal/cli -run '^(TestBaselineSkillsListTranscriptJSONForm|TestBaselineSkillsListTranscriptTextForm|TestBaselineSkillsListTranscriptUnknownFormat|TestBaselineGroupUsageTranscripts|TestBaselineSkillsListTranscriptHelp)$'
+```
+
+### Q3 — compare the entire list
+
+Repeat Transcript 1 outside the repository and compare both saved stdout files with `cmp`. Decode the first and check Requirement 3 against every `internal/baseline/assets/modules/*.json` file's `id` and sorted direct `requiredSkills` (absent means an empty array). Match all 22 Core Feature 5 names as whole skills against both the output and `skillDispatch[].skill`. Expect zero matches. Compare the seven modules with the Delivery Base for the specified removals, retained entries and version increases.
+
+```sh
+go test -count=1 -v ./internal/cli -run '^TestBaselineSkillsListJSONEqualsTheCatalogList$'
+go test -count=1 -v ./internal/baseline -run '^(TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills|TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList|TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills|TestTheRequiredSkillsCoverTheRenderedDispatch|TestEveryBaselineModuleVersionIsRecorded)$'
+```
+
+### Q4 — check staging and selection
+
+In `.github/workflows/release.yml`, check that `Stage the Required Skills List` follows `Cross-compile and stage` immediately and precedes `Compare published packages` and `Publish to npm`. The `requiredSkillsHarness` cases must show exact JSON arguments and byte-preserving staging, then failure with no asset on nonzero exit or empty output. Expect no platform or checksum selection of the JSON asset.
+
+```sh
+go test -count=1 -v ./internal/verifyselect -run '^(TestTheReleaseVerifiesBeforeItBuildsOrPublishes|TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing|TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner|TestReleaseStagesTheRequiredSkillsListTheBinaryPrints|TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList|TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList)$'
+go test -count=1 -v ./internal/cli -run '^TestSelectPlatformAssetResolvesReleaseNamingScheme$'
+```
+
+### Q5 — update a disposable adopter
+
+Run `go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$'`. Check both `absent` and `installed_and_locked` for `golang-lint`. The fixture uses `newBaselineUpdateRepository`, `installPreviewOwnedSkills` and `installRequiredExternalSkills`. Its skills stage and unrelated Doctor checks are simulated.
+
+For the public flow, set `adopter` to a new path under a fresh temporary directory. Run `git clone --no-hardlinks --no-checkout "$root" "$adopter"` and `git -C "$adopter" checkout --detach "$base"` to start with the prior adoption. Inventory installed copies and lock entries for the 22 names. From that clone run `"$rf" baseline update --repo . --no-history --format json`, repeat with `--yes` only there, then run `"$rf" doctor` and preview again. Check `skills.missing`, `skills.retired`, `skills.deleted` and `docs/agents/skill-dispatch.md` for zero cut names. Compare the inventoried bytes and entries, look for `skills: ok` and confirm no further change. Record unrelated Doctor diagnostics separately.
+
+### Q6 — check this repository without applying
+
+At the audited root run `"$rf" baseline update --repo . --no-skills --no-history --format text` and `go test -count=1 -v -tags docscontract ./internal/cli -run '^TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent$'`. Expect `Baseline update: current` and `File changes: 0`. Check `docs/agents/skill-dispatch.md` for neither name in Requirement 6 and compare both installed trees and lock entries in Q7.
+
+### Q7 — audit preserved scope
+
+Inspect `git diff --name-status "$base" "$head"` and the worktree delta. Expect no changes under `internal/baseline/assets/setups/`, in any Vendored Skill under `.agents/skills/` (identify them from the base lock), or in `skills-lock.json`, `internal/baseline/retired_skills.go`, `CHANGELOG.md`, `internal/app/version.go` or `dist/npm/roundfix/package.json`. Confirm both Q6 trees exist at both revisions. Check `git tag --merged "$head" --no-merged "$base"` and the delivery record for no new tag or release. Run `go test -count=1 -v ./internal/baseline -run '^TestTheCutRetiresNoSkill$'` for all 22 names.
+
+### Q8 — read the published guidance and decisions
+
+Compare `List required skills` in `docs/user-guide/commands/baseline.md` with Q2–Q4 and the command in `.agents/skills/roundfix/references/baseline.md` and its mirror. Check the guide's `Skills the Baseline no longer requires` against Core Features 5 and 12, including optional manual removal. Read the decision record named in Requirement 8 and both `amended_by` entries and amendment notices in ADR-0380 and ADR-0322 for five of seven Inngest skills, seven of nine Python skills and no retirement. Run `go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestEveryCommandIsNamedInTheRoundfixSkill|TestTheSkillCoverageMapIsCurrent)$'`.
+
+### Q9 — check the glossary and close coverage
+
+Run `grep -nA2 -E '^\*\*(Required Skills List|Retired Skill)\*\*:' CONTEXT.md`. Read both definitions against Core Feature 10 and the PRD Glossary. Reconcile every term touched by the diff with Requirement 10.
+
+Finish the sweep of all nine groups before closing. Record any failure or proved blocker where it occurs and continue every independent check. Never declare Q1–Q9 unreachable or substitute Q10 for them. Account for Q11–Q15 under Requirement 9, reconcile coverage, evidence links and all three blocked counts, then derive the verdict from `qa-gate`. A skipped row precludes a qualifying partial.
 
 ## Subtasks
 
