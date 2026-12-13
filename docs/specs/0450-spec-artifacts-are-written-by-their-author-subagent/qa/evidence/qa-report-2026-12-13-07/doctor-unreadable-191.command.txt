@@ -1,4 +1,0 @@
-./bin/roundfix doctor
-fixture: /tmp/qa0450-lg0di5zw/doctor
-HOME isolated; original GOMODCACHE and writable GOCACHE passed; ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF unset
-exit: 1

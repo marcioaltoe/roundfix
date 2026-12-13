@@ -1,1 +1,0 @@
-{"hooks":{"PreToolUse":[{"matcher":"Write","hooks":[{"type":"command","command":"roundfix hook authoring-write || exit 0","timeout":10}]}]}}

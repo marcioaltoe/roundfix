@@ -1,4 +1,0 @@
-repository_path: /home/dev/.roundfix/worktrees/roundfix-deliver-0450-spec-artifacts-are-written-by-their-author-subagent-183581bd3dd3fcac-fc5c08f7-5567d1e6/run_20261213T050519Z_4b9561a08c59d949
-cwd: /tmp/qa0450-install-afchqs02
-./bin/roundfix permissions --harness claude --format json
-HOME isolated; GOCACHE and GOMODCACHE passed through; ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF unset

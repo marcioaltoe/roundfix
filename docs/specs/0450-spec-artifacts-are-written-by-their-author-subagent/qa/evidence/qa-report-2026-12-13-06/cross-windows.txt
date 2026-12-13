@@ -1,3 +1,0 @@
-$ GOOS=windows go build -buildvcs=false ./internal/authoringguard ./internal/flowpermissions
-
-exit: 0

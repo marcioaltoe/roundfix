@@ -1,4 +1,0 @@
-?? docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-03/
-?? docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/qa-report-2026-12-13-03.md
-
-Tracked product and instruction paths match HEAD (git diff --exit-code: 0).

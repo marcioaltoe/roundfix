@@ -1,1 +1,0 @@
-roundfix: skills install failed: parse config "/tmp/qa04-partial-qxqlqmr3/.roundfixrc.yml": skills.authoring.claude.tasks.effort is not a supported key; expected model, reasoning_effort or fallback

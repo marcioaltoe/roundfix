@@ -1,2 +1,0 @@
-?? docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-06/
-?? docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/qa-report-2026-12-13-06.md

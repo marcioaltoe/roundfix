@@ -1,3 +1,0 @@
-bin/roundfix hook authoring-write
-working directory: /home/dev/.roundfix/worktrees/roundfix-deliver-0450-spec-artifacts-are-written-by-their-author-subagent-183581bd3dd3fcac-fc5c08f7-5567d1e6/run_20261213T061301Z_64b17d29b681a33f
-stdin: {"hook_event_name":"PreToolUse","tool_name":"Edit","tool_input":{"file_path":"docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_prd.md"}}

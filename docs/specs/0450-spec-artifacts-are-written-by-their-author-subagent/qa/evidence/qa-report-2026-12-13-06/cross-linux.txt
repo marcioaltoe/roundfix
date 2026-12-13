@@ -1,3 +1,0 @@
-$ GOOS=linux go build -buildvcs=false ./internal/authoringguard ./internal/flowpermissions
-
-exit: 0

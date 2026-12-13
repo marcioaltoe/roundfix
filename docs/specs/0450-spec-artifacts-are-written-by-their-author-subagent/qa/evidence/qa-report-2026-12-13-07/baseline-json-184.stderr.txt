@@ -1,1 +1,0 @@
-roundfix: baseline update failed: read documentation configuration: parse config "Project Config proposal": skills.defer_claude_authoring_guard must be a boolean

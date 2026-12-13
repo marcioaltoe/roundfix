@@ -1,1 +1,0 @@
-./bin/roundfix skills install --target project

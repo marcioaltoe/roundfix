@@ -1,2 +1,0 @@
-bin/roundfix permissions --harness claude --format json
-working directory: /tmp/tmp8m3p85g4

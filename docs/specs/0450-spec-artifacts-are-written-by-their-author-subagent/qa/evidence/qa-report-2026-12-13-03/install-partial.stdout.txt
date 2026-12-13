@@ -1,4 +1,0 @@
-Installed Roundfix skill for project: /tmp/tmp8m3p85g4/.agents/skills (43 file(s))
-Applied declared header: write-tasks (model opus)
-Generated subagent: .claude/agents/roundfix-tasks-author.md
-Authoring Write Guard: .claude/settings.json entry added

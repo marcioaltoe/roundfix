@@ -1,2 +1,0 @@
-./bin/roundfix spec check 0450-spec-artifacts-are-written-by-their-author-subagent --strict
-fresh HOME; preserved GOMODCACHE and GOCACHE; live proof unset

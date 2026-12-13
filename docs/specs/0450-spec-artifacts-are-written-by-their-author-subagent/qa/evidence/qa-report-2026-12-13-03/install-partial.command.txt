@@ -1,2 +1,0 @@
-bin/roundfix skills install --target project
-working directory: /tmp/tmp8m3p85g4

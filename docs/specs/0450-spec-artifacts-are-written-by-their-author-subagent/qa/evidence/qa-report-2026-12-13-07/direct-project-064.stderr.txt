@@ -1,1 +1,0 @@
-roundfix: skills install failed: parse config "/tmp/qa0450-lg0di5zw/direct-project-toggle/.roundfixrc.yml": skills.defer_claude_authoring_guard must be a boolean

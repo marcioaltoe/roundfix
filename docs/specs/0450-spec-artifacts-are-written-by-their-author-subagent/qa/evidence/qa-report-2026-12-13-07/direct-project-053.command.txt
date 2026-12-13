@@ -1,4 +1,0 @@
-./bin/roundfix skills install --target project
-fixture: /tmp/qa0450-lg0di5zw/direct-project-None-True-personal
-HOME isolated; original GOMODCACHE and writable GOCACHE passed; ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF unset
-exit: 0

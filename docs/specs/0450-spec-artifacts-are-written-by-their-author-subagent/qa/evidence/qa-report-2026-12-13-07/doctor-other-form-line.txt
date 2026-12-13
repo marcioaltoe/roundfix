@@ -1,1 +1,0 @@
-authoring-write-guard: warn (.claude/settings.json holds another form of the Authoring Write Guard entry; next: roundfix skills install --target project)

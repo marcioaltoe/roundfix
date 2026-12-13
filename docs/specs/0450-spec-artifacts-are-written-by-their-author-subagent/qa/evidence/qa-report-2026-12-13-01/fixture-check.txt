@@ -1,3 +1,0 @@
-install exits: 0, 0, 0
-second bytes identical: True
-restored original: True

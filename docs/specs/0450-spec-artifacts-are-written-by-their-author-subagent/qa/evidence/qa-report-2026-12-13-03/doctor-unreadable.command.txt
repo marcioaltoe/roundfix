@@ -1,2 +1,0 @@
-bin/roundfix doctor
-working directory: /tmp/tmpq8pxcno0

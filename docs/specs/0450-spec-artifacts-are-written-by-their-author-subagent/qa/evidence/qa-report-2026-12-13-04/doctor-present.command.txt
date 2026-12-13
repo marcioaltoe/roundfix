@@ -1,2 +1,0 @@
-./bin/roundfix doctor
-fresh HOME; preserved GOMODCACHE and GOCACHE; live proof unset

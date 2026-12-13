@@ -1,8 +1,0 @@
-archive plan for 0450-spec-artifacts-are-written-by-their-author-subagent: removes 521 file(s) (2284869 bytes) and writes docs/history/specs/0450-spec-artifacts-are-written-by-their-author-subagent.md
-core 28 file(s): _authorization.md, _prd.md, _tasks.md, _techspec.md, qa/qa-report-2026-12-13-01.md, qa/qa-report-2026-12-13-02.md, qa/qa-report-2026-12-13-03.md, qa/qa-report-2026-12-13-04.md, qa/qa-report-2026-12-13-05.md, qa/qa-report-2026-12-13.md, references/_index.md, task_01.md, task_02.md, task_03.md, task_04.md, task_05.md, task_06.md, task_07.md, task_08.md, task_09.md, task_10.md, task_12.md, task_13.md, task_14.md, task_15.md, task_16.md, task_17.md, task_18.md
-evidence 490 file(s) (1785351 bytes) under qa/evidence/
-judge: skipped (offline)
-candidate references/2026-12-11-spec-artifacts-are-written-only-by-their-author-subagent-and-the-baseline-lists-and-trims-its-required-skills.md 13138 bytes: no advice (offline)
-candidate references/repository-activation.md 2831 bytes: no advice (offline)
-candidate references/run-exemption-proof.md 630 bytes: no advice (offline)
-promote with: roundfix archive 0450-spec-artifacts-are-written-by-their-author-subagent --promote <path>

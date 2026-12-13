@@ -1,2 +1,0 @@
-./bin/roundfix permissions --harness claude --format json
-fresh HOME; preserved GOMODCACHE and GOCACHE; live proof unset

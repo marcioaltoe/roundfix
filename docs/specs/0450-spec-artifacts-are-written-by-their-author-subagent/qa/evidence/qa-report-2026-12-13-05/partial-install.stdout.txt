@@ -1,4 +1,0 @@
-Installed Roundfix skill for project: /tmp/tmpb40l98pm/partial/.agents/skills (43 file(s))
-Applied declared header: write-prd (model fable)
-Generated subagent: .claude/agents/roundfix-prd-author.md
-Authoring Write Guard: .claude/settings.json created
