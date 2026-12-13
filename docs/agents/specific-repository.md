@@ -152,3 +152,5 @@ while the Praetor, the Jarvis and the Censor stay on the global model.
 ## Authoring Write Guard activation hold
 
 - **mandatory**: Marcio’s decision of 2026-12-12 22:25 BRT keeps activation pending. The Supervisor owns the real successful Run Exemption Proof from 2026-12-14 BRT onward, independent of migration and preserving ongoing Runs. Roundfix itself must wait for that proof and separate authorization before activation, including through the Baseline skills stage. Fixtures confer no activation authority.
+
+- **mandatory**: Marcio’s decision 129 of 2026-12-13 sets `skills.defer_claude_authoring_guard: true` in this repository. Keep that hold through both project skills installation and the Baseline skills stage, even after successful fixture checks. The Supervisor owns the real successful Run Exemption Proof from 2026-12-14 BRT onward, independent of migration and preserving ongoing Runs. Lifting deferral and publishing the entry through either route require that proof and separate express activation authority; this decision authorizes no activation or release. Preserve the existence, bytes and mode of the shared Claude settings and checked-in agents.

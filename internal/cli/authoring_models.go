@@ -11,13 +11,24 @@ import (
 	roundskills "roundfix/skills"
 )
 
-func loadAuthoringDeclaration(environment commandEnvironment, root string, stderr io.Writer) (*roundskills.AuthoringDeclaration, error) {
+type authoringInstallPolicy struct {
+	Declaration               *roundskills.AuthoringDeclaration
+	DeferClaudeAuthoringGuard bool
+}
+
+func loadAuthoringInstallPolicy(environment commandEnvironment, root string, stderr io.Writer) (authoringInstallPolicy, error) {
 	environment.workDir, environment.workDirErr = root, nil
 	loaded, err := loadCommandConfig(environment, stderr)
 	if err != nil {
-		return nil, err
+		return authoringInstallPolicy{}, err
 	}
-	return authoringDeclaration(loaded.Config.Skills), nil
+	settings := loaded.Config.Skills
+	return authoringInstallPolicy{Declaration: authoringDeclaration(settings), DeferClaudeAuthoringGuard: settings.DeferClaudeAuthoringGuard}, nil
+}
+
+func loadAuthoringDeclaration(environment commandEnvironment, root string, stderr io.Writer) (*roundskills.AuthoringDeclaration, error) {
+	policy, err := loadAuthoringInstallPolicy(environment, root, stderr)
+	return policy.Declaration, err
 }
 
 func authoringDeclaration(settings config.Skills) *roundskills.AuthoringDeclaration {
@@ -91,12 +102,12 @@ func authoringInstallReport(result roundskills.AuthoringInstall) *roundskills.Au
 	return &result
 }
 
-func baselineAuthoringLoader(environment commandEnvironment, stderr io.Writer) func(context.Context, string) (*roundskills.AuthoringDeclaration, error) {
-	return func(ctx context.Context, root string) (*roundskills.AuthoringDeclaration, error) {
+func baselineAuthoringLoader(environment commandEnvironment, stderr io.Writer) func(context.Context, string) (authoringInstallPolicy, error) {
+	return func(ctx context.Context, root string) (authoringInstallPolicy, error) {
 		if err := ctx.Err(); err != nil {
-			return nil, err
+			return authoringInstallPolicy{}, err
 		}
-		return loadAuthoringDeclaration(environment, root, stderr)
+		return loadAuthoringInstallPolicy(environment, root, stderr)
 	}
 }
 

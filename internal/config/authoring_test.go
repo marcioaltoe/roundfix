@@ -67,7 +67,7 @@ func TestTheAuthoringModelDeclarationIsReadFromProjectConfig(t *testing.T) {
 func TestTheAuthoringModelDeclarationRefusesWhatItDoesNotKnow(t *testing.T) {
 	t.Parallel()
 	cases := []struct{ name, text, message string }{
-		{"skills_key", "skills: {other: {}}", "skills.other is not a supported key; expected authoring"},
+		{"skills_key", "skills: {other: {}}", "skills.other is not a supported key; expected authoring or defer_claude_authoring_guard"},
 		{"harness", "skills: {authoring: {codex: {}}}", "skills.authoring.codex is not a supported harness; this Roundfix supports claude"},
 		{"phase_key", "skills: {authoring: {claude: {other: {}}}}", "skills.authoring.claude.other is not a supported key; expected idea, prd, techspec, tasks, research or reader"},
 		{"phase_field", "skills: {authoring: {claude: {prd: {effort: high}}}}", "skills.authoring.claude.prd.effort is not a supported key; expected model, reasoning_effort or fallback"},
@@ -155,5 +155,44 @@ func TestTheReaderEntryHoldsOnlyAModelAndAnEffort(t *testing.T) {
 				t.Fatalf("reader=%+v", got)
 			}
 		})
+	}
+}
+
+func TestDeferClaudeAuthoringGuardProjectConfig(t *testing.T) {
+	t.Parallel()
+	for _, declared := range []bool{false, true} {
+		for _, value := range []string{"", "false", "true", `"true"`, `"false"`, "null", "~", "0", "1", "yes", "other", "[]", "{}"} {
+			t.Run(fmt.Sprintf("declared=%v/value=%s", declared, value), func(t *testing.T) {
+				home, root := t.TempDir(), t.TempDir()
+				gittest.MarkRepository(t, root)
+				text := "skills:\n"
+				if value != "" {
+					text += "  defer_claude_authoring_guard: " + value + "\n"
+				}
+				if declared {
+					text += "  authoring: {claude: {prd: {model: opus}}}\n"
+				} else if value == "" {
+					text = ""
+				}
+				mustWrite(t, filepath.Join(root, ".roundfixrc.yml"), text)
+				for _, user := range []string{"true", "[invalid]"} {
+					mustMkdir(t, filepath.Join(home, ".roundfix"))
+					mustWrite(t, filepath.Join(home, ".roundfix/config.yml"), "skills: {defer_claude_authoring_guard: "+user+"}\n")
+					var warnings bytes.Buffer
+					got, err := Load(LoadOptions{HomeDir: home, WorkDir: root, Stderr: &warnings})
+					valid := value == "" || value == "false" || value == "true"
+					if !valid {
+						if err == nil || !strings.Contains(err.Error(), "skills.defer_claude_authoring_guard must be a boolean") {
+							t.Fatalf("error=%v", err)
+						}
+					} else if err != nil || got.Config.Skills.DeferClaudeAuthoringGuard != (value == "true") || (got.Config.Skills.Authoring.Claude != nil) != declared {
+						t.Fatalf("loaded=%+v error=%v", got.Config.Skills, err)
+					}
+					if warnings.String() != "config: skills in User Config is ignored; set skills in Project Config\n" {
+						t.Fatalf("warnings=%s", &warnings)
+					}
+				}
+			})
+		}
 	}
 }

@@ -3,6 +3,7 @@ package skills
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -806,4 +807,101 @@ func TestInstalledAuthorsHonorTheRequestedPhase(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestInstallDefersClaudeAuthoringGuard(t *testing.T) {
+	t.Parallel()
+	for _, state := range []string{"missing", "personal", "guarded", "invalid"} {
+		for _, declared := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/declared=%v", state, declared), func(t *testing.T) {
+				root := t.TempDir()
+				settings := filepath.Join(root, ".claude/settings.json")
+				if state == "personal" {
+					writeAuthoringFixture(t, root, ".claude/settings.json", "{\n  \"permissions\": {\"allow\": [\"Bash(echo *)\"]}, \"hooks\": {\"PreToolUse\": []}\n}\n")
+				}
+				if state == "invalid" {
+					writeAuthoringFixture(t, root, ".claude/settings.json", "{")
+				}
+				if state == "guarded" {
+					if _, err := Install(t.Context(), InstallRequest{ProjectDir: root, Authoring: authoringFixtureDeclaration()}); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if state != "missing" {
+					if err := os.Chmod(settings, 0600); err != nil {
+						t.Fatal(err)
+					}
+				}
+				before := deferredSettingsSnapshot(t, settings)
+				var declaration *AuthoringDeclaration
+				if declared {
+					declaration = authoringFixtureDeclaration()
+				}
+				req := InstallRequest{ProjectDir: root, Authoring: declaration, DeferClaudeAuthoringGuard: true}
+				for i := 0; i < 2; i++ {
+					result, err := Install(t.Context(), req)
+					if err != nil || result.Authoring.WriteGuard == nil || *result.Authoring.WriteGuard != (WriteGuardReport{Path: ".claude/settings.json", Action: "deferred"}) {
+						t.Fatalf("result=%+v error=%v", result, err)
+					}
+					if got := deferredSettingsSnapshot(t, settings); got != before {
+						t.Fatalf("settings changed: %s", state)
+					}
+					author := filepath.Join(root, ".claude/agents/roundfix-prd-author.md")
+					if _, err := os.Stat(author); declared && err != nil || !declared && !os.IsNotExist(err) {
+						t.Fatalf("author: %v", err)
+					}
+					if i == 0 {
+						snapshot := inspectAuthoringTreeSnapshot(t, root)
+						if _, err := Install(t.Context(), req); err != nil {
+							t.Fatal(err)
+						}
+						if !reflect.DeepEqual(snapshot, inspectAuthoringTreeSnapshot(t, root)) {
+							t.Fatal("repeat changed installed files")
+						}
+					}
+				}
+				// The same input with the switch off resumes settings management.
+				req.DeferClaudeAuthoringGuard = false
+				result, err := Install(t.Context(), req)
+				if state == "invalid" {
+					if err == nil || deferredSettingsSnapshot(t, settings) != before {
+						t.Fatalf("ordinary refusal: %v", err)
+					}
+				} else if err != nil || result.Authoring.WriteGuard != nil && result.Authoring.WriteGuard.Action == "deferred" {
+					t.Fatalf("ordinary result=%+v error=%v", result, err)
+				}
+			})
+		}
+	}
+	t.Run("unrelated_failure", func(t *testing.T) {
+		root := t.TempDir()
+		writeAuthoringFixture(t, root, ".agents", "block installation")
+		result, err := Install(t.Context(), InstallRequest{ProjectDir: root, DeferClaudeAuthoringGuard: true})
+		if err == nil || result.Authoring.WriteGuard != nil {
+			t.Fatalf("result=%+v error=%v", result, err)
+		}
+	})
+}
+
+type deferredSettingsState struct {
+	Exists bool
+	Hash   [32]byte
+	Bytes  string
+	Mode   fs.FileMode
+}
+
+func deferredSettingsSnapshot(t *testing.T, path string) deferredSettingsState {
+	t.Helper()
+	info, err := os.Stat(path)
+	if os.IsNotExist(err) {
+		return deferredSettingsState{}
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return deferredSettingsState{true, sha256.Sum256(data), string(data), info.Mode()}
 }

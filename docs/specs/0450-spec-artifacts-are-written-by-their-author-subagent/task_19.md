@@ -1,7 +1,7 @@
 ---
 task: task_19
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -107,3 +107,116 @@ A skills refresh can publish a guard before the Supervisor knows whether a Run c
 - [PRD](_prd.md) → Goal 2, User Stories 3, 4 and 6, Core Features 7, 15–20, 24 and 25, Success Metric 2, Decisions 125 and 129 and Verification of F3 under decision 129.
 - [TechSpec](_techspec.md) → Project installation policy, Entry invariants, API Contracts 2 and 3, Targeted acceptance for Task 19, Final QA in Task 12, Exact F3 implementation files, Build Order step 7 and decision 132.
 - [Authorization](_authorization.md) → Decision 129, Sanctioned regeneration and Limits. [Pending activation](references/repository-activation.md) remains separate.
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, agentic-cli-design, golang-cli, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, systematic-debugging, no-workarounds, tech-writer, domain-modeling, evidence-gate.
+
+Implemented the project-only deferral policy through the shared config loader,
+direct project installation and applied Baseline skills stage. The installer
+skips guard planning, inspection, directory preparation and both publications
+under deferral, independently of the declaration. Skills, headers, generated
+authors and cleanup still run. Deferred success output waits for lock recording
+and the remaining route work, so a late failure cannot report successful
+deferral. Default and false keep the existing guard algorithm and ordering.
+
+Authorization and scope evidence:
+
+- Ran Requirement 1's read-only ancestry/digest/blob checks before protected
+  writes. Delivery Base: `a809e0c8f00b1804a723ae7e99c0824ace89eb38`.
+  The grant is an ancestor of both HEAD and that base. The record matched
+  SHA-256 `b0a8be0f56f1da444b07b030833ffa513a8f08e70858c76784f5d4f2dd6c8fef`
+  and all three committed blobs. Its output was approved for this consuming
+  Spec, both governed paths, and exactly implement/commit/push/pull_request/merge.
+  Decision 129 and Limits were read and retained; the grant was not edited.
+- Rechecked ADR-0501 against the ADR tree and active Spec claims. Only this
+  Spec claimed the prospective ordinal; no collision was present.
+- The governed delta is one true boolean under the existing skills mapping
+  and the dated local hold under the existing activation-hold heading.
+  All models, efforts and fallbacks retain their bytes.
+- Compared `.claude/settings.json` and every tracked `.claude/agents` file
+  against the Delivery Base using `git ls-tree`, `git hash-object`, filesystem
+  permission mode checks and `git diff`. Existence, bytes and tracked modes
+  match. No installation ran against this checkout and no Claude Code started.
+  All exercised installations use disposable fixtures and isolated product
+  homes; `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF` was unset for all Go checks.
+
+Acceptance evidence:
+
+1. The diff stays in the 16 Exact F3 implementation paths plus this Task's
+   Result (the pre-existing daemon status change is preserved). No settings,
+   agents, dependencies, workflows, catalog, versions or other Task changed.
+2. `TestDeferClaudeAuthoringGuardProjectConfig` covers absent/false/true with
+   and without declarations, rejected scalar and collection values, and true
+   or invalid user values ignored with one warning. The unknown-key test only
+   changes its expected skills-key list; its other cases remain intact.
+3. `TestInstallDefersClaudeAuthoringGuard` and both new route tests compare
+   settings absence or exact bytes, SHA-256 and mode for missing, personal,
+   guarded and invalid settings, with and without declarations. Repeats retain
+   their installed tree, headers, author presence/cleanup, lock hashes and
+   Project Config. The same route fixtures replay with only true changed to
+   false. Withdrawal preserves an installed entry during deferral.
+4. Route tests require the exact deferred text line once, success exit 0,
+   the decoded Baseline JSON path/action even as the sole authoring result,
+   nested direct callers and distinct Baseline callers/targets. Controls cover
+   explicit directories, non-project installation, preview, `--no-skills`,
+   invalid policy, independent installation errors and late lock failures.
+   Existing uncovered-header notices remain expected on first withdrawal.
+5. Both routes replay absent and explicit false through creation, addition,
+   replacement, unchanged reinstall, strict refusal without mutation and
+   withdrawal. A seeded personal hook array is restored byte for byte; a
+   second withdrawal produces no guard report. Existing publication-order
+   tests continue to exercise ordinary preflight, cancellation, late failures
+   and fresh retry.
+6. New fixture assertions compare installed lock hashes and author/header
+   presence after repeats; all stderr and failure observations remain separate
+   from successful text/JSON reports. An applied Baseline command fixture runs
+   the real owned-skill installer, with external restoration kept inert.
+7. Ran the exact authorized `go test -count=1 -tags docscontract
+   ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$'
+   -record-skill-coverage` regeneration after source edits, with a writable
+   `/tmp/task19-go-cache` and the live switch unset. It exited 0. A parsed
+   before/after comparison confirms exactly the four required existing
+   fingerprints changed: config keys and the three named guides. No other
+   record field or generated file changed. The record was never hand-edited.
+8. ADR-0493 remains accepted with `amended_by: [ADR-0501]` and its dated notice;
+   accepted ADR-0501, the local hold and all three guides agree on the narrow
+   publication exception, default, withdrawal, reports, Doctor warning and
+   Baseline skips. The real proof and express activation authority remain
+   outstanding; fixture success does not lift the hold. F3 remains standing
+   for official disposition and fresh Task 12 QA.
+
+Focused checks (whole units; Daemon Verification was not executed):
+
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/task19-go-cache go test -count=1 ./internal/config ./skills ./internal/cli`:
+  config passed (1.992s), skills passed (2.484s). This early CLI run reported
+  fixture-expectation failures and repository-boundary changes while
+  implementation edits were still being made (355.625s). The fixture
+  corrections are described below; this run is superseded by the final run
+  against stable source bytes.
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/task19-go-cache go test -count=1 -tags docscontract ./internal/docscontract`:
+  passed (224.194s), including the coverage comparison without the record flag.
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/task19-go-cache go test -count=1 ./internal/cli`:
+  passed (373.471s) after the last implementation/test edit. This is the final
+  whole CLI unit run, superseding the earlier iterations.
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/task19-go-cache go test -count=1 -v ./internal/cli -run 'DefersClaudeAuthoringGuard'`:
+  passed (3.180s), with both new CLI tests explicitly reporting PASS and no
+  skipped new cases; the final whole-package run supersedes this selection.
+- `git diff --check`: passed.
+
+The initial default-cache test attempt could not write the host Go cache;
+subsequent checks use the writable isolated cache above. Focused test iterations
+also corrected fixture assumptions about the existing withdrawal notice,
+optional Project Config, inert external skills and header-aware hash checks.
+
+Scope discrepancies for the Supervisor (left unchanged):
+
+- `docs/user-guide/commands/hook.md:36` still states unconditional guard removal
+  on withdrawal.
+- `skills/roundfix/references/setup.md:352` and `:362`, and its mirror
+  `.agents/skills/roundfix/references/setup.md:352` and `:362`, still describe
+  unconditional removal and omit deferral. Both copies are outside Exact F3.
+
+No cross-project message, commit, push, pull request, release or activation
+was performed. Task status and the Task Graph remain Daemon-owned.

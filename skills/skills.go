@@ -80,10 +80,11 @@ type openAIManifest struct {
 }
 
 type InstallRequest struct {
-	Authoring  *AuthoringDeclaration
-	Target     string
-	TargetDirs map[string]string
-	ProjectDir string
+	Authoring                 *AuthoringDeclaration
+	DeferClaudeAuthoringGuard bool
+	Target                    string
+	TargetDirs                map[string]string
+	ProjectDir                string
 }
 
 type InstalledTarget struct {
@@ -481,9 +482,11 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
 				}
 			}
 		}
-		guard, err = authoringguard.PlanFile(req.ProjectDir, declared)
-		if err != nil {
-			return InstallResult{}, &WriteGuardError{Reason: err}
+		if !req.DeferClaudeAuthoringGuard {
+			guard, err = authoringguard.PlanFile(req.ProjectDir, declared)
+			if err != nil {
+				return InstallResult{}, &WriteGuardError{Reason: err}
+			}
 		}
 		authoring, err = prepareAuthoringInstall(ctx, req.ProjectDir, req.Authoring, files)
 		if err != nil {
@@ -494,13 +497,17 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
 		if err := ctx.Err(); err != nil {
 			return InstallResult{}, err
 		}
-		if err := guard.PrepareDirectory(); err != nil {
-			return InstallResult{}, &WriteGuardError{Reason: err}
+		if !req.DeferClaudeAuthoringGuard {
+			if err := guard.PrepareDirectory(); err != nil {
+				return InstallResult{}, &WriteGuardError{Reason: err}
+			}
 		}
 	}
 	result := InstallResult{Targets: make([]InstalledTarget, 0, len(targets))}
 	result.Authoring = authoring.result
-	if guard.Action != "" {
+	if project && req.DeferClaudeAuthoringGuard {
+		result.Authoring.WriteGuard = &WriteGuardReport{Path: ".claude/settings.json", Action: "deferred"}
+	} else if guard.Action != "" {
 		result.Authoring.WriteGuard = &WriteGuardReport{Path: ".claude/settings.json", Action: string(guard.Action)}
 	}
 	for _, target := range orderedTargets(targets) {
@@ -526,7 +533,7 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
 		if err := ctx.Err(); err != nil {
 			return InstallResult{}, err
 		}
-		if guard.Action == "removed" {
+		if !req.DeferClaudeAuthoringGuard && guard.Action == "removed" {
 			if err := guard.Apply(); err != nil {
 				return InstallResult{}, &WriteGuardError{Reason: err}
 			}
@@ -537,7 +544,7 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
 		if err := ctx.Err(); err != nil {
 			return InstallResult{}, err
 		}
-		if guard.Action != "removed" && guard.Action != "" {
+		if !req.DeferClaudeAuthoringGuard && guard.Action != "removed" && guard.Action != "" {
 			if err := guard.Apply(); err != nil {
 				return InstallResult{}, &WriteGuardError{Reason: err}
 			}

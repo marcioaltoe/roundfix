@@ -26,7 +26,8 @@ type authoringOverlay struct {
 
 // Skills contains declarations applied to this repository's installed skills.
 type Skills struct {
-	Authoring AuthoringModels `yaml:"authoring"`
+	Authoring                 AuthoringModels `yaml:"authoring"`
+	DeferClaudeAuthoringGuard bool            `yaml:"defer_claude_authoring_guard"`
 }
 type AuthoringModels struct {
 	Claude *AuthoringHarness `yaml:"claude"`
@@ -100,8 +101,14 @@ func validateAuthoringMapping(node *yaml.Node, path string) error {
 		child := path + "." + key
 		switch path {
 		case "skills":
+			if key == "defer_claude_authoring_guard" {
+				if value.Kind != yaml.ScalarNode || value.Tag != "!!bool" {
+					return fmt.Errorf("skills.defer_claude_authoring_guard must be a boolean")
+				}
+				continue
+			}
 			if key != "authoring" {
-				return fmt.Errorf("%s is not a supported key; expected authoring", child)
+				return fmt.Errorf("%s is not a supported key; expected authoring or defer_claude_authoring_guard", child)
 			}
 		case "skills.authoring":
 			if key != "claude" {

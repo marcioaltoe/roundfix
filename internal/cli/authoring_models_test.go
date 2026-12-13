@@ -2,11 +2,14 @@ package cli
 
 import (
 	"bytes"
+	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -438,5 +441,375 @@ func TestSurfaceTranscript3InstallRefusesAReaderFallback(t *testing.T) {
 	want := fmt.Sprintf("roundfix: skills install failed: parse config %q: skills.authoring.claude.reader.fallback is not a supported key; expected model or reasoning_effort\n", filepath.Join(root, ".roundfixrc.yml"))
 	if code != 2 || stdout.Len() != 0 || stderr.String() != want {
 		t.Fatalf("exit=%d stdout=%s stderr=%s want=%s", code, &stdout, &stderr, want)
+	}
+}
+
+func TestSkillsInstallDefersClaudeAuthoringGuard(t *testing.T) {
+	t.Parallel()
+	testDeferredAuthoringRoute(t, false)
+	testOrdinaryGuardRoute(t, false)
+	testGuardDeferralRouteControls(t, false)
+}
+
+func TestBaselineUpdateDefersClaudeAuthoringGuard(t *testing.T) {
+	t.Parallel()
+	testDeferredAuthoringRoute(t, true)
+	testOrdinaryGuardRoute(t, true)
+	testGuardDeferralRouteControls(t, true)
+}
+
+func testDeferredAuthoringRoute(t *testing.T, baselineRoute bool) {
+	t.Helper()
+	for _, state := range []string{"missing", "personal", "guarded", "invalid"} {
+		for _, declared := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/declared=%v", state, declared), func(t *testing.T) {
+				home, root := withCLIWorkspace(t)
+				writeAuthoringCommandFile(t, home, ".roundfix/config.yml", "skills: {defer_claude_authoring_guard: [ignored]}\n")
+				writeAuthoringCommandLock(t, root)
+				if state == "guarded" {
+					if _, err := roundskills.Install(t.Context(), roundskills.InstallRequest{ProjectDir: root, Authoring: &roundskills.AuthoringDeclaration{Harness: "claude", Entries: map[string]roundskills.AuthoringEntry{"prd": {Model: "opus"}}}}); err != nil {
+						t.Fatal(err)
+					}
+				} else if state != "missing" {
+					content := `{"permissions":{"allow":["Bash(echo *)"]},"hooks":{"PreToolUse":[]}}`
+					if state == "invalid" {
+						content = "{"
+					}
+					writeAuthoringCommandFile(t, root, ".claude/settings.json", content)
+				}
+				settings := filepath.Join(root, ".claude/settings.json")
+				if state != "missing" {
+					if err := os.Chmod(settings, 0600); err != nil {
+						t.Fatal(err)
+					}
+				}
+				before := deferredCLISettings(t, settings)
+				configText := "skills:\n  defer_claude_authoring_guard: true\n"
+				if declared {
+					configText += "  authoring: {claude: {prd: {model: opus}}}\n"
+				}
+				writeAuthoringCommandFile(t, root, ".roundfixrc.yml", configText)
+				// Baseline's target differs from its caller; direct install starts nested.
+				caller := t.TempDir()
+				if !baselineRoute {
+					caller = filepath.Join(root, "nested")
+					if err := os.Mkdir(caller, 0755); err != nil {
+						t.Fatal(err)
+					}
+				}
+				setCommandWorkDirForTest(t, caller)
+				expectDeferred := true
+				invoke := func() (int, string, string) {
+					var stdout, stderr bytes.Buffer
+					if !baselineRoute {
+						code := runCLI(t, []string{"skills", "install", "--target", "project"}, &stdout, &stderr)
+						return code, stdout.String(), stderr.String()
+					}
+					stage, err := runBaselineUpdateSkillsStageWith(t.Context(), baselineUpdateSkillsRequest{Repository: root}, authoringStageDependencies(t, root, &stderr))
+					if err != nil {
+						return 1, "", stderr.String() + err.Error()
+					}
+					report := newBaselineUpdateResult()
+					report.Skills = stage
+					if err := writeBaselineUpdateResult(report, true, &stdout); err != nil {
+						t.Fatal(err)
+					}
+					var decoded struct {
+						Skills struct {
+							Authoring struct {
+								WriteGuard *roundskills.WriteGuardReport `json:"writeGuard"`
+							} `json:"authoring"`
+						} `json:"skills"`
+					}
+					if err := json.Unmarshal(stdout.Bytes(), &decoded); err != nil {
+						t.Fatal(err)
+					}
+					guard := decoded.Skills.Authoring.WriteGuard
+					if expectDeferred && (guard == nil || *guard != (roundskills.WriteGuardReport{Path: ".claude/settings.json", Action: "deferred"})) {
+						t.Fatalf("json=%s", &stdout)
+					}
+					stdout.Reset()
+					if err := writeBaselineUpdateResult(report, false, &stdout); err != nil {
+						t.Fatal(err)
+					}
+					return 0, stdout.String(), stderr.String()
+				}
+				var installedTree string
+				for i := 0; i < 2; i++ {
+					code, out, errout := invoke()
+					wantStderr := "config: skills in User Config is ignored; set skills in Project Config\n"
+					if i == 0 && state == "guarded" && !declared {
+						wantStderr += "roundfix: notice: .agents/skills/write-prd/SKILL.md held model or effort lines that no declaration covers; declare skills.authoring.claude.prd in .roundfixrc.yml to keep them\n"
+					}
+					if code != 0 || strings.Count(out, "Authoring Write Guard: .claude/settings.json deferred\n") != 1 || errout != wantStderr {
+						t.Fatalf("exit=%d stdout=%s stderr=%s", code, out, errout)
+					}
+					if deferredCLISettings(t, settings) != before {
+						t.Fatal("settings changed")
+					}
+					assertDeferredInstallFiles(t, root, declared)
+					tree := baselinePlanTestTree(t, root)
+					if i == 0 {
+						installedTree = tree
+					} else if tree != installedTree {
+						t.Fatal("repeat changed skills, authors, lock or Project Config")
+					}
+
+				}
+				// Invalid Project Config must fail before installation or reporting.
+				writeAuthoringCommandFile(t, root, ".roundfixrc.yml", strings.Replace(configText, "true", `"true"`, 1))
+				code, out, errout := invoke()
+				if code == 0 || strings.Contains(out, "deferred") || !strings.Contains(errout, "skills.defer_claude_authoring_guard must be a boolean") {
+					t.Fatalf("exit=%d stdout=%s stderr=%s", code, out, errout)
+				}
+				if deferredCLISettings(t, settings) != before {
+					t.Fatal("invalid policy changed settings")
+				}
+				// Replay the same project with only the boolean changed.
+				expectDeferred = false
+				writeAuthoringCommandFile(t, root, ".roundfixrc.yml", strings.Replace(configText, "true", "false", 1))
+				code, out, errout = invoke()
+				if strings.Contains(out, "deferred") {
+					t.Fatalf("false reported deferral: %s", out)
+				}
+				if state == "invalid" {
+					if code == 0 || deferredCLISettings(t, settings) != before {
+						t.Fatal("false failed to restore strict settings preflight")
+					}
+				} else if code != 0 {
+					t.Fatalf("false exit=%d stderr=%s", code, errout)
+				}
+
+			})
+		}
+	}
+	t.Run("independent_failure", func(t *testing.T) {
+		_, root := withCLIWorkspace(t)
+		writeAuthoringCommandFile(t, root, ".roundfixrc.yml", "skills: {defer_claude_authoring_guard: true}\n")
+		writeAuthoringCommandFile(t, root, ".agents", "block")
+		var stdout, stderr bytes.Buffer
+		if baselineRoute {
+			result, err := runBaselineUpdateSkillsStageWith(t.Context(), baselineUpdateSkillsRequest{Repository: root}, authoringStageDependencies(t, root, &stderr))
+			if err == nil || result.Authoring != nil {
+				t.Fatalf("result=%+v error=%v", result, err)
+			}
+		} else if code := runCLI(t, []string{"skills", "install", "--target", "project"}, &stdout, &stderr); code != 2 || strings.Contains(stdout.String(), "deferred") {
+			t.Fatalf("exit=%d stdout=%s stderr=%s", code, &stdout, &stderr)
+		}
+	})
+}
+
+type deferredCLISettingsState struct {
+	Exists bool
+	Bytes  string
+	Hash   [32]byte
+	Mode   os.FileMode
+}
+
+func deferredCLISettings(t *testing.T, path string) deferredCLISettingsState {
+	t.Helper()
+	info, err := os.Stat(path)
+	if os.IsNotExist(err) {
+		return deferredCLISettingsState{}
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return deferredCLISettingsState{true, string(data), sha256.Sum256(data), info.Mode()}
+}
+
+func testOrdinaryGuardRoute(t *testing.T, baselineRoute bool) {
+	t.Helper()
+	for _, explicit := range []bool{false, true} {
+		t.Run(fmt.Sprintf("ordinary/explicit_false=%v", explicit), func(t *testing.T) {
+			home, root := withCLIWorkspace(t)
+			writeAuthoringCommandFile(t, home, ".roundfix/config.yml", "skills: {defer_claude_authoring_guard: true}\n")
+			configText := authoringCommandFixture
+			if explicit {
+				configText = strings.Replace(configText, "skills:\n", "skills:\n  defer_claude_authoring_guard: false\n", 1)
+			}
+			writeAuthoringCommandFile(t, root, ".roundfixrc.yml", configText)
+			settings := filepath.Join(root, ".claude/settings.json")
+			call := func(want string, fail bool) {
+				t.Helper()
+				var out, diag bytes.Buffer
+				if baselineRoute {
+					result, err := runBaselineUpdateSkillsStageWith(t.Context(), baselineUpdateSkillsRequest{Repository: root}, authoringStageDependencies(t, root, &diag))
+					if fail {
+						if err == nil || result.Authoring != nil {
+							t.Fatalf("result=%+v error=%v", result, err)
+						}
+						return
+					}
+					if err != nil {
+						t.Fatal(err)
+					}
+					report := newBaselineUpdateResult()
+					report.Skills = result
+					if err := writeBaselineUpdateResult(report, false, &out); err != nil {
+						t.Fatal(err)
+					}
+				} else {
+					code := runCLI(t, []string{"skills", "install", "--target", "project"}, &out, &diag)
+					if fail {
+						if code != 2 || strings.Contains(out.String(), "Authoring Write Guard:") {
+							t.Fatalf("exit=%d stdout=%s stderr=%s", code, &out, &diag)
+						}
+						return
+					}
+					if code != 0 {
+						t.Fatalf("exit=%d stderr=%s", code, &diag)
+					}
+				}
+				if strings.Contains(out.String(), "deferred") || (want == "" && strings.Contains(out.String(), "Authoring Write Guard:")) || (want != "" && strings.Count(out.String(), "Authoring Write Guard: .claude/settings.json "+want+"\n") != 1) {
+					t.Fatalf("stdout=%s", &out)
+				}
+			}
+			call("created", false)
+			call("unchanged", false)
+			// Seed an array with personal hooks on both sides; withdrawal restores it exactly.
+			original := "{\n \"permissions\":{\"allow\":[\"Bash(echo *)\"]},\n \"hooks\":{\"PreToolUse\":[{\"matcher\":\"Read\",\"hooks\":[]},{\"matcher\":\"Bash\",\"hooks\":[]}]}\n}\n"
+			writeAuthoringCommandFile(t, root, ".claude/settings.json", original)
+			call("entry added", false)
+			data, err := os.ReadFile(settings)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(settings, bytes.Replace(data, []byte("Write|Edit"), []byte("Write"), 1), 0644); err != nil {
+				t.Fatal(err)
+			}
+			call("entry replaced", false)
+			call("unchanged", false)
+			invalid := "{"
+			writeAuthoringCommandFile(t, root, ".claude/settings.json", invalid)
+			before := deferredCLISettings(t, settings)
+			call("", true)
+			if deferredCLISettings(t, settings) != before {
+				t.Fatal("refusal changed settings")
+			}
+			if err := os.WriteFile(settings, data, 0644); err != nil {
+				t.Fatal(err)
+			}
+			withdraw := ""
+			if explicit {
+				withdraw = "skills: {defer_claude_authoring_guard: false}\n"
+			}
+			writeAuthoringCommandFile(t, root, ".roundfixrc.yml", withdraw)
+			call("entry removed", false)
+			restored, err := os.ReadFile(settings)
+			if err != nil || string(restored) != original {
+				t.Fatalf("withdrawal did not restore original: %v", err)
+			}
+			call("", false)
+		})
+	}
+}
+
+func testGuardDeferralRouteControls(t *testing.T, baselineRoute bool) {
+	t.Helper()
+	t.Run("late_lock_failure", func(t *testing.T) {
+		_, root := withCLIWorkspace(t)
+		writeAuthoringCommandFile(t, root, ".roundfixrc.yml", "skills: {defer_claude_authoring_guard: true}\n")
+		writeAuthoringCommandFile(t, root, "skills-lock.json", "{")
+		var out, diag bytes.Buffer
+		if baselineRoute {
+			result, err := runBaselineUpdateSkillsStageWith(t.Context(), baselineUpdateSkillsRequest{Repository: root}, authoringStageDependencies(t, root, &diag))
+			if err == nil || result.Authoring != nil {
+				t.Fatalf("result=%+v error=%v", result, err)
+			}
+		} else if code := runCLI(t, []string{"skills", "install", "--target", "project"}, &out, &diag); code != 2 || strings.Contains(out.String(), "deferred") {
+			t.Fatalf("exit=%d stdout=%s stderr=%s", code, &out, &diag)
+		}
+	})
+	if !baselineRoute {
+		for _, target := range []string{"project", "claude"} {
+			t.Run("override/"+target, func(t *testing.T) {
+				_, root := withCLIWorkspace(t)
+				writeAuthoringCommandFile(t, root, ".roundfixrc.yml", "skills: {defer_claude_authoring_guard: true}\n")
+				var out, diag bytes.Buffer
+				code := runCLI(t, []string{"skills", "install", "--target", target, "--dir", t.TempDir()}, &out, &diag)
+				if code != 0 || strings.Contains(out.String(), "Authoring Write Guard:") {
+					t.Fatalf("exit=%d stdout=%s stderr=%s", code, &out, &diag)
+				}
+			})
+		}
+		return
+	}
+	t.Run("applied_command_and_skips", func(t *testing.T) {
+		home, _ := withCLIWorkspace(t)
+		root := newBaselineUpdateRepository(t)
+		configPath := filepath.Join(root, ".roundfixrc.yml")
+		data, err := os.ReadFile(configPath)
+		if err != nil && !os.IsNotExist(err) {
+			t.Fatal(err)
+		}
+		writeAuthoringCommandLock(t, root)
+		configText := string(data) + "\nskills: {defer_claude_authoring_guard: true}\n"
+		writeAuthoringCommandFile(t, root, ".roundfixrc.yml", configText)
+		setCommandEnvironmentForTest(t, home, t.TempDir())
+		for _, args := range [][]string{
+			{"--repo", root, "--no-history", "--format", "json"},
+			{"--repo", root, "--yes", "--no-history", "--no-skills", "--format", "json"},
+			{"--repo", root, "--yes", "--no-history", "--format", "text"},
+			{"--repo", root, "--yes", "--no-history", "--format", "json"},
+		} {
+			var out, diag bytes.Buffer
+			stage := func(ctx context.Context, request baselineUpdateSkillsRequest) (baselineUpdateSkillsResult, error) {
+				return runBaselineUpdateSkillsStageWith(ctx, request, authoringStageDependencies(t, request.Repository, &diag))
+			}
+			code := runBaselineUpdateCommandWithSkillsStage(t.Context(), args, &out, &diag, commandEnvironmentForTest(t), stage)
+			applied := !slices.Contains(args, "--no-skills") && slices.Contains(args, "--yes")
+			if code != 0 && code != exitUnverified {
+				t.Fatalf("exit=%d stdout=%s stderr=%s", code, &out, &diag)
+			}
+			if applied {
+				if code != 0 || !strings.Contains(out.String(), "deferred") {
+					t.Fatalf("applied exit=%d stdout=%s stderr=%s", code, &out, &diag)
+				}
+			} else if strings.Contains(out.String(), "deferred") {
+				t.Fatalf("skip reported deferral: %s", &out)
+			}
+		}
+	})
+}
+
+func assertDeferredInstallFiles(t *testing.T, root string, declared bool) {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(root, "skills-lock.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lock struct {
+		Skills map[string]struct {
+			Hash string `json:"computedHash"`
+		} `json:"skills"`
+	}
+	if err := json.Unmarshal(data, &lock); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"roundfix", "write-prd"} {
+		hash, err := roundskills.SkillFolderHash(t.Context(), filepath.Join(root, ".agents/skills", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if lock.Skills[name].Hash != hash {
+			t.Fatalf("%s lock hash differs from installed tree", name)
+		}
+	}
+	author := filepath.Join(root, ".claude/agents/roundfix-prd-author.md")
+	_, err = os.Stat(author)
+	if declared && err != nil || !declared && !os.IsNotExist(err) {
+		t.Fatalf("author presence: %v", err)
+	}
+	header, err := os.ReadFile(filepath.Join(root, ".agents/skills/write-prd/SKILL.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(header, []byte("\nmodel: opus\n")) != declared {
+		t.Fatal("declared skill header differs")
 	}
 }
