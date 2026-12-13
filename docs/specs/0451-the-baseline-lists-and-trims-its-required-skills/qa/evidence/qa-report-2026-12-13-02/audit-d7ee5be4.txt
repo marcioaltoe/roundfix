@@ -1,0 +1,6 @@
+.github/workflows/release.yml
+docs/specs/0451-the-baseline-lists-and-trims-its-required-skills/task_03.md
+internal/cli/release_asset_compat_test.go
+internal/verifyselect/release_required_skills_list_test.go
+internal/verifyselect/release_workflow_compare_test.go
+internal/verifyselect/verifying_runner_test.go

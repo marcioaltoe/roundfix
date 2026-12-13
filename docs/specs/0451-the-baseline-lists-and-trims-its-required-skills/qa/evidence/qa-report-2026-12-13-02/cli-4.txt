@@ -1,0 +1,7 @@
+command: ./bin/roundfix baseline skills
+exit: 2
+stdout:
+
+stderr:
+roundfix: baseline skills requires the restore, reconcile or list command
+Run 'roundfix baseline skills --help' for usage.

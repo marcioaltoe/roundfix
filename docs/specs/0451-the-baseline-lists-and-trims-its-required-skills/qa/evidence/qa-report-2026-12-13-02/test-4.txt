@@ -1,0 +1,10 @@
+go test -count=1 -v ./internal/cli -run '^TestSelectPlatformAssetResolvesReleaseNamingScheme$'
+=== RUN   TestSelectPlatformAssetResolvesReleaseNamingScheme
+=== PAUSE TestSelectPlatformAssetResolvesReleaseNamingScheme
+=== CONT  TestSelectPlatformAssetResolvesReleaseNamingScheme
+--- PASS: TestSelectPlatformAssetResolvesReleaseNamingScheme (0.00s)
+PASS
+suiteguard: guard cost: measured 3742 paths; fingerprint took 301.97245ms before and 383.688601ms after
+ok  	roundfix/internal/cli	0.713s
+
+exit: 0

@@ -1,0 +1,1 @@
+PASS: schema, full embedded module comparison, sorted skills, deterministic JSON, default equals explicit text.

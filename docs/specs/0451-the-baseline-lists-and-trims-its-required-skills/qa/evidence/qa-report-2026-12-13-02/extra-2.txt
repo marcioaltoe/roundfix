@@ -1,0 +1,10 @@
+go test -count=1 -v ./internal/baseline -run '^TestTheCutRetiresNoSkill$'
+=== RUN   TestTheCutRetiresNoSkill
+=== PAUSE TestTheCutRetiresNoSkill
+=== CONT  TestTheCutRetiresNoSkill
+--- PASS: TestTheCutRetiresNoSkill (0.00s)
+PASS
+suiteguard: guard cost: measured 3747 paths; fingerprint took 352.091465ms before and 323.062148ms after
+ok  	roundfix/internal/baseline	0.689s
+
+exit: 0

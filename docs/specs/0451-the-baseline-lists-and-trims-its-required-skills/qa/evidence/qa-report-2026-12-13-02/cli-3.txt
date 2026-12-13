@@ -1,0 +1,7 @@
+command: ./bin/roundfix baseline skills list --format xml
+exit: 2
+stdout:
+
+stderr:
+roundfix: unsupported --format "xml"; use text or json
+Run 'roundfix baseline skills list --help' for usage.

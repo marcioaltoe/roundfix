@@ -1,0 +1,2 @@
+command: ['git', 'tag', '--merged', 'HEAD', '--no-merged', 'a4d72da330ee10f39ef2d89e8ccec6094ab7c86a']
+exit: 0

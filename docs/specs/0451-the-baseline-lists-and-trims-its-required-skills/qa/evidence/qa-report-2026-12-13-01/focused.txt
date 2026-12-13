@@ -1,0 +1,10 @@
+# ./internal/cli
+open /home/dev/.cache/go-build/1b/1b18cd4b0982971ac2c90a3ce51fb545f12b3e8d86b69da41d0a7e21a28fcb68-d: read-only file system
+FAIL	./internal/cli [setup failed]
+# ./internal/baseline
+open /home/dev/.cache/go-build/a3/a309c58778884837fd62e43b7e5f6eb6a3fa24ffd207a8da1b4beb795711de49-d: read-only file system
+FAIL	./internal/baseline [setup failed]
+# ./internal/verifyselect
+open /home/dev/.cache/go-build/3c/3cbc56d33e12b21fc2a5558bfd75ed7121eb431409d6669e132e0839cdb4cfb0-d: read-only file system
+FAIL	./internal/verifyselect [setup failed]
+FAIL

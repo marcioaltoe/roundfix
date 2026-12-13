@@ -1,0 +1,1 @@
+PASS: exact embedded catalog comparison; sorted modules and skills; repeat JSON bytes; default equals explicit text.

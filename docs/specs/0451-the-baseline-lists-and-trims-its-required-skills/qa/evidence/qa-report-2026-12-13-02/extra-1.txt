@@ -1,0 +1,10 @@
+go test -count=1 -v -tags docscontract ./internal/cli -run '^TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent$'
+=== RUN   TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent
+=== PAUSE TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent
+=== CONT  TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent
+--- PASS: TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent (0.57s)
+PASS
+suiteguard: guard cost: measured 3746 paths; fingerprint took 316.288081ms before and 383.908512ms after
+ok  	roundfix/internal/cli	1.300s
+
+exit: 0

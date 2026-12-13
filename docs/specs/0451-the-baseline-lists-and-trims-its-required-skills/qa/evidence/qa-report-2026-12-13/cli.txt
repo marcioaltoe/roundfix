@@ -1,0 +1,68 @@
+[
+  {
+    "args": [
+      "baseline",
+      "skills",
+      "list",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"schema\": \"roundfix/baseline-required-skills/v1\",\n  \"modules\": [\n    {\n      \"module\": \"autonomous-work\",\n      \"skills\": [\n        \"roundfix\"\n      ]\n    },\n    {\n      \"module\": \"backend\",\n      \"skills\": [\n        \"ai-sdk\",\n        \"backend-docs\",\n        \"better-auth\",\n        \"clean-architecture\",\n        \"data-sync-workflows\",\n        \"drizzle-orm\",\n        \"external-api-adapters\",\n        \"hono\",\n        \"hono-api-best-practices\",\n        \"inngest-cli\",\n        \"inngest-durable-functions\",\n        \"inngest-events\",\n        \"inngest-flow-control\",\n        \"inngest-steps\",\n        \"integration-contract-testing\",\n        \"logtape\",\n        \"observability-audit\",\n        \"security-best-practices\",\n        \"security-threat-model\",\n        \"tactical-ddd\"\n      ]\n    },\n    {\n      \"module\": \"bun\",\n      \"skills\": [\n        \"bun\"\n      ]\n    },\n    {\n      \"module\": \"cli-surface\",\n      \"skills\": [\n        \"agentic-cli-design\"\n      ]\n    },\n    {\n      \"module\": \"context-workflow\",\n      \"skills\": [\n        \"archive-spec\",\n        \"brainstorming\",\n        \"business-analyst\",\n        \"domain-modeling\",\n        \"grill-with-docs\",\n        \"grilling\",\n        \"implement-task\",\n        \"knowledge-workspace\",\n        \"qa-gate\",\n        \"setup-context-driven\",\n        \"write-idea\",\n        \"write-prd\",\n        \"write-tasks\",\n        \"write-techspec\"\n      ]\n    },\n    {\n      \"module\": \"core\",\n      \"skills\": [\n        \"ai-memory-handoff\",\n        \"ai-memory-messaging\",\n        \"coding-guidelines\",\n        \"context7-cli\",\n        \"conventional-commits\",\n        \"crafting-effective-readmes\",\n        \"evidence-gate\",\n        \"exa-web-search\",\n        \"github-pr-workflow\",\n        \"no-workarounds\",\n        \"systematic-debugging\",\n        \"tech-writer\",\n        \"testing-boss\",\n        \"typesafe-ai\"\n      ]\n    },\n    {\n      \"module\": \"external-triage\",\n      \"skills\": []\n    },\n    {\n      \"module\": \"frontend\",\n      \"skills\": [\n        \"agent-browser\",\n        \"baseline-ui\",\n        \"building-components\",\n        \"fixing-accessibility\",\n        \"frontend-design\",\n        \"interaction-design\",\n        \"interface-design\",\n        \"react\",\n        \"react-best-practices\",\n        \"react-composition-patterns\",\n        \"shadcn\",\n        \"solid\",\n        \"tailwindcss\",\n        \"tanstack-query\",\n        \"tanstack-router\",\n        \"ui-ux-pro-max\",\n        \"zustand\"\n      ]\n    },\n    {\n      \"module\": \"go\",\n      \"skills\": [\n        \"golang-cli\",\n        \"golang-concurrency\",\n        \"golang-context\",\n        \"golang-dependency-management\",\n        \"golang-error-handling\",\n        \"golang-safety\",\n        \"golang-structs-interfaces\",\n        \"golang-testing\"\n      ]\n    },\n    {\n      \"module\": \"monorepo\",\n      \"skills\": [\n        \"turborepo\"\n      ]\n    },\n    {\n      \"module\": \"python\",\n      \"skills\": [\n        \"pytest\",\n        \"python-file-pipelines\",\n        \"python-services\",\n        \"ruff\",\n        \"ty\",\n        \"typer\",\n        \"uv\"\n      ]\n    },\n    {\n      \"module\": \"repository-extension\",\n      \"skills\": []\n    },\n    {\n      \"module\": \"rust\",\n      \"skills\": [\n        \"rust-expert\"\n      ]\n    },\n    {\n      \"module\": \"secondbrain\",\n      \"skills\": []\n    },\n    {\n      \"module\": \"spec-workflow\",\n      \"skills\": []\n    },\n    {\n      \"module\": \"tui-surface\",\n      \"skills\": [\n        \"tui-design\"\n      ]\n    },\n    {\n      \"module\": \"typescript\",\n      \"skills\": [\n        \"app-renderer-systems\",\n        \"clean-code\",\n        \"codebase-design\",\n        \"docker\",\n        \"find-rules\",\n        \"find-skills\",\n        \"humanizer\",\n        \"onioncry\",\n        \"solid\",\n        \"vite\",\n        \"vitest\",\n        \"writing-clearly-and-concisely\",\n        \"zod\"\n      ]\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "baseline",
+      "skills",
+      "list"
+    ],
+    "exit": 0,
+    "stdout": "autonomous-work:\n  - roundfix\nbackend:\n  - ai-sdk\n  - backend-docs\n  - better-auth\n  - clean-architecture\n  - data-sync-workflows\n  - drizzle-orm\n  - external-api-adapters\n  - hono\n  - hono-api-best-practices\n  - inngest-cli\n  - inngest-durable-functions\n  - inngest-events\n  - inngest-flow-control\n  - inngest-steps\n  - integration-contract-testing\n  - logtape\n  - observability-audit\n  - security-best-practices\n  - security-threat-model\n  - tactical-ddd\nbun:\n  - bun\ncli-surface:\n  - agentic-cli-design\ncontext-workflow:\n  - archive-spec\n  - brainstorming\n  - business-analyst\n  - domain-modeling\n  - grill-with-docs\n  - grilling\n  - implement-task\n  - knowledge-workspace\n  - qa-gate\n  - setup-context-driven\n  - write-idea\n  - write-prd\n  - write-tasks\n  - write-techspec\ncore:\n  - ai-memory-handoff\n  - ai-memory-messaging\n  - coding-guidelines\n  - context7-cli\n  - conventional-commits\n  - crafting-effective-readmes\n  - evidence-gate\n  - exa-web-search\n  - github-pr-workflow\n  - no-workarounds\n  - systematic-debugging\n  - tech-writer\n  - testing-boss\n  - typesafe-ai\nexternal-triage: none\nfrontend:\n  - agent-browser\n  - baseline-ui\n  - building-components\n  - fixing-accessibility\n  - frontend-design\n  - interaction-design\n  - interface-design\n  - react\n  - react-best-practices\n  - react-composition-patterns\n  - shadcn\n  - solid\n  - tailwindcss\n  - tanstack-query\n  - tanstack-router\n  - ui-ux-pro-max\n  - zustand\ngo:\n  - golang-cli\n  - golang-concurrency\n  - golang-context\n  - golang-dependency-management\n  - golang-error-handling\n  - golang-safety\n  - golang-structs-interfaces\n  - golang-testing\nmonorepo:\n  - turborepo\npython:\n  - pytest\n  - python-file-pipelines\n  - python-services\n  - ruff\n  - ty\n  - typer\n  - uv\nrepository-extension: none\nrust:\n  - rust-expert\nsecondbrain: none\nspec-workflow: none\ntui-surface:\n  - tui-design\ntypescript:\n  - app-renderer-systems\n  - clean-code\n  - codebase-design\n  - docker\n  - find-rules\n  - find-skills\n  - humanizer\n  - onioncry\n  - solid\n  - vite\n  - vitest\n  - writing-clearly-and-concisely\n  - zod\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "baseline",
+      "skills",
+      "list",
+      "--format",
+      "bogus"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "roundfix: unsupported --format \"bogus\"; use text or json\nRun 'roundfix baseline skills list --help' for usage.\n"
+  },
+  {
+    "args": [
+      "baseline",
+      "skills"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "roundfix: baseline skills requires the restore, reconcile or list command\nRun 'roundfix baseline skills --help' for usage.\n"
+  },
+  {
+    "args": [
+      "baseline",
+      "skills",
+      "list",
+      "--help"
+    ],
+    "exit": 0,
+    "stdout": "Usage:\n  roundfix baseline skills list [--format <text|json>]\n\nPrint the Required Skills List from the embedded catalog.\n\nFlags:\n  --format  Output format: text or json (default text)\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "baseline",
+      "skills",
+      "list",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"schema\": \"roundfix/baseline-required-skills/v1\",\n  \"modules\": [\n    {\n      \"module\": \"autonomous-work\",\n      \"skills\": [\n        \"roundfix\"\n      ]\n    },\n    {\n      \"module\": \"backend\",\n      \"skills\": [\n        \"ai-sdk\",\n        \"backend-docs\",\n        \"better-auth\",\n        \"clean-architecture\",\n        \"data-sync-workflows\",\n        \"drizzle-orm\",\n        \"external-api-adapters\",\n        \"hono\",\n        \"hono-api-best-practices\",\n        \"inngest-cli\",\n        \"inngest-durable-functions\",\n        \"inngest-events\",\n        \"inngest-flow-control\",\n        \"inngest-steps\",\n        \"integration-contract-testing\",\n        \"logtape\",\n        \"observability-audit\",\n        \"security-best-practices\",\n        \"security-threat-model\",\n        \"tactical-ddd\"\n      ]\n    },\n    {\n      \"module\": \"bun\",\n      \"skills\": [\n        \"bun\"\n      ]\n    },\n    {\n      \"module\": \"cli-surface\",\n      \"skills\": [\n        \"agentic-cli-design\"\n      ]\n    },\n    {\n      \"module\": \"context-workflow\",\n      \"skills\": [\n        \"archive-spec\",\n        \"brainstorming\",\n        \"business-analyst\",\n        \"domain-modeling\",\n        \"grill-with-docs\",\n        \"grilling\",\n        \"implement-task\",\n        \"knowledge-workspace\",\n        \"qa-gate\",\n        \"setup-context-driven\",\n        \"write-idea\",\n        \"write-prd\",\n        \"write-tasks\",\n        \"write-techspec\"\n      ]\n    },\n    {\n      \"module\": \"core\",\n      \"skills\": [\n        \"ai-memory-handoff\",\n        \"ai-memory-messaging\",\n        \"coding-guidelines\",\n        \"context7-cli\",\n        \"conventional-commits\",\n        \"crafting-effective-readmes\",\n        \"evidence-gate\",\n        \"exa-web-search\",\n        \"github-pr-workflow\",\n        \"no-workarounds\",\n        \"systematic-debugging\",\n        \"tech-writer\",\n        \"testing-boss\",\n        \"typesafe-ai\"\n      ]\n    },\n    {\n      \"module\": \"external-triage\",\n      \"skills\": []\n    },\n    {\n      \"module\": \"frontend\",\n      \"skills\": [\n        \"agent-browser\",\n        \"baseline-ui\",\n        \"building-components\",\n        \"fixing-accessibility\",\n        \"frontend-design\",\n        \"interaction-design\",\n        \"interface-design\",\n        \"react\",\n        \"react-best-practices\",\n        \"react-composition-patterns\",\n        \"shadcn\",\n        \"solid\",\n        \"tailwindcss\",\n        \"tanstack-query\",\n        \"tanstack-router\",\n        \"ui-ux-pro-max\",\n        \"zustand\"\n      ]\n    },\n    {\n      \"module\": \"go\",\n      \"skills\": [\n        \"golang-cli\",\n        \"golang-concurrency\",\n        \"golang-context\",\n        \"golang-dependency-management\",\n        \"golang-error-handling\",\n        \"golang-safety\",\n        \"golang-structs-interfaces\",\n        \"golang-testing\"\n      ]\n    },\n    {\n      \"module\": \"monorepo\",\n      \"skills\": [\n        \"turborepo\"\n      ]\n    },\n    {\n      \"module\": \"python\",\n      \"skills\": [\n        \"pytest\",\n        \"python-file-pipelines\",\n        \"python-services\",\n        \"ruff\",\n        \"ty\",\n        \"typer\",\n        \"uv\"\n      ]\n    },\n    {\n      \"module\": \"repository-extension\",\n      \"skills\": []\n    },\n    {\n      \"module\": \"rust\",\n      \"skills\": [\n        \"rust-expert\"\n      ]\n    },\n    {\n      \"module\": \"secondbrain\",\n      \"skills\": []\n    },\n    {\n      \"module\": \"spec-workflow\",\n      \"skills\": []\n    },\n    {\n      \"module\": \"tui-surface\",\n      \"skills\": [\n        \"tui-design\"\n      ]\n    },\n    {\n      \"module\": \"typescript\",\n      \"skills\": [\n        \"app-renderer-systems\",\n        \"clean-code\",\n        \"codebase-design\",\n        \"docker\",\n        \"find-rules\",\n        \"find-skills\",\n        \"humanizer\",\n        \"onioncry\",\n        \"solid\",\n        \"vite\",\n        \"vitest\",\n        \"writing-clearly-and-concisely\",\n        \"zod\"\n      ]\n    }\n  ]\n}\n",
+    "stderr": ""
+  }
+]

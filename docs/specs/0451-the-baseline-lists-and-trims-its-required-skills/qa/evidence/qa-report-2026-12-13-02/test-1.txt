@@ -1,0 +1,10 @@
+go test -count=1 -v ./internal/cli -run '^TestBaselineSkillsListJSONEqualsTheCatalogList$'
+=== RUN   TestBaselineSkillsListJSONEqualsTheCatalogList
+=== PAUSE TestBaselineSkillsListJSONEqualsTheCatalogList
+=== CONT  TestBaselineSkillsListJSONEqualsTheCatalogList
+--- PASS: TestBaselineSkillsListJSONEqualsTheCatalogList (0.09s)
+PASS
+suiteguard: guard cost: measured 3739 paths; fingerprint took 290.380306ms before and 296.408011ms after
+ok  	roundfix/internal/cli	0.708s
+
+exit: 0
