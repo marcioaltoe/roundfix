@@ -1,7 +1,7 @@
 ---
 task: task_07
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: pending
+status: completed
 type: test
 complexity: medium
 ---
@@ -51,3 +51,23 @@ None. The three tests exercise the existing catalog and adopter contracts.
 - `_prd.md` → Goals (third and fourth), User Stories 3, 4 and 5, Core Features 5, 6 and 7, Success Metrics 1 and 3, Decisions (the Delegated Decision of the PRD phase).
 - `_techspec.md` → Coverage Map (Core Features 5, 6 and 7), Testing Approach (The cut), Build Order 5.
 - ADR-0350, ADR-0191.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+Added the two isolated parallel catalog regression tests. The Required Skills List is checked for every module and rendered dispatch for every built-in profile against the explicit twenty-two-name cut; the retirement test checks every name against Retired Skills.
+
+Added the parallel adopter regression using the existing isolated Go profile helpers and golang-lint, formerly required by its Go module. Both absent and installed-and-locked cases exercise preview, approved update and Doctor. Assertions require no missing offer, retirement or deletion, unchanged repository bytes and lock, and Doctor skill readiness.
+
+Focused whole-package evidence:
+- `go test ./internal/baseline ./internal/cli`: baseline passed (122.751s); CLI exposed a redundant fixture commit in the absent case, which was corrected.
+- After that correction, `go test ./internal/cli` exited 1 (599.674s). The output reports an unrelated helper-lifeline inner binary failure: suiteguard could not fingerprint `.aws`, which disappeared from the worktree. The new adopter test is not listed as failing in this final run. Full CLI green evidence remains unavailable in this environment.
+- Initial sandbox check could not write the existing Go cache; package checks were retried with approved cache access.
+
+No regeneration, declared Verification commands, status changes, commits, or cross-project messages were performed. The Daemon retains Verification and settlement ownership.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T010749Z_5770889e55e2cc19`
+- Source commit: `ddfc8d4a231428322774bd0bceafe0a75b044d26`
