@@ -1,7 +1,7 @@
 ---
 task: task_06
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: completed
+status: pending
 type: qa
 complexity: high
 ---
@@ -24,11 +24,13 @@ Execute the `qa-gate` skill as this Spec's authored terminal gate, after every o
 8. MUST read the user guide of the Baseline Command and the Roundfix skill's Baseline reference for the `list` section and the adopters' passage of Core Feature 12, and the decision record 0496 with the amendments of ADR-0380 and ADR-0322, and check them against the PRD.
 9. MUST check Q12–Q15 individually against Success Metrics 1 to 4 in the PRD's `## Unreachable Acceptance`. When the declared reason holds (the published release, the catalog's repository or an adopter's repository is needed), record `blocked (declared: Success Metric N)` with the matching number, reason and `satisfied-by` action. Count these rows in `rows_blocked_declared`. Handle Q11 separately using the current Pull Request fact and the QA skill's equivalent evidence for each control. When the prompt confirms no open Pull Request, name `Pull Request row` in provenance, record `blocked (environment: no open Pull Request)` and count it in `rows_blocked_environment`.
 10. MUST run the glossary check of `docs/agents/domain.md`: the Required Skills List and the changed Retired Skill are defined in `CONTEXT.md`, and no other term the Spec coined, changed or dropped is left undefined.
-11. MUST include task_08 in Q1. Preserve Daemon-seeded carried rows unchanged and run the rows marked for re-run. Plan separate pending observations with typed inputs for the new F1–F3 cases below, even when a related row was carried. Use earlier reports only for diagnosis. Record each new case from this Run before counting it as passed. Missing, skipped or unexercised cases cannot establish acceptance.
+11. MUST include task_08 and task_09 in Q1. Keep the round-1 identities F1a, F1b, F2 and F3. For Codex Pre-PR Review round 2 (2026-12-13), plan fresh observations R2F1a (absent), R2F1b (installed and locked), R2F2 (dispositions) and R2F3 (guide passage) even if related rows carry. Run the task_09 disk checks and both public adopter flows in Q5. Missing or skipped cases prove nothing.
+12. MUST verify round-2 F2 (2026-12-13) in each new report. Preserve the Daemon-seeded `## Row carry-forward` section verbatim, including every prior ID, order and `Disposition` of `carried` or `re-run: <reason>`. Write current row outcomes solely in `## Results`. Keep seeded carried Results and their establishing citations unchanged. Execute every re-run and new row. Leave historical reports, evidence and Daemon-owned snapshots untouched.
+13. MUST verify round-2 F3 (2026-12-13) by bounding each row's typed inputs to what it reads. The guide-only F3 check and its fresh R2F3 observation each depend solely on `docs/user-guide/commands/baseline.md`. Apply the Q1 input rules before execution and audit the declarations at closure.
 
 ## QA recovery run order
 
-Run `run_20261213T030557Z_6ff980ec8eba4ce4` (QA report `qa-report-2026-12-13-01.md`, commit `2fa2efa2`) hit a read-only filesystem at the default Go build cache `/home/dev/.cache/go-build` before the named Q2–Q4 tests ran. Q1 and Q5–Q9 remained incompletely verified. Q10 passed in that Run. Use this diagnostic only to triage the checks. Never copy, replay or cite earlier evidence, scripts or executables as proof for this Run. Task Carry-Forward proves none of these rows.
+Run `run_20261213T030557Z_6ff980ec8eba4ce4` (QA report `qa-report-2026-12-13-01.md`, commit `2fa2efa2`) hit a read-only filesystem at the default Go build cache `/home/dev/.cache/go-build` before the named Q2–Q4 tests ran. Q1 and Q5–Q9 remained incompletely verified. Q10 passed in that Run. Use this diagnostic only to triage the checks. Never copy, replay or cite earlier evidence, scripts or executables as fresh proof. Task Carry-Forward proves none of these rows.
 
 At the audited Run Worktree root, set `root=$(pwd -P)` and `rf="$root/bin/roundfix"`. Run `make build` once as in Requirement 2. The checking shell does not inherit the cache that Make selects. Immediately after the build, run the following once in that shell before any named `go test` or fresh `HOME` invocation.
 
@@ -50,11 +52,17 @@ Use only `"$rf"` for every public CLI invocation, including from other directori
 
 After the skill's preconditions and Q1 matrix setup, triage the named Q2–Q4 checks first. Record any failure or blocker and continue with the Q5 adopter fixture, its public flow and every other independent check before investigating further. No QA Archive Override is authorized.
 
-For each row, save the command, stdout, stderr, exit, comparison and independent confirmation under `qa/evidence/<report name>/` and update the dated report immediately. For each focused test command below, retain verbose output and check exit 0 and a named `--- PASS:` for every selected test. A skip or empty selection proves nothing. Tests supplement the public flows.
+For each executed row, save the command, stdout, stderr, exit, comparison and independent confirmation under `qa/evidence/<report name>/` and update the dated report immediately. For each focused test command below, retain verbose output and check exit 0 and a named `--- PASS:` for every selected test. A skip or empty selection proves nothing. Tests supplement the public flows.
 
 ### Q1 — open the matrix
 
-Confirm the terminal node and completed dependencies. Expand Requirement 1 against the TechSpec Coverage Map, each implementation Task's criteria and Result, including all three task_07 assertions, and the skill's mandatory rows. Check coverage in both directions, including the outside-evidence source (Core Feature 6 quotes ADR-0350). Before executing rows, save the full pending matrix in the seeded report with provenance, expected observations and typed `inputs:` per row. Record the current Daemon-supplied repository Verification once as Q10 without rerunning it. Resolve `head` to the audited revision and `base` to its Delivery Base with `git merge-base "$head" "$default_branch_head"`. Check the mechanical audit against the grant and actual scope, using `git diff-tree --no-commit-id --name-only -r <commit>` for Task commits the skill requires auditing by hand.
+Save the original seeded disposition table for R2F2 comparison before updating the report. Confirm the terminal node and completed dependencies. Expand Requirement 1 against the TechSpec Coverage Map, every implementation Task's criteria and Result, including all three task_07 assertions, and the skill's mandatory rows. Check coverage in both directions, including Q16 (task_01's quoted Go documentation and Core Feature 6's ADR-0350 evidence). Resolve `head` to the audited revision and `base` to its Delivery Base with `git merge-base "$head" "$default_branch_head"`. Check the mechanical audit against the grant and actual scope, using `git diff-tree --no-commit-id --name-only -r <commit>` for Task commits the skill requires auditing by hand.
+
+Plan re-runs and new rows as pending in the seeded report with provenance and expected observations. Follow Q2–Q9 for rows due to run. Count a seeded carried row once as passed without executing it again. Start with re-runs. In Q2 keep F1a for the unexpected argument after help and F1b for the invalid format followed by a valid one. In Q5 keep F2 for the real skills stage. In Q8 keep F3 for the adopter passage. Never repurpose a prior ID.
+
+Save the full matrix before execution. For every pending row declare one nonempty fenced YAML `inputs:` list under the matching `### <row-id>`. Give every input a supported `kind` and concrete `ref`. Use `repository_path` for the actual files read, including compiled sources, embedded assets, test inputs and module manifests where applicable. Use exact paths or narrowly bounded patterns covering only those files. No recursive wildcards, repository-wide globs, report or evidence output trees. Split unrelated checks. Never expand inputs after observation.
+
+Use `commit_range` for actual Task commit, authorization and changed-scope comparisons. Record the Daemon's current Q10 once with exact provenance `repository Verification` and the audited change range for that verification. Do not rerun it. Use `Pull Request row` for Q11 and `live_service` for live state. Use `external_repository` for another repository and `elapsed_time` for a time window where applicable. Keep the current Pull Request fact and assess approval, checks and status, unresolved threads, Merge-Ready acceptance and review-artifact ancestry separately against the claimed head. Record missing evidence explicitly. Never infer absence from an unresolved lookup.
 
 ### Q2 — reproduce all five transcripts
 
@@ -95,15 +103,17 @@ go test -count=1 -v ./internal/verifyselect -run '^(TestTheReleaseVerifiesBefore
 go test -count=1 -v ./internal/cli -run '^TestSelectPlatformAssetResolvesReleaseNamingScheme$'
 ```
 
-### Q5 — update a disposable adopter
+### Q5 — update two disposable adopters
 
-Run `go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$'`. For F2 require named passes for `absent` and `installed_and_locked` and each nested `approved_update`. Inspect the fixture to confirm both approvals reach `runBaselineUpdateSkillsStage` offline and assert its execution and verified result, preservation of the exact `golang-lint` tree and lock bytes or their absence, preview and Doctor readiness. A simulated skills stage cannot prove this. Run the independent public flow below with the audited binary.
+Run `go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$'`. Require named passes for the parent, `absent` and `installed_and_locked`, both nested `after_owned_hashes` and `approved_update` checks, `absent/absent_on_disk` and `installed_and_locked/installed_on_disk`. Retain the verbose output for R2F1a and R2F1b.
 
-For the public flow, set `adopter` to a new path under a fresh temporary directory. Run `git clone --no-hardlinks --no-checkout "$root" "$adopter"` and `git -C "$adopter" checkout --detach "$base"` to start with the prior adoption. Inventory installed copies and lock entries for the 22 names.
+Trace the fixture from owned entries through `baseline.RecordInstalledOwnedSkills` and the fresh absence check before optional insertion. Confirm that the final decode reads the very bytes saved as `beforeLock` from disk and checks no directory, file or key in R2F1a and exact file contents and complete expected hash entry in R2F1b. Verify that preview makes no stage call and both digest approvals reach `runBaselineUpdateSkillsStage` once offline with verified results. Check full lock and tree equality against those original snapshots after each operation and Doctor readiness in both variants.
 
-From that clone run `"$rf" baseline update --repo . --no-history --format json`. Capture the exit code and JSON together. The initial preview expects exit `3` with `state: plan_ready`. This pair means the plan awaits approval. Check the plan before applying it with `"$rf" baseline update --repo . --no-history --format json --yes` only in that clone.
+Independently exercise the audited binary in two disposable adopters. For each, set `adopter` to a new path under a fresh temporary directory. Run `git clone --no-hardlinks --no-checkout "$root" "$adopter"` and `git -C "$adopter" checkout --detach "$base"`. Keep the installed and locked base copy for R2F1b. Prepare R2F1a without the optional `golang-lint` tree, harness entry or lock key only in its disposable fixture. Leave required skills intact. Commit the absent fixture preparation in that disposable clone with a fixture-local Git identity to start preview from a clean tree. Before preview, read the filesystem and decode the lock independently to prove each state. Inventory all 22 names, their installed bytes and full entries, including absences.
 
-Then run `"$rf" doctor` and preview again. Check `skills.missing`, `skills.retired`, `skills.deleted` and `docs/agents/skill-dispatch.md` for zero cut names. Compare the inventoried bytes and entries, look for `skills: ok` and confirm no further change. Record unrelated Doctor diagnostics separately.
+From each clone run `"$rf" baseline update --repo . --no-history --format json`. Require exit 3, `state: plan_ready` and a nonempty `planDigest`. Review the plan before applying it only in that clone with `"$rf" baseline update --repo . --no-history --format json --yes`. Require exit 0, `approvedPlanDigest` equal to that clone's preview digest and a verified skills stage.
+
+Re-read and compare the inventory after preview and after approval. Require zero cut names in `skills.missing`, `skills.retired`, `skills.deleted` and the updated dispatch guide. Run `"$rf" doctor` for `skills: ok`, record unrelated diagnostics separately and preview again for exit 0, `current` and no file changes. Keep separate captures for each state.
 
 ### Q6 — check this repository without applying
 
@@ -115,13 +125,23 @@ Inspect `git diff --name-status "$base" "$head"` and the worktree delta. Expect 
 
 ### Q8 — read the published guidance and decisions
 
-For F3 read the adopter passage itself for the literal invocations `roundfix upgrade`, `roundfix baseline update` and `roundfix doctor`, in order, with preview and approval, readiness and a second preview planning no change. Record the passage as evidence. Command titles or matches elsewhere cannot satisfy this row.
+For R2F3 and any re-run of F3 use exactly one input per row.
+
+```yaml
+inputs:
+  - kind: repository_path
+    ref: docs/user-guide/commands/baseline.md
+```
+
+Read only the adopter passage for the literal invocations `roundfix upgrade`, `roundfix baseline update` and `roundfix doctor`, in order, with preview and approval, readiness and a second preview planning no change. Record the passage as evidence. Command titles or matches elsewhere cannot satisfy this row. Keep the broader Q8 comparisons separate.
 
 Compare `List required skills` in `docs/user-guide/commands/baseline.md` with Q2–Q4 and the command in `.agents/skills/roundfix/references/baseline.md` and its mirror. Check the guide's `Skills the Baseline no longer requires` against Core Features 5 and 12, including optional manual removal. Read the decision record named in Requirement 8 and both `amended_by` entries and amendment notices in ADR-0380 and ADR-0322 for five of seven Inngest skills, seven of nine Python skills and no retirement. Run `go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestEveryCommandIsNamedInTheRoundfixSkill|TestTheSkillCoverageMapIsCurrent)$'`.
 
 ### Q9 — check the glossary and close coverage
 
 Run `grep -nA2 -E '^\*\*(Required Skills List|Retired Skill)\*\*:' CONTEXT.md`. Read both definitions against Core Feature 10 and the PRD Glossary. Reconcile every term touched by the diff with Requirement 10.
+
+For R2F2 compare the final disposition table byte for byte with the seed. Reconcile every prior ID with exactly one Result. Check each carried citation against the establishing pass, head, unchanged inputs and available evidence. Compare the establishing and audited revisions using a `commit_range` input. Check each re-run against fresh evidence regardless of the prior outcome. Verify that every new pass has this Run's evidence, every link resolves and the inputs match the actual reads, including the single guide ref. Record discrepancies as failures. Never promote a row to carried or write `evidence_snapshots` yourself.
 
 Finish the sweep of all nine groups before closing. Record any failure or proved blocker where it occurs and continue every independent check. Never declare Q1–Q9 unreachable or substitute Q10 for them. Account for Q11–Q15 under Requirement 9, reconcile coverage, evidence links and all three blocked counts, then derive the verdict from `qa-gate`. A skipped row precludes a qualifying partial.
 
@@ -136,7 +156,8 @@ Finish the sweep of all nine groups before closing. Record any failure or proved
 
 ## Acceptance Criteria
 
-- [ ] Every row of the QA matrix passes or is recorded as blocked by the environment with its reason.
+- [ ] Each pass has fresh evidence or a validated seeded carry. The original dispositions remain intact and R2F1a, R2F1b, R2F2 and R2F3 have distinct Results.
+- [ ] Q11 retains all five controls and Q12–Q15 retain the four declared post-release criteria. Every block has its reason and matching count.
 - [ ] The QA report is written in the Spec folder.
 
 ## Verification
@@ -154,3 +175,9 @@ Finish the sweep of all nine groups before closing. Record any failure or proved
 - Date: `2026-12-13`
 - QA Report: `qa/qa-report-2026-12-13-02.md`
 - Dependencies not completed: `task_08`
+
+## Invalidation
+
+- Date: `2026-12-13`
+- QA Report: `qa/qa-report-2026-12-13-03.md`
+- Dependencies not completed: `task_09`
