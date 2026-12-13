@@ -1,0 +1,42 @@
+=== RUN   TestGuardSettingsRejectStalePlans
+=== RUN   TestGuardSettingsRejectStalePlans/create
+=== RUN   TestGuardSettingsRejectStalePlans/remove
+=== RUN   TestGuardSettingsRejectStalePlans/replace
+=== RUN   TestGuardSettingsRejectStalePlans/mode
+=== RUN   TestGuardSettingsRejectStalePlans/content
+--- PASS: TestGuardSettingsRejectStalePlans (0.01s)
+    --- PASS: TestGuardSettingsRejectStalePlans/create (0.00s)
+    --- PASS: TestGuardSettingsRejectStalePlans/remove (0.00s)
+    --- PASS: TestGuardSettingsRejectStalePlans/replace (0.00s)
+    --- PASS: TestGuardSettingsRejectStalePlans/mode (0.00s)
+    --- PASS: TestGuardSettingsRejectStalePlans/content (0.00s)
+=== RUN   TestGuardSettingsStayWithinTheProject
+=== RUN   TestGuardSettingsStayWithinTheProject/parentfalse
+=== RUN   TestGuardSettingsStayWithinTheProject/leaffalse
+=== RUN   TestGuardSettingsStayWithinTheProject/parenttrue
+=== RUN   TestGuardSettingsStayWithinTheProject/leaftrue
+--- PASS: TestGuardSettingsStayWithinTheProject (0.00s)
+    --- PASS: TestGuardSettingsStayWithinTheProject/parentfalse (0.00s)
+    --- PASS: TestGuardSettingsStayWithinTheProject/leaffalse (0.00s)
+    --- PASS: TestGuardSettingsStayWithinTheProject/parenttrue (0.00s)
+    --- PASS: TestGuardSettingsStayWithinTheProject/leaftrue (0.00s)
+=== RUN   TestGuardEntryUsesLocalIndentation
+=== RUN   TestGuardEntryUsesLocalIndentation/compact
+=== RUN   TestGuardEntryUsesLocalIndentation/tabs
+=== RUN   TestGuardEntryUsesLocalIndentation/four
+=== RUN   TestGuardEntryUsesLocalIndentation/mixed
+=== RUN   TestGuardEntryUsesLocalIndentation/compact-nested
+=== RUN   TestGuardEntryUsesLocalIndentation/crlf
+=== RUN   TestGuardEntryUsesLocalIndentation/empty-array
+=== RUN   TestGuardEntryUsesLocalIndentation/populated-array
+--- PASS: TestGuardEntryUsesLocalIndentation (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/compact (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/tabs (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/four (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/mixed (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/compact-nested (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/crlf (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/empty-array (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/populated-array (0.00s)
+PASS
+ok  	roundfix/internal/authoringguard	0.017s

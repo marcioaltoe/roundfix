@@ -1,0 +1,79 @@
+[
+  {
+    "command": "go test -count=1 -v ./internal/agent -run '^(TestTheHookProbeSettingsHoldAWriteEditHandler|TestAClaudeAgentSessionHookSeesTheRunMarker)$'",
+    "exit": 0,
+    "missing": [],
+    "unexpected_skips": [],
+    "log": "suite1.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/cli -run '^(TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact|TestHookAuthoringWriteLetsAnAuthorSubagentThrough|TestHookAuthoringWriteLetsARunThrough|TestHookAuthoringWriteLetsEveryOtherCallThrough|TestHookAuthoringWriteDecidesForASiblingCheckout|TestSkillsInstallAddsTheWriteGuardEntryAndKeepsAPersonsSettings|TestSkillsInstallReportsTheWriteGuardEntryUnchanged|TestSkillsInstallRemovesTheWriteGuardEntryWithoutADeclaration|TestSkillsInstallRefusesASettingsFileItCannotEdit|TestBaselineUpdateReportsTheWriteGuardEntry|TestDoctorReportsTheAuthoringWriteGuard|TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration)$'",
+    "exit": 0,
+    "missing": [],
+    "unexpected_skips": [],
+    "log": "suite2.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/authoringguard -run '^(TestKindNamesTheFiveAuthoringArtifacts|TestDecideRefusesTheSessionOnAnAuthoringArtifact|TestDecideLetsTheAuthorSubagentsThrough|TestDecideRefusesEveryOtherAgent|TestDecideLetsOtherFilesThrough|TestDecideUsesTheFirstCandidateThatGovernsTheTarget|TestEditKeepsEveryByteOutsideTheEntry|TestEditIsIdempotentAndRoundTrips|TestEditRefusesAFileItCannotEditSafely|TestInspectReportsTheEntryState|TestPlanFileAppliesAtomically)$'",
+    "exit": 0,
+    "missing": [],
+    "unexpected_skips": [],
+    "log": "suite3.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./skills -run '^(TestTheAuthoringSkillsDelegateADeclaredPhase|TestTheAuthoringSkillsSwitchToTheDeclaredFallback|TestTheAuthoringSkillsTreatAnOpenAuthoringQuestionAlike|TestTheRoundfixSkillRecordsEachPhaseAndStatesThePhaseBoundary|TestAuthorialSkillSync|TestEveryOwnedSkillVersionIsRecorded)$'",
+    "exit": 0,
+    "missing": [],
+    "unexpected_skips": [],
+    "log": "suite4.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/baseline -run '^(TestCatalogMutation|TestCatalogDigest|TestEveryBaselineModuleVersionIsRecorded)$'",
+    "exit": 0,
+    "missing": [],
+    "unexpected_skips": [],
+    "log": "suite5.txt"
+  },
+  {
+    "command": "go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines|TestTheSkillCoverageMapIsCurrent)$'",
+    "exit": 0,
+    "missing": [],
+    "unexpected_skips": [],
+    "log": "suite6.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/authoringguard -run '^(TestGuardSettingsStayWithinTheProject|TestGuardSettingsRejectStalePlans|TestGuardEntryUsesLocalIndentation)$'",
+    "exit": 0,
+    "missing": [],
+    "unexpected_skips": [],
+    "log": "suite7.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/cli -run '^(TestGuardSettingsRefusalStreams|TestDoctorConfinesGuardInspection|TestHookStopsAtTheGoverningRepository|TestHookComparesResolvedSpecFolders)$'",
+    "exit": 0,
+    "missing": [],
+    "unexpected_skips": [],
+    "log": "suite8.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/agent -run '^TestHookProofRequiresNativeToolEvidence$'",
+    "exit": 0,
+    "missing": [],
+    "unexpected_skips": [],
+    "log": "suite9.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./skills -run '^(TestInstallOrdersGuardPublication|TestGuardInstallationGuidance|TestInstalledAuthorsHonorTheRequestedPhase|TestGeneratedSubagentsMatchTheirContract|TestSettleRoutesVerificationRepairByAuthorAvailability|TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase|TestTheAuthorBodyDelegatesItsSweepsByDefault)$'",
+    "exit": 0,
+    "missing": [],
+    "unexpected_skips": [],
+    "log": "suite10.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/baseline -run '^(TestGuardReinstallWaitsForActivationPrerequisites|TestTheSpecWorkflowRootBlockStatesHowAnAuthoringPhaseKeepsItsModel)$'",
+    "exit": 0,
+    "missing": [],
+    "unexpected_skips": [],
+    "log": "suite11.txt"
+  }
+]

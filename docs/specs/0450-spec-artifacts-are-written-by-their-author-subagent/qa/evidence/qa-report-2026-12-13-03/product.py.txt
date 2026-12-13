@@ -1,0 +1,63 @@
+import pathlib, tempfile, subprocess, os, json, shutil, re
+root=pathlib.Path.cwd(); out=root/'docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-03';out.mkdir(parents=True,exist_ok=True)
+cache=pathlib.Path('/tmp/qa0450-control'); checks={}
+def save(n,s): (out/n).write_bytes(s if isinstance(s,bytes) else s.encode())
+with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as fixture, tempfile.TemporaryDirectory() as doctor, tempfile.TemporaryDirectory() as gitonly:
+ e=os.environ.copy();e.pop('ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF',None);e.update(HOME=home,GOMODCACHE=(cache/'module-cache').read_text().strip(),GOCACHE=(cache/'build-cache').read_text().strip()); e['PATH']=str(root/'bin')+':'+e['PATH']
+ def run(n,args,cwd=root,input=None,marker=None,path=None):
+  ee=e.copy();ee.pop('ROUNDFIX_RUN_ID',None)
+  if marker: ee['ROUNDFIX_RUN_ID']=marker
+  if path: ee['PATH']=path
+  p=subprocess.run([str(root/'bin/roundfix')]+args,cwd=cwd,env=ee,input=input,capture_output=True)
+  for ext,v in [('stdout',p.stdout),('stderr',p.stderr),('exit',str(p.returncode)+'\n')]:save(n+'.'+ext+'.txt',v)
+  save(n+'.command.txt', 'bin/roundfix '+' '.join(args)+'\nworking directory: '+str(cwd)+'\n'+('stdin: '+input.decode()+'\n' if input else ''))
+  return p
+ v=run('version',['--version']);save('version.txt',v.stdout)
+ p=run('strict',['spec','check','0450-spec-artifacts-are-written-by-their-author-subagent','--strict']);checks['strict']=p.returncode==0
+ if not checks['strict']:save('product-checks.json',json.dumps(checks,indent=2));raise SystemExit('strict failed')
+ # Materialize the full pending matrix before any row runs.
+ report=root/'docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/qa-report-2026-12-13-03.md'
+ prov=['repository Verification','Task 12 Requirement 1','Task 12 Requirement 2; Surface Transcript 1','Task 12 Requirement 3; PRD Unreachable Acceptance: Success Metric 1','Task 12 Requirement 4','Task 12 Requirement 5','Task 12 Requirement 6','Task 12 Requirement 7; PRD Unreachable Acceptance: Success Metric 3','Task 12 Requirement 8','Task 12 Requirement 9','Task 12 Requirement 10','Task 12 Requirement 11','Task 12 Requirement 12','outside-evidence row','Pull Request row','Task 12 Requirement 2; Surface Transcript 2','Task 12 Requirement 2; Surface Transcript 3','Task 12 Requirement 2; Surface Transcript 4','Task 12 Requirement 6; Task 12 Requirement 11; Task 12 Requirement 12']
+ text=report.read_text();text=text.replace('| - | --- | --- |\n','| - | --- | --- |\n'+''.join(f'| {i} | pending | {s} |\n' for i,s in enumerate(prov,1)),1); report.write_text(text)
+ def status(i,s):
+  text=report.read_text();text=re.sub(r'^\| '+str(i)+r' \| pending \|',f'| {i} | {s} |',text,flags=re.M);report.write_text(text)
+ status(1,'pass'); status(4,'blocked (declared: Success Metric 1)');status(8,'blocked (declared: Success Metric 3)');status(15,'blocked (environment: no open Pull Request)')
+ tech=(root/'docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_techspec.md').read_text()
+ for i in range(1,4):
+  block=tech.split(f'{i}. Surface Transcript:')[1].split('```transcript')[1].split('```')[0]
+  inp=re.search(r"printf '%s' '(.*?)'",block).group(1).encode()
+  expected=block.split('   stdout:\n')[1].split('   stderr:\n')[0];expected=''.join(x[3:]+'\n' for x in expected.splitlines())
+  p=run('transcript'+str(i),['hook','authoring-write'],input=inp,marker='run-1' if i==3 else None)
+  checks['transcript'+str(i)]=p.returncode==0 and p.stderr==b'' and p.stdout==expected.encode(); status({1:3,2:16,3:17}[i],'pass' if checks['transcript'+str(i)] else 'fail')
+ f=pathlib.Path(fixture);subprocess.run(['git','init','-q',fixture],check=True);(f/'.claude').mkdir()
+ config='skills:\n  authoring:\n    claude:\n      idea: {model: fable}\n      prd: {model: fable}\n      techspec: {model: fable}\n      tasks: {model: opus}\n';(f/'.roundfixrc.yml').write_text(config)
+ p=run('permissions',['permissions','--harness','claude','--format','json'],f); h=json.loads(p.stdout)['harnesses'][0];assert h['harness']=='claude' and h['add'] and h['addGuards']
+ original=json.dumps({'permissions':{'allow':h['add']+['Read'],'ask':h['addGuards']},'hooks':{'Stop':[{'hooks':[{'type':'command','command':'echo personal'}]}],'PreToolUse':[{'matcher':'Read','hooks':[{'type':'command','command':'echo read'}]}]}},separators=(',',':')).encode()+b'\n'
+ entry=b'{"matcher":"Write|Edit","hooks":[{"type":"command","command":"roundfix hook authoring-write || exit 0","timeout":10}]}'
+ expected=original[:-4]+b', '+entry+b']}}\n';settings=f/'.claude/settings.json';settings.write_bytes(original);os.chmod(settings,0o640)
+ save('original-settings.txt',original);save('expected-settings.txt',expected)
+ for i in range(1,4):
+  if i==3:(f/'.roundfixrc.yml').write_text('{}\n')
+  p=run('install'+str(i),['skills','install','--target','project'],f);actual=settings.read_bytes();save('settings'+str(i)+'.txt',actual)
+  checks['install'+str(i)]=p.returncode==0 and actual==(original if i==3 else expected) and settings.stat().st_mode&0o777==0o640
+  checks['install-report'+str(i)]=('Authoring Write Guard: .claude/settings.json '+{1:'entry added',2:'unchanged',3:'entry removed'}[i]).encode() in p.stdout
+  if i==2:checks['transcript4']=p.returncode==0 and not p.stderr and checks['install-report2'];status(18,'pass' if checks['transcript4'] else 'fail')
+  if i==1:
+   for phase in ['idea','prd','techspec','tasks']:save('generated-'+phase+'.txt',(f/'.claude/agents'/('roundfix-'+phase+'-author.md')).read_bytes())
+ checks['authors-removed']=not list((f/'.claude/agents').glob('roundfix-*-author.md'));status(5,'pass' if all(v for k,v in checks.items() if k.startswith('install') or k=='authors-removed') else 'fail')
+ # Partial declaration renders real installed definitions as a second public install flow.
+ (f/'.roundfixrc.yml').write_text('skills:\n  authoring:\n    claude:\n      tasks: {model: opus}\n')
+ p=run('install-partial',['skills','install','--target','project'],f);checks['partial-install']=p.returncode==0;save('generated-partial-tasks.txt',(f/'.claude/agents/roundfix-tasks-author.md').read_bytes())
+ d=pathlib.Path(doctor);subprocess.run(['git','init','-q',doctor],check=True);(d/'.claude').mkdir();(d/'.roundfixrc.yml').write_text(config);os.symlink(shutil.which('git'),pathlib.Path(gitonly)/'git')
+ guard='{"matcher":"Write|Edit","hooks":[{"type":"command","command":"roundfix hook authoring-write || exit 0","timeout":10}]}'
+ msgs=['ok (.claude/settings.json holds the entry; it needs Claude Code 2.1.69 or newer)','warn (.claude/settings.json lacks the Authoring Write Guard entry; next: roundfix skills install --target project)','warn (.claude/settings.json holds another form of the Authoring Write Guard entry; next: roundfix skills install --target project)','warn (.claude/settings.json cannot be read as strict JSON; next: fix the file, then run roundfix skills install --target project)']
+ cases=[('present','{"hooks":{"PreToolUse":['+guard+']}}'),('missing','{}'),('other-form','{"hooks":{"PreToolUse":['+guard.replace('Write|Edit','Write')+']}}'),('unreadable','{'),('undeclared','{}')]
+ for i,(name,data) in enumerate(cases):
+  if i==4:(d/'.roundfixrc.yml').write_text('{}\n')
+  s=d/'.claude/settings.json';s.write_text(data);p=run('doctor-'+name,['doctor'],d,path=gitonly);save('doctor-'+name+'.input.txt',data)
+  lines=p.stdout.decode().splitlines();ls=[x.strip() for x in lines if 'authoring-write-guard:' in x]
+  checks['doctor-'+name]=(not ls if i==4 else ls==['authoring-write-guard: '+msgs[i]]) and s.read_text()==data
+  if i<4:
+   pos=next((j for j,x in enumerate(lines) if 'authoring-models:' in x),-2);checks['doctor-order-'+name]=pos>=0 and 'authoring-write-guard:' in lines[pos+1]
+ status(6,'pass' if all(v for k,v in checks.items() if k.startswith('doctor')) else 'fail')
+ save('product-checks.json',json.dumps(checks,indent=2)+'\n');print(json.dumps(checks,indent=2))
