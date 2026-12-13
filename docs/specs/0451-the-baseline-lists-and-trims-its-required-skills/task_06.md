@@ -1,7 +1,7 @@
 ---
 task: task_06
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: completed
+status: pending
 type: qa
 complexity: high
 ---
@@ -24,6 +24,7 @@ Execute the `qa-gate` skill as this Spec's authored terminal gate, after every o
 8. MUST read the user guide of the Baseline Command and the Roundfix skill's Baseline reference for the `list` section and the adopters' passage of Core Feature 12, and the decision record 0496 with the amendments of ADR-0380 and ADR-0322, and check them against the PRD.
 9. MUST check Q12–Q15 individually against Success Metrics 1 to 4 in the PRD's `## Unreachable Acceptance`. When the declared reason holds (the published release, the catalog's repository or an adopter's repository is needed), record `blocked (declared: Success Metric N)` with the matching number, reason and `satisfied-by` action. Count these rows in `rows_blocked_declared`. Handle Q11 separately using the current Pull Request fact and the QA skill's equivalent evidence for each control. When the prompt confirms no open Pull Request, name `Pull Request row` in provenance, record `blocked (environment: no open Pull Request)` and count it in `rows_blocked_environment`.
 10. MUST run the glossary check of `docs/agents/domain.md`: the Required Skills List and the changed Retired Skill are defined in `CONTEXT.md`, and no other term the Spec coined, changed or dropped is left undefined.
+11. MUST include task_08 in Q1. Preserve Daemon-seeded carried rows unchanged and run the rows marked for re-run. Plan separate pending observations with typed inputs for the new F1–F3 cases below, even when a related row was carried. Use earlier reports only for diagnosis. Record each new case from this Run before counting it as passed. Missing, skipped or unexercised cases cannot establish acceptance.
 
 ## QA recovery run order
 
@@ -67,10 +68,13 @@ From an empty temporary directory outside any repository run each command separa
 "$rf" baseline skills list --help
 ```
 
+For F1, also run `"$rf" baseline skills list --help --repo .` and `"$rf" baseline skills list --format xml --format json` separately there. Require exit 2 and empty stdout for each. Compare both stderr lines with the unexpected argument `"--repo"` diagnostic and the usage hint for the first case, and with Surface Transcript 3 for the second.
+
 Confirm the default output equals explicit `--format text`. From the worktree root run the focused checks.
 
 ```sh
 go test -count=1 -v ./internal/cli -run '^(TestBaselineSkillsListTranscriptJSONForm|TestBaselineSkillsListTranscriptTextForm|TestBaselineSkillsListTranscriptUnknownFormat|TestBaselineGroupUsageTranscripts|TestBaselineSkillsListTranscriptHelp)$'
+go test -count=1 -v ./internal/cli -run '^TestBaselineSkillsListValidatesAllArguments$'
 ```
 
 ### Q3 — compare the entire list
@@ -93,7 +97,7 @@ go test -count=1 -v ./internal/cli -run '^TestSelectPlatformAssetResolvesRelease
 
 ### Q5 — update a disposable adopter
 
-Run `go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$'`. Check both `absent` and `installed_and_locked` for `golang-lint`. The fixture uses `newBaselineUpdateRepository`, `installPreviewOwnedSkills` and `installRequiredExternalSkills`. Its skills stage and unrelated Doctor checks are simulated.
+Run `go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$'`. For F2 require named passes for `absent` and `installed_and_locked` and each nested `approved_update`. Inspect the fixture to confirm both approvals reach `runBaselineUpdateSkillsStage` offline and assert its execution and verified result, preservation of the exact `golang-lint` tree and lock bytes or their absence, preview and Doctor readiness. A simulated skills stage cannot prove this. Run the independent public flow below with the audited binary.
 
 For the public flow, set `adopter` to a new path under a fresh temporary directory. Run `git clone --no-hardlinks --no-checkout "$root" "$adopter"` and `git -C "$adopter" checkout --detach "$base"` to start with the prior adoption. Inventory installed copies and lock entries for the 22 names.
 
@@ -110,6 +114,8 @@ At the audited root run `"$rf" baseline update --repo . --no-skills --no-history
 Inspect `git diff --name-status "$base" "$head"` and the worktree delta. Expect no changes under `internal/baseline/assets/setups/`, in any Vendored Skill under `.agents/skills/` (identify them from the base lock), or in `skills-lock.json`, `internal/baseline/retired_skills.go`, `CHANGELOG.md`, `internal/app/version.go` or `dist/npm/roundfix/package.json`. Confirm both Q6 trees exist at both revisions. Check `git tag --merged "$head" --no-merged "$base"` and the delivery record for no new tag or release. Run `go test -count=1 -v ./internal/baseline -run '^TestTheCutRetiresNoSkill$'` for all 22 names.
 
 ### Q8 — read the published guidance and decisions
+
+For F3 read the adopter passage itself for the literal invocations `roundfix upgrade`, `roundfix baseline update` and `roundfix doctor`, in order, with preview and approval, readiness and a second preview planning no change. Record the passage as evidence. Command titles or matches elsewhere cannot satisfy this row.
 
 Compare `List required skills` in `docs/user-guide/commands/baseline.md` with Q2–Q4 and the command in `.agents/skills/roundfix/references/baseline.md` and its mirror. Check the guide's `Skills the Baseline no longer requires` against Core Features 5 and 12, including optional manual removal. Read the decision record named in Requirement 8 and both `amended_by` entries and amendment notices in ADR-0380 and ADR-0322 for five of seven Inngest skills, seven of nine Python skills and no retirement. Run `go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestEveryCommandIsNamedInTheRoundfixSkill|TestTheSkillCoverageMapIsCurrent)$'`.
 
@@ -142,3 +148,9 @@ Finish the sweep of all nine groups before closing. Record any failure or proved
 - `_prd.md` → Goals, User Stories 1 to 5, Core Features 1 to 13, Success Metric 1, Success Metric 2, Success Metric 3, Success Metric 4, Unreachable Acceptance.
 - `_techspec.md` → Surface Transcripts 1 to 5, Invariants 1 to 9, API Contracts 1 to 4, Coverage Map, Testing Approach.
 - ADR-0495, ADR-0380, ADR-0322, ADR-0350, ADR-0191.
+
+## Invalidation
+
+- Date: `2026-12-13`
+- QA Report: `qa/qa-report-2026-12-13-02.md`
+- Dependencies not completed: `task_08`
