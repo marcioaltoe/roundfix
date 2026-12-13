@@ -1,0 +1,3 @@
+./bin/roundfix hook authoring-write
+stdin: {"hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": "/tmp/qa04-alias-6_8_181j/private/var/specs/example/_prd.md"}}
+fresh HOME; preserved GOMODCACHE and GOCACHE; live proof unset

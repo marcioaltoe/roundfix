@@ -1,0 +1,3 @@
+./bin/roundfix hook authoring-write
+stdin: {"hook_event_name":"PreToolUse","tool_name":"Edit","agent_type":"roundfix-tasks-author","tool_input":{"file_path":"docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_prd.md"}}
+fresh HOME; preserved GOMODCACHE and GOCACHE; live proof unset

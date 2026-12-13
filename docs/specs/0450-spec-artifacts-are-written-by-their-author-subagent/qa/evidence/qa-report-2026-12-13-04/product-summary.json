@@ -1,0 +1,70 @@
+[
+  {
+    "check": "strict precondition",
+    "pass": true
+  },
+  {
+    "check": "transcript1 exact streams and exit",
+    "pass": true
+  },
+  {
+    "check": "transcript2 exact streams and exit",
+    "pass": true
+  },
+  {
+    "check": "transcript3 exact streams and exit",
+    "pass": true
+  },
+  {
+    "check": "install1 exact bytes and mode",
+    "pass": true
+  },
+  {
+    "check": "install1 report",
+    "pass": true
+  },
+  {
+    "check": "install2 exact bytes and mode",
+    "pass": true
+  },
+  {
+    "check": "install2 report",
+    "pass": true
+  },
+  {
+    "check": "removal exact restoration",
+    "pass": true
+  },
+  {
+    "check": "removal removes generated authors",
+    "pass": true
+  },
+  {
+    "check": "doctor present",
+    "pass": true
+  },
+  {
+    "check": "doctor missing",
+    "pass": true
+  },
+  {
+    "check": "doctor other-form",
+    "pass": true
+  },
+  {
+    "check": "doctor unreadable",
+    "pass": true
+  },
+  {
+    "check": "doctor undeclared",
+    "pass": true
+  },
+  {
+    "check": "alias denial equivalence",
+    "pass": true
+  },
+  {
+    "check": "alias author silence",
+    "pass": true
+  }
+]

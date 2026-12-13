@@ -1,0 +1,2 @@
+./bin/roundfix skills install --target project
+fresh HOME; preserved GOMODCACHE and GOCACHE; live proof unset

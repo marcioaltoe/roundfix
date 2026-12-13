@@ -1,0 +1,4 @@
+20 contiguous Results rows; 17 passed including 3 carried; 2 declared-blocked; 1 environment-blocked.
+All evidence links resolve; evidence text readable and not ignored.
+Tracked diff against HEAD empty; repository settings and author definitions unchanged.
+Report acceptance exited 0.
