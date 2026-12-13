@@ -81,3 +81,48 @@ func TestBaselineSkillsListTranscriptHelp(t *testing.T) {
 		t.Fatal(out)
 	}
 }
+
+func TestBaselineSkillsListValidatesAllArguments(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name       string
+		args       []string
+		diagnostic string
+	}{
+		{"repo after help", []string{"--help", "--repo", "."}, `unexpected argument "--repo"`},
+		{"invalid then valid format", []string{"--format", "xml", "--format", "json"}, `unsupported --format "xml"; use text or json`},
+		{"flag before help", []string{"--unknown", "--help"}, `unexpected argument "--unknown"`},
+		{"flag after help", []string{"--help", "--unknown"}, `unexpected argument "--unknown"`},
+		{"operand before help", []string{"operand", "--help"}, `unexpected argument "operand"`},
+		{"operand after help", []string{"--help", "operand"}, `unexpected argument "operand"`},
+		{"invalid before help", []string{"--format", "xml", "--help"}, `unsupported --format "xml"; use text or json`},
+		{"invalid after valid", []string{"--format", "json", "--format", "xml"}, `unsupported --format "xml"; use text or json`},
+		{"missing value", []string{"--format"}, "--format requires a value"},
+		{"missing value after help", []string{"--help", "--format"}, "--format requires a value"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			setCommandEnvironmentForTest(t, t.TempDir(), t.TempDir())
+			var out, stderr bytes.Buffer
+			code := runCLI(t, append([]string{"baseline", "skills", "list"}, tc.args...), &out, &stderr)
+			want := "roundfix: " + tc.diagnostic + "\nRun 'roundfix baseline skills list --help' for usage.\n"
+			if code != 2 || out.String() != "" || stderr.String() != want {
+				t.Fatalf("exit=%d stdout=%q stderr=%q; want stderr=%q", code, out.String(), stderr.String(), want)
+			}
+		})
+	}
+	for _, help := range []string{"-h", "--help"} {
+		t.Run(help, func(t *testing.T) {
+			if got := skillsListRun(t, help); got != commandUsage("baseline skills list") {
+				t.Fatal(got)
+			}
+		})
+	}
+	for _, formats := range [][]string{{"text", "json"}, {"json", "text"}} {
+		t.Run(strings.Join(formats, " then "), func(t *testing.T) {
+			got := skillsListRun(t, "--format", formats[0], "--format", formats[1])
+			if want := skillsListRun(t, "--format", formats[1]); got != want {
+				t.Fatalf("repeated formats differ: %q", got)
+			}
+		})
+	}
+}

@@ -598,7 +598,7 @@ The Baseline no longer requires these twenty-two skills:
 - `tui-surface`: `bubbletea`.
 - `typescript`: `architectural-analysis`, `business-storyteller`, `git-rebase`, `typescript-advanced`.
 
-Run the Upgrade Command, then run `roundfix baseline update`, review its preview and approve the update. The Doctor Command reports the Repository Skill Set ready, and a second update preview plans no change.
+Run `roundfix upgrade`, then run `roundfix baseline update` to preview the changes. Review the preview and approve it with `roundfix baseline update --confirm-plan <digest>`, using the Plan Digest from the preview. Run `roundfix doctor` to check that the Repository Skill Set reports `skills: ok`, then run `roundfix baseline update` again and confirm that the second preview plans no change.
 
 Installed copies remain. Removing one is your choice; no Roundfix command removes it. To remove a copy by hand, delete the skill's folder, its harness entry and its lock entry.
 

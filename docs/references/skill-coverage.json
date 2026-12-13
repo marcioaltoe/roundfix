@@ -168,7 +168,7 @@
         "internal/cli/baseline_profile.go",
         "internal/cli/baseline_skills_list.go"
       ],
-      "review": "2026-12-12 — The reference describes repository-independent text and JSON Required Skills List output."
+      "review": "2026-12-13 — unchanged: the reference describes repository-independent text and JSON Required Skills List output; validating every argument preserves that grammar and its existing usage diagnostics."
     },
     {
       "id": "command baseline skills reconcile",
@@ -992,7 +992,7 @@
       "sources": [
         "docs/user-guide/commands/baseline.md"
       ],
-      "review": "2026-12-12 — An Agent follows the guide for this passage, and no Roundfix command removes a skill; the Roundfix skill Baseline reference needs no additional text."
+      "review": "2026-12-13 — unchanged: the reference already covers upgrade, update preview and digest approval, and Doctor; the guide now gives literal adopter invocations and optional manual removal. Neither skill copy conflicts with the rule that no command removes these optional copies."
     },
     {
       "id": "guide docs/user-guide/commands/cancel.md",

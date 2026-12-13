@@ -1,7 +1,7 @@
 ---
 task: task_08
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: pending
+status: completed
 type: backend
 complexity: medium
 verification: independent
@@ -59,3 +59,17 @@ Close the three findings from Codex Pre-PR Review round 1 at `6ec00c171a26098466
 - `_prd.md` → User Stories 1, 3 and 4, Core Features 1–3, 5–7 and 12, Success Metric 3.
 - `_techspec.md` → API Contracts 1, 2 and 4, Surface Transcripts 1–5, Testing Approach (Command and The cut), Build Order 2, 5 and 6.
 - ADR-0495 and ADR-0350.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, agentic-cli-design, golang-cli, golang-testing, testing-boss, systematic-debugging, no-workarounds, tech-writer, evidence-gate.
+
+- F1 / acceptance criterion 1: defer help output until argument validation finishes and validate every format value as it is consumed. Added repository-independent `runCLI` cases comparing exit and both streams for the two reported failures, flags and operands around help, invalid formats, missing values, valid help aliases and both repeated-valid-format orders. The initial `go test ./internal/cli -run '^TestBaselineSkillsListValidatesAllArguments$' -count=1` reproduced both reported exit-0 failures (and the other help short-circuits). After the repair, `go test ./internal/cli -run 'TestBaselineSkillsList|TestBaselineUpdateNeitherOffers' -count=1` passed, including the existing list transcripts.
+- F2 / acceptance criterion 2: both disposable Go adopters install the real owned bundle and all required external fixtures, seed owned lock entries and prepare their hashes with the production writer. Configuration uses a private home and config directory; an explicit empty offline source prevents remote restore discovery. Preview uses the real update path and changes no fixture bytes. Each `approved_update` subtest observes the existing stage seam, forwards to `runBaselineUpdateSkillsStage`, returns its actual result/error and asserts one call for the fixture repository, the offline source, approval of the preview digest and verified installed skills with no restore, drift, retirement or deletion. Complete lock bytes and the repository tree (including both skill trees) must stay identical after preview and approval. The absent variant explicitly checks absence of copy and lock entry. Doctor retains real external resolution and skill readiness while isolating unrelated checks. The focused adopter run passed; the final whole CLI run reported no failures in this regression.
+- F3 / acceptance criterion 3: the adopter passage now names `roundfix upgrade`, preview/review/digest approval with `roundfix baseline update`, `roundfix doctor` with `skills: ok`, and a second update preview. All twenty-two module-grouped names and optional manual folder/harness/lock removal remain. Reviewed both Roundfix skill copies and their Baseline references for conflicting wording; no skill edit was needed. The command and guide Skill Coverage Map reviews record why the existing reference remains applicable.
+- Authorized regeneration: `GOCACHE=/tmp/roundfix-task08-go-cache go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage` passed after the implementation edits; only its generated Baseline guide Behavior Surface fingerprint changed.
+- Whole documentation unit: `GOCACHE=/tmp/roundfix-task08-go-cache go test -tags docscontract ./internal/docscontract` passed (223.758s).
+- Whole CLI unit after the last implementation edit: `GOCACHE=/tmp/roundfix-task08-go-cache go test ./internal/cli` exited 1 (415.872s). Its sole reported failure was `TestBaselineMacroJourneysPublicCLI/cross-clone_apply`, at `baseline_release_gate_test.go:467`: Baseline apply exit 3, category `stale`, preimage stale at `.agents/skills/context7/SKILL.md`. An earlier whole-package run reported the same failure. No listed Task Verification command or repository Verification was run.
+- Environment: initial broader checks could not write the host Go cache (read-only filesystem); subsequent checks used the writable `/tmp` cache. `git diff --check` passed.
+
+Follow-up for the Supervisor: investigate the cross-clone apply failure above. Its test and apply implementation are outside this Task's listed interfaces and were left unchanged. This Result does not claim a Task settlement verdict; the Daemon owns declared Verification and status.

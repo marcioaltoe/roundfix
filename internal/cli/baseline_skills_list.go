@@ -12,14 +12,11 @@ import (
 
 func runBaselineSkillsList(_ context.Context, args []string, stdout, stderr io.Writer) int {
 	format := "text"
+	help := false
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--help", "-h":
-			if _, err := io.WriteString(stdout, commandUsage("baseline skills list")); err != nil {
-				fmt.Fprintln(stderr, "roundfix:", err)
-				return 1
-			}
-			return 0
+			help = true
 		case "--format":
 			i++
 			if i == len(args) {
@@ -27,14 +24,21 @@ func runBaselineSkillsList(_ context.Context, args []string, stdout, stderr io.W
 				return 2
 			}
 			format = args[i]
+			if format != "text" && format != "json" {
+				printBaselineUsageError("baseline skills list", fmt.Sprintf("unsupported --format %q; use text or json", format), stderr)
+				return 2
+			}
 		default:
 			printBaselineUsageError("baseline skills list", fmt.Sprintf("unexpected argument %q", args[i]), stderr)
 			return 2
 		}
 	}
-	if format != "text" && format != "json" {
-		printBaselineUsageError("baseline skills list", fmt.Sprintf("unsupported --format %q; use text or json", format), stderr)
-		return 2
+	if help {
+		if _, err := io.WriteString(stdout, commandUsage("baseline skills list")); err != nil {
+			fmt.Fprintln(stderr, "roundfix:", err)
+			return 1
+		}
+		return 0
 	}
 	catalog, err := baseline.LoadEmbeddedCatalog()
 	if err != nil {
