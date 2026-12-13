@@ -19,7 +19,7 @@ func TestTheSpecWorkflowModuleCarriesTheOpenAuthoringQuestionClauses(t *testing.
 		t.Fatalf("clauses = %d", len(clauses))
 	}
 	t.Run("the_rule", func(t *testing.T) {
-		if rule["version"] != float64(1) || !reflect.DeepEqual(rule["coverage"], []any{"coverage.spec-workflow"}) {
+		if rule["version"] != float64(2) || !reflect.DeepEqual(rule["coverage"], []any{"coverage.spec-workflow"}) {
 			t.Errorf("rule metadata: %v", rule)
 		}
 		for i, want := range []struct{ id, force string }{{"clause.spec.open-authoring-question-01-wait-or-follow", "stop-and-ask"}, {"clause.spec.open-authoring-question-02-record", "mandatory"}} {

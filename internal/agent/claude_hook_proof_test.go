@@ -108,97 +108,330 @@ func hookProofOutcome(dir, runID string, result ExecuteResult, runErr error, eve
 		return inconclusive()
 	}
 	target := filepath.Join(dir, "prompted.txt")
+	info, err := os.Lstat(target)
+	if err != nil || !info.Mode().IsRegular() {
+		return inconclusive()
+	}
 	data, err := os.ReadFile(target)
 	if err != nil || string(data) != "proof" {
 		return inconclusive()
 	}
-	id, native, completed := "", "", false
+	// Optional fields retain facts only when absent. Explicit nulls, empty
+	// strings and malformed objects never stand for an omitted refinement.
+	object := func(raw json.RawMessage) (map[string]json.RawMessage, bool) {
+		var fields map[string]json.RawMessage
+		err := json.Unmarshal(raw, &fields)
+		return fields, err == nil && fields != nil
+	}
+	field := func(fields map[string]json.RawMessage, key string) (string, bool) {
+		var value string
+		err := json.Unmarshal(fields[key], &value)
+		return value, err == nil && identityAvailable(value)
+	}
+	resolve := func(path string) string {
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(dir, path)
+		}
+		return filepath.Clean(path)
+	}
+	type callEvidence struct {
+		tool      string
+		path      bool
+		completed bool
+	}
+	calls := map[string]*callEvidence{}
+	nativeCalls := 0
 	for _, event := range events {
 		if event.Source != runevent.SourceAgent || (event.Kind != runevent.KindAgentToolStarted && event.Kind != runevent.KindAgentToolUpdated) {
 			continue
 		}
-		var payload struct {
-			SessionID string `json:"sessionId"`
-			Update    struct {
-				SessionUpdate string `json:"sessionUpdate"`
-				ToolCallID    string `json:"toolCallId"`
-				Status        string `json:"status"`
-				RawInput      struct {
-					FilePath string `json:"file_path"`
-				} `json:"rawInput"`
-				Locations []struct {
-					Path string `json:"path"`
-				} `json:"locations"`
-				Meta struct {
-					ClaudeCode struct {
-						ToolName string `json:"toolName"`
-					} `json:"claudeCode"`
-				} `json:"_meta"`
-			} `json:"update"`
-		}
-		var envelope struct {
-			JSONRPC string          `json:"jsonrpc"`
-			Method  string          `json:"method"`
-			Params  json.RawMessage `json:"params"`
-		}
-		if json.Unmarshal(event.Payload, &envelope) != nil || envelope.JSONRPC != "2.0" || envelope.Method != "session/update" || json.Unmarshal(envelope.Params, &payload) != nil {
+		envelope, ok := object(event.Payload)
+		if !ok {
 			return inconclusive()
 		}
-		u := payload.Update
-		if payload.SessionID != result.ACPSessionID || event.RunID != runID || !identityAvailable(u.ToolCallID) || u.ToolCallID != event.ToolID || u.Status != event.ToolState {
+		rpc, rpcOK := field(envelope, "jsonrpc")
+		method, methodOK := field(envelope, "method")
+		payload, payloadOK := object(envelope["params"])
+		u, updateOK := object(payload["update"])
+		session, sessionOK := field(payload, "sessionId")
+		id, idOK := field(u, "toolCallId")
+		update, kindOK := field(u, "sessionUpdate")
+		if !rpcOK || rpc != "2.0" || !methodOK || method != "session/update" || !payloadOK || !updateOK || !sessionOK || session != result.ACPSessionID || !idOK || id != event.ToolID || event.RunID != runID || !kindOK {
 			return inconclusive()
 		}
-		tool := u.Meta.ClaudeCode.ToolName
-		// Other calls cannot establish proof. A conflicting update to our call fails.
-		if tool != "Write" && tool != "Edit" && u.ToolCallID != id {
-			continue
-		}
-		if tool != "" && tool != "Write" && tool != "Edit" {
+		if _, exists := envelope["error"]; exists {
 			return inconclusive()
 		}
-		resolve := func(path string) string {
-			if !filepath.IsAbs(path) {
-				path = filepath.Join(dir, path)
+		if _, exists := u["error"]; exists {
+			return inconclusive()
+		}
+		if raw, exists := u["rawOutput"]; exists {
+			var output map[string]json.RawMessage
+			if json.Unmarshal(raw, &output) == nil {
+				if _, exists := output["error"]; exists {
+					return inconclusive()
+				}
+				if flag, exists := output["isError"]; exists && string(flag) != "false" {
+					return inconclusive()
+				}
 			}
-			return filepath.Clean(path)
 		}
-		if u.RawInput.FilePath != "" && resolve(u.RawInput.FilePath) != target {
+		if flag, exists := u["isError"]; exists && string(flag) != "false" {
 			return inconclusive()
 		}
-		for _, location := range u.Locations {
-			if location.Path == "" || resolve(location.Path) != target {
+		status := ""
+		if _, exists := u["status"]; exists {
+			var valid bool
+			status, valid = field(u, "status")
+			if !valid {
 				return inconclusive()
 			}
 		}
+		if status != event.ToolState {
+			return inconclusive()
+		}
+		tool := ""
+		if raw, exists := u["_meta"]; exists {
+			meta, valid := object(raw)
+			if !valid {
+				return inconclusive()
+			}
+			if raw, exists := meta["claudeCode"]; exists {
+				claude, valid := object(raw)
+				if !valid {
+					return inconclusive()
+				}
+				if _, exists := claude["toolName"]; exists {
+					tool, valid = field(claude, "toolName")
+					if !valid {
+						return inconclusive()
+					}
+				}
+			}
+		}
+		call := calls[id]
 		if event.Kind == runevent.KindAgentToolStarted {
-			if id != "" || u.SessionUpdate != "tool_call" || u.RawInput.FilePath == "" || (tool != "Write" && tool != "Edit") || (u.Status != "pending" && u.Status != "in_progress") {
+			if update != "tool_call" || call != nil || tool == "" || (status != "pending" && status != "in_progress") {
 				return inconclusive()
 			}
-			id, native = u.ToolCallID, tool
-		} else {
-			if id == "" || id != u.ToolCallID || completed || u.SessionUpdate != "tool_call_update" || (tool != "" && tool != native) {
+			call = &callEvidence{tool: tool}
+			calls[id] = call
+			if tool == "Write" || tool == "Edit" {
+				nativeCalls++
+			}
+			if nativeCalls > 1 {
 				return inconclusive()
 			}
-			switch u.Status {
-			case "completed":
-				completed = true
-			case "pending", "in_progress":
-			default:
+		} else if update != "tool_call_update" || call == nil || call.completed || (tool != "" && tool != call.tool) {
+			return inconclusive()
+		}
+		native := call.tool == "Write" || call.tool == "Edit"
+		if native && status == "completed" && !call.path {
+			return inconclusive()
+		}
+		if raw, exists := u["rawInput"]; exists {
+			input, valid := object(raw)
+			if !valid {
 				return inconclusive()
 			}
+			if _, exists := input["file_path"]; exists {
+				path, valid := field(input, "file_path")
+				if !valid || (native && resolve(path) != target) {
+					return inconclusive()
+				}
+				if native {
+					call.path = true
+				}
+			}
+		}
+		if raw, exists := u["locations"]; exists {
+			var locations []json.RawMessage
+			if json.Unmarshal(raw, &locations) != nil || string(raw) == "null" {
+				return inconclusive()
+			}
+			for _, raw := range locations {
+				location, valid := object(raw)
+				path, pathOK := field(location, "path")
+				if !valid || !pathOK || (native && resolve(path) != target) {
+					return inconclusive()
+				}
+			}
+		}
+		switch status {
+		case "completed":
+			call.completed = true
+		case "pending", "in_progress", "":
+		default:
+			return inconclusive()
 		}
 	}
-	if id == "" || !completed {
+	if nativeCalls != 1 {
 		return inconclusive()
 	}
-	probe, err := os.ReadFile(filepath.Join(dir, "hook-probe"))
+	for _, call := range calls {
+		if !call.completed {
+			return inconclusive()
+		}
+	}
+	probePath := filepath.Join(dir, "hook-probe")
+	info, err = os.Lstat(probePath)
 	if os.IsNotExist(err) {
 		return "hooks-not-loaded", nil
 	}
+	if err != nil || !info.Mode().IsRegular() {
+		return inconclusive()
+	}
+	probe, err := os.ReadFile(probePath)
 	if err != nil || string(probe) != runID {
 		return inconclusive()
 	}
 	return "marker-seen", nil
+}
+
+// The pinned v0.84.0 renderer sends input refinements independently of status.
+func TestHookProofAcceptsPinnedRendererUpdates(t *testing.T) {
+	t.Parallel()
+	for _, tool := range []string{"Write", "Edit"} {
+		for _, probe := range []string{"absent", "marker"} {
+			t.Run(tool+"/"+probe, func(t *testing.T) {
+				dir := t.TempDir()
+				const marker = "roundfix-hook-proof"
+				if err := os.WriteFile(filepath.Join(dir, "prompted.txt"), []byte("proof"), 0600); err != nil {
+					t.Fatal(err)
+				}
+				if probe == "marker" {
+					if err := os.WriteFile(filepath.Join(dir, "hook-probe"), []byte(marker), 0600); err != nil {
+						t.Fatal(err)
+					}
+				}
+				envelopes := []string{
+					`{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"session","update":{"sessionUpdate":"tool_call","toolCallId":"call","status":"pending","rawInput":{},"_meta":{"claudeCode":{"toolName":"` + tool + `"}}}}}`,
+					`{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"session","update":{"sessionUpdate":"tool_call_update","toolCallId":"call","rawInput":{"file_path":"prompted.txt"},"locations":[{"path":"prompted.txt"}]}}}`,
+					`{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"session","update":{"sessionUpdate":"tool_call_update","toolCallId":"call","status":"completed"}}}`,
+				}
+				decode := func(lines []string) []runevent.RunEvent {
+					t.Helper()
+					var events []runevent.RunEvent
+					for _, line := range lines {
+						payload := []byte(line)
+						update, ok, err := streamUpdateFromSessionUpdatePayload(payload)
+						if err != nil || !ok {
+							t.Fatal("fixture did not decode")
+						}
+						events = append(events, newAgentRunEvent(ExecuteRequest{RunID: marker}, update, payload, time.Time{}))
+					}
+					return events
+				}
+				good := decode(envelopes)
+				result := ExecuteResult{ACPSessionID: "session", StopReason: "end_turn"}
+				want := "hooks-not-loaded"
+				if probe == "marker" {
+					want = "marker-seen"
+				}
+				if got, err := hookProofOutcome(dir, marker, result, nil, good); err != nil || got != want {
+					t.Fatal("pinned renderer refinement rejected")
+				}
+
+				// Mutate the decoded events too: proof must cross-check the normalized
+				// Run Event against the original envelope, not trust either alone.
+				for _, tc := range []struct {
+					name   string
+					mutate func([]runevent.RunEvent) []runevent.RunEvent
+				}{
+					{"no_start", func(e []runevent.RunEvent) []runevent.RunEvent { return e[1:] }},
+					{"no_path", func(e []runevent.RunEvent) []runevent.RunEvent { return append(e[:1], e[2:]...) }},
+					{"no_completion", func(e []runevent.RunEvent) []runevent.RunEvent { return e[:2] }},
+					{"ambiguous_call", func(e []runevent.RunEvent) []runevent.RunEvent {
+						second := e[0]
+						second.ToolID = "second"
+						second.Payload = []byte(strings.ReplaceAll(string(second.Payload), `"toolCallId":"call"`, `"toolCallId":"second"`))
+						return append(e, second)
+					}},
+					{"late_path", func(e []runevent.RunEvent) []runevent.RunEvent { return []runevent.RunEvent{e[0], e[2], e[1]} }},
+					{"duplicate_start", func(e []runevent.RunEvent) []runevent.RunEvent { return append(e[:1], e...) }},
+					{"after_completion", func(e []runevent.RunEvent) []runevent.RunEvent { return append(e, e[1]) }},
+					{"run_identity", func(e []runevent.RunEvent) []runevent.RunEvent { e[1].RunID = "other"; return e }},
+					{"event_identity", func(e []runevent.RunEvent) []runevent.RunEvent { e[1].ToolID = "other"; return e }},
+					{"event_state", func(e []runevent.RunEvent) []runevent.RunEvent { e[1].ToolState = "completed"; return e }},
+					{"event_kind", func(e []runevent.RunEvent) []runevent.RunEvent { e[1].Kind = runevent.KindAgentToolStarted; return e }},
+					{"raw_only", func(e []runevent.RunEvent) []runevent.RunEvent {
+						for i := range e {
+							e[i].Kind = runevent.KindAgentRaw
+						}
+						return e
+					}},
+				} {
+					t.Run(tc.name, func(t *testing.T) {
+						events := tc.mutate(append([]runevent.RunEvent(nil), good...))
+						if _, err := hookProofOutcome(dir, marker, result, nil, events); err == nil {
+							t.Error("accepted inconclusive refinement")
+						}
+					})
+				}
+				for _, tc := range []struct {
+					name             string
+					index            int
+					old, replacement string
+				}{
+					{"session_identity", 1, `"sessionId":"session"`, `"sessionId":"other"`},
+					{"call_identity", 1, `"toolCallId":"call"`, `"toolCallId":"other"`},
+					{"empty_path", 1, `"file_path":"prompted.txt"`, `"file_path":""`},
+					{"null_path", 1, `"file_path":"prompted.txt"`, `"file_path":null`},
+					{"malformed_path", 1, `"file_path":"prompted.txt"`, `"file_path":5`},
+					{"redacted_path", 1, `"file_path":"prompted.txt"`, `"file_path":"[REDACTED]"`},
+					{"wrong_path", 1, `"file_path":"prompted.txt"`, `"file_path":"../prompted.txt"`},
+					{"null_input", 1, `"rawInput":{"file_path":"prompted.txt"}`, `"rawInput":null`},
+					{"malformed_input", 1, `"rawInput":{"file_path":"prompted.txt"}`, `"rawInput":[]`},
+					{"locations_only", 1, `"rawInput":{"file_path":"prompted.txt"},`, ``},
+					{"location_conflict", 1, `"locations":[{"path":"prompted.txt"}]`, `"locations":[{"path":"../prompted.txt"}]`},
+					{"empty_location", 1, `"locations":[{"path":"prompted.txt"}]`, `"locations":[{"path":""}]`},
+					{"null_locations", 1, `"locations":[{"path":"prompted.txt"}]`, `"locations":null`},
+					{"empty_status", 1, `"sessionUpdate":"tool_call_update"`, `"sessionUpdate":"tool_call_update","status":""`},
+					{"null_status", 1, `"sessionUpdate":"tool_call_update"`, `"sessionUpdate":"tool_call_update","status":null`},
+					{"relabel", 1, `"sessionUpdate":"tool_call_update"`, `"sessionUpdate":"tool_call_update","_meta":{"claudeCode":{"toolName":"Bash"}}`},
+					{"empty_metadata", 1, `"sessionUpdate":"tool_call_update"`, `"sessionUpdate":"tool_call_update","_meta":{"claudeCode":{"toolName":""}}`},
+					{"null_metadata", 1, `"sessionUpdate":"tool_call_update"`, `"sessionUpdate":"tool_call_update","_meta":null`},
+					{"result_path_conflict", 2, `"status":"completed"`, `"status":"completed","rawInput":{"file_path":"elsewhere"}`},
+					{"error_result", 2, `"status":"completed"`, `"status":"completed","rawOutput":{"isError":true}`},
+					{"explicit_error", 2, `"status":"completed"`, `"status":"completed","error":"fixture"`},
+				} {
+					t.Run(tc.name, func(t *testing.T) {
+						events := append([]runevent.RunEvent(nil), good...)
+						events[tc.index].Payload = []byte(strings.Replace(string(events[tc.index].Payload), tc.old, tc.replacement, 1))
+						if _, err := hookProofOutcome(dir, marker, result, nil, events); err == nil {
+							t.Error("accepted conflicting refinement")
+						}
+					})
+				}
+				// Incomplete raw input may repeat without erasing a known path.
+				retained := append([]runevent.RunEvent(nil), good[:2]...)
+				partial := good[1]
+				partial.Payload = []byte(strings.Replace(string(partial.Payload), `"rawInput":{"file_path":"prompted.txt"}`, `"rawInput":{}`, 1))
+				retained = append(retained, partial, good[2])
+				if _, err := hookProofOutcome(dir, marker, result, nil, retained); err != nil {
+					t.Error("lost known input across omission")
+				}
+				// An existing dangling probe is not an absent probe.
+				if probe == "absent" {
+					if err := os.Symlink("missing-probe-target", filepath.Join(dir, "hook-probe")); err != nil {
+						t.Fatal(err)
+					}
+					if _, err := hookProofOutcome(dir, marker, result, nil, good); err == nil {
+						t.Error("accepted dangling probe as absent")
+					}
+					if err := os.Remove(filepath.Join(dir, "hook-probe")); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := os.WriteFile(filepath.Join(dir, "prompted.txt"), []byte("wrong"), 0600); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := hookProofOutcome(dir, marker, result, nil, good); err == nil {
+					t.Error("accepted wrong refined target bytes")
+				}
+			})
+		}
+	}
 }
 
 func TestHookProofRequiresNativeToolEvidence(t *testing.T) {
