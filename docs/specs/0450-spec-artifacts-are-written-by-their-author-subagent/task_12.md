@@ -1,7 +1,7 @@
 ---
 task: task_12
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: completed
+status: pending
 type: qa
 complexity: high
 ---
@@ -15,7 +15,7 @@ Run the `qa-gate` skill after every implementation Task settles. Exercise the bu
 ## Requirements
 
 1. MUST execute the `qa-gate` skill and write the dated QA report in this Spec folder. Keep `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF` unset and launch no Claude Code session.
-2. MUST rebuild `roundfix` from the candidate and reproduce Surface Transcripts 1, 2, 3 and 4 with that binary. Compare stdout and stderr line by line and check each exit code against the TechSpec. Run Transcripts 1 to 3 at the repository root. Run Surface Transcript 4 only in a disposable fixture repository declaring all four phases, after installing once there. Require the second installation to report `Authoring Write Guard: .claude/settings.json unchanged`.
+2. MUST rebuild `roundfix` from the candidate and reproduce Surface Transcripts 1, 2, 3 and 4 with that binary. Compare stdout and stderr line by line and check each exit code against the TechSpec. Run Transcripts 1 to 3 at the root of a disposable checkout of the audited candidate with its unchanged Project Config. Run Surface Transcript 4 only in a separate disposable fixture repository declaring all four phases, after installing once there. Require the second installation to report `Authoring Write Guard: .claude/settings.json unchanged`.
 3. MUST mark the actual headless Sonnet write matrix `blocked (declared: Success Metric 1)`. Cite the PRD's Unreachable Acceptance reason and owner. From 14 December 2026 BRT onward, the Supervisor checks all five session refusals and all five Author Subagent writes in a disposable repository. Use the available environment regardless of migration status and preserve ongoing Runs. Local hook calls cannot establish this result.
 4. MUST prove Success Metric 2 with the built binary in a disposable fixture containing the Flow Command List, a person's permission rules and unrelated hooks. Compare bytes after the first installation, second installation and removal by reinstalling without the declaration. Require zero changes outside Roundfix's entry and exact restoration on removal.
 5. MUST check the Doctor Command's `authoring-write-guard` line in a scratch repository for the present, missing, other-form and unreadable cases, and that a repository without a declaration prints no such line.
@@ -24,8 +24,10 @@ Run the `qa-gate` skill after every implementation Task settles. Exercise the bu
 8. MUST run the glossary check of `docs/agents/domain.md` for the terms this Spec added or changed: **Authoring Artifact**, **Authoring Write Guard**, **Author Subagent**, **Harness Permission File** and **Declared Skill Header**.
 9. MUST keep the session's own `HOME` and `TMPDIR` for test suites. Run the built product under a fresh temporary `HOME`, passing through `GOMODCACHE` and `GOCACHE` read before the change. Those locations are the only exceptions to isolation from the real home directory.
 10. MUST compare this repository's `.claude/settings.json` byte for byte with the Delivery Base, the merge base of the audited head with the default branch. Use that base for every repository byte invariant. Keep all installation and removal writes in disposable fixtures.
-11. MUST check the indexed Run Exemption Proof record against Task 06's deferred status, command and owner and Task 15's current candidate. Confirm the hermetic checks pass and the opt-in test skips without opt-in. Reject any claim of live success or repository activation.
+11. MUST check the indexed Run Exemption Proof record against Task 06's deferred status, command and owner, Task 15's preserved history and Task 16's current candidate. Confirm the hermetic checks pass and the opt-in test skips without opt-in. Reject any claim of live success or repository activation.
 12. MUST audit the grant and changed paths and require every local row to pass. Apply normal QA settlement for a qualifying declared `partial` only. No failed, skipped or finding-blocked QA row qualifies. The expected opt-in test skip is evidence for the local check. Neither declaration excuses any other missing evidence. Use no QA Archive Override.
+13. MUST rerun the local prerequisites and collect fresh independent evidence for Codex round 2 findings F1, F2, F4, F5 and F6 dated 2026-12-13 at head `f75cf91b3335c5a56b46aff62a4a906a62968312` (`review-f75cf91b.json`). Identify the repaired candidate separately. Use disposable fixtures for every product exercise. Preserve earlier reports, evidence, Results and carry-forward provenance. Reconcile Tasks 16 and 17 against the original grant and actual Git deltas.
+14. MUST report round 2 F3 as standing with the Supervisor for a separate authorization decision. ADR-0493 makes the Claude declaration sufficient for project skills install and the Baseline skills stage. Confirm the repository-specific hold still requires a real successful Run Exemption Proof and separate authorization for either route here. Leave installer and policy unchanged. QA cannot fix, dismiss or otherwise dispose of F3. Keep the configured current-candidate review, resolution of standing findings and all delivery checks and approvals.
 
 ### Independent checks and evidence
 
@@ -39,6 +41,16 @@ Preserve every seeded carry-forward disposition and its provenance. Leave carrie
 - F4–F5. Check both decisions at the first governing checkout, required-error silence and equivalent, missing and excluded folders against Task 14. Repeat all four built-product transcripts. Keep the outside-evidence comparison.
 - F6. Compare the original indexed deferral in Git with the current record and hashes below. Require only the candidate digest to move. Inspect the dormant runner's use of captured events and the pending activation note. Check positive native Write and Edit fixtures for the exact prompted path, same tool call ID through successful completion and exact bytes before either probe outcome. Require inconclusive fixtures to fail the proof. Preserve the prior quota fact and all retry conditions.
 - F7–F9. Repeat the wording sweep across changed sources, guides, mirrors and rendered goldens. Check the conditional reinstall and project hold for real proof and separate authorization. Inspect actual disposable generated definitions with partial and full declarations against the four skill briefs, including the requested phase, matching-author precedence and unchanged role metadata. Check both Settle repair routes. Repeat the glossary and grant audits including Tasks 13–15, actual deltas and sanctioned outputs against the original 33 Governed Paths. Compare checked-in agents and settings with the Delivery Base and the working tree with HEAD.
+
+#### Round 2 evidence
+
+Keep the two review rounds distinct. For each row below record the inputs, expected and observed behavior, named results and exit status, including skips. Inspect the repaired code and actual fixture outputs independently of the Task Results. A carried row or earlier report cannot supply these observations.
+
+- F1. Compare the rule metadata with the independent expectation of 2 and check that the Baseline test changed only that literal. Require both the parent and `the_rule` to pass.
+- F2. Compare the fixture with Task 16's supplied frozen [v0.84.0 renderer reference](https://github.com/agentclientprotocol/claude-agent-acp/blob/v0.84.0/src/tool-calls/renderer.ts#L152-L217) or locally matched adapter evidence. Use the recorded sequence offline. A native start with ID can precede input, the same-session same-ID path refinement omits status, and an explicit successful result completes the call. Check both tools and probe outcomes, incomplete and conflicting streams, wrong bytes and unsuccessful results. Compare the nine lines to the reviewed revision and recompute both hashes. Only the candidate digest may change. Keep the real proof deferred.
+- F4. Check the shared critical section from revalidation through rename. Require `contention`, `guard_first` and `permissions_first` with actual guard and permission operations. Compare bytes, modes, stale refusals and retries. Verify that a fresh confirmation preserves the hook and a fresh guard plan preserves confirmed rules. Record host lock behavior separately from Task 17's cross-builds and Windows limitations.
+- F5. Require `macos_alias`. Repeat the external Spec Root case with the rebuilt hook in a disposable checkout reached by physical and symlink paths. Compare both full responses to the same checkout-relative refusal, including stderr and exit. Verify silence for an allowed author and preserve foreign checkout priority.
+- F6. Require `split_root` and `split_nested`. Compare actual inserted keys to the first sibling key's indentation when its value starts on another line. Check exact surrounding bytes, reinstall, replacement and removal against independent expectations.
 
 #### Checking environment
 
@@ -62,7 +74,7 @@ rf=(/usr/bin/env HOME="$home" GOMODCACHE="$GOMODCACHE" GOCACHE="$GOCACHE" "$bin"
 
 #### Hook transcripts and outside evidence
 
-At the repository root feed the TechSpec inputs to `env -u ROUNDFIX_RUN_ID "${rf[@]}" hook authoring-write` for Transcripts 1 and 2 and `env ROUNDFIX_RUN_ID=run-1 "${rf[@]}" hook authoring-write` for Transcript 3. Give each transcript, including 4 below, its own row. Compare all lines of both streams in order, including empty streams, and the exit. Allow only the TechSpec's stated variations.
+At the disposable candidate checkout's root feed the TechSpec inputs to `env -u ROUNDFIX_RUN_ID "${rf[@]}" hook authoring-write` for Transcripts 1 and 2 and `env ROUNDFIX_RUN_ID=run-1 "${rf[@]}" hook authoring-write` for Transcript 3. Give each transcript, including 4 below, its own row. Compare all lines of both streams in order, including empty streams, and the exit. Allow only the TechSpec's stated variations.
 
 For the outside-evidence row, cite the Claude Code [Hooks reference, How hooks work](https://code.claude.com/docs/en/hooks#how-hooks-work) from the TechSpec's Decisions. Use this published passage offline.
 
@@ -130,11 +142,12 @@ go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestTheDe
 In the same isolated batch run these additional candidate tests with the same per-name PASS and cleanup requirements.
 
 ```bash
-go test -count=1 -v ./internal/authoringguard -run '^(TestGuardSettingsStayWithinTheProject|TestGuardSettingsRejectStalePlans|TestGuardEntryUsesLocalIndentation)$'
-go test -count=1 -v ./internal/cli -run '^(TestGuardSettingsRefusalStreams|TestDoctorConfinesGuardInspection|TestHookStopsAtTheGoverningRepository|TestHookComparesResolvedSpecFolders)$'
-go test -count=1 -v ./internal/agent -run '^TestHookProofRequiresNativeToolEvidence$'
+go test -count=1 -v ./internal/authoringguard -run '^(TestGuardSettingsStayWithinTheProject|TestGuardSettingsRejectStalePlans|TestGuardEntryUsesLocalIndentation|TestGuardSettingsRevalidateUndeclaredAndNoOpPlans)$'
+go test -count=1 -v ./internal/flowpermissions -run '^(TestClaudeSettingsWritersShareLock|TestPlan|TestApply|TestPermissionPlanEdges|TestOnlyTheCommandAndTheReportsUseTheList)$'
+go test -count=1 -v ./internal/cli -run '^(TestGuardSettingsRefusalStreams|TestDoctorConfinesGuardInspection|TestHookStopsAtTheGoverningRepository|TestHookComparesResolvedSpecFolders|TestHookUsesTheSessionOnlyWhenNeeded|TestHookCanonicalizesExternalSpecRootAliases)$'
+go test -count=1 -v ./internal/agent -run '^(TestHookProofRequiresNativeToolEvidence|TestHookProofAcceptsPinnedRendererUpdates)$'
 go test -count=1 -v ./skills -run '^(TestInstallOrdersGuardPublication|TestGuardInstallationGuidance|TestInstalledAuthorsHonorTheRequestedPhase|TestGeneratedSubagentsMatchTheirContract|TestSettleRoutesVerificationRepairByAuthorAvailability|TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase|TestTheAuthorBodyDelegatesItsSweepsByDefault)$'
-go test -count=1 -v ./internal/baseline -run '^(TestGuardReinstallWaitsForActivationPrerequisites|TestTheSpecWorkflowRootBlockStatesHowAnAuthoringPhaseKeepsItsModel)$'
+go test -count=1 -v ./internal/baseline -run '^(TestGuardReinstallWaitsForActivationPrerequisites|TestTheSpecWorkflowRootBlockStatesHowAnAuthoringPhaseKeepsItsModel|TestTheSpecWorkflowModuleCarriesTheOpenAuthoringQuestionClauses)$'
 ```
 
 Require the Task 13 subtests for partial declarations in both copies of all four skills and for the guide amendment in the focused logs. Match probe-settings PASS, Run Marker PASS and opt-in SKIP to the indexed results. Finish every local row before applying Requirement 12. Preserve the supplied Pull Request fact and both declared gaps in Requirements 3 and 7, each with its own PRD reason and owner.
@@ -149,6 +162,7 @@ Require the Task 13 subtests for partial declarations in both copies of all four
 ## Acceptance Criteria
 
 - [ ] The report gives evidence for every local row, including four full transcript comparisons, the settings comparisons and all Doctor cases.
+- [ ] The report separates fresh round 2 observations for F1, F2, F4, F5 and F6 from the first review. F3 remains standing and activation remains pending.
 - [ ] Both declared rows carry the exact labels, reasons and owners above. The report leaves both outcomes unproven and records any other gap under normal QA policy.
 
 ## Verification
@@ -165,3 +179,9 @@ Require the Task 13 subtests for partial declarations in both copies of all four
 - Date: `2026-12-13`
 - QA Report: `qa/qa-report-2026-12-13-02.md`
 - Dependencies not completed: `task_14`, `task_15`
+
+## Invalidation
+
+- Date: `2026-12-13`
+- QA Report: `qa/qa-report-2026-12-13-03.md`
+- Dependencies not completed: `task_16`, `task_17`

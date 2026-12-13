@@ -43,9 +43,15 @@ graph:
     - id: task_15
       file: task_15.md
       needs: [task_06, task_13, task_14]
+    - id: task_16
+      file: task_16.md
+      needs: [task_15]
+    - id: task_17
+      file: task_17.md
+      needs: [task_15]
     - id: task_12
       file: task_12.md
-      needs: [task_06, task_10, task_13, task_14, task_15]
+      needs: [task_06, task_10, task_13, task_14, task_15, task_16, task_17]
 ---
 
 # Tasks — Spec artifacts are written by their Author Subagent
@@ -65,10 +71,16 @@ graph:
 | task_13 | Correct who writes Authoring Artifacts in the skills and guides            | docs    | medium     | task_10          |
 | task_14 | Keep the guard bound to the governing project and its current settings     | backend | high       | task_13 |
 | task_15 | Keep installed author instructions consistent with the activation prerequisites | backend | high | task_06, task_13, task_14 |
-| task_12 | Run the final QA gate                                                      | qa      | high       | task_06, task_10, task_13, task_14, task_15 |
+| task_16 | Check the Baseline rule version and native tool evidence                     | test    | high       | task_15          |
+| task_17 | Preserve shared settings and resolve equivalent checkout paths              | backend | high       | task_15          |
+| task_12 | Run the final QA gate                                                      | qa      | high       | task_06, task_10, task_13, task_14, task_15, task_16, task_17 |
 
-Waves: 1 → task_01 · 2 → task_02, task_03 · 3 → task_04, task_06 · 4 → task_05 · 5 → task_07 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_13 · 10 → task_14 · 11 → task_15 · 12 → task_12
+Waves: 1 → task_01 · 2 → task_02, task_03 · 3 → task_04, task_06 · 4 → task_05 · 5 → task_07 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_13 · 10 → task_14 · 11 → task_15 · 12 → task_16, task_17 · 13 → task_12
 
-Codex review gZdT1M of 2026-12-13 remains open for F1–F5 and F10 in Task 14 and F6–F9 in Task 15. Both change the author installation sources, tests and owned skill records. Task 11 stays retired and reserved.
+Tasks 14 and 15 retain the first Codex review (gZdT1M, 2026-12-13) and its evidence. Task 11 stays retired and reserved.
 
-[Repository activation](references/repository-activation.md) remains outside this graph. The Supervisor must obtain a successful live Run Exemption Proof before separately tracked activation can proceed.
+Codex round 2 of 2026-12-13 reviewed `f75cf91b3335c5a56b46aff62a4a906a62968312`. Task 16 covers F1 and F2. Task 17 covers F4, F5 and F6. Their ordinary interfaces are disjoint. The Supervisor reopens Task 12 with `roundfix reopen --spec 0450-spec-artifacts-are-written-by-their-author-subagent`. QA runs once after both corrections.
+
+F3 remains standing with the Supervisor for a separate authorization decision. ADR-0493 makes the Claude author declaration sufficient for both public installation paths. The local hold on this repository grants no change to that policy. QA cannot resolve F3. Delivery still requires current-candidate review and resolution of outstanding findings.
+
+[Repository activation](references/repository-activation.md) remains outside this graph. It requires a successful live Run Exemption Proof and separate authorization, including for the Baseline skills stage.
