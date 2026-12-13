@@ -1,0 +1,37 @@
+## Row carry-forward
+
+| Prior row | Disposition |
+| --- | --- |
+| F3 | carried |
+| Q9 | carried |
+| R2F3 | carried |
+| Q1 | re-run: always observed: commit_range input |
+| Q2a | re-run: always observed: commit_range input |
+| Q2b | re-run: always observed: commit_range input |
+| Q2c | re-run: always observed: commit_range input |
+| Q2d | re-run: always observed: commit_range input |
+| Q2e | re-run: always observed: commit_range input |
+| F1a | re-run: always observed: commit_range input |
+| F1b | re-run: always observed: commit_range input |
+| Q3 | re-run: always observed: commit_range input |
+| Q4 | re-run: always observed: commit_range input |
+| Q5 | re-run: always observed: commit_range input |
+| F2 | re-run: always observed: commit_range input |
+| Q6 | re-run: always observed: commit_range input |
+| Q7 | re-run: always observed: commit_range input |
+| Q8 | re-run: not pass |
+| Q10 | re-run: always observed: repository Verification |
+| Q11 | re-run: not pass |
+| Q12 | re-run: not pass |
+| Q13 | re-run: not pass |
+| Q14 | re-run: not pass |
+| Q15 | re-run: not pass |
+| Q16 | re-run: non-repository input |
+| R2F1a | re-run: always observed: commit_range input |
+| R2F1b | re-run: always observed: commit_range input |
+| R2F2 | re-run: always observed: commit_range input |
+| CRF4a | re-run: always observed: commit_range input |
+| CRF4b | re-run: always observed: commit_range input |
+| CRF5 | re-run: always observed: commit_range input |
+| Q8C | re-run: always observed: commit_range input |
+| Q7T | re-run: always observed: commit_range input |

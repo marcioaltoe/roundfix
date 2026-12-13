@@ -1,0 +1,12 @@
+Command: ['git', 'diff-tree', '--no-commit-id', '--name-only', '-r', 'd7ee5be4a4664c8a247957204f84b19a3c96f612']
+stdout:
+.github/workflows/release.yml
+docs/specs/0451-the-baseline-lists-and-trims-its-required-skills/task_03.md
+internal/cli/release_asset_compat_test.go
+internal/verifyselect/release_required_skills_list_test.go
+internal/verifyselect/release_workflow_compare_test.go
+internal/verifyselect/verifying_runner_test.go
+
+stderr:
+
+exit: 0

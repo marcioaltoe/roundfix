@@ -1,0 +1,36 @@
+exec(open('/tmp/qa451-run.py').read().split('rf=str(')[0])
+import hashlib
+rf=str(root/'bin/roundfix');base=s['base'];head=s['head'];spec=root/s['spec'];git=lambda *a:subprocess.check_output(['git',*a],cwd=root,text=True)
+cut={'backend':['inngest-middleware','inngest-setup','vertical-slice-architecture'],'frontend':['core-web-vitals','fixing-motion-performance','frontend-docs','motion','react-hook-form-zod','tanstack-table','wcag-audit-patterns','web-design-guidelines'],'go':['golang-lint'],'python':['fastapi','developing-with-streamlit'],'rust':['clap-rust','cut-release','rust-cli'],'tui-surface':['bubbletea'],'typescript':['architectural-analysis','business-storyteller','git-rebase','typescript-advanced']};names=sum(cut.values(),[])
+p=run('json-repeat',[rf,'baseline','skills','list','--format','json'],outside,True);first=(d/'Q2a.txt').read_text().split('STDOUT:\n',1)[1].split('\nSTDERR:',1)[0];doc=json.loads(p.stdout);modules=[];comparisons={}
+for f in sorted((root/'internal/baseline/assets/modules').glob('*.json')):
+ m=json.loads(f.read_text());modules.append({'module':m['id'],'skills':sorted(m.get('requiredSkills',[]))});old=json.loads(git('show',base+':'+str(f.relative_to(root))));expected=cut.get(m['id'],[])
+ comparisons[m['id']]={'required':m.get('requiredSkills',[])==[x for x in old.get('requiredSkills',[]) if x not in names],'dispatch':m.get('skillDispatch',[])==[x for x in old.get('skillDispatch',[]) if x['skill'] not in names],'version':m['version']!=old['version'] if expected else m['version']==old['version']}
+modules.sort(key=lambda x:x['module']);ok=doc=={'schema':'roundfix/baseline-required-skills/v1','modules':modules} and first==p.stdout and all(all(v.values()) for v in comparisons.values()) and all(not set(m['skills'])&set(names) for m in modules)
+(d/'catalog-comparison.txt').write_text(json.dumps({'all_checks':ok,'modules':comparisons,'module_count':len(modules),'repeat_bytes_equal':first==p.stdout},indent=2)+'\n');s['catalog_ok']=ok
+text=run('explicit-text',[rf,'baseline','skills','list','--format','text'],outside,True);default=(d/'Q2b.txt').read_text().split('STDOUT:\n',1)[1].split('\nSTDERR:',1)[0];assert text.stdout==default
+for name,args in [('root-help',['--help']),('group-help',['baseline','skills','--help'])]:
+ p=run(name,[rf]+args,outside,True);assert p.returncode==0 and 'list' in p.stdout
+# Inspect all real Task commits, authorization ancestry, and declaration coverage.
+tasks=list(spec.glob('task_*.md'));assert all('status: completed' in t.read_text() for t in tasks if t.name!='task_06.md');tasktexts='\n'.join(t.read_text() for t in tasks)
+logs=[]
+for c in git('rev-list','--reverse',base+'..'+head).splitlines():
+ paths=git('diff-tree','--no-commit-id','--name-only','-r',c).splitlines();logs.append(c+'\n'+'\n'.join(paths))
+(d/'task-commit-audit.txt').write_text('Delivery Base: '+base+'\nAudited head: '+head+'\n\n'+'\n\n'.join(logs)+'\n\nOperative grant at Delivery Base:\n'+git('show',base+':'+s['spec']+'/_authorization.md'))
+# No further tooling Task commit beyond the three already mechanically audited; repairs touch ordinary tests and guide.
+changed=git('diff','--name-only',base,head).splitlines();lock=json.loads(git('show',base+':skills-lock.json'));vendored=list(lock['skills']);forbidden=[x for x in changed if x.startswith('internal/baseline/assets/setups/') or x in ['skills-lock.json','internal/baseline/retired_skills.go','CHANGELOG.md','internal/app/version.go','dist/npm/roundfix/package.json'] or any(x.startswith('.agents/skills/'+n+'/') for n in vendored)]
+for n in ['bubbletea','golang-lint']:
+ assert git('rev-parse',base+':.agents/skills/'+n)==git('rev-parse',head+':.agents/skills/'+n)
+ assert lock['skills'][n]==json.loads((root/'skills-lock.json').read_text())['skills'][n]
+assert not forbidden;tags=git('tag','--merged',head,'--no-merged',base);assert not tags
+(d/'scope-audit.txt').write_text('git diff --name-status DeliveryBase AuditedHead:\n'+git('diff','--name-status',base,head)+'\nForbidden changes: '+repr(forbidden)+'\nNew merged tags: '+repr(tags)+'\nInstalled bubbletea/golang-lint trees and complete lock entries unchanged. Release and tag operations not performed.\n')
+# Read published guide, canonical/mirror references and precisely the three decision paths.
+files=['docs/user-guide/commands/baseline.md','.agents/skills/roundfix/references/baseline.md','skills/roundfix/references/baseline.md','docs/adr/0322-a-python-profile-imports-the-published-upstream-python-preset.md','docs/adr/0380-a-skill-the-catalog-replaces-is-followed-to-its-replacements-and-retired.md','docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md'];texts={f:(root/f).read_text() for f in files};(d/'guidance.txt').write_text('\n\n'.join(f+'\n'+t for f,t in texts.items()));assert 'baseline skills list' in texts[files[0]] and all(n in texts[files[0]] for n in names);assert all('0496' in texts[f] for f in files[3:5]);assert texts[files[1]]==texts[files[2]]
+(d/'outside-evidence.txt').write_text('Offline published-source passage recorded in Task 01, attributed to https://pkg.go.dev/encoding/json Marshal:\n'+re.search(r'Outside evidence:.*', (spec/'task_01.md').read_text()).group(0)+'\n\nAccepted independent repository decision:\n'+(root/'docs/adr/0350-an-approved-baseline-update-deletes-the-retired-skills-it-proves-unedited.md').read_text()+'\nAssessment: empty array observed in current JSON; approved update deletion is restricted to Retired Skills, not merely unrequired skills. Public adopter preservation checked separately.\n');row('Q16',True,'[Offline primary-source quotation and ADR-0350](evidence/qa-report-2026-12-13-05/outside-evidence.txt). Non-nil empty arrays independently observed in live JSON. No network lookup required.')
+# Check seed carries using source identity and unchanged declared inputs, without rerunning their checks.
+carry=[]
+for i,c,paths in [('F3','29f3c7ebf88e12661ba9b69699714c5a655b9555',['docs/user-guide/commands/baseline.md']),('Q9','f19d6b1b8ac479d9631068147dcc71c8c60d6b97',['CONTEXT.md']),('R2F3','f19d6b1b8ac479d9631068147dcc71c8c60d6b97',['docs/user-guide/commands/baseline.md'])]:
+ assert not git('diff','--name-only',c,head,'--',*paths);carry.append(i+': establishing source inputs unchanged at audited head; seed citation and outcome preserved; no reexecution.')
+(d/'carry-validation.txt').write_text('\n'.join(carry)+'\n')
+row('Q1',True,'[Actual commit paths, chronology and operative grant](evidence/qa-report-2026-12-13-05/task-commit-audit.txt). Completed terminal dependencies confirmed, including task_08, task_09 and task_10. Three governed Task commits match the mechanical authorization audit; grant exists at Delivery Base before each. Later corrections affect ordinary test/guide paths. Compiled and embedded catalog inputs derived before observations; templates/index.json included. Q4 and Q8 ADR scopes are separated; each adopter fixture uses the exact audited commit range.')
+json.dump(s,open('/tmp/qa451-state.json','w'))

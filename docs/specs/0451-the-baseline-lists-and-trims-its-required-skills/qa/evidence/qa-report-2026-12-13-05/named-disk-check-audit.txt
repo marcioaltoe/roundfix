@@ -1,0 +1,15 @@
+Source: internal/cli/baseline_update_skills_that_left_test.go
+fixtureCheckRan := false
+			if !t.Run(fixtureCheck, func(t *testing.T) {
+				fixtureCheckRan = true
+				checkFixture(t)
+			}) {
+				return
+			}
+			// Selecting approved_update skips the named disk check.
+			if !fixtureCheckRan {
+				checkFixture(t)
+			}
+			
+Callback owns first check, failure returns before commit/preview, fallback only when callback skipped. Each variant initializes its own bool. Owned-hash guard is before optional insertion; final check decodes beforeLock read from disk.
+Full named cases and isolated approvals passed: True

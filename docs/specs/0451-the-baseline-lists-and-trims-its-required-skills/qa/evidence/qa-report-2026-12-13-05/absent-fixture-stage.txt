@@ -1,0 +1,6 @@
+COMMAND: ['git', 'add', '-A']
+STDOUT:
+
+STDERR:
+
+EXIT: 0

@@ -1,0 +1,8 @@
+Command: make build
+Exit: 0
+Go build output: bin/roundfix
+BuildCommit: 91f9a49e-dirty
+BuildTime: 2026-12-13 07:52:13 +0000
+The initial untracked seeded report accounts for dirty marker; no implementation source changed during QA.
+Build cache bound warned that non-idle entries exceeded its bound and continued.
+Session GOMODCACHE read before fresh HOME; writable scratch GOCACHE allocated once for all focused tests and public flows. Variable values omitted.

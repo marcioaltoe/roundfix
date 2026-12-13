@@ -1,0 +1,3 @@
+F3: establishing source inputs unchanged at audited head; seed citation and outcome preserved; no reexecution.
+Q9: establishing source inputs unchanged at audited head; seed citation and outcome preserved; no reexecution.
+R2F3: establishing source inputs unchanged at audited head; seed citation and outcome preserved; no reexecution.

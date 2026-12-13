@@ -1,0 +1,191 @@
+Command: ['/home/dev/.roundfix/worktrees/roundfix-deliver-0451-the-baseline-lists-and-trims-its-required-skills-4014b5aef0f6f221-471f7021-fb603704/run_20261213T090742Z_f36c4c40ffe263a9/bin/roundfix', 'baseline', 'skills', 'list', '--format', 'json']
+stdout:
+{
+  "schema": "roundfix/baseline-required-skills/v1",
+  "modules": [
+    {
+      "module": "autonomous-work",
+      "skills": [
+        "roundfix"
+      ]
+    },
+    {
+      "module": "backend",
+      "skills": [
+        "ai-sdk",
+        "backend-docs",
+        "better-auth",
+        "clean-architecture",
+        "data-sync-workflows",
+        "drizzle-orm",
+        "external-api-adapters",
+        "hono",
+        "hono-api-best-practices",
+        "inngest-cli",
+        "inngest-durable-functions",
+        "inngest-events",
+        "inngest-flow-control",
+        "inngest-steps",
+        "integration-contract-testing",
+        "logtape",
+        "observability-audit",
+        "security-best-practices",
+        "security-threat-model",
+        "tactical-ddd"
+      ]
+    },
+    {
+      "module": "bun",
+      "skills": [
+        "bun"
+      ]
+    },
+    {
+      "module": "cli-surface",
+      "skills": [
+        "agentic-cli-design"
+      ]
+    },
+    {
+      "module": "context-workflow",
+      "skills": [
+        "archive-spec",
+        "brainstorming",
+        "business-analyst",
+        "domain-modeling",
+        "grill-with-docs",
+        "grilling",
+        "implement-task",
+        "knowledge-workspace",
+        "qa-gate",
+        "setup-context-driven",
+        "write-idea",
+        "write-prd",
+        "write-tasks",
+        "write-techspec"
+      ]
+    },
+    {
+      "module": "core",
+      "skills": [
+        "ai-memory-handoff",
+        "ai-memory-messaging",
+        "coding-guidelines",
+        "context7-cli",
+        "conventional-commits",
+        "crafting-effective-readmes",
+        "evidence-gate",
+        "exa-web-search",
+        "github-pr-workflow",
+        "no-workarounds",
+        "systematic-debugging",
+        "tech-writer",
+        "testing-boss",
+        "typesafe-ai"
+      ]
+    },
+    {
+      "module": "external-triage",
+      "skills": []
+    },
+    {
+      "module": "frontend",
+      "skills": [
+        "agent-browser",
+        "baseline-ui",
+        "building-components",
+        "fixing-accessibility",
+        "frontend-design",
+        "interaction-design",
+        "interface-design",
+        "react",
+        "react-best-practices",
+        "react-composition-patterns",
+        "shadcn",
+        "solid",
+        "tailwindcss",
+        "tanstack-query",
+        "tanstack-router",
+        "ui-ux-pro-max",
+        "zustand"
+      ]
+    },
+    {
+      "module": "go",
+      "skills": [
+        "golang-cli",
+        "golang-concurrency",
+        "golang-context",
+        "golang-dependency-management",
+        "golang-error-handling",
+        "golang-safety",
+        "golang-structs-interfaces",
+        "golang-testing"
+      ]
+    },
+    {
+      "module": "monorepo",
+      "skills": [
+        "turborepo"
+      ]
+    },
+    {
+      "module": "python",
+      "skills": [
+        "pytest",
+        "python-file-pipelines",
+        "python-services",
+        "ruff",
+        "ty",
+        "typer",
+        "uv"
+      ]
+    },
+    {
+      "module": "repository-extension",
+      "skills": []
+    },
+    {
+      "module": "rust",
+      "skills": [
+        "rust-expert"
+      ]
+    },
+    {
+      "module": "secondbrain",
+      "skills": []
+    },
+    {
+      "module": "spec-workflow",
+      "skills": []
+    },
+    {
+      "module": "tui-surface",
+      "skills": [
+        "tui-design"
+      ]
+    },
+    {
+      "module": "typescript",
+      "skills": [
+        "app-renderer-systems",
+        "clean-code",
+        "codebase-design",
+        "docker",
+        "find-rules",
+        "find-skills",
+        "humanizer",
+        "onioncry",
+        "solid",
+        "vite",
+        "vitest",
+        "writing-clearly-and-concisely",
+        "zod"
+      ]
+    }
+  ]
+}
+
+stderr:
+
+exit: 0

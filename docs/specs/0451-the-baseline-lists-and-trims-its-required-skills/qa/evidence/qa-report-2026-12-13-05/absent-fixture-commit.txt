@@ -1,0 +1,13 @@
+COMMAND: ['git', '-c', 'user.name=QA fixture', '-c', 'user.email=qa@example.invalid', '-c', 'core.hooksPath=/dev/null', 'commit', '-m', 'test: prepare optional skill absence']
+STDOUT:
+[detached HEAD b08a6b22] test: prepare optional skill absence
+ 6 files changed, 816 deletions(-)
+ delete mode 100644 .agents/skills/golang-lint/SKILL.md
+ delete mode 100644 .agents/skills/golang-lint/assets/.golangci.yml
+ delete mode 100644 .agents/skills/golang-lint/evals/evals.json
+ delete mode 100644 .agents/skills/golang-lint/references/linter-reference.md
+ delete mode 100644 .agents/skills/golang-lint/references/nolint-directives.md
+
+STDERR:
+
+EXIT: 0

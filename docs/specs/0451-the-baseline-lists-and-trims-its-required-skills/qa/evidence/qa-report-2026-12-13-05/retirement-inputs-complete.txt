@@ -1,0 +1,13 @@
+COMMAND: ['go', 'test', '-count=1', '-v', './internal/baseline', '-run', '^TestTheCutRetiresNoSkill$']
+STDOUT:
+=== RUN   TestTheCutRetiresNoSkill
+=== PAUSE TestTheCutRetiresNoSkill
+=== CONT  TestTheCutRetiresNoSkill
+--- PASS: TestTheCutRetiresNoSkill (0.00s)
+PASS
+suiteguard: guard cost: measured 3957 paths; fingerprint took 368.595083ms before and 362.223788ms after
+ok  	roundfix/internal/baseline	0.746s
+
+STDERR:
+
+EXIT: 0

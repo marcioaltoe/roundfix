@@ -1,0 +1,1 @@
+Report closed with fail; 33 Results, 27 passed including three carries, one failure, one environment block, four declared blocks. No pending/skip/finding-blocked row. All report evidence links resolve and files are unignored. git diff --check exited 0. Only current report/evidence files are untracked; tracked implementation source unchanged.

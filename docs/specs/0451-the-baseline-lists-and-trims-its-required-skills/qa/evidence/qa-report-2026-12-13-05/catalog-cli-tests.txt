@@ -1,0 +1,13 @@
+COMMAND: ['go', 'test', '-count=1', '-v', './internal/cli', '-run', '^(TestBaselineSkillsListJSONEqualsTheCatalogList)$']
+STDOUT:
+=== RUN   TestBaselineSkillsListJSONEqualsTheCatalogList
+=== PAUSE TestBaselineSkillsListJSONEqualsTheCatalogList
+=== CONT  TestBaselineSkillsListJSONEqualsTheCatalogList
+--- PASS: TestBaselineSkillsListJSONEqualsTheCatalogList (0.10s)
+PASS
+suiteguard: guard cost: measured 3918 paths; fingerprint took 387.514058ms before and 390.879344ms after
+ok  	roundfix/internal/cli	0.912s
+
+STDERR:
+
+EXIT: 0

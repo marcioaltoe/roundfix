@@ -1,0 +1,48 @@
+import pathlib,subprocess,json,os,re
+s=json.load(open('/tmp/qa451-state.json'));root=pathlib.Path(s['root']);spec='docs/specs/0451-the-baseline-lists-and-trims-its-required-skills';p=root/spec/'qa/qa-report-2026-12-13-05.md';d=root/spec/'qa/evidence/qa-report-2026-12-13-05';seed=p.read_text();s['seed']=seed;s['spec']=spec;s['evidence']=str(d);s['report']=str(p)
+env=os.environ.copy();env.update(GOCACHE=s['cache'],GOMODCACHE=s['modcache'])
+raw=subprocess.check_output(['go','list','-deps','-test','-tags','docscontract','-json','./cmd/roundfix','./internal/cli','./internal/baseline','./internal/verifyselect','./internal/docscontract','./skills'],env=env,text=True);dec=json.JSONDecoder();objs=[]
+while raw.strip():
+ raw=raw.lstrip();obj,n=dec.raw_decode(raw);objs.append(obj);raw=raw[n:]
+paths={'go.mod','go.sum','Makefile'}
+for o in objs:
+ directory=o.get('Dir','')
+ if directory.startswith(str(root)+'/'):
+  rel=str(pathlib.Path(directory).relative_to(root))
+  paths.update(rel+'/'+n for k in ['GoFiles','TestGoFiles','XTestGoFiles','EmbedFiles','TestEmbedFiles','XTestEmbedFiles'] for n in o.get(k,[]) if not n.startswith('/'))
+s['compiled']=sorted(paths);(d/'build-inputs.txt').write_text('\n'.join(sorted(paths))+'\nDerived before execution with go list -deps -test -tags docscontract -json for cmd/roundfix and selected test packages.\n')
+provs={'Q1':'Requirement 11: Task 08 and Task 09 in matrix; Requirement 14: Correction Review cAcWTr F1 catalog inputs, F2 Q4/Q8 inputs, F3 Delivery Base and Task 10','Q2a':'Surface Transcript 1','Q2b':'Surface Transcript 2','Q2c':'Surface Transcript 3','Q2d':'Surface Transcript 4','Q2e':'Surface Transcript 5','F1a':'Task 08 criterion 1: unexpected argument after help','F1b':'Task 08 criterion 1: invalid format before valid format','Q3':'Task 01 criteria 1-2; Task 04 criteria 1-2; Task 07 criterion 1','Q4':'Task 03 criteria 1-3','Q5':'Task 07 criterion 2; Task 08 criterion 2; Task 09 criteria 1-3','F2':'Task 08 criterion 2: real skills stage','Q6':'Task 04 criterion 2: this repository current','Q7':'Task 04 criterion 1: unchanged required skills and dispatch outside cut; declared intentional breaks and preservation','Q8':'Task 02 criteria 5-6; Task 04 criterion 3; Task 05 criteria 2-3','Q10':'repository Verification','Q11':'Pull Request row','Q12':'Success Metric 1','Q13':'Success Metric 2','Q14':'Success Metric 3','Q15':'Success Metric 4','Q16':'outside-evidence row: Task 01 criterion 2 encoding/json Marshal; PRD Core Feature 6 ADR-0350','R2F1a':'Requirement 11: absent disk checks and public flow','R2F1b':'Requirement 11: installed and locked disk checks and public flow','R2F2':'Requirement 12: preserve dispositions and rerun every non-carried row','CRF4a':'Requirement 14: Correction Review F4 absent directories throughout public flow','CRF4b':'Requirement 14: Correction Review F4 installed directories throughout public flow','CRF5':'Requirement 14: Correction Review F5 named disk checks and isolated approvals; Task 10 criteria 1-3'}
+s['provs']=provs
+text=seed.replace('verdict: pending','verdict: pending\nstatus: in-progress\nbuild: "'+s['head']+'"\nspec: 0451-the-baseline-lists-and-trims-its-required-skills\ndate: 2026-12-13\nsurfaces: [cli, infra, docs]\nuser_flow_executables: [bin/roundfix]')
+pos=text.index('\n\n## Mechanical skips');text=text[:pos]+''.join('\n| '+i+' | pending | '+v+' |' for i,v in provs.items())+text[pos:]
+text+='\n## Scope and environment\n\nFull declared matrix; strict Spec check passed (see evidence). Three seeded carries are retained without re-execution. Daemon owns repository Verification. Public product uses a fresh temporary HOME; GOCACHE and GOMODCACHE are passed unchanged from pre-HOME setup. No environment values are captured.\n\n## Row details\n'
+for i,prov in provs.items():
+ refs=[];kinds=[]
+ def add(kind,ref):
+  if (kind,ref) not in kinds:kinds.append((kind,ref))
+ binary=i in ['Q2a','Q2b','Q2c','Q2d','Q2e','F1a','F1b','Q3','Q4','Q5','F2','Q6','Q8','R2F1a','R2F1b','CRF4a','CRF4b','CRF5']
+ if binary:
+  for path in sorted(paths):add('repository_path',path)
+ if i in ['Q1','Q3','Q4','Q5','F2','Q6','Q7','Q8','R2F1a','R2F1b','R2F2','CRF4a','CRF4b','CRF5','Q10'] or binary:add('commit_range',s['base']+'..'+s['head'])
+ if i=='Q1':
+  for f in pathlib.Path(spec).glob('*.md'):add('repository_path',str(f))
+ if i.startswith('Q2') or i in ['F1a','F1b']:add('repository_path',spec+'/_techspec.md')
+ if i in ['Q3','Q5','Q7','R2F1a','R2F1b','CRF4a','CRF4b']:add('repository_path',spec+'/_prd.md')
+ if i in ['Q4']:add('repository_path','.github/workflows/release.yml')
+ if i in ['Q5','F2','Q6','Q7','R2F1a','R2F1b','CRF4a','CRF4b']:
+  for f in ['skills-lock.json','docs/agents/setup-context.json','docs/agents/skill-dispatch.md','.agents/skills/*/SKILL.md']:add('repository_path',f)
+ if i=='Q7':
+  for f in ['internal/baseline/retired_skills.go','CHANGELOG.md','internal/app/version.go','dist/npm/roundfix/package.json']:add('repository_path',f)
+ if i=='Q8':
+  for f in ['docs/user-guide/commands/baseline.md','.agents/skills/roundfix/references/baseline.md','skills/roundfix/references/baseline.md','docs/adr/0322-a-python-profile-imports-the-published-upstream-python-preset.md','docs/adr/0380-a-skill-the-catalog-replaces-is-followed-to-its-replacements-and-retired.md','docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md']:add('repository_path',f)
+ if i=='Q11':add('live_service','Pull Request on Spec target branch: no open Pull Request (Daemon fact)')
+ if i in ['Q12','Q13','Q14','Q15']:
+  add('repository_path',spec+'/_prd.md');add('live_service','post-merge published release and catalog/adopter reports')
+  if i in ['Q14','Q15']:add('elapsed_time','14-day and 30-day post-release windows')
+ if i=='Q16':
+  for f in [spec+'/task_01.md','docs/adr/0350-an-approved-baseline-update-deletes-the-retired-skills-it-proves-unedited.md']:add('repository_path',f)
+  add('live_service','https://pkg.go.dev/encoding/json quoted primary-source passage')
+ text+='\n### '+i+'\n\nActor: maintainer/operator. Surface: '+('cli' if binary else 'docs/infra')+'. Expected: '+prov+'.\n\n```yaml\ninputs:\n'+''.join('  - kind: '+kind+'\n    ref: '+json.dumps(ref)+'\n' for kind,ref in kinds)+'```\n\nObservation pending.\n'
+ for kind,ref in kinds:
+  if kind=='repository_path':assert list(root.glob(ref)),ref
+p.write_text(text);json.dump(s,open('/tmp/qa451-state.json','w'));print('Saved pending matrix:',len(provs)+3,'rows; compiled input files:',len(paths))

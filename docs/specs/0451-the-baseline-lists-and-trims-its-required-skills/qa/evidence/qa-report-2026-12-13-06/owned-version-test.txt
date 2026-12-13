@@ -1,0 +1,10 @@
+Command: ['go', 'test', '-count=1', '-v', './skills', '-run', '^(TestEveryOwnedSkillVersionIsRecorded)$']
+stdout:
+=== RUN   TestEveryOwnedSkillVersionIsRecorded
+--- PASS: TestEveryOwnedSkillVersionIsRecorded (0.01s)
+PASS
+ok  	roundfix/skills	0.026s
+
+stderr:
+
+exit: 0

@@ -1,0 +1,6 @@
+Command: ['git', 'tag', '--merged', '27258b537c367f5f6545f27c16d19f151ad08905', '--no-merged', 'a4d72da330ee10f39ef2d89e8ccec6094ab7c86a']
+stdout:
+
+stderr:
+
+exit: 0

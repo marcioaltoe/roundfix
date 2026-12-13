@@ -1,0 +1,2 @@
+Fresh read through web open/find, 2026-12-13: https://pkg.go.dev/encoding/json#Marshal
+Observed standard-library documentation, Marshal section: ordinary slices encode as arrays, byte slices are specially encoded, and nil slices encode as JSON null. This supports allocating an empty non-nil skill slice. The current binary independently prints external-triage with an empty array.

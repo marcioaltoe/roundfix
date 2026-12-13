@@ -1,0 +1,8 @@
+.agents/skills/roundfix/references/baseline.md:144: `implement-spec` since 0.127.0. `inngest` joined them when the catalog replaced it with seven `inngest-*` skills, which the `backend` module requires instead. The TypeScript setup's
+skills/roundfix/references/baseline.md:144: `implement-spec` since 0.127.0. `inngest` joined them when the catalog replaced it with seven `inngest-*` skills, which the `backend` module requires instead. The TypeScript setup's
+docs/user-guide/commands/baseline.md:612: `implement-spec` since 0.127.0. `inngest` joined them when the catalog replaced it with seven `inngest-*` skills, five of which the `backend` module requires.
+Embedded backend required Inngest skills: ["inngest-cli", "inngest-durable-functions", "inngest-events", "inngest-flow-control", "inngest-steps"]
+Expected: five of the seven are required, matching guide/PRD/ADR amendment.
+Actual: both owned skill references say the backend module requires the seven instead.
+Prior reports searched for this exact stale claim; no finding for it was recorded.
+Impact: Friction — an Agent following the owned reference receives obsolete skill requirements.

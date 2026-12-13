@@ -1,0 +1,34 @@
+[
+  {
+    "row": "F3",
+    "head": "29f3c7ebf88e12661ba9b69699714c5a655b9555",
+    "status": "pass",
+    "unchanged": true,
+    "changed": "",
+    "paths": [
+      "docs/user-guide/commands/baseline.md"
+    ]
+  },
+  {
+    "row": "Q9",
+    "head": "f19d6b1b8ac479d9631068147dcc71c8c60d6b97",
+    "status": "pass",
+    "unchanged": true,
+    "changed": "",
+    "paths": [
+      "CONTEXT.md",
+      "docs/agents/domain.md",
+      "docs/specs/0451-the-baseline-lists-and-trims-its-required-skills/_prd.md"
+    ]
+  },
+  {
+    "row": "R2F3",
+    "head": "f19d6b1b8ac479d9631068147dcc71c8c60d6b97",
+    "status": "pass",
+    "unchanged": true,
+    "changed": "",
+    "paths": [
+      "docs/user-guide/commands/baseline.md"
+    ]
+  }
+]

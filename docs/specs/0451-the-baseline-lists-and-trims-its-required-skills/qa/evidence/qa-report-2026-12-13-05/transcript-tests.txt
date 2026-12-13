@@ -1,0 +1,73 @@
+COMMAND: ['go', 'test', '-count=1', '-v', './internal/cli', '-run', '^(TestBaselineSkillsListTranscriptJSONForm|TestBaselineSkillsListTranscriptTextForm|TestBaselineSkillsListTranscriptUnknownFormat|TestBaselineGroupUsageTranscripts|TestBaselineSkillsListTranscriptHelp|TestBaselineSkillsListValidatesAllArguments)$']
+STDOUT:
+=== RUN   TestBaselineGroupUsageTranscripts
+=== PAUSE TestBaselineGroupUsageTranscripts
+=== RUN   TestBaselineSkillsListTranscriptJSONForm
+=== PAUSE TestBaselineSkillsListTranscriptJSONForm
+=== RUN   TestBaselineSkillsListTranscriptTextForm
+=== PAUSE TestBaselineSkillsListTranscriptTextForm
+=== RUN   TestBaselineSkillsListTranscriptUnknownFormat
+=== PAUSE TestBaselineSkillsListTranscriptUnknownFormat
+=== RUN   TestBaselineSkillsListTranscriptHelp
+=== PAUSE TestBaselineSkillsListTranscriptHelp
+=== RUN   TestBaselineSkillsListValidatesAllArguments
+=== PAUSE TestBaselineSkillsListValidatesAllArguments
+=== CONT  TestBaselineGroupUsageTranscripts
+=== CONT  TestBaselineSkillsListTranscriptUnknownFormat
+=== CONT  TestBaselineSkillsListTranscriptTextForm
+=== CONT  TestBaselineSkillsListTranscriptJSONForm
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_1
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_2
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_3
+--- PASS: TestBaselineSkillsListTranscriptUnknownFormat (0.00s)
+=== CONT  TestBaselineSkillsListValidatesAllArguments
+=== RUN   TestBaselineSkillsListValidatesAllArguments/repo_after_help
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_4
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_5
+=== RUN   TestBaselineSkillsListValidatesAllArguments/invalid_then_valid_format
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_6
+=== RUN   TestBaselineSkillsListValidatesAllArguments/flag_before_help
+--- PASS: TestBaselineGroupUsageTranscripts (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_1 (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_2 (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_3 (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_4 (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_5 (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_6 (0.00s)
+=== CONT  TestBaselineSkillsListTranscriptHelp
+=== RUN   TestBaselineSkillsListValidatesAllArguments/flag_after_help
+--- PASS: TestBaselineSkillsListTranscriptHelp (0.00s)
+=== RUN   TestBaselineSkillsListValidatesAllArguments/operand_before_help
+=== RUN   TestBaselineSkillsListValidatesAllArguments/operand_after_help
+=== RUN   TestBaselineSkillsListValidatesAllArguments/invalid_before_help
+=== RUN   TestBaselineSkillsListValidatesAllArguments/invalid_after_valid
+=== RUN   TestBaselineSkillsListValidatesAllArguments/missing_value
+=== RUN   TestBaselineSkillsListValidatesAllArguments/missing_value_after_help
+=== RUN   TestBaselineSkillsListValidatesAllArguments/-h
+=== RUN   TestBaselineSkillsListValidatesAllArguments/--help
+=== RUN   TestBaselineSkillsListValidatesAllArguments/text_then_json
+--- PASS: TestBaselineSkillsListTranscriptTextForm (0.10s)
+--- PASS: TestBaselineSkillsListTranscriptJSONForm (0.10s)
+=== RUN   TestBaselineSkillsListValidatesAllArguments/json_then_text
+--- PASS: TestBaselineSkillsListValidatesAllArguments (0.10s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/repo_after_help (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/invalid_then_valid_format (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/flag_before_help (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/flag_after_help (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/operand_before_help (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/operand_after_help (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/invalid_before_help (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/invalid_after_valid (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/missing_value (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/missing_value_after_help (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/-h (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/--help (0.00s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/text_then_json (0.09s)
+    --- PASS: TestBaselineSkillsListValidatesAllArguments/json_then_text (0.00s)
+PASS
+suiteguard: guard cost: measured 3916 paths; fingerprint took 382.939018ms before and 360.33819ms after
+ok  	roundfix/internal/cli	0.880s
+
+STDERR:
+
+EXIT: 0

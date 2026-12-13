@@ -1,0 +1,10 @@
+COMMAND: ['go', 'test', '-count=1', '-v', './internal/cli', '-run', '^(TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^absent$/^approved_update)$']
+STDOUT:
+testing: warning: no tests to run
+PASS
+suiteguard: guard cost: measured 3933 paths; fingerprint took 430.844346ms before and 408.12239ms after
+ok  	roundfix/internal/cli	0.885s [no tests to run]
+
+STDERR:
+
+EXIT: 0

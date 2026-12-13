@@ -1,0 +1,13 @@
+Command: ['git', '-C', '/tmp/qa0451-adopter-ocms7hes/repo', '-c', 'user.name=QA Fixture', '-c', 'user.email=qa@example.invalid', 'commit', '-m', 'test: prepare absent optional skill fixture']
+stdout:
+[detached HEAD c3e0a23d] test: prepare absent optional skill fixture
+ 6 files changed, 816 deletions(-)
+ delete mode 100644 .agents/skills/golang-lint/SKILL.md
+ delete mode 100644 .agents/skills/golang-lint/assets/.golangci.yml
+ delete mode 100644 .agents/skills/golang-lint/evals/evals.json
+ delete mode 100644 .agents/skills/golang-lint/references/linter-reference.md
+ delete mode 100644 .agents/skills/golang-lint/references/nolint-directives.md
+
+stderr:
+
+exit: 0

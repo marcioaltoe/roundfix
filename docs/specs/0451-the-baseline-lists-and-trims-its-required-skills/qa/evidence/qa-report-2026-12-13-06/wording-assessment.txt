@@ -1,0 +1,4 @@
+Matches reviewed in context. The retirement passages correctly state that the catalog supplied seven replacements and the backend requires five. Unrelated skill instructions describing other products are outside the backend requirement claim.
+docs/user-guide/commands/baseline.md:612:`implement-spec` since 0.127.0. `inngest` joined them when the catalog replaced it with seven `inngest-*` skills, five of which the `backend` module requires.
+skills/roundfix/references/baseline.md:144:`implement-spec` since 0.127.0. `inngest` joined them when the catalog replaced it with seven `inngest-*` skills, five of which the `backend` module requires. The TypeScript setup's
+.agents/skills/roundfix/references/baseline.md:144:`implement-spec` since 0.127.0. `inngest` joined them when the catalog replaced it with seven `inngest-*` skills, five of which the `backend` module requires. The TypeScript setup's

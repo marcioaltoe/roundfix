@@ -1,0 +1,4 @@
+Final QA report self-audit: exit 0
+36 unique rows; 28 fresh passes, 3 validated carries, 1 environment block, 4 declared blocks; zero failures, pending, finding-blocked or skipped rows.
+Audited HEAD unchanged. git diff --check: exit 0. Tracked worktree delta: empty. All started commands exited. Scratch Go cache removed; adopter clones and per-command homes removed by driver.
+The QA-only close script initially assumed all YAML scalar refs were JSON-quoted; corrected it to accept both valid scalar forms and reran closure successfully. This changed no product code or assertion.

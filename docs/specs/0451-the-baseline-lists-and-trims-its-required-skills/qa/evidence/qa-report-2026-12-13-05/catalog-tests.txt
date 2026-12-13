@@ -1,0 +1,87 @@
+COMMAND: ['go', 'test', '-count=1', '-v', './internal/baseline', '-run', '^(TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills|TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList|TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills|TestTheRequiredSkillsCoverTheRenderedDispatch|TestEveryBaselineModuleVersionIsRecorded)$']
+STDOUT:
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch
+=== PAUSE TestTheRequiredSkillsCoverTheRenderedDispatch
+=== RUN   TestEveryBaselineModuleVersionIsRecorded
+--- PASS: TestEveryBaselineModuleVersionIsRecorded (0.03s)
+=== RUN   TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills
+=== PAUSE TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills
+=== RUN   TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills
+=== PAUSE TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills
+=== RUN   TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList
+=== PAUSE TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList
+=== CONT  TestTheRequiredSkillsCoverTheRenderedDispatch
+=== CONT  TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills
+=== CONT  TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList
+=== CONT  TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/autonomous-work
+--- PASS: TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList (0.10s)
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/backend
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/bun
+--- PASS: TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills (0.11s)
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/cli-surface
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/context-workflow
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/core
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/external-triage
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/frontend
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/go
+--- PASS: TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills (0.11s)
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/monorepo
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/python
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/repository-extension
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/rust
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/secondbrain
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/spec-workflow
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/tui-surface
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/typescript
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile/go-cli-tui
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile/go-cli-typescript-monorepo
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile/python
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile/rust-cli
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile/standard-typescript-monorepo
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names/go-cli-tui
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names/go-cli-typescript-monorepo
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names/python
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names/rust-cli
+=== RUN   TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names/standard-typescript-monorepo
+--- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch (0.12s)
+    --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies (0.01s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/autonomous-work (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/backend (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/bun (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/cli-surface (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/context-workflow (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/core (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/external-triage (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/frontend (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/go (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/monorepo (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/python (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/repository-extension (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/rust (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/secondbrain (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/spec-workflow (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/tui-surface (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_module_with_its_dependencies/typescript (0.00s)
+    --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile/go-cli-tui (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile/go-cli-typescript-monorepo (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile/python (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile/rust-cli (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/every_built_in_profile/standard-typescript-monorepo (0.00s)
+    --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names/go-cli-tui (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names/go-cli-typescript-monorepo (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names/python (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names/rust-cli (0.00s)
+        --- PASS: TestTheRequiredSkillsCoverTheRenderedDispatch/the_built_in_profiles_keep_their_names/standard-typescript-monorepo (0.00s)
+PASS
+suiteguard: guard cost: measured 3929 paths; fingerprint took 397.138307ms before and 379.597341ms after
+ok  	roundfix/internal/baseline	0.943s
+
+STDERR:
+
+EXIT: 0

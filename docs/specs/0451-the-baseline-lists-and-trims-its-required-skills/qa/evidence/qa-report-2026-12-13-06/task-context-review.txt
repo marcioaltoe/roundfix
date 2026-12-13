@@ -1,0 +1,1108 @@
+task_01.md
+---
+task: task_01
+spec: 0451-the-baseline-lists-and-trims-its-required-skills
+status: completed
+type: backend
+complexity: low
+---
+
+# Task 01: The catalog builds the Required Skills List from the embedded modules
+
+## Overview
+
+The Required Skills List pairs each module the binary embeds with the skills that module itself requires. This Task adds the builder `Catalog.RequiredSkillsList` to the Baseline catalog, with its two types and the schema constant, so the command of task_02 and the tests of the cut in task_04 read one function. The slice is verifiable on its own through the catalog's tests; no command, document or Governed Path changes.
+
+## Requirements
+
+1. MUST add, in `internal/baseline`, the constant `RequiredSkillsListSchema` with the value `roundfix/baseline-required-skills/v1`, the types `RequiredSkillsList` and `RequiredSkillsModule`, and the method `func (c *Catalog) RequiredSkillsList() (RequiredSkillsList, error)`, as the TechSpec's Interfaces section declares them, with the JSON keys `schema`, `modules`, `module` and `skills` in that order.
+2. MUST hold invariants 1 to 3 of the TechSpec: one entry per embedded module in the order of `ModuleIDs()`; each entry's skills are that module's own `requiredSkills`, sorted, without the skills of a module it depends on; a module that requires no skill carries a non-nil empty slice, so it encodes as `"skills": []`, never `null`.
+3. MUST add the test `TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills` in `internal/baseline/required_skills_list_test.go`. It reads the embedded catalog and asserts, for every module, that the entry's skills equal the raw `requiredSkills` that `Catalog.Module` returns for it, sorted, so the test checks the function against the module files and not against itself, and that the schema field equals the constant.
+4. MUST add the test `TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList` in the same file. It asserts that the entry of `external-triage` (a module that requires no skill) marshals to `"skills":[]`, and that two calls marshal to the same bytes.
+5. MUST NOT add a command, change a document, rename or remove a test, or change a Governed Path.
+
+## Subtasks
+
+- [ ] Add the schema constant, the two types and `Catalog.RequiredSkillsList`.
+- [ ] Add the two catalog tests.
+
+## Acceptance Criteria
+
+- [ ] For every embedded module, the builder's entry equals the module's own `requiredSkills`, sorted, and the entries follow the order of `ModuleIDs()`.
+- [ ] A module that requires no skill encodes `"skills": []`, and two calls produce the same bytes. Outside evidence: the Go standard library's documentation of `encoding/json` (https://pkg.go.dev/encoding/json, `Marshal`) states "Array and slice values encode as JSON arrays, except that []byte encodes as a base64-encoded string, and a nil slice encodes as the null JSON value." That passage is why the builder must return a non-nil empty slice and why the test marshals the entry instead of comparing Go values.
+
+## Context
+
+- interface: `internal/baseline/catalog.go`
+- creates: `internal/baseline/required_skills_list.go`
+- creates: `internal/baseline/required_skills_list_test.go`
+
+## Consumers
+
+None. The function, its types and its constant are new; no code outside this Task reads them until task_02 adds the command.
+
+## Verification
+
+- `f="$(mktemp)"; go test -count=1 -v ./internal/baseline -run '^(TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills|TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList)$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
+
+## References
+
+- `_prd.md` → Goals (first), User Story 1, Core Feature 1, Core Feature 2.
+- `_techspec.md` → System Architecture (Catalog), Interfaces, Invariants 1 to 3, Data Models (Required Skills List), API Contract 2, Testing Approach (Builder), Build Order 1, Decisions.
+- ADR-0495.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-structs-interfaces, golang-error-handling, golang-safety, golang-testing, testing-boss, evidence-gate, systematic-debugging, no-workarounds.
+
+- Added the schema constant, public document types with ordered JSON fields, and the catalog builder. The builder follows ModuleIDs() and reads each module's direct RequiredSkills independently, preserving non-nil empty skill slices.
+- Criterion 1: TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills compares every entry in ModuleIDs() order against raw requiredSkills decoded from Catalog.Module, sorted independently; it also checks schema and non-nil slices.
+- Criterion 2: TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList checks the exact external-triage entry JSON and byte equality of two independently built documents.
+- Focused package check: `GOCACHE=/tmp/roundfix-task01-go-cache go test ./internal/baseline -count=1` exited 0 (`ok`, 67.106s). The initial default-cache attempt could not start because the host cache is read-only; the writable temporary cache resolved that environment restriction.
+- `git diff --check` exited 0. Only the two new source/test files and this assigned Task record are changed; this Task record was already modified at entry.
+- Declared Verification is reserved for the Daemon and was not run. Task status remains Daemon-owned. No command, Governed Path, other Task, or Task Graph was changed.
+
+### Verification feedback repair
+
+- Inspected the attempt-1 repository Verification diagnostic. The parallel-test contract rejected both new tests because they lacked a first-statement Parallel call. Added `t.Parallel()` to each; both read the immutable embedded catalog and use local result values.
+- After the final test edit, `GOCACHE=/tmp/roundfix-task01-go-cache go test -count=1 ./internal/baseline ./internal/testfixture -tags=docscontract` exited 0: baseline 63.674s; testfixture 35.897s. Both whole packages ran, including the parallel-test contract and the two acceptance tests.
+- No production behavior, guard policy, Task status, or other Task changed. The Daemon retains the configured Verification rerun.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261212T160356Z_7edcf67bceb48597`
+- Source commit: `d85a053e04a05ce513dc416e122e7119768f934b`
+
+
+task_02.md
+---
+task: task_02
+spec: 0451-the-baseline-lists-and-trims-its-required-skills
+status: completed
+type: backend
+complexity: high
+---
+
+# Task 02: `roundfix baseline skills list` prints the Required Skills List, and the guide and the skill name it
+
+## Overview
+
+This Task adds the `list` command to `roundfix baseline skills`. It prints the Required Skills List that task_01 builds, as text by default or as the `roundfix/baseline-required-skills/v1` JSON document. The command is registered in the help, and the usage error of the group names it. The documentation contracts bind the command to its documents, so this Task also writes the user guide section, the Roundfix skill's Baseline reference, the Skill Coverage Map entry and the records that follow; the repository gate stays green when the Task settles. The slice is verifiable on its own through the command tests and the documentation contract tests.
+
+## Requirements
+
+1. MUST add `runBaselineSkillsList(ctx context.Context, args []string, stdout, stderr io.Writer) int` in a new file `internal/cli/baseline_skills_list.go` and dispatch `list` to it from the `skills` case of `runBaselineCommand` in `internal/cli/baseline_profile.go`, as API Contract 1 states. The command's input is `Catalog.RequiredSkillsList` (task_01); it takes no `--repo`, checks no repository, reads no environment, opens no connection and writes no file (invariant 5).
+2. MUST accept `--format text|json`, with `text` as the default, and `--help`/`-h`. The JSON form is written with the encoder the group's other JSON outputs use: two-space indent, one trailing newline (invariant 4). The text form reuses `printBaselineProfileList`: `<module>:` followed by one `  - <skill>` line per skill, and `<module>: none` for a module without skills, with no header. An unknown or missing `--format` value, or any other argument, prints a two-line usage error on stderr in the shape of Surface Transcript 3, which gives the exact lines for an unknown format, prints nothing on stdout, and exits 2 (invariant 6). A failed write of stdout prints one line on stderr and exits 1.
+3. MUST change the usage error of `roundfix baseline skills` without a command, or with an unknown one, to `baseline skills requires the restore, reconcile or list command` (API Contract 4), in both places `baseline_profile.go` prints it. MUST update the tests that pin the old error to the new text: `TestBaselineGroupUsageTranscripts` in `internal/cli/baseline_group_usage_test.go`, and `TestCommandHelpArgumentBoundaries` in `internal/cli/command_help_test.go`, which builds the string by concatenation (`"restore or reconcile"`). No test is renamed or removed.
+4. MUST register the command in the three help texts of `internal/cli/cli.go`: the root usage line `roundfix baseline skills list [--format <text|json>]`, the `baseline` group usage (which `roundfix baseline skills --help` prints, so `TestEveryGroupUsageErrorPointsAtItsCommands` keeps passing), with the `skills` line naming the third purpose, and its own `commandUsage` case, whose output begins as Surface Transcript 5 shows.
+5. MUST add, in a new file `internal/cli/baseline_skills_list_test.go`, tests that run in-process through `runCLI` with `setCommandEnvironmentForTest` on two temporary directories, so the run sits outside any repository:
+   - `TestBaselineSkillsListTranscriptJSONForm` asserts Surface Transcript 1, including its fixed head and tail, `"skills": []` for `external-triage`, an empty stderr and exit 0;
+   - `TestBaselineSkillsListJSONEqualsTheCatalogList` asserts that the decoded document equals `Catalog.RequiredSkillsList()` and that two runs print the same bytes;
+   - `TestBaselineSkillsListTranscriptTextForm` asserts Surface Transcript 2, including `external-triage: none`;
+   - `TestBaselineSkillsListTranscriptUnknownFormat` asserts Surface Transcript 3, every line of stderr in order, an empty stdout and exit 2;
+   - `TestBaselineSkillsListTranscriptHelp` asserts Surface Transcript 5.
+   Surface Transcript 4 is asserted by the updated `TestBaselineGroupUsageTranscripts`. No golden of the whole list is kept.
+
+   All five top-level `TestBaselineSkillsList*` tests MUST call `t.Parallel()` as their first statement, as required by the Parallel Test Package rule in [docs/agents/specific-repository.md](../../agents/specific-repository.md).
+   `setCommandEnvironmentForTest` stores isolated per-test overrides in a `sync.Map`, so the five tests MUST run without a `// Sequential:` exception.
+   Before handoff, run `go test -count=1 -tags docscontract ./internal/testfixture -run '^TestEveryTestInAParallelTestPackageRunsInParallel$'` and confirm the contract test passes.
+6. MUST document the command in the user guide page of the Baseline Command: the synopsis line goes inside the page's existing `text` synopsis block, and a new section describes `list`: its two formats, the JSON shape and the schema identifier `roundfix/baseline-required-skills/v1`, the ordering of modules and skills, a module without skills, and that each release publishes the asset `baseline-required-skills.json` holding the bytes the command prints for `--format json`. Invariant 9 applies: no `bash`-fenced line that begins `roundfix baseline skills list` enters any document; examples use a `text` fence or inline code.
+7. MUST name `roundfix baseline skills list` in the Roundfix skill's Baseline reference `.agents/skills/roundfix/references/baseline.md`, where it lists the `restore` and `reconcile` commands, in inline code or a `text` fence, so `TestEveryCommandIsNamedInTheRoundfixSkill` passes. Then MUST run, in this order and keeping the bytes each writes: `make skills-sync`, which writes the mirror `skills/roundfix/references/baseline.md`; `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`, the `-record-skill-versions` step, which raises the version of both `SKILL.md` files of the Roundfix skill and records it in `skills/testdata/owned-skill-versions.json`. No other text of either `SKILL.md` changes.
+8. MUST add to `docs/references/skill-coverage.json`, by hand, the entry `command baseline skills list` in the shape of the entry `command baseline skills restore`: `skills` lists `.agents/skills/roundfix/references/baseline.md`; `sources` lists `docs/user-guide/commands/baseline.md`, `internal/cli/baseline_profile.go` and `internal/cli/baseline_skills_list.go`, and never `internal/cli/cli.go`; `review` is dated and says what the reference states. Then MUST run the `-record-skill-coverage` step, `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`, keeping the bytes it writes to `docs/references/behavior-surfaces.json`.
+9. MUST keep this repository's Baseline current. When `TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent` or `TestTheSetupManifestIsCurrent` fails after the skill change, MUST run the Managed Refresh `go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --no-history --yes --format text`, keeping its bytes; it may change only `docs/agents/setup-context.json` in this Task.
+10. MUST NOT change a Baseline module, the release workflow, `CONTEXT.md`, a Setup Snapshot, a Vendored Skill, `skills-lock.json`, or any of the six governed tests of `internal/cli` that `_authorization.md` names (among them `cli_test.go` and `baseline_documentation_contract_test.go`). MUST NOT rename or remove a test.
+11. MUST include the coverage declarations in the same commit as the new map entry. After adding the entry, check Specs 0450 and 0452 separately. Only for a still-active Spec that triggers SC-SKILLS-UNTASKED for `command baseline skills list` solely through the shared Baseline guide, add one line under its PRD’s `## Skills`, beside the declaration for restore. Use the corresponding line below. Leave all other PRD content and both Specs’ Tasks untouched.
+   - For 0450 use `- unchanged: command baseline skills list — the shared Baseline guide describes the Authoring Write Guard report during baseline update. The required skills list and its output stay unchanged.`
+   - For 0452 use `- unchanged: command baseline skills list — the shared Baseline guide documents the Coordination Protocol decisions. These decisions leave the required skills list and its output unchanged.`
+
+## Subtasks
+
+- [ ] Add the handler, its dispatch and the new usage error.
+- [ ] Register the command in the root usage, the group usage and its own help.
+- [ ] Add the command tests and update the two tests that pin the old error.
+- [ ] Write the guide section and name the command in the Roundfix skill's Baseline reference.
+- [ ] Run `make skills-sync` and the skill version record; add the Skill Coverage Map entry and run the skill coverage record.
+- [ ] Check the new map entry against active Specs 0450 and 0452 and add only the necessary Skills declarations.
+- [ ] Run the Managed Refresh only when this repository's Baseline is no longer current.
+
+## Acceptance Criteria
+
+- [ ] `roundfix baseline skills list --format json` prints the document of API Contract 2 on stdout and exits 0, outside any repository; two runs print the same bytes and the decoded document equals the catalog's list.
+- [ ] The text form lists every module in the same order and prints `<module>: none` for a module without skills.
+- [ ] An unknown `--format` exits 2 with an empty stdout and the two stderr lines of Surface Transcript 3.
+- [ ] `roundfix baseline skills` without a command names `restore`, `reconcile` and `list`.
+- [ ] The root help, the group help and the command's help describe `list`; the Roundfix skill and the user guide name it; the documentation contracts, the skill version record and the Skill Coverage Map pass.
+- [ ] With the new map entry present, `roundfix spec check --strict` reports neither SC-SKILLS-UNTASKED nor SC-SKILLS-MALFORMED for the list command in either active Spec. Only the affected PRDs gain a single Skills declaration each.
+
+## Context
+
+- instruction: `docs/agents/cli.md`
+- instruction: `docs/adr/0495-the-baseline-publishes-the-skills-each-module-requires-as-one-list-that-a-command-prints-and-each-release-ships.md`
+- creates: `internal/cli/baseline_skills_list.go`
+- creates: `internal/cli/baseline_skills_list_test.go`
+- interface: `internal/cli/baseline_profile.go`
+- interface: `internal/cli/cli.go`
+- interface: `internal/cli/baseline_group_usage_test.go`
+- interface: `internal/cli/command_help_test.go`
+- interface: `docs/user-guide/commands/baseline.md`
+- interface: `.agents/skills/roundfix/references/baseline.md`
+- interface: `skills/roundfix/references/baseline.md`
+- interface: `.agents/skills/roundfix/SKILL.md`
+- interface: `skills/roundfix/SKILL.md`
+- interface: `skills/testdata/owned-skill-versions.json`
+- interface: `docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_prd.md`
+- interface: `docs/specs/0452-the-baseline-states-the-praetor-protocol/_prd.md`
+- interface: `docs/references/skill-coverage.json`
+- interface: `docs/references/behavior-surfaces.json`
+- interface: `docs/agents/setup-context.json`
+
+## Consumers
+
+- The usage error and help of `roundfix baseline skills` and the output of `roundfix baseline skills list` — consumers: `./internal/cli`
+- The root usage registry of commands, the Roundfix skill and the Behavior Surface Record — consumers: `./internal/docscontract`
+- The Roundfix skill's owned version — consumers: `./skills`
+
+## Verification
+
+- `f="$(mktemp)"; go test -count=1 -v ./internal/cli -run '^(TestBaselineSkillsListTranscriptJSONForm|TestBaselineSkillsListJSONEqualsTheCatalogList|TestBaselineSkillsListTranscriptTextForm|TestBaselineSkillsListTranscriptUnknownFormat|TestBaselineSkillsListTranscriptHelp|TestBaselineGroupUsageTranscripts|TestEveryGroupUsageErrorPointsAtItsCommands|TestEveryCommandPathPrintsItsHelp|TestCommandHelpArgumentBoundaries)$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestBaselineSkillsListTranscriptJSONForm TestBaselineSkillsListJSONEqualsTheCatalogList TestBaselineSkillsListTranscriptTextForm TestBaselineSkillsListTranscriptUnknownFormat TestBaselineSkillsListTranscriptHelp TestBaselineGroupUsageTranscripts TestEveryGroupUsageErrorPointsAtItsCommands TestEveryCommandPathPrintsItsHelp TestCommandHelpArgumentBoundaries; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
+- `tr -s '[:space:]' ' ' < .agents/skills/roundfix/references/baseline.md | grep -qF -- "roundfix baseline skills list" || { printf 'missing phrase in %s: %s\n' .agents/skills/roundfix/references/baseline.md "roundfix baseline skills list" >&2; exit 1; }; f="$(mktemp)"; go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestEveryCommandIsNamedInTheRoundfixSkill|TestTheSkillCoverageMapIsCurrent)$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestEveryCommandIsNamedInTheRoundfixSkill TestTheSkillCoverageMapIsCurrent; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
+- `tr -s '[:space:]' ' ' < skills/roundfix/references/baseline.md | grep -qF -- "roundfix baseline skills list" || { printf 'missing phrase in %s: %s\n' skills/roundfix/references/baseline.md "roundfix baseline skills list" >&2; exit 1; }; grep -q 'baseline-required-skills.json' docs/user-guide/commands/baseline.md || { echo 'guide does not name the asset' >&2; exit 1; }; f="$(mktemp)"; go test -count=1 -v ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; grep -q -- '--- PASS: TestEveryOwnedSkillVersionIsRecorded ' "$f" || { echo 'missing pass: TestEveryOwnedSkillVersionIsRecorded' >&2; exit 1; }` — expected: exit 0.
+- `grep -q 'command baseline skills list' docs/references/skill-coverage.json || { echo 'coverage map lacks the command entry' >&2; exit 1; }; f="$(mktemp)"; go test -count=1 -v -tags docscontract ./internal/cli -run '^(TestBaselineExamplesParse|TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent)$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestBaselineExamplesParse TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
+
+## References
+
+- `_prd.md` → Goals (first), User Story 1, Core Features 1, 2, 3 and 11, Success Metric 2.
+- `_techspec.md` → System Architecture (Baseline Command), Interfaces, Invariants 4 to 6 and 9, API Contracts 1, 2 and 4, Surface Transcript 1, Surface Transcript 2, Surface Transcript 3, Surface Transcript 4, Surface Transcript 5, Testing Approach (Command), Build Order 2, Risks & Considerations (Step 2 and this repository's Baseline; Merge order), Decisions.
+- ADR-0495.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-error-handling, golang-testing, testing-boss, agentic-cli-design, tech-writer, evidence-gate, systematic-debugging.
+
+Implemented the repository-independent catalog list command, deterministic indented JSON and text output, argument diagnostics, write-error handling, dispatch, help registration and updated group usage assertions. Added all five required parallel command tests: JSON transcript, catalog equality and deterministic bytes, text transcript including the empty module, exact unknown-format stderr and help transcript.
+
+Documented formats, schema, ordering, empty modules and release asset. Updated the skill reference through an approved escalated tool call, then ran make skills-sync and the owned-version recorder in order. Only version fields changed in the two SKILL.md files. Added the coverage-map entry and ran the coverage recorder successfully. Separate strict checks of 0450 and 0452 identified list-command SC-SKILLS-UNTASKED through the shared guide; each PRD received exactly its prescribed declaration. The subsequent whole documentation-contract package passed, including active-corpus checks.
+
+Fresh focused evidence (GOCACHE=/tmp/roundfix-go-build-1000):
+- go test ./internal/cli: passed, 382.634s, final stable-tree run; covers command outputs, help and group assertions.
+- go test -tags docscontract ./internal/docscontract: passed, 186.788s, final stable-tree run; covers documentation and active-Spec coverage contracts.
+- go test ./skills: passed, 4.986s.
+- go test -count=1 -tags docscontract ./internal/testfixture -run '^TestEveryTestInAParallelTestPackageRunsInParallel$': passed.
+- Owned-skill version recording and skill coverage recording: passed.
+- git diff --check: passed before this Result update.
+
+Earlier whole-package runs overlapped required generated-record and PRD edits: the CLI suite guard detected those changes, and documentation corpus comparisons observed different snapshots. Both units were rerun whole after all implementation edits and passed. Managed Refresh reported the repository current and produced no setup-context.json change.
+
+The initial sandbox write/cache restrictions were resolved using the authorized escalated skill edit and a writable temporary Go cache. No decision remains pending. No declared Verification command, commit, push, PR or Task-status mutation was performed. Daemon settlement remains outstanding.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261212T192203Z_855cb01722e6acaa`
+- Source commit: `76f02866837ce77feaf3c6a1ac3fd4b7082daa6d`
+
+
+task_03.md
+---
+task: task_03
+spec: 0451-the-baseline-lists-and-trims-its-required-skills
+status: completed
+type: infra
+complexity: medium
+---
+
+# Task 03: Each release publishes the Required Skills List its binary prints as `baseline-required-skills.json`
+
+## Overview
+
+The release job gains one step, `Stage the Required Skills List`, that runs the `linux-amd64` binary the job just built and stages what it prints for `--format json` as the asset `baseline-required-skills.json`. The existing `GitHub Release` step uploads `release-assets/*` by glob, so the asset ships with no other change. The step runs before anything is published and fails the job when the binary fails or prints nothing. The slice is verifiable on its own through the release workflow's order tests, the step harness and the Upgrade Command's asset selection test.
+
+## Requirements
+
+1. MUST add the step `Stage the Required Skills List` to the `release` job of the release workflow, a Governed Path granted by `_authorization.md`, directly after `Cross-compile and stage` and directly before `Compare published packages`, with `if: ${{ github.event_name == 'push' }}` and the script the TechSpec's Interfaces section sketches: `set -euo pipefail`, the list written first under `$RUNNER_TEMP`, `test -s` on it, and a move into `release-assets/baseline-required-skills.json` only after both checks (invariant 7, API Contract 3). The other steps, jobs, actions, permissions and secrets keep their text.
+2. MUST add the step to `wantOrder` in `TestTheReleaseVerifiesBeforeItBuildsOrPublishes` (`internal/verifyselect/verifying_runner_test.go`) and make the adjacency check of `TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing` (`internal/verifyselect/release_workflow_compare_test.go`) take the new step as the predecessor of `Compare published packages`. No test is renamed or removed.
+3. MUST add, in a new file `internal/verifyselect/release_required_skills_list_test.go`, cases that run the step through the existing harness `newReleaseWorkflowHarness` with an executable stub at `release-assets/roundfix-linux-amd64` that the test writes:
+   - `TestReleaseStagesTheRequiredSkillsListTheBinaryPrints`: the staged `release-assets/baseline-required-skills.json` equals, byte for byte, what the stub printed for `baseline skills list --format json`, and the stub received exactly those arguments;
+   - `TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList`: a stub that exits 1 fails the step and leaves no asset;
+   - `TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList`: a stub that prints nothing and exits 0 fails the step and leaves no asset;
+   - `TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner`: the `release` job declares `runs-on: ubuntu-latest` and the step runs `roundfix-linux-amd64`.
+4. MUST add `baseline-required-skills.json` to the asset list of `TestSelectPlatformAssetResolvesReleaseNamingScheme` (`internal/cli/release_asset_compat_test.go`) and a case asserting that no platform selects it as its binary or as its checksum file.
+5. MUST NOT change the Upgrade Command's selection code unless the new case fails; when it fails, the selection is changed so that the asset is never selected, and the existing cases keep passing.
+6. MUST NOT change a Baseline module, a document, the Roundfix skill, or any of the six governed tests of `internal/cli` that `_authorization.md` names. MUST NOT cut a release or push a tag.
+
+## Subtasks
+
+- [ ] Add the step to the release job.
+- [ ] Update the two order tests.
+- [ ] Add the harness cases for the staged asset, a failing binary, an empty output and the runner.
+- [ ] Add the asset to the Upgrade Command's selection test.
+
+## Acceptance Criteria
+
+- [ ] The step sits between `Cross-compile and stage` and `Compare published packages`, before `Publish to npm` and `GitHub Release`.
+- [ ] The staged asset equals the binary's output byte for byte; a binary that fails or prints nothing fails the step and stages nothing.
+- [ ] The Upgrade Command selects the asset for no platform.
+
+## Context
+
+- instruction: `docs/adr/0495-the-baseline-publishes-the-skills-each-module-requires-as-one-list-that-a-command-prints-and-each-release-ships.md`
+- instruction: `internal/verifyselect/release_workflow_test.go`
+- interface: `.github/workflows/release.yml`
+- interface: `internal/verifyselect/verifying_runner_test.go`
+- interface: `internal/verifyselect/release_workflow_compare_test.go`
+- creates: `internal/verifyselect/release_required_skills_list_test.go`
+- interface: `internal/cli/release_asset_compat_test.go`
+
+## Consumers
+
+- The step order and scripts of the release workflow — consumers: `./internal/verifyselect`
+- The names of a release's assets that the Upgrade Command reads — consumers: `./internal/cli`
+
+## Verification
+
+- `grep -q 'Stage the Required Skills List' .github/workflows/release.yml || { echo 'release workflow lacks the step' >&2; exit 1; }; f="$(mktemp)"; go test -count=1 -v ./internal/verifyselect -run '^(TestReleaseStagesTheRequiredSkillsListTheBinaryPrints|TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList|TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList|TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner|TestTheReleaseVerifiesBeforeItBuildsOrPublishes|TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing)$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestReleaseStagesTheRequiredSkillsListTheBinaryPrints TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner TestTheReleaseVerifiesBeforeItBuildsOrPublishes TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
+- `grep -q 'baseline-required-skills.json' internal/cli/release_asset_compat_test.go || { echo 'selection test lacks the asset' >&2; exit 1; }; f="$(mktemp)"; go test -count=1 -v ./internal/cli -run '^TestSelectPlatformAssetResolvesReleaseNamingScheme$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; grep -q -- '--- PASS: TestSelectPlatformAssetResolvesReleaseNamingScheme ' "$f" || { echo 'missing pass: TestSelectPlatformAssetResolvesReleaseNamingScheme' >&2; exit 1; }` — expected: exit 0.
+
+## References
+
+- `_prd.md` → Goals (second), User Story 2, Core Feature 4, Success Metric 1.
+- `_techspec.md` → System Architecture (Release job), Interfaces (the step), Invariant 7, API Contract 3, Integration Points, Testing Approach (Release step; Upgrade Command), Build Order 3, Risks & Considerations (Runner architecture; Dispatch), Decisions.
+- ADR-0495, ADR-0031.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+Added the push-only staging step directly between cross-compilation and package comparison, using the TechSpec's temporary-file, nonempty check and move script. Existing publication steps remain unchanged. Updated both workflow order contracts.
+
+Added harness coverage for byte-for-byte output and exact arguments, partial output followed by binary failure, empty successful output, and the Ubuntu runner/Linux AMD64 binary pairing. The whole internal/verifyselect package passed (12.258s), covering the first two acceptance criteria.
+
+Added the list asset to the Upgrade Command naming fixture and rejection checks for binary selection on every declared platform and checksum selection. Selection implementation remains unchanged.
+
+Focused checks: the initial whole-package test attempt could not write the default Go cache (read-only filesystem). Retried with GOCACHE=/tmp/task03-go-cache go test ./internal/verifyselect ./internal/cli; verifyselect passed, while internal/cli has not returned a result at handback (session 89325; output /tmp/task03-tests.log). The third acceptance criterion therefore has authored regression coverage but no passing runtime evidence yet. git diff --check passed. Declared Verification commands were not run.
+
+Postflight: only the authorized release workflow, the four specified test paths (including the new harness test), and this Task record were changed. The Task record already had a pre-existing status change; status was preserved. No commit, push, tag, release, external message, Baseline module or selection implementation change.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261212T192203Z_855cb01722e6acaa`
+- Source commit: `d931d7465f9bb28ff3890e5e667650df89e635fa`
+
+
+task_04.md
+---
+task: task_04
+spec: 0451-the-baseline-lists-and-trims-its-required-skills
+status: completed
+type: backend
+complexity: high
+---
+
+# Task 04: The Baseline modules stop requiring and dispatching the twenty-two skills
+
+## Overview
+
+Complete the seven module cuts, the existing test updates, ADR registration, and the four sanctioned regeneration steps in the assigned ACP worktree. Finish the affected package checks and record their outcomes before hand-back so the module versions, catalog and current Baseline can settle together.
+
+## Requirements
+
+1. MUST remove from `requiredSkills` and from `skillDispatch` of the seven module files, which are Governed Paths granted by `_authorization.md`, the skills Core Feature 5 lists: `backend` (`inngest-middleware`, `inngest-setup`, `vertical-slice-architecture`), `frontend` (`core-web-vitals`, `fixing-motion-performance`, `frontend-docs`, `motion`, `react-hook-form-zod`, `tanstack-table`, `wcag-audit-patterns`, `web-design-guidelines`), `go` (`golang-lint`), `python` (`fastapi`, `developing-with-streamlit`), `rust` (`clap-rust`, `cut-release`, `rust-cli`), `tui-surface` (`bubbletea`) and `typescript` (`architectural-analysis`, `business-storyteller`, `git-rebase`, `typescript-advanced`). Every other required skill and dispatch entry stays byte-identical; `rust` keeps `rust-expert`, `tui-surface` keeps `tui-design`; no module, Baseline Profile or Skill Activation is removed, and `internal/baseline/assets/skill-activations.json` does not change. The profile name `rust-cli` is not a skill entry and stays.
+2. MUST NOT add any of the twenty-two to the Retired Skills, and MUST NOT write a Setup Snapshot, a Vendored Skill, `skills-lock.json` or anything under `internal/baseline/assets/source-baselines/` (invariant 8). When a regeneration command below changes one of them, the Task stops and hands back instead of keeping the change.
+3. MUST update the tests that state the old modules, without weakening what they protect:
+   - rename `TestTheBackendModuleTakesTheSevenOfficialInngestSkills` (`internal/baseline/inngest_skills_test.go`) to `TestTheBackendModuleTakesFiveOfTheSevenOfficialInngestSkills`, and `TestTheBackendModuleRequiresTheSevenInngestSkills` (`internal/cli/baseline_update_inngest_migration_test.go`) to `TestTheBackendModuleRequiresFiveOfTheSevenInngestSkills`; both assert the five that stay and the absence of `inngest-middleware` and `inngest-setup`. `TestBaselineUpdateApprovedApplyDeletesTheReplacedInngestSkill` keeps its name and behavior;
+   - `TestThePythonModuleDispatchesItsSkills` and `TestThePythonProfileRendersThePythonGuide` (`internal/baseline/python_profile_test.go`), `TestPersonStartedSkillsAreDispatchedOnlyWhenThePersonAsks` (`internal/baseline/skill_dispatch_review_test.go`), `TestTheSkillGuidesStateThePersonOnlySkillClause` (`internal/baseline/person_only_skill_test.go`, whose `cut-release` dispatch leaves) and `TestRunDoctorDerivesExternalSkillRequirementFromSetupManifest` (`internal/cli/doctor_test.go`, `bubbletea` and `golang-lint`) drop the skills that left;
+   - recompute the required-skill counts of the built-in profiles in the subtest `the_built_in_profiles_keep_their_names` of `TestTheRequiredSkillsCoverTheRenderedDispatch` (`internal/baseline/catalog_activation_requirement_test.go`) from the trimmed modules; the TechSpec computed 39, 89, 36, 31 and 80, and the Task records what the catalog gives.
+   No other test is renamed or removed.
+4. MUST write the decision record numbered 0496, `docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md`, from the PRD's `## Decisions` (the maintainer's decision of 2026-12-11) and amend `docs/adr/0380-a-skill-the-catalog-replaces-is-followed-to-its-replacements-and-retired.md` and `docs/adr/0322-a-python-profile-imports-the-published-upstream-python-preset.md` by the amendment lifecycle of `docs/agents/docs-layout.md`: each stays `accepted`, its header gains the `amended_by:` list naming the new record, and its body gains, after the changed text, the dated notice `Amended by` the new record `(2026-12-11)` in the form that guide gives, saying that the `backend` module requires five of the seven Inngest skills (ADR-0380) or the `python` module seven of the nine Python skills (ADR-0322), and that a skill may leave the required skills without becoming a Retired Skill. Set `knowledge: true` on the line after `status` in the new record's frontmatter. When authoring the ADR, add `docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md` in order under the Standard Export List in `.secondbrain-export` by hand before the Managed Refresh in requirement 5.
+5. MUST then run, in this order, the commands `_authorization.md` sanctions for this step, keeping the bytes each writes and changing none of their outputs by hand:
+   - `go test ./internal/baseline -run '^TestEveryBaselineModuleVersionIsRecorded$' -record-module-versions -count=1`, which raises the `version` of each of the seven modules and records it in `internal/baseline/module-versions.json`;
+   - `make baseline-digests`, which rewrites the formatter golden of the skill dispatch guide, the digest pin of `standard-typescript-monorepo.json` and the catalog and plan files under `internal/baseline/testdata/`;
+   - the Managed Refresh `go run -buildvcs=false ./cmd/roundfix baseline update --repo . --no-skills --no-history --yes --format text`, which removes the entries of `bubbletea` and `golang-lint` from this repository's `docs/agents/skill-dispatch.md` and updates `docs/agents/setup-context.json`; this repository's installed copies and lock entries of `bubbletea` and `golang-lint` stay;
+   - `go test ./internal/spec -run '^TestCoverageEquivalence$' -update-coverage-record -count=1`, which records the two renamed tests in `docs/references/coverage-record.json`.
+6. Among the files that already exist, MUST NOT change the user guide, `CONTEXT.md`, the Roundfix skill, the release workflow, any Makefile, `.roundfixrc.yml`, or any of the six governed tests of `internal/cli` that `_authorization.md` names. The tests that read a Setup Snapshot or the lock, named in the TechSpec's Testing Approach, pass without a change; a failure there means the Task wrote what the Catalog Skill Bump alone may write.
+
+## Subtasks
+
+Carry out these steps in order in the assigned ACP worktree. Continue with the in-scope implementation after preflight and any expected red test result.
+
+- [ ] Apply requirement 1 as a coordinated edit of all seven modules, removing the listed skills from both `requiredSkills` and `skillDispatch`.
+- [ ] Write decision record 0496, amend ADR-0380 and ADR-0322, and register the `.secondbrain-export` entry by hand as required by requirement 4.
+- [ ] Run the first three sanctioned regeneration commands in requirement 5 in order: module record, `make baseline-digests`, then Managed Refresh. Wait for each result before proceeding and apply the stop rule in requirement 2.
+- [ ] Finish the existing assertions, built-in profile counts and both Inngest renames in requirement 3. Run the final sanctioned coverage record command in requirement 5 after both renames.
+- [ ] After the last edit and regeneration, apply the existing whole-package rule in `implement-task` §7 to the affected test units, including the one that runs `TestCatalogCompatibility`. Wait for every test and regeneration command to exit, review the results, and record the outcomes in `## Result` before handing back to the Daemon for Verification.
+
+## Acceptance Criteria
+
+- [ ] No module requires or dispatches any of the twenty-two; every other required skill and dispatch entry is unchanged.
+- [ ] Each of the seven modules carries its next recorded version, the catalog digests are current, and this repository's Baseline is current without the dispatch entries of `bubbletea` and `golang-lint`.
+- [ ] The decision record 0496 exists and ADR-0380 and ADR-0322 carry its amendment notice.
+
+## Context
+
+- instruction: `docs/agents/docs-layout.md`
+- interface: `internal/baseline/assets/modules/backend.json`
+- interface: `internal/baseline/assets/modules/frontend.json`
+- interface: `internal/baseline/assets/modules/go.json`
+- interface: `internal/baseline/assets/modules/python.json`
+- interface: `internal/baseline/assets/modules/rust.json`
+- interface: `internal/baseline/assets/modules/tui-surface.json`
+- interface: `internal/baseline/assets/modules/typescript.json`
+- interface: `internal/baseline/module-versions.json`
+- interface: `internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/skill-dispatch.md`
+- interface: `internal/baseline/assets/profiles/standard-typescript-monorepo.json`
+- interface: `internal/baseline/testdata/catalog.normalized.json`
+- interface: `internal/baseline/testdata/catalog.digest`
+- interface: `internal/baseline/testdata/catalog.diagnostics.golden.json`
+- interface: `internal/baseline/testdata/plan-characterization/advisory-only-divergences.golden.json`
+- interface: `internal/baseline/testdata/plan-characterization/clean-adoption.golden.json`
+- interface: `internal/baseline/testdata/plan-characterization/idempotent-replan-after-verified-apply.golden.json`
+- interface: `internal/baseline/testdata/plan-characterization/same-baseline-changed-profile-and-catalog-digests.golden.json`
+- interface: `internal/baseline/inngest_skills_test.go`
+- interface: `internal/baseline/python_profile_test.go`
+- interface: `internal/baseline/skill_dispatch_review_test.go`
+- interface: `internal/baseline/person_only_skill_test.go`
+- interface: `internal/baseline/catalog_activation_requirement_test.go`
+- interface: `internal/cli/baseline_update_inngest_migration_test.go`
+- interface: `internal/cli/doctor_test.go`
+- creates: `docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md`
+- interface: `docs/adr/0380-a-skill-the-catalog-replaces-is-followed-to-its-replacements-and-retired.md`
+- interface: `docs/adr/0322-a-python-profile-imports-the-published-upstream-python-preset.md`
+- interface: `.secondbrain-export`
+- interface: `docs/agents/skill-dispatch.md`
+- interface: `docs/agents/setup-context.json`
+- interface: `docs/references/coverage-record.json`
+
+## Consumers
+
+- The required skills and skill dispatch of the seven modules, read by the catalog, the update and the Doctor Command — consumers: `./internal/baseline`, `./internal/cli`
+- The test names the coverage record holds — consumers: `./internal/spec`
+
+## Verification
+
+- `f="$(mktemp)"; go test -count=1 -v ./internal/baseline -run '^(TestTheBackendModuleTakesFiveOfTheSevenOfficialInngestSkills|TestThePythonModuleDispatchesItsSkills|TestThePythonProfileRendersThePythonGuide|TestPersonStartedSkillsAreDispatchedOnlyWhenThePersonAsks|TestTheSkillGuidesStateThePersonOnlySkillClause|TestTheRequiredSkillsCoverTheRenderedDispatch|TestEveryBaselineModuleVersionIsRecorded|TestCatalogCompatibility)$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestTheBackendModuleTakesFiveOfTheSevenOfficialInngestSkills TestThePythonModuleDispatchesItsSkills TestThePythonProfileRendersThePythonGuide TestPersonStartedSkillsAreDispatchedOnlyWhenThePersonAsks TestTheSkillGuidesStateThePersonOnlySkillClause TestTheRequiredSkillsCoverTheRenderedDispatch TestEveryBaselineModuleVersionIsRecorded TestCatalogCompatibility; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
+- `f="$(mktemp)"; go test -count=1 -v ./internal/cli -run '^(TestTheBackendModuleRequiresFiveOfTheSevenInngestSkills|TestBaselineUpdateApprovedApplyDeletesTheReplacedInngestSkill|TestRunDoctorDerivesExternalSkillRequirementFromSetupManifest)$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestTheBackendModuleRequiresFiveOfTheSevenInngestSkills TestBaselineUpdateApprovedApplyDeletesTheReplacedInngestSkill TestRunDoctorDerivesExternalSkillRequirementFromSetupManifest; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
+- `! grep -q 'bubbletea' docs/agents/skill-dispatch.md || { echo 'skill dispatch guide still names bubbletea' >&2; exit 1; }; ! grep -q 'golang-lint' docs/agents/skill-dispatch.md || { echo 'skill dispatch guide still names golang-lint' >&2; exit 1; }; f="$(mktemp)"; go test -count=1 -v -tags docscontract ./internal/cli -run '^TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; grep -q -- '--- PASS: TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent ' "$f" || { echo 'missing pass: TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent' >&2; exit 1; }` — expected: exit 0.
+- `grep -qE '^amended_by:.*049[6]' docs/adr/0380-a-skill-the-catalog-replaces-is-followed-to-its-replacements-and-retired.md || { echo 'ADR-0380 lacks the amendment' >&2; exit 1; }; grep -qE '^amended_by:.*049[6]' docs/adr/0322-a-python-profile-imports-the-published-upstream-python-preset.md || { echo 'ADR-0322 lacks the amendment' >&2; exit 1; }; test -f docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md || exit 1; grep -q 'TestTheBackendModuleTakesFiveOfTheSevenOfficialInngestSkills' docs/references/coverage-record.json || { echo 'coverage record lacks the renamed test' >&2; exit 1; }; f="$(mktemp)"; go test -count=1 -v ./internal/spec -run '^TestCoverageEquivalence$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; grep -q -- '--- PASS: TestCoverageEquivalence ' "$f" || { echo 'missing pass: TestCoverageEquivalence' >&2; exit 1; }` — expected: exit 0.
+
+## References
+
+- `_prd.md` → Goals (third and fourth), User Stories 3, 4 and 5, Core Features 5, 6, 7, 8, 9 and 13, Success Metric 3, Success Metric 4, Decisions (the third entry).
+- `_techspec.md` → System Architecture (Modules), Data Models (Module file; Module Version Record; Coverage record), Invariant 8, Testing Approach (The cut), Build Order 4, Risks & Considerations (Merge order; Inferred outputs; A partial grant; Restore), ADR Alternatives.
+- ADR-0380, ADR-0322, ADR-0350, ADR-0191, ADR-0448, ADR-0250.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-testing, testing-boss, golang-cli, tech-writer, setup-context-driven, roundfix, evidence-gate.
+
+Implemented the seven coordinated module cuts and updated the existing assertions. Both Inngest tests now name five of seven and assert that middleware and setup are absent; the migration deletion test is unchanged. The built-in profile count assertions are 39, 89, 36, 31 and 80, confirmed by the whole baseline package.
+
+Acceptance evidence:
+- Compared each edited module against its HEAD JSON with only the specified required skills and dispatch objects filtered out and its recorded version substituted: all seven matched. Every other JSON value is preserved; remaining dispatch object text was not rewritten. rust-expert, tui-design, profiles and skill activations remain.
+- The sanctioned module record command exited 0 and recorded the next versions. The first digest attempt encountered a syntax error in an in-flight test edit; corrected that edit and reran make baseline-digests, which exited 0 and wrote its sanctioned outputs. No generated output was hand-edited.
+- The sanctioned Managed Refresh exited 0, reported verified, changed exactly docs/agents/skill-dispatch.md and docs/agents/setup-context.json, and skipped skills. Confirmed bubbletea and golang-lint are absent from the dispatch guide. Its initial sandbox attempt could not write the existing Go cache; the authorized retry succeeded with cache access.
+- Added accepted ADR-0496 with knowledge: true and registered its ordered Standard Export List entry before Managed Refresh. ADR-0380 and ADR-0322 stay accepted and carry amended_by: [ADR-0496] plus the dated notices describing five Inngest and seven Python requirements and the distinction from retirement.
+- The sanctioned coverage record command exited 0 after both renames. Its generated diff includes other previously unrecorded tests as the authorization anticipates.
+- Postflight found no changes to Setup Snapshots, source-baselines, vendored skills, skills-lock.json, skill activations, or the other prohibited paths. The pre-existing change at entry was this Task file only.
+
+Whole affected test-unit check after the final implementation and regeneration:
+- go test -count=1 ./internal/baseline ./internal/cli ./internal/spec — exit 0.
+- internal/baseline: ok (77.982s), including TestCatalogCompatibility and snapshot/lock consumers.
+- internal/cli: ok (287.047s).
+- internal/spec: ok (30.360s).
+- git diff --check — exit 0.
+
+Execution-order note: the module record command was started before the ADR edits, and existing test edits overlapped the first digest attempt. The ADR and export entry were present before Managed Refresh; successful regenerations followed the required command order and retained generated bytes.
+
+No declared Verification command was run. Status remains Daemon-owned. No commit, push, pull request or cross-project message was made. Handing back the implementation for Daemon Verification.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T010749Z_5770889e55e2cc19`
+- Source commit: `7b4fee7e580cc7d0d489f5a858ae89cc9380048c`
+
+
+task_05.md
+---
+task: task_05
+spec: 0451-the-baseline-lists-and-trims-its-required-skills
+status: completed
+type: docs
+complexity: medium
+---
+
+# Task 05: The glossary and the user guide tell adopters what the cut leaves and how to remove the copies
+
+## Overview
+
+After the modules are trimmed, the glossary and the user guide still state the old Baseline. This Task defines the Required Skills List and corrects Retired Skill in the glossary. It also writes the adopters' passage of Core Feature 12 in the user guide of the Baseline Command and corrects the guide's sentence that says the `backend` module requires seven `inngest-*` skills. The release's notes take their text from this passage. The slice is verifiable on its own through the glossary checks, the guide's text and the Skill Coverage Map test.
+
+## Requirements
+
+1. MUST define **Required Skills List** in `CONTEXT.md` through the domain-modeling skill, in the entry format of the glossary: `**Required Skills List**:` followed by one definition line saying that it is the list of the skills each module of the Context-Driven Baseline itself requires, printed by `roundfix baseline skills list` and published with each release as `baseline-required-skills.json`, with a link to ADR-0495, and an `_Avoid_:` line.
+2. MUST change the definition of **Retired Skill** in `CONTEXT.md` through the domain-modeling skill so that it says that a skill is retired only when Roundfix names it in the Retired Skills, that a skill which only leaves a module's required skills is not one, and that the `backend` module requires five of the seven `inngest-*` skills, with a link to the decision record numbered 0496 that task_04 writes. The definition contains the exact words `five of the seven`.
+3. MUST add to `docs/user-guide/commands/baseline.md` the section `### Skills the Baseline no longer requires`, written for adopters. It names the twenty-two skills by module as Core Feature 5 lists them. It names the commands an adopter runs to take the release: the Upgrade Command, then `roundfix baseline update` with its preview and approval. It names the check that validates the result: the Doctor Command reports the Repository Skill Set ready, and a second update preview plans no change. It tells how to remove a copy by hand, the way the guide's `### Retired skills` section already tells for a kept copy of a Retired Skill: the skill's folder, the harness's entry for it and its lock entry. It says that removal is the adopter's choice and that no Roundfix command performs it.
+4. MUST correct the guide's sentence in `### Retired skills` that says the seven `inngest-*` skills are what the `backend` module requires instead, so that it says the module requires five of them.
+5. MUST run the `-record-skill-coverage` step, `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`, after the last edit of the guide, keeping the bytes it writes to `docs/references/behavior-surfaces.json`, and update the `review` line of the entry `guide docs/user-guide/commands/baseline.md` in `docs/references/skill-coverage.json` with the date and the reason the Roundfix skill's Baseline reference needs no text for this passage: an Agent follows the guide, and no Roundfix command removes a skill.
+6. MUST NOT change a Baseline module, the Roundfix skill, a decision record, a Go source or test, or a Governed Path.
+
+## Subtasks
+
+- [ ] Define the Required Skills List and correct Retired Skill through domain-modeling.
+- [ ] Write the adopters' section of the guide and correct the `inngest-*` sentence.
+- [ ] Run the skill coverage record and update the guide entry's review.
+
+## Acceptance Criteria
+
+- [ ] `CONTEXT.md` defines the Required Skills List, and its Retired Skill says that leaving a module's required skills does not retire a skill.
+- [ ] The guide's adopters' section names the twenty-two skills by module, the Upgrade Command, `roundfix baseline update`, the validation by the Doctor Command and a second preview, and the manual removal as the adopter's choice.
+- [ ] The Skill Coverage Map test passes.
+
+## Context
+
+- instruction: `.agents/skills/domain-modeling/SKILL.md`
+- instruction: `docs/agents/domain.md`
+- interface: `CONTEXT.md`
+- interface: `docs/user-guide/commands/baseline.md`
+- interface: `docs/references/behavior-surfaces.json`
+- interface: `docs/references/skill-coverage.json`
+
+## Consumers
+
+- The guide page's Behavior Surface fingerprint and its Skill Coverage Map entry — consumers: `./internal/docscontract`
+
+## Verification
+
+- `grep -F -- '**Required Skills List**' < CONTEXT.md | grep -qE '^([-*+] )?\*\*Required Skills List\*\*(:| —( |$))'` — expected: exit 0.
+- `grep -F -- '**Retired Skill**' < CONTEXT.md | grep -qE '^([-*+] )?\*\*Retired Skill\*\*(:| —( |$))' || exit 1; tr -s '[:space:]' ' ' < CONTEXT.md | grep -qF -- "five of the seven" || { printf 'missing phrase in %s: %s\n' CONTEXT.md "five of the seven" >&2; exit 1; }` — expected: exit 0.
+- `grep -q '^### Skills the Baseline no longer requires$' docs/user-guide/commands/baseline.md || { echo 'guide lacks the adopters section' >&2; exit 1; }; for s in inngest-middleware inngest-setup vertical-slice-architecture core-web-vitals fixing-motion-performance frontend-docs react-hook-form-zod tanstack-table wcag-audit-patterns web-design-guidelines golang-lint fastapi developing-with-streamlit clap-rust cut-release bubbletea architectural-analysis business-storyteller git-rebase typescript-advanced; do grep -qF -- "$s" docs/user-guide/commands/baseline.md || { printf 'guide does not name %s\n' "$s" >&2; exit 1; }; done; f="$(mktemp)"; go test -count=1 -v -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; grep -q -- '--- PASS: TestTheSkillCoverageMapIsCurrent ' "$f" || { echo 'missing pass: TestTheSkillCoverageMapIsCurrent' >&2; exit 1; }` — expected: exit 0.
+
+## References
+
+- `_prd.md` → Goals (fourth), User Story 4, Core Features 10 and 12, Glossary, Decisions (the Delegated Decision of the PRD phase).
+- `_techspec.md` → Coverage Map (Core Features 10 and 12), Build Order 2 and 6, Risks & Considerations (Restore).
+- ADR-0495, ADR-0350, ADR-0380; the decision record numbered 0496 that task_04 writes.
+
+## Result
+
+Skills loaded: implement-task, domain-modeling, tech-writer, evidence-gate
+
+- Defined Required Skills List and distinguished skills leaving module requirements from Retired Skills; the glossary states the five of seven Inngest requirement and links the decisions.
+- Added the adopter passage listing all 22 skills by module, upgrade and update steps, Doctor and second-preview checks, and optional manual removal; corrected the retired-skills count.
+- Ran the required skill coverage record command successfully (`ok roundfix/internal/docscontract`); it updated the behavior surface fingerprint. Updated the coverage review rationale.
+- Attempted the whole `go test -count=1 -tags docscontract ./internal/docscontract` package; it did not return during the session and was interrupted, so its outcome remains unverified. The Daemon owns the declared Verification.
+
+Verification feedback repair: restored the Retired Skill entry's original `_Avoid_` line after the glossary contract identified it missing. After that edit, `go test -count=1 -tags docscontract ./internal/docscontract` passed (140.446s), including the glossary and Skill Coverage Map contracts.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T010749Z_5770889e55e2cc19`
+- Source commit: `ce998afe81e6615130b93bac3338031f35c29947`
+
+
+task_06.md
+---
+task: task_06
+spec: 0451-the-baseline-lists-and-trims-its-required-skills
+status: pending
+type: qa
+complexity: high
+---
+
+# Task 06: Run the final QA gate
+
+## Overview
+
+Execute the `qa-gate` skill as this Spec's authored terminal gate, after every other Task settled. The gate proves through the built product that `roundfix baseline skills list` prints the Required Skills List in both formats and refuses an unknown one, that the release step stages the bytes the binary prints, that no Baseline module requires or dispatches any of the twenty-two skills, and that an adopter's update deletes nothing and leaves the Doctor Command ready. It writes the dated QA report in the Spec folder.
+
+## Requirements
+
+1. MUST execute the `qa-gate` skill and derive its QA matrix from the PRD's Goals, User Stories 1 to 5, Core Features 1 to 13 and the Success Metrics, and from the evidence of task_01 to task_05 and from the three new assertions in task_07.
+2. MUST build the product once with `make build` at the audited Run Worktree root. From outside any repository, invoke that worktree's `./bin/roundfix` by absolute path to reproduce all five TechSpec Surface Transcripts. Compare stdout, stderr and exit code separately for Surface Transcript 1 (the JSON form), Surface Transcript 2 (the text form), Surface Transcript 3 (an unknown format), Surface Transcript 4 (the group without a command) and Surface Transcript 5 (the command's help), allowing only each transcript's declared elisions.
+3. MUST prove through the built binary that the JSON form decodes with `schema` equal to `roundfix/baseline-required-skills/v1`, holds one entry per embedded module sorted by name with each module's skills sorted, encodes `external-triage` with `"skills": []`, prints the same bytes on two runs, and names none of the twenty-two skills of Core Feature 5.
+4. MUST prove that the step `Stage the Required Skills List` of the release workflow precedes `Compare published packages` and `Publish to npm`, and that the tests task_03 added pass: the staged asset equals the binary's output, and a binary that fails or prints nothing fails the step and leaves no asset. The Upgrade Command selects the asset for no platform.
+5. MUST prove, in a disposable adopter repository created under a fresh temporary directory, that `roundfix baseline update` offers none of the twenty-two as a Missing Required Skill, deletes no installed copy and no lock entry of them and lists none as retired, that the adopter's skill dispatch guide holds no entry for any of them, and that `roundfix doctor` reports the Repository Skill Set ready. A row that runs the built product uses a fresh temporary `HOME`; every command under it receives `GOMODCACHE` and `GOCACHE` read before `HOME` changes, the exception named by the qa-gate skill's section "A fresh home keeps the host toolchains". Test-suite runs keep the session's `HOME` and `TMPDIR`.
+6. MUST prove that this repository's Baseline is current, that its skill dispatch guide holds no entry for `bubbletea` or `golang-lint`, and that its installed copies and lock entries of both are unchanged against the Delivery Base.
+7. MUST prove that no Setup Snapshot, Vendored Skill, `skills-lock.json` entry, `CHANGELOG.md`, version file, tag or release changed against the Delivery Base, and that the Retired Skills set is unchanged.
+8. MUST read the user guide of the Baseline Command and the Roundfix skill's Baseline reference for the `list` section and the adopters' passage of Core Feature 12, and the decision record 0496 with the amendments of ADR-0380 and ADR-0322, and check them against the PRD.
+9. MUST check Q12–Q15 individually against Success Metrics 1 to 4 in the PRD's `## Unreachable Acceptance`. When the declared reason holds (the published release, the catalog's repository or an adopter's repository is needed), record `blocked (declared: Success Metric N)` with the matching number, reason and `satisfied-by` action. Count these rows in `rows_blocked_declared`. Handle Q11 separately using the current Pull Request fact and the QA skill's equivalent evidence for each control. When the prompt confirms no open Pull Request, name `Pull Request row` in provenance, record `blocked (environment: no open Pull Request)` and count it in `rows_blocked_environment`.
+10. MUST run the glossary check of `docs/agents/domain.md`: the Required Skills List and the changed Retired Skill are defined in `CONTEXT.md`, and no other term the Spec coined, changed or dropped is left undefined.
+11. MUST include task_08 and task_09 in Q1. Keep the round-1 identities F1a, F1b, F2 and F3. For Codex Pre-PR Review round 2 (2026-12-13), plan fresh observations R2F1a (absent), R2F1b (installed and locked), R2F2 (dispositions) and R2F3 (guide passage) even if related rows carry. Run the task_09 disk checks and both public adopter flows in Q5. Missing or skipped cases prove nothing.
+12. MUST verify round-2 F2 (2026-12-13) in each new report. Preserve the Daemon-seeded `## Row carry-forward` section verbatim, including every prior ID, order and `Disposition` of `carried` or `re-run: <reason>`. Write current row outcomes solely in `## Results`. Keep seeded carried Results and their establishing citations unchanged. Execute every re-run and new row. Leave historical reports, evidence and Daemon-owned snapshots untouched.
+13. MUST verify round-2 F3 (2026-12-13) by bounding each row's typed inputs to what it reads. The guide-only F3 check and its fresh R2F3 observation each depend solely on `docs/user-guide/commands/baseline.md`. Apply the Q1 input rules before execution and audit the declarations at closure.
+14. MUST cover Codex Correction Review `cAcWTr` (2026-12-13, head `ff30fc5963d3de9b224dc97f411d2d1479d89161`) and task_10 in Q1. Check F1 (catalog inputs), F2 (Q4 and Q8 paths) and F3 (Delivery Base) before execution and at closure. In Q5 record fresh, distinct Results for F4 as CRF4a (absent) and CRF4b (installed and locked) and for F5 as CRF5 (named disk checks and isolated approvals). Use the same fresh captures for overlapping checks.
+15. MUST include task_11 in Q1 and freshly verify Q8-F1 (2026-12-13, Run `run_20261213T072048Z_b055c9a82df801f0`, failed report `878fdb2d`) in Q8 on every audited head. Preserve that historical failure. Task Carry-Forward and earlier reviews supply no proof of the correction. Keep the current-head Correction Review obligation separate from QA.
+
+## QA recovery run order
+
+Run `run_20261213T030557Z_6ff980ec8eba4ce4` (QA report `qa-report-2026-12-13-01.md`, commit `2fa2efa2`) hit a read-only filesystem at the default Go build cache `/home/dev/.cache/go-build` before the named Q2–Q4 tests ran. Q1 and Q5–Q9 remained incompletely verified. Q10 passed in that Run. Use this diagnostic only to triage the checks. Never copy, replay or cite earlier evidence, scripts or executables as fresh proof. Task Carry-Forward proves none of these rows.
+
+At the audited Run Worktree root, set `root=$(pwd -P)` and `rf="$root/bin/roundfix"`. Run `make build` once as in Requirement 2. The checking shell does not inherit the cache that Make selects. Immediately after the build, run the following once in that shell before any named `go test` or fresh `HOME` invocation.
+
+```sh
+GOMODCACHE=$(go env GOMODCACHE) &&
+GOCACHE=$(mktemp -d "${TMPDIR:-/tmp}/roundfix-qa-go.XXXXXXXX") &&
+test -w "$GOCACHE" &&
+export GOMODCACHE GOCACHE &&
+printf 'GOCACHE=%s\nGOMODCACHE=%s\n' "$GOCACHE" "$GOMODCACHE"
+```
+
+Run every focused `go test` in Q2–Q8 in that same shell with both variables exported. Keep the session's `HOME` and `TMPDIR` for tests. Pass the same writable `GOCACHE` and original `GOMODCACHE` to every `"$rf"` invocation, setting a fresh temporary `HOME` only for the command as in Requirement 5.
+
+Exports do not persist across separate tool shells. In each new shell, prefix every `go test` and every `"$rf"` command with `GOCACHE='<printed scratch path>' GOMODCACHE='<printed module path>'`, substituting the two paths printed above. Never allocate another build cache or recompute either path under a fresh `HOME`.
+
+If cache setup fails, record the diagnostic and continue independent checks without falling back to the read-only cache. Remove the scratch cache after the last check.
+
+Use only `"$rf"` for every public CLI invocation, including from other directories. Never use a temporary binary, a binary from PATH or another Run's build. Preserve the seeded `auditing_binary` and `auditor_staleness`, record the exact `"$rf" --version` line as `user_flow_binary` and list `bin/roundfix` in `user_flow_executables`.
+
+After the skill's preconditions and Q1 matrix setup, triage the named Q2–Q4 checks first. Record any failure or blocker and continue with the Q5 adopter fixture, its public flow and every other independent check before investigating further. No QA Archive Override is authorized.
+
+For each executed row, save the command, stdout, stderr, exit, comparison and independent confirmation under `qa/evidence/<report name>/` and update the dated report immediately. For each focused test command below, retain verbose output and check exit 0 and a named `--- PASS:` for every selected test. A skip or empty selection proves nothing. Tests supplement the public flows.
+
+### Q1 — open the matrix
+
+Save the original seeded disposition table for R2F2 comparison before updating the report. Confirm the terminal node and completed dependencies. Expand Requirement 1 against the TechSpec Coverage Map, every implementation Task's criteria and Result, including all three task_07 assertions, and the skill's mandatory rows. Check coverage in both directions, including Q16 (task_01's quoted Go documentation and Core Feature 6's ADR-0350 evidence). Resolve `head` to the audited revision and `base` to its Delivery Base with `git merge-base "$head" "$default_branch_head"`. Check the mechanical audit against the grant and actual scope, using `git diff-tree --no-commit-id --name-only -r <commit>` for Task commits the skill requires auditing by hand.
+
+Plan re-runs and new rows as pending in the seeded report with provenance and expected observations. Follow Q2–Q9 for rows due to run. Count a validated seeded carry once without executing that row again. Start with re-runs. In Q2 keep F1a for the unexpected argument after help and F1b for the invalid format followed by a valid one. In Q5 keep F2 for the real skills stage. In Q8 keep F3 for the adopter passage. Never repurpose a prior ID.
+
+Save the full matrix before execution. For every pending row declare one nonempty fenced YAML `inputs:` list under the matching `### <row-id>`. Give every input a supported `kind` and concrete `ref`. Use `repository_path` for the actual files read, including compiled sources, embedded assets, test inputs and module manifests where applicable. Use exact paths or narrowly bounded patterns covering only those files. Check that each matches. No bracket expressions (the matcher reads them literally), recursive wildcards, repository-wide globs, report or evidence output trees. Split unrelated checks. Never expand inputs after observation.
+
+For Correction Review F1, derive compiled and embedded inputs from `go list -deps -json ./cmd/roundfix` and the relevant test packages with their build tags. For Q2a, Q2b, Q3 and every other observation using the validated catalog, include every shipped `EmbedFiles` entry from `go list -json ./internal/baseline`, relative to that package under `internal/baseline/`, including `internal/baseline/assets/templates/index.json`. Check coverage against the actual build. Binary-dependent rows may also use the exact audited Delivery Base to head `commit_range` to force fresh observation across candidate or base changes. Retain the scoped source inputs.
+
+Check each seeded carry against the establishing inputs and the actual dependencies at both revisions. If any input is unproven or changed, preserve the seed and plan a distinct fresh row for that observation. Only the fresh result can establish the claim. Never rely on a prior catalog pass across an unvalidated change.
+
+Use `commit_range` for actual Task commit, authorization and changed-scope comparisons. Record the Daemon's current Q10 once with exact provenance `repository Verification` and the audited change range for that verification. Do not rerun it. Use `Pull Request row` for Q11 and `live_service` for live state. Use `external_repository` for another repository and `elapsed_time` for a time window where applicable. Keep the current Pull Request fact and assess approval, checks and status, unresolved threads, Merge-Ready acceptance and review-artifact ancestry separately against the claimed head. Record missing evidence explicitly. Never infer absence from an unresolved lookup.
+
+### Q2 — reproduce all five transcripts
+
+From an empty temporary directory outside any repository run each command separately. Give each Surface Transcript its own row. Compare both streams line by line with the matching TechSpec block, allowing only its declared elisions. Expect exits 0, 0, 2, 2 and 0 respectively, empty stderr on success and empty stdout on both usage errors.
+
+```sh
+"$rf" baseline skills list --format json
+"$rf" baseline skills list
+"$rf" baseline skills list --format xml
+"$rf" baseline skills
+"$rf" baseline skills list --help
+```
+
+For F1, also run `"$rf" baseline skills list --help --repo .` and `"$rf" baseline skills list --format xml --format json` separately there. Require exit 2 and empty stdout for each. Compare both stderr lines with the unexpected argument `"--repo"` diagnostic and the usage hint for the first case, and with Surface Transcript 3 for the second.
+
+Confirm the default output equals explicit `--format text`. From the worktree root run the focused checks.
+
+```sh
+go test -count=1 -v ./internal/cli -run '^(TestBaselineSkillsListTranscriptJSONForm|TestBaselineSkillsListTranscriptTextForm|TestBaselineSkillsListTranscriptUnknownFormat|TestBaselineGroupUsageTranscripts|TestBaselineSkillsListTranscriptHelp)$'
+go test -count=1 -v ./internal/cli -run '^TestBaselineSkillsListValidatesAllArguments$'
+```
+
+### Q3 — compare the entire list
+
+Repeat Transcript 1 outside the repository and compare both saved stdout files with `cmp`. Decode the first and check Requirement 3 against every `internal/baseline/assets/modules/*.json` file's `id` and sorted direct `requiredSkills` (absent means an empty array). Match all 22 Core Feature 5 names as whole skills against both the output and `skillDispatch[].skill`. Expect zero matches. Compare the seven modules with the Delivery Base for the specified removals, retained entries and version increases.
+
+```sh
+go test -count=1 -v ./internal/cli -run '^TestBaselineSkillsListJSONEqualsTheCatalogList$'
+go test -count=1 -v ./internal/baseline -run '^(TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills|TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList|TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills|TestTheRequiredSkillsCoverTheRenderedDispatch|TestEveryBaselineModuleVersionIsRecorded)$'
+```
+
+### Q4 — check staging and selection
+
+For Correction Review F2, declare the workflow and actual implementation, harness, selection and build inputs. Q4 reads no ADR.
+
+In `.github/workflows/release.yml`, check that `Stage the Required Skills List` follows `Cross-compile and stage` immediately and precedes `Compare published packages` and `Publish to npm`. The `requiredSkillsHarness` cases must show exact JSON arguments and byte-preserving staging, then failure with no asset on nonzero exit or empty output. Expect no platform or checksum selection of the JSON asset.
+
+```sh
+go test -count=1 -v ./internal/verifyselect -run '^(TestTheReleaseVerifiesBeforeItBuildsOrPublishes|TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing|TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner|TestReleaseStagesTheRequiredSkillsListTheBinaryPrints|TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList|TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList)$'
+go test -count=1 -v ./internal/cli -run '^TestSelectPlatformAssetResolvesReleaseNamingScheme$'
+```
+
+### Q5 — update two disposable adopters
+
+Run `go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$'`. Require named passes for the parent, `absent` and `installed_and_locked`, both nested `after_owned_hashes` and `approved_update` checks, `absent/absent_on_disk` and `installed_and_locked/installed_on_disk`. Retain the verbose output for R2F1a and R2F1b.
+
+For CRF5, inspect `internal/cli/baseline_update_skills_that_left_test.go` alongside the full run. Confirm the named callback owns final validation, failure stops that variant before preview and only a skipped callback triggers the parent fallback. Confirm each variant tracks callback entry and checks the final state exactly once. Check both parent guards and require a named `approved_update` pass in each separate selection with the sibling checks excluded.
+
+```sh
+go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^absent$/^approved_update$'
+go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^installed_and_locked$/^approved_update$'
+```
+
+Trace the fixture from owned entries through `baseline.RecordInstalledOwnedSkills` and the fresh absence check before optional insertion. Confirm that the final decode reads the very bytes saved as `beforeLock` from disk and checks no directory, file or key in R2F1a and exact file contents and complete expected hash entry in R2F1b. Verify that preview makes no stage call and both digest approvals reach `runBaselineUpdateSkillsStage` once offline with verified results. Check full lock and tree equality against those original snapshots after each operation and Doctor readiness in both variants.
+
+For Correction Review F3, each of Q5, R2F1a, R2F1b and any other public fixture row (including CRF4a and CRF4b) must declare `kind: commit_range` with `ref` equal to the two full audited SHAs in `$base..$head` order, expanded before execution. Re-observe both flows every pass. After detached checkout and before fixture changes, verify that each clone's HEAD equals Q1's selected Delivery Base.
+
+Independently exercise the audited binary in two disposable adopters. For each, set `adopter` to a new path under a fresh temporary directory. Run `git clone --no-hardlinks --no-checkout "$root" "$adopter"` and `git -C "$adopter" checkout --detach "$base"`. Keep the installed and locked base copy for R2F1b. Prepare R2F1a without the optional `golang-lint` tree, harness entry or lock key only in its disposable fixture. Leave required skills intact. Commit the absent fixture preparation in that disposable clone with a fixture-local Git identity to start preview from a clean tree. Before preview, read the filesystem and decode the lock independently to prove each state. Inventory all 22 names, their installed bytes and full entries, including absences.
+
+For CRF4a and CRF4b, independently record existence and type with `lstat` for `golang-lint` under each of `.agents/skills`, `.claude/skills` and `.codex/skills` before preview, after preview, after approval and after the converged preview. In CRF4a require missing paths throughout. Even an empty directory or dangling link fails. In CRF4b verify the installed directory and preserve each harness path's base state, including any absent path. Only a missing path proves absence. File and lock equality cannot prove directory state.
+
+From each clone run `"$rf" baseline update --repo . --no-history --format json`. Require exit 3, `state: plan_ready` and a nonempty `planDigest`. Review the plan before applying it only in that clone with `"$rf" baseline update --repo . --no-history --format json --yes`. Require exit 0, `approvedPlanDigest` equal to that clone's preview digest and a verified skills stage.
+
+Re-read and compare the inventory after preview and after approval. Require zero cut names in `skills.missing`, `skills.retired`, `skills.deleted` and the updated dispatch guide. Run `"$rf" doctor` for `skills: ok`, record unrelated diagnostics separately and preview again for exit 0, `current` and no file changes. Keep separate captures for each state.
+
+### Q6 — check this repository without applying
+
+At the audited root run `"$rf" baseline update --repo . --no-skills --no-history --format text` and `go test -count=1 -v -tags docscontract ./internal/cli -run '^TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent$'`. Expect `Baseline update: current` and `File changes: 0`. Check `docs/agents/skill-dispatch.md` for neither name in Requirement 6 and compare both installed trees and lock entries in Q7.
+
+### Q7 — audit preserved scope
+
+Inspect `git diff --name-status "$base" "$head"` and the worktree delta. Expect no changes under `internal/baseline/assets/setups/`, in any Vendored Skill under `.agents/skills/` (identify them from the base lock), or in `skills-lock.json`, `internal/baseline/retired_skills.go`, `CHANGELOG.md`, `internal/app/version.go` or `dist/npm/roundfix/package.json`. Confirm both Q6 trees exist at both revisions. Check `git tag --merged "$head" --no-merged "$base"` and the delivery record for no new tag or release. Run `go test -count=1 -v ./internal/baseline -run '^TestTheCutRetiresNoSkill$'` for all 22 names.
+
+### Q8 — read the published guidance and decisions
+
+For R2F3 and any re-run of F3 use exactly one input per row.
+
+```yaml
+inputs:
+  - kind: repository_path
+    ref: docs/user-guide/commands/baseline.md
+```
+
+Read only the adopter passage for the literal invocations `roundfix upgrade`, `roundfix baseline update` and `roundfix doctor`, in order, with preview and approval, readiness and a second preview planning no change. Record the passage as evidence. Command titles or matches elsewhere cannot satisfy this row. Keep the broader Q8 comparisons separate.
+
+For Correction Review F2, declare Q8's guide, both skill references, actual code and contract inputs, and exactly these three ADR paths.
+
+- `docs/adr/0322-a-python-profile-imports-the-published-upstream-python-preset.md`
+- `docs/adr/0380-a-skill-the-catalog-replaces-is-followed-to-its-replacements-and-retired.md`
+- `docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md`
+
+For Q8-F1, plan fresh Q8 evidence before execution. If Q8 is seeded carried, retain it verbatim and use a distinct fresh row for this comparison. Declare the expanded `$base..$head` as a `commit_range` and the actual `repository_path` inputs under Q1, including the audited build and catalog inputs, `internal/baseline/assets/modules/backend.json`, `internal/baseline/retired_skills.go`, `docs/user-guide/commands/baseline.md`, `.agents/skills/roundfix/references/baseline.md`, `skills/roundfix/references/baseline.md`, `.agents/skills/roundfix/SKILL.md`, `skills/roundfix/SKILL.md` and `skills/testdata/owned-skill-versions.json`. Declare the files searched for stale claims and the Task file, PRD, TechSpec and workflow where read. Bind the tests to their actual sources, dependencies and embedded files under Q1. Include the docscontract tag for the documentation tests, all guide pages and skill references they read, config and CLI sources, `docs/references/skill-coverage.json` and `docs/references/behavior-surfaces.json`. Declare each read on the row that makes it. Keep F3 and R2F3 guide-only.
+
+Run `"$rf" baseline skills list --format json` outside any repository under Requirement 5. Save exact stdout, stderr and exit. Require exit 0, empty stderr, the schema in Requirement 3 and exactly one `backend` module. Filter its skills to the original `inngest` and all `inngest-*` names. In output order require exactly `["inngest-cli","inngest-durable-functions","inngest-events","inngest-flow-control","inngest-steps"]`. Compare independently with the same selection from the module's sorted direct requirements. Of the original and its seven replacements, only `inngest` belongs to the Retired Skills set. Neither `inngest-middleware` nor `inngest-setup` is required or retired.
+
+Capture each reference's command and retirement passage alongside the guide's. Require `roundfix baseline skills list` and the guide's exact sentence distinguishing seven catalog replacements from five backend requirements in both copies. Repeat the search for contradictory wording across live guides and both skill trees. Save each source and mirror path and SHA-256, compare bytes for each pair, and check both version fields against the Roundfix history. Audit the task_11 commit against its parent for one recorder increment and preserved history. Apart from the Daemon’s Task record, require exactly the five paths in task_11 and only the changes it allows. Run `go test -count=1 -v ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$'` without recording to validate the folder digest. Missing commands, stale claims or drift fail the observation even when the copies agree.
+
+Compare `List required skills` in `docs/user-guide/commands/baseline.md` with Q2–Q4 and the command in `.agents/skills/roundfix/references/baseline.md` and its mirror. Check the guide's `Skills the Baseline no longer requires` against Core Features 5 and 12, including optional manual removal. Read the decision record named in Requirement 8 and both `amended_by` entries and amendment notices in ADR-0380 and ADR-0322 for five of seven Inngest skills, seven of nine Python skills and no retirement. Run `go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestEveryCommandIsNamedInTheRoundfixSkill|TestTheSkillCoverageMapIsCurrent)$'`.
+
+### Q9 — check the glossary and close coverage
+
+Run `grep -nA2 -E '^\*\*(Required Skills List|Retired Skill)\*\*:' CONTEXT.md`. Read both definitions against Core Feature 10 and the PRD Glossary. Reconcile every term touched by the diff with Requirement 10.
+
+For R2F2 compare the final disposition table byte for byte with the seed. Reconcile every prior ID with exactly one Result. Check each carried citation against the establishing pass, head, unchanged inputs and available evidence. Compare the establishing and audited revisions using a `commit_range` input. Check each re-run against fresh evidence regardless of the prior outcome. Verify that every new pass has this Run's evidence, every link resolves and the inputs match the actual reads, including the single guide ref. Record discrepancies as failures. Never promote a row to carried or write `evidence_snapshots` yourself.
+
+Finish the sweep of all nine groups before closing. Record any failure or proved blocker where it occurs and continue every independent check. Never declare Q1–Q9 unreachable or substitute Q10 for them. Account for Q11–Q15 under Requirement 9, reconcile coverage, evidence links and all three blocked counts, then derive the verdict from `qa-gate`. A skipped row precludes a qualifying partial.
+
+## Subtasks
+
+- [ ] Derive the QA matrix and build the product.
+- [ ] Reproduce the five Surface Transcripts and the list's properties.
+- [ ] Prove the release step and the asset's selection.
+- [ ] Prove the adopter's update, the Doctor Command and this repository's Baseline.
+- [ ] Read the documents and run the glossary check.
+- [ ] Write the dated QA report.
+
+## Acceptance Criteria
+
+- [ ] Each pass has fresh evidence or a validated seeded carry. The original dispositions remain intact and R2F1a, R2F1b, R2F2 and R2F3 have distinct Results.
+- [ ] Q11 retains all five controls and Q12–Q15 retain the four declared post-release criteria. Every block has its reason and matching count.
+- [ ] The QA report is written in the Spec folder.
+
+## Verification
+
+- `newest="$(find 'docs/specs/0451-the-baseline-lists-and-trims-its-required-skills/qa' -type f -name "qa-report-*.md" -print 2>/dev/null | awk "{ report=\$0; name=\$0; parts=split(name, path, \"/\"); name=path[parts]; name=substr(name, 11, length(name)-13); date=substr(name, 1, 10); suffix=substr(name, 11); shape=(length(date) == 10 && substr(date, 5, 1) == \"-\" && substr(date, 8, 1) == \"-\"); for (i=1; i <= 10 && shape; i++) { if (i != 5 && i != 8 && index(\"0123456789\", substr(date, i, 1)) == 0) shape=0 } year=substr(date, 1, 4)+0; month=substr(date, 6, 2)+0; day=substr(date, 9, 2)+0; leap=(year%400 == 0 || (year%4 == 0 && year%100 != 0)); days=(month == 2 ? 28+leap : ((month == 4 || month == 6 || month == 9 || month == 11) ? 30 : 31)); dated=(shape && month >= 1 && month <= 12 && day >= 1 && day <= days); if (!dated) date=\"\"; if (suffix == \"\") { sequenced=1; sequence=-1 } else { sequenced=(length(suffix) > 1 && substr(suffix, 1, 1) == \"-\"); for (i=2; i <= length(suffix) && sequenced; i++) { if (index(\"0123456789\", substr(suffix, i, 1)) == 0) sequenced=0 } sequence=(sequenced ? substr(suffix, 2)+0 : 0) } if (dated && sequenced) printf \"%s\\t%s\\t%s\\t%s\\t%s\\n\", dated, date, sequenced, sequence, report }" | sort -k1,1n -k2,2 -k3,3n -k4,4n -k5,5 | tail -1 | cut -f5-)"; test -n "$newest" || exit 1; awk "BEGIN { whitespace=\" \t\r\n\f\v\" } NR == 1 && \$0 == \"---\" { frontmatter=1; next } frontmatter && \$0 == \"---\" { closed=1; exit } frontmatter && index(\$0, \"verdict:\") == 1 { verdict=substr(\$0, 9); while (length(verdict) > 0 && index(whitespace, substr(verdict, 1, 1)) > 0) verdict=substr(verdict, 2); while (length(verdict) > 0 && index(whitespace, substr(verdict, length(verdict), 1)) > 0) verdict=substr(verdict, 1, length(verdict)-1); verdicts++ } END { exit(closed && verdicts == 1 && length(verdict) > 0 ? 0 : 1) }" "$newest"`
+
+## References
+
+- `_prd.md` → Goals, User Stories 1 to 5, Core Features 1 to 13, Success Metric 1, Success Metric 2, Success Metric 3, Success Metric 4, Unreachable Acceptance.
+- `_techspec.md` → Surface Transcripts 1 to 5, Invariants 1 to 9, API Contracts 1 to 4, Coverage Map, Testing Approach.
+- ADR-0495, ADR-0380, ADR-0322, ADR-0350, ADR-0191.
+
+## Invalidation
+
+- Date: `2026-12-13`
+- QA Report: `qa/qa-report-2026-12-13-02.md`
+- Dependencies not completed: `task_08`
+
+## Invalidation
+
+- Date: `2026-12-13`
+- QA Report: `qa/qa-report-2026-12-13-03.md`
+- Dependencies not completed: `task_09`
+
+## Invalidation
+
+- Date: `2026-12-13`
+- QA Report: `qa/qa-report-2026-12-13-04.md`
+- Dependencies not completed: `task_10`
+
+
+task_07.md
+---
+task: task_07
+spec: 0451-the-baseline-lists-and-trims-its-required-skills
+status: completed
+type: test
+complexity: medium
+---
+
+# Task 07: Prove the catalog and adopter behavior after the skill cut
+
+## Overview
+
+Prove that the trimmed modules no longer require or dispatch the twenty-two skills, and that an adopter's update and Doctor Command preserve the approved behavior.
+
+## Requirements
+
+1. MUST add the test `TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills` and the test `TestTheCutRetiresNoSkill` in a new file `internal/baseline/required_skills_cut_test.go`: the first asserts, through `Catalog.RequiredSkillsList` (task_01) and the rendered dispatch of every built-in profile, that none of the twenty-two is required or dispatched by any module; the second asserts that none of the twenty-two is in the Retired Skills.
+2. MUST add, beside `internal/cli/baseline_update_missing_skills_test.go`, a new file `internal/cli/baseline_update_skills_that_left_test.go` with the test `TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules`, run as the neighbouring tests run. In an adopter whose profile's modules required a skill that left, it asserts: with the skill not installed, the update preview does not offer it as a Missing Required Skill and the Doctor Command reports the Repository Skill Set ready; with the skill installed and locked, the approved update deletes no copy and no lock entry of it and lists nothing as retired, and the Doctor Command reports the Repository Skill Set ready.
+3. MUST put `t.Parallel()` first in both isolated catalog tests and in the adopter test if it uses the existing isolated helpers.
+4. MUST finish this Task without regeneration. The coverage comparison treats added tests as informational, as `TestCompareCoverageRecordsReportsAddedTestWithoutRegression` in `internal/spec/coverage_test.go` verifies.
+
+## Subtasks
+
+- [ ] Add the two catalog tests and their assertions.
+- [ ] Add the adopter test with the preview, approved update and Doctor Command assertions.
+- [ ] Apply the existing whole-package rule in `implement-task` §7 to the affected test units. Wait for each check to exit, review its result, and record the outcomes in `## Result` before handing back to the Daemon for Verification.
+
+## Acceptance Criteria
+
+- [ ] The Required Skills List and rendered dispatch for every built-in profile exclude all twenty-two skills.
+- [ ] None of the twenty-two is a Retired Skill. An approved update deletes no copy or lock entry of them, the preview offers none as missing, and the Doctor Command reports the Repository Skill Set ready.
+
+## Context
+
+- creates: `internal/baseline/required_skills_cut_test.go`
+- instruction: `internal/cli/baseline_update_missing_skills_test.go`
+- creates: `internal/cli/baseline_update_skills_that_left_test.go`
+- instruction: `internal/spec/coverage_test.go`
+
+## Consumers
+
+None. The three tests exercise the existing catalog and adopter contracts.
+
+## Verification
+
+- `f="$(mktemp)" || exit 1; trap 'rm -f "$f"' EXIT; go test -count=1 -v ./internal/baseline -run '^(TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills|TestTheCutRetiresNoSkill)$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; for t in TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills TestTheCutRetiresNoSkill; do grep -q -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — expected: exit 0.
+- `f="$(mktemp)" || exit 1; trap 'rm -f "$f"' EXIT; go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$' > "$f" 2>&1; s=$?; grep -E '^(--- FAIL|FAIL|ok|panic)' "$f"; test "$s" -eq 0 || exit 1; grep -q -- '--- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules ' "$f" || { echo 'missing pass: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules' >&2; exit 1; }` — expected: exit 0.
+
+## References
+
+- `_prd.md` → Goals (third and fourth), User Stories 3, 4 and 5, Core Features 5, 6 and 7, Success Metrics 1 and 3, Decisions (the Delegated Decision of the PRD phase).
+- `_techspec.md` → Coverage Map (Core Features 5, 6 and 7), Testing Approach (The cut), Build Order 5.
+- ADR-0350, ADR-0191.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+Added the two isolated parallel catalog regression tests. The Required Skills List is checked for every module and rendered dispatch for every built-in profile against the explicit twenty-two-name cut; the retirement test checks every name against Retired Skills.
+
+Added the parallel adopter regression using the existing isolated Go profile helpers and golang-lint, formerly required by its Go module. Both absent and installed-and-locked cases exercise preview, approved update and Doctor. Assertions require no missing offer, retirement or deletion, unchanged repository bytes and lock, and Doctor skill readiness.
+
+Focused whole-package evidence:
+- `go test ./internal/baseline ./internal/cli`: baseline passed (122.751s); CLI exposed a redundant fixture commit in the absent case, which was corrected.
+- After that correction, `go test ./internal/cli` exited 1 (599.674s). The output reports an unrelated helper-lifeline inner binary failure: suiteguard could not fingerprint `.aws`, which disappeared from the worktree. The new adopter test is not listed as failing in this final run. Full CLI green evidence remains unavailable in this environment.
+- Initial sandbox check could not write the existing Go cache; package checks were retried with approved cache access.
+
+No regeneration, declared Verification commands, status changes, commits, or cross-project messages were performed. The Daemon retains Verification and settlement ownership.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T010749Z_5770889e55e2cc19`
+- Source commit: `ddfc8d4a231428322774bd0bceafe0a75b044d26`
+
+
+task_08.md
+---
+task: task_08
+spec: 0451-the-baseline-lists-and-trims-its-required-skills
+status: completed
+type: backend
+complexity: medium
+verification: independent
+---
+
+# Task 08: Correct the Required Skills List validation and adopter checks
+
+## Overview
+
+Close the three findings from Codex Pre-PR Review round 1 at `6ec00c171a260984666bf613637eac20f96451cc`. A caller must be able to trust the exit code of `baseline skills list`, and an adopter must be able to follow the guide and keep every optional copy through an approved update.
+
+## Requirements
+
+1. MUST address F1 (2026-12-13), invalid arguments hidden by help or a later format. Validate every token and each `--format` value before rendering help or the list. Reject unexpected arguments, missing values and unsupported formats with exit 2, empty stdout and the existing two-line usage diagnostic for the error. Keep the grammar, valid help, last valid format when all values are valid, ordinary output and write failures of API Contract 1.
+2. MUST address F2 (2026-12-13), the simulated skills stage in `TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules`. Keep the test and both variants. In each disposable Go adopter, install all currently required owned and external skills locally and prepare their lock state. Isolate configuration and use an offline source so even an unexpected restore cannot discover or fetch a remote. Exercise preview and an actual approved update with skills enabled. Replace `runBaselineUpdateTestCommand` here with the real update path. Observe the approved call for this repository through the existing stage seam, forwarding the request to `runBaselineUpdateSkillsStage` and returning its actual result and error. Assert the call, approved digest and verified result. The success stub, a skipped stage or preview alone must fail the regression.
+3. MUST address F3 (2026-12-13), command titles without invocations. In “Skills the Baseline no longer requires”, give `roundfix upgrade`, `roundfix baseline update` with preview, review and approval, then `roundfix doctor` for Repository Skill Set readiness and a second update preview with no changes. Keep the twenty-two names by module and the adopter's choice to remove the folder, harness entry and lock entry by hand. No Roundfix command removes these copies.
+4. MUST review the command and guide entries in the Skill Coverage Map. Record the reason the existing skill reference still applies where needed. After the final edits run the sanctioned `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage` and keep only its generated Behavior Surface changes. Stay within the listed interfaces. Leave tooling, snapshots, versions, skills, profiles, grants and release files unchanged.
+
+## Subtasks
+
+- [ ] Reproduce both F1 failures through `runCLI` outside a repository in `TestBaselineSkillsListValidatesAllArguments`. Correct validation and rerun the existing surface tests.
+- [ ] In each F2 variant put the approved operation and its stage assertions in an `approved_update` subtest. Compare the fixture before and after preview and apply, then check Doctor with real skill readiness.
+- [ ] Correct the adopter passage, check the guide and both skill copies for conflicting wording, and refresh the coverage record as authorized above.
+
+## Acceptance Criteria
+
+- [ ] `--help --repo .` and `--format xml --format json` both fail as usage errors. The new test compares exit and both streams for those cases, unexpected flags and operands around help, an invalid format before help and after a valid format, and a trailing `--format` with and without help. Valid `-h` and `--help` still print help. Repeated valid formats in both orders print the same bytes as the final format alone. All five Surface Transcripts remain intact.
+- [ ] Both `absent` and `installed_and_locked` prove the production stage ran on approval. Preview changes no bytes and offers no missing `golang-lint`. Apply neither restores, retires nor deletes it. Compare the complete lock file and skill tree byte for byte, including absence of both copy and entry in the absent variant. Doctor reports `skills: ok` in both. Unrelated Doctor checks may stay isolated.
+- [ ] The adopter passage alone gives the three literal commands in order and retains the approval, validation and optional removal instructions. The documentation contracts pass.
+
+## Context
+
+- interface: `internal/cli/baseline_skills_list.go`
+- interface: `internal/cli/baseline_skills_list_test.go`
+- interface: `internal/cli/baseline_update_skills_that_left_test.go`
+- interface: `docs/user-guide/commands/baseline.md`
+- interface: `docs/references/behavior-surfaces.json`
+- interface: `docs/references/skill-coverage.json`
+- instruction: `internal/cli/baseline_update.go`
+- instruction: `internal/cli/baseline_update_test.go`
+
+## Consumers
+
+- Required Skills List command output and diagnostics — consumers: `./internal/cli`
+- Baseline guide and Behavior Surface fingerprints — consumers: `./internal/docscontract`
+
+## Verification
+
+- `f="$(mktemp)" || exit 1; trap 'rm -f "$f"' EXIT; go test -count=1 -v ./internal/cli -run '^(TestBaselineSkillsListValidatesAllArguments|TestBaselineSkillsListTranscriptJSONForm|TestBaselineSkillsListJSONEqualsTheCatalogList|TestBaselineSkillsListTranscriptTextForm|TestBaselineSkillsListTranscriptUnknownFormat|TestBaselineSkillsListTranscriptHelp|TestBaselineGroupUsageTranscripts|TestEveryGroupUsageErrorPointsAtItsCommands|TestEveryCommandPathPrintsItsHelp|TestCommandHelpArgumentBoundaries)$' > "$f" 2>&1 || { cat "$f" >&2; exit 1; }; for t in TestBaselineSkillsListValidatesAllArguments TestBaselineSkillsListTranscriptJSONForm TestBaselineSkillsListJSONEqualsTheCatalogList TestBaselineSkillsListTranscriptTextForm TestBaselineSkillsListTranscriptUnknownFormat TestBaselineSkillsListTranscriptHelp TestBaselineGroupUsageTranscripts TestEveryGroupUsageErrorPointsAtItsCommands TestEveryCommandPathPrintsItsHelp TestCommandHelpArgumentBoundaries; do grep -qF -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — require the new regression and all nine existing surface tests to pass.
+- `f="$(mktemp)" || exit 1; trap 'rm -f "$f"' EXIT; go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$' > "$f" 2>&1 || { cat "$f" >&2; exit 1; }; for t in TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent/approved_update TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/approved_update; do grep -qF -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — require both approved updates and their parent cases to pass.
+- `awk '/^### Skills the Baseline no longer requires$/ { section=1; next } section && /^#/ { exit } section { text=text " " $0 } END { gsub(/[[:space:]]+/, " ", text); u=index(text,"roundfix upgrade"); b=index(text,"roundfix baseline update"); d=index(text,"roundfix doctor"); exit !(u && u<b && b<d) }' docs/user-guide/commands/baseline.md || { echo 'adopter passage lacks ordered upgrade, baseline update and doctor invocations' >&2; exit 1; }; f="$(mktemp)" || exit 1; trap 'rm -f "$f"' EXIT; go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestEveryCommandIsNamedInTheRoundfixSkill|TestTheSkillCoverageMapIsCurrent)$' > "$f" 2>&1 || { cat "$f" >&2; exit 1; }; for t in TestEveryCommandIsNamedInTheRoundfixSkill TestTheSkillCoverageMapIsCurrent; do grep -qF -- "--- PASS: $t " "$f" || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done` — require the ordered commands within the adopter section and both documentation tests.
+
+## References
+
+- `_prd.md` → User Stories 1, 3 and 4, Core Features 1–3, 5–7 and 12, Success Metric 3.
+- `_techspec.md` → API Contracts 1, 2 and 4, Surface Transcripts 1–5, Testing Approach (Command and The cut), Build Order 2, 5 and 6.
+- ADR-0495 and ADR-0350.
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, agentic-cli-design, golang-cli, golang-testing, testing-boss, systematic-debugging, no-workarounds, tech-writer, evidence-gate.
+
+- F1 / acceptance criterion 1: defer help output until argument validation finishes and validate every format value as it is consumed. Added repository-independent `runCLI` cases comparing exit and both streams for the two reported failures, flags and operands around help, invalid formats, missing values, valid help aliases and both repeated-valid-format orders. The initial `go test ./internal/cli -run '^TestBaselineSkillsListValidatesAllArguments$' -count=1` reproduced both reported exit-0 failures (and the other help short-circuits). After the repair, `go test ./internal/cli -run 'TestBaselineSkillsList|TestBaselineUpdateNeitherOffers' -count=1` passed, including the existing list transcripts.
+- F2 / acceptance criterion 2: both disposable Go adopters install the real owned bundle and all required external fixtures, seed owned lock entries and prepare their hashes with the production writer. Configuration uses a private home and config directory; an explicit empty offline source prevents remote restore discovery. Preview uses the real update path and changes no fixture bytes. Each `approved_update` subtest observes the existing stage seam, forwards to `runBaselineUpdateSkillsStage`, returns its actual result/error and asserts one call for the fixture repository, the offline source, approval of the preview digest and verified installed skills with no restore, drift, retirement or deletion. Complete lock bytes and the repository tree (including both skill trees) must stay identical after preview and approval. The absent variant explicitly checks absence of copy and lock entry. Doctor retains real external resolution and skill readiness while isolating unrelated checks. The focused adopter run passed; the final whole CLI run reported no failures in this regression.
+- F3 / acceptance criterion 3: the adopter passage now names `roundfix upgrade`, preview/review/digest approval with `roundfix baseline update`, `roundfix doctor` with `skills: ok`, and a second update preview. All twenty-two module-grouped names and optional manual folder/harness/lock removal remain. Reviewed both Roundfix skill copies and their Baseline references for conflicting wording; no skill edit was needed. The command and guide Skill Coverage Map reviews record why the existing reference remains applicable.
+- Authorized regeneration: `GOCACHE=/tmp/roundfix-task08-go-cache go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage` passed after the implementation edits; only its generated Baseline guide Behavior Surface fingerprint changed.
+- Whole documentation unit: `GOCACHE=/tmp/roundfix-task08-go-cache go test -tags docscontract ./internal/docscontract` passed (223.758s).
+- Whole CLI unit after the last implementation edit: `GOCACHE=/tmp/roundfix-task08-go-cache go test ./internal/cli` exited 1 (415.872s). Its sole reported failure was `TestBaselineMacroJourneysPublicCLI/cross-clone_apply`, at `baseline_release_gate_test.go:467`: Baseline apply exit 3, category `stale`, preimage stale at `.agents/skills/context7/SKILL.md`. An earlier whole-package run reported the same failure. No listed Task Verification command or repository Verification was run.
+- Environment: initial broader checks could not write the host Go cache (read-only filesystem); subsequent checks used the writable `/tmp` cache. `git diff --check` passed.
+
+Follow-up for the Supervisor: investigate the cross-clone apply failure above. Its test and apply implementation are outside this Task's listed interfaces and were left unchanged. This Result does not claim a Task settlement verdict; the Daemon owns declared Verification and status.
+
+
+task_09.md
+---
+task: task_09
+spec: 0451-the-baseline-lists-and-trims-its-required-skills
+status: completed
+type: test
+complexity: low
+---
+
+# Task 09: Verify the optional skill on disk before Baseline update
+
+## Overview
+
+The adopter regression can preserve an invalid fixture. It seeds `golang-lint` before the owned hash writer runs and checks absence in the old map. Establish both starting states from disk before comparing what preview and approval preserve.
+
+## Requirements
+
+1. MUST address F1 of Codex Pre-PR Review round 2 (2026-12-13, head `9476a0ad09cee4d0daae3b8c6a4b2c5df574cc96`) in `TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules` alone. Change only the existing ordinary test file in Context. Leave every other test, the parser, product, repository lock, installed skills, generated records and authorization unchanged.
+2. MUST prepare the required skills offline in each disposable adopter, seed all owned lock entries and run the baseline package's `RecordInstalledOwnedSkills` before creating any optional fixture. In each variant, check `after_owned_hashes` by reading `skills-lock.json` from disk and decoding into fresh state. Fail on a read or decode error, a missing or malformed skills map or any `golang-lint` key, even a null value. Stop before insertion on failure so setup cannot overwrite an unexpected entry.
+3. MUST then seed only the installed variant. Write `.agents/skills/golang-lint/SKILL.md` with the existing `# Optional lint guidance\n` bytes, compute the folder hash with the skills package's `SkillFolderHash` and add exactly `{"computedHash": <folder hash>}` under `skills.golang-lint` in the post-writer lock. Keep the owned hashes. Leave the absent variant unseeded.
+4. MUST read the final lock bytes from disk into `beforeLock` after all fixture writes and before preview. Decode those same bytes afresh in `absent_on_disk` or `installed_on_disk`. Require absence of both the key and the optional directory and file in the former, and compare the entire entry and actual file bytes with the independently expected values in the latter. Only a missing path proves absence. Never take expected values from the entry under test or reuse a populated decode target.
+5. MUST keep both existing variants, isolated configuration, empty local skills source, real preview, both `approved_update` paths and Doctor readiness. Keep setup independent of subtest selection so either approved path still runs in isolation. Compare fresh full lock bytes and the complete tree against the same validated pre-preview snapshots after preview and again after apply. Preserve all request, Plan Digest, call count and verified production result assertions. No simulated stage or network access.
+
+## Subtasks
+
+- [ ] Move owned hash preparation ahead of optional setup and check the writer's output in both variants.
+- [ ] Establish each final fixture from disk and bind the preservation checks to those bytes.
+- [ ] Exercise the existing regression and inspect the named subtest results for both approved updates.
+
+## Acceptance Criteria
+
+- [ ] Both `after_owned_hashes` subtests reject an unexpected optional key before either fixture can mask it.
+- [ ] `absent/absent_on_disk` rejects an empty directory, file or lock entry. `installed_and_locked/installed_on_disk` rejects missing or altered contents, a missing key, a wrong hash or extra entry fields.
+- [ ] In both cases preview offers no missing skill and makes zero stage calls. Approval uses the preview digest and calls `runBaselineUpdateSkillsStage` exactly once with the fixture repository and offline source. The result is verified with no restoration, drift, retirement or deletion. Both comparisons preserve every byte and Doctor reports `skills: ok`.
+
+## Context
+
+- interface: `internal/cli/baseline_update_skills_that_left_test.go`
+
+## Consumers
+
+None. The fixture and its assertions are private to this regression. No Shared Contract changes.
+
+## Verification
+
+- `out="$(go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$' 2>&1)" || { printf '%s\n' "$out" >&2; exit 1; }; name=TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules; missing=0; for t in "$name" "$name/absent" "$name/installed_and_locked" "$name/absent/approved_update" "$name/installed_and_locked/approved_update" "$name/absent/after_owned_hashes" "$name/installed_and_locked/after_owned_hashes" "$name/absent/absent_on_disk" "$name/installed_and_locked/installed_on_disk"; do printf '%s\n' "$out" | grep -qF -- "--- PASS: $t " || { printf 'missing pass: %s\n' "$t" >&2; missing=1; }; done; test "$missing" -eq 0` — require the parent, both variants, all four disk checks and both approved updates. The unchanged regression lacks the four disk checks.
+
+## References
+
+- `_prd.md` → User Stories 3 and 4, Core Feature 6, Success Metric 3.
+- `_techspec.md` → Invariant 8, Testing Approach (The cut), Build Order 5.
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-testing, testing-boss, systematic-debugging, no-workarounds, tech-writer, evidence-gate.
+
+Addressed F1 of Codex Pre-PR Review round 2 (2026-12-13) only in the named regression. Initial inspection confirmed optional insertion preceded the production owned-hash writer and the absence assertion reused the pre-writer map; all four requested disk-check subtests were absent.
+
+- Both variants now install required skills offline, seed owned entries and call `RecordInstalledOwnedSkills` before optional setup. Each `after_owned_hashes` reads disk into a fresh decode target, rejects read/decode errors, a missing/null/non-object skills map and any optional key (including null), and stops setup on failure. Parent validation also runs when subtest selection excludes the named check.
+- The installed variant alone writes the original optional bytes, computes `SkillFolderHash` and inserts exactly the independently expected `computedHash` entry into the validated post-writer lock, retaining owned entries. The absent variant inserts nothing.
+- `beforeLock` comes from disk after fixture writes. `absent_on_disk` freshly decodes those bytes and requires both optional paths to report not-exist and the key to be absent. `installed_on_disk` freshly decodes the same bytes, compares the entire entry with the expected hash-only map and reads the actual file against the constant expected bytes. Missing keys, extra fields, wrong hashes and altered/missing file contents cannot satisfy those comparisons. These validations also run in the parent for isolated approval selection.
+- All existing real preview, approval request/digest/call-count/production-result, full-lock/tree preservation and Doctor assertions remain. The whole-package output explicitly reports passes for both variants, both `after_owned_hashes`, `absent_on_disk`, `installed_on_disk`, both `approved_update` paths and the parent regression. Thus both previews and applies preserved the validated snapshots and Doctor reported `skills: ok` under the existing assertions.
+
+Focused checks:
+
+- Initial isolated-approval check could not compile using the read-only default `/home/dev/.cache/go-build`; no tests ran in that attempt. Subsequent checks used a writable temporary cache and disabled module network lookups.
+- `GOCACHE=/tmp/roundfix-task09-go-cache GOPROXY=off GOSUMDB=off go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^(absent|installed_and_locked)$/^approved_update$'`: exit 0; both approved updates passed with sibling disk checks excluded, demonstrating selection-independent setup.
+- Final whole touched unit: `GOCACHE=/tmp/roundfix-task09-go-cache GOPROXY=off GOSUMDB=off go test -count=1 -json ./internal/cli > /tmp/roundfix-task09-cli-tests.json`: exit 1 after 341.72 seconds. The assigned regression and all eight descendant checks passed. The sole failing test path was `TestBaselineMacroJourneysPublicCLI/cross-clone_apply`, which returned exit 3 with `Baseline Plan preimage is stale at ".agents/skills/context7/SKILL.md"` (`baseline_release_gate_test.go:467`). Its parent and package consequently failed. No implementation edits followed this whole-unit run.
+- `git diff --check`: exit 0 before recording this Result.
+
+Follow-up for the Supervisor: investigate the cross-clone Plan preimage failure above. Its test and production behavior are outside this Task's expressly bounded slice and remain unchanged. The package failure is not presented as a passing check.
+
+The declared Verification and repository Verification were not run; the Daemon owns them and Task settlement. No Task status, other Task, manifest, repository lock, installed skill, generated record, authorization or product file was changed.
+
+
+task_10.md
+---
+task: task_10
+spec: 0451-the-baseline-lists-and-trims-its-required-skills
+status: completed
+type: test
+complexity: low
+---
+
+# Task 10: Report invalid adopter fixtures in the named disk checks
+
+## Overview
+
+The parent calls `checkFixture(t)` before the named disk check can report a malformed fixture. Give the named check the first opportunity to validate the final state and keep the parent guard for an isolated approval.
+
+## Requirements
+
+1. MUST address F5 of Codex Correction Review `cAcWTr` (2026-12-13, head `ff30fc5963d3de9b224dc97f411d2d1479d89161`) only in `TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules` in the existing ordinary test file in Context. Leave the parser, product, catalog, committed fixtures, release and grants unchanged.
+2. MUST run `absent_on_disk` or `installed_on_disk` first with the subtest's own `*testing.T`. Track callback entry per variant. If the named check fails, return from that variant before the fixture commit or preview, leaving the diagnostic to the subtest. If it passes, do not repeat the check.
+3. MUST call `checkFixture(t)` in the parent only when selection skipped the callback. A successful `t.Run` return alone cannot distinguish a skipped callback from a pass. Keep both parent guards effective when either `approved_update` runs alone.
+4. MUST preserve both `after_owned_hashes` checks before optional insertion, fresh decoding of the final `beforeLock` bytes, all disk assertions and both offline preview, approval and Doctor flows. Keep the existing fixture setup and real skills stage.
+
+## Subtasks
+
+- [ ] Trace the early parent call and the selection path in both variants.
+- [ ] Move parent validation behind the named check and guard it on callback absence.
+- [ ] Check the order and exercise the full regression and each approval in isolation.
+
+## Acceptance Criteria
+
+- [ ] A stray directory, file or lock key fails `absent/absent_on_disk`. Missing or altered file bytes or a mismatched complete lock entry fails `installed_and_locked/installed_on_disk`. Neither failure reaches preview or approval.
+- [ ] Each final fixture is checked once before use, including when selection skips both sibling checks. The owned-hash guard still precedes optional setup.
+- [ ] Both previews make zero stage calls and offer no missing skill. Each approval calls `runBaselineUpdateSkillsStage` once with the expected repository, offline source and profile, confirms the preview digest and verifies the production result and counts without restoration, drift, retirement or deletion. Full lock and tree comparisons after each operation and Doctor's `skills: ok` still pass.
+
+## Context
+
+- interface: `internal/cli/baseline_update_skills_that_left_test.go`
+
+## Consumers
+
+None. Only the failure attribution and selection handling of a private test change.
+
+## Verification
+
+- `awk 'index($0,"t.Run(fixtureCheck,") { named=NR } /checkFixture\(t\)/ && !named { early=1 } named && /if ![[:alnum:]_]+ *\{/ { guard=NR } guard && /checkFixture\(t\)/ { fallback=NR } /commitBaselinePlanTestRepository\(/ { stop=NR; exit } END { if (early || !named || !(named < guard && guard < fallback && fallback < stop)) { print "expected named disk check before guarded parent fallback and fixture commit"; exit 1 } }' internal/cli/baseline_update_skills_that_left_test.go || exit 1; name=TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules; check_passes() { out="$(go test -count=1 -v ./internal/cli -run "$1" 2>&1)" || { printf '%s\n' "$out" >&2; exit 1; }; shift; for t in "$@"; do printf '%s\n' "$out" | grep -qF -- "--- PASS: $t " || { printf 'missing pass: %s\n%s\n' "$t" "$out" >&2; exit 1; }; done; }; check_passes "^$name$" "$name" "$name/absent" "$name/installed_and_locked" "$name/absent/after_owned_hashes" "$name/installed_and_locked/after_owned_hashes" "$name/absent/absent_on_disk" "$name/installed_and_locked/installed_on_disk" "$name/absent/approved_update" "$name/installed_and_locked/approved_update"; for v in absent installed_and_locked; do check_passes "^$name$/^$v$/^approved_update$" "$name/$v/approved_update"; done` — The order check rejects the original early call. Require explicit passes in the full regression and each isolated approval. Inspect callback entry and failure handling separately since valid fixtures also pass before the fix.
+
+## References
+
+- `_prd.md` → User Stories 3 and 4, Core Feature 6, Success Metric 3.
+- `_techspec.md` → Invariant 8, Testing Approach (The cut), Build Order 5.
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-testing, testing-boss, systematic-debugging, no-workarounds, evidence-gate, tech-writer.
+
+Changed only the final-fixture validation sequence in `TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules`. Each variant tracks callback entry, runs its named disk check with the callback's own `*testing.T`, and returns immediately on failure. The parent calls `checkFixture(t)` only when selection skipped that callback. A passing callback is not repeated. Both owned-hash checks, optional setup, fresh decoding of `beforeLock`, disk assertions, real skills stage, preview, approval and Doctor flows remain unchanged.
+
+Acceptance evidence:
+
+- Malformed-fixture attribution and early return: `python3 /tmp/task10-probes/run.py` exercised temporary Go overlays for a stray directory, regular file and lock key in the absent variant, plus missing bytes, altered bytes and a mismatched complete lock entry in the installed variant. All six produced the expected failure in `absent/absent_on_disk` or `installed_and_locked/installed_on_disk`. An injected failure sentinel immediately before the fixture commit was never reached, so neither preview nor approval ran. Each mutation also ran with only `approved_update` selected: all six failed in the parent guard before commit and never entered approval. Probe overlays and logs are under `/tmp/task10-probes/`; no mutations were retained in repository fixtures.
+- Exactly one final-fixture check before use: the same harness instrumented check entry through a temporary overlay. The full regression recorded exactly two entries (one per variant), and each isolated `approved_update` recorded exactly one parent entry. All three runs exited 0. Source inspection confirms both `after_owned_hashes` guards still precede optional insertion and final lock decoding remains inside `checkFixture`.
+- Preserved product assertions: the valid full regression and both isolated approvals passed the existing zero-stage-call preview, missing-skill exclusion, single real-stage approval call, repository/source/profile, digest, production result/count, restoration/drift/retirement/deletion, full lock/tree comparison and Doctor `skills: ok` assertions. Logs: `/tmp/task10-probes/valid-None.log`, `valid-absent.log` and `valid-installed_and_locked.log`.
+
+Before the edit, `go test -overlay=/tmp/task10-before-overlay.json ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^absent$/^absent_on_disk$' -count=1 -v` reproduced the attribution defect: a stray directory failed in the parent `absent`, and the named disk callback never ran. Output: `/tmp/task10-before.log`.
+
+Whole affected test unit after the implementation edit: `go test -count=1 ./internal/cli` exited 1 after 334.112s. The reported failure was `TestBaselineMacroJourneysPublicCLI/cross-clone_apply` at `baseline_release_gate_test.go:467`: apply exited 3 with `Baseline Plan preimage is stale at ".agents/skills/context7/SKILL.md"`. Output: `/tmp/task10-cli-package.log`. This separate test and its fixtures were left unchanged; the Supervisor should triage this package-check failure outside this slice. No implementation edits followed the whole-package run.
+
+`gofmt` applied to the changed Go file; `git diff --check` passed. The first sandboxed Go probe could not write the existing Go build cache; subsequent checks used approved cache access without changing cache configuration. The Task's declared Verification and repository Verification were not run; settlement and Task status remain Daemon-owned. No commit, push, pull request or cross-project message was made.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T072048Z_b055c9a82df801f0`
+- Source commit: `91f9a49ea5be59eef406a5e5f78f1e5850d515a4`
+
+
+task_11.md
+---
+task: task_11
+spec: 0451-the-baseline-lists-and-trims-its-required-skills
+status: completed
+type: docs
+complexity: low
+verification: independent
+---
+
+# Task 11: Correct the backend Inngest requirement in the Roundfix skill
+
+## Overview
+
+Both copies of the Baseline reference tell Agents that the backend requires all seven replacements for the retired `inngest` skill. The user guide and the Required Skills List already show that the backend requires five.
+
+## Requirements
+
+1. MUST correct Q8-F1 of 2026-12-13 (Run `run_20261213T072048Z_b055c9a82df801f0`, failed QA report `878fdb2d`). In the canonical `.agents/skills/roundfix/references/baseline.md`, change only the sentence about `inngest` in the Retired Skills paragraph. Use the guide's sentence verbatim.
+
+   > `inngest` joined them when the catalog replaced it with seven `inngest-*` skills, five of which the `backend` module requires.
+
+2. MUST measure before writing to the Task worktree. Check the approved grant on the Delivery Base and both Project Constraints rows. Run `speccheck.GovernedPath` via a read-only `go test -overlay` probe on every declared path and measured output. The only governed edits are `.agents/skills/roundfix/references/baseline.md`, `.agents/skills/roundfix/SKILL.md` and `skills/roundfix/SKILL.md`. The only ordinary outputs are `skills/roundfix/references/baseline.md` and `skills/testdata/owned-skill-versions.json`.
+3. MUST inventory existing files, modes and local changes, including untracked files in the mirror trees. Rehearse the sentence and both commands below on a disposable copy of the same inputs. Compare all paths and bytes after each step. Sync replaces every owned mirror directory. Stop before a worktree write if it would lose local content, another skill differs, a measurement fails or any delta exceeds the bounds. Record the measurements and repeat the comparisons on the actual worktree.
+4. MUST limit hand edits to the canonical sentence. Use only the following regeneration commands from `_authorization.md` → Sanctioned regeneration in this order.
+
+   - `make skills-sync` may change only the packaged Baseline reference. Never edit the mirror directly.
+   - `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions` owns the two entry files and the version record in Requirement 2. The folder digest includes references. For changed content under a recorded version let the recorder raise both fields in both copies once to the next patch above the highest recorded version and append one Roundfix entry. Never set a version manually, edit history or record another skill.
+
+5. MUST preserve every other file. Leave the guides, required and retired sets, installer, update, catalog, policy, authorization, tests, coverage records, Baseline assets and workflows untouched. No other regeneration, refresh, installation, tag or release. Report any unexpected drift without expanding scope.
+
+## Subtasks
+
+- [ ] Reproduce the mismatch and search live documentation, agent guides and skill copies for the obsolete claim.
+- [ ] Confirm the grant, measure the scratch changes and apply the bounded correction.
+- [ ] Recheck both copies, the command, the backend names, retirement and version history. Repeat the search and record focused evidence.
+
+## Acceptance Criteria
+
+- [ ] Both references are identical and retain `roundfix baseline skills list`. Each states the guide's sentence once in the retirement passage. Neither implies that all seven remain required.
+- [ ] The backend's exact Inngest requirements are `inngest-cli`, `inngest-durable-functions`, `inngest-events`, `inngest-flow-control` and `inngest-steps`. Only the original `inngest` is retired. `inngest-middleware` and `inngest-setup` left the requirements and remain optional.
+- [ ] The governed diff contains only `.agents/skills/roundfix/references/baseline.md` and the version fields in `.agents/skills/roundfix/SKILL.md` and `skills/roundfix/SKILL.md`. Only `skills/roundfix/references/baseline.md` and `skills/testdata/owned-skill-versions.json` follow as ordinary outputs. The mirror and source hashes match, the recorder validates the new version and digest, and all prior entries survive unchanged.
+
+## Context
+
+- interface: `.agents/skills/roundfix/references/baseline.md`
+- interface: `skills/roundfix/references/baseline.md`
+- interface: `.agents/skills/roundfix/SKILL.md`
+- interface: `skills/roundfix/SKILL.md`
+- interface: `skills/testdata/owned-skill-versions.json`
+- instruction: `docs/user-guide/commands/baseline.md`
+- instruction: `internal/baseline/assets/modules/backend.json`
+- instruction: `internal/baseline/retired_skills.go`
+- instruction: `skills/owned_skill_versions_test.go`
+
+## Consumers
+
+None. The correction changes guidance and its recorded version. The public command, JSON schema and version record format stay unchanged.
+
+## Verification
+
+- `cmp .agents/skills/roundfix/references/baseline.md skills/roundfix/references/baseline.md && python3 -I -c 'import json,re,sys; from pathlib import Path; read=lambda p: Path(p).read_text(encoding="utf-8"); text=lambda p: " ".join(read(p).split()); source,mirror,guide=map(text,sys.argv[1:]); sentence="\x60inngest\x60 joined them when the catalog replaced it with seven \x60inngest-*\x60 skills, five of which the \x60backend\x60 module requires."; all(t.count(sentence)==1 and "\x60roundfix baseline skills list\x60" in t for t in (source,mirror,guide)) or sys.exit("missing exact Inngest sentence or list command"); all(t.lower().count("inngest")==2 and sentence in t.partition("The Retired Skills are ")[2] and "module requires instead" not in t for t in (source,mirror)) or sys.exit("conflicting Inngest retirement or requirement"); m=json.loads(read("internal/baseline/assets/modules/backend.json")); actual=sorted(s for s in m["requiredSkills"] if s=="inngest" or s.startswith("inngest-")); m["id"]=="backend" and actual==["inngest-cli","inngest-durable-functions","inngest-events","inngest-flow-control","inngest-steps"] or sys.exit(f"unexpected backend Inngest requirements {actual}"); re.findall(r"(?m)^\s*\"(inngest[^\"]*)\"\s*:",read("internal/baseline/retired_skills.go"))==["inngest"] or sys.exit("unexpected retired Inngest skills")' .agents/skills/roundfix/references/baseline.md skills/roundfix/references/baseline.md docs/user-guide/commands/baseline.md` — Require matching bytes, the exact claim and command in each document, and independent agreement with the module and Retired Skills.
+- `for f in .agents/skills/roundfix/references/baseline.md skills/roundfix/references/baseline.md; do tr -s '[:space:]' ' ' < "$f" | grep -qF -- "skills, five of which the" || { printf 'missing five-of-seven correction in %s\n' "$f" >&2; exit 1; }; done; out="$(go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestEveryCommandIsNamedInTheRoundfixSkill|TestTheSkillCoverageMapIsCurrent)$' 2>&1)" || { printf '%s\n' "$out" >&2; exit 1; }; for t in TestEveryCommandIsNamedInTheRoundfixSkill TestTheSkillCoverageMapIsCurrent; do printf '%s\n' "$out" | grep -qF -- "--- PASS: $t " || { printf 'missing pass: %s\n' "$t" >&2; exit 1; }; done; out="$(go test -count=1 -v ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' 2>&1)" || { printf '%s\n' "$out" >&2; exit 1; }; printf '%s\n' "$out" | grep -qF -- '--- PASS: TestEveryOwnedSkillVersionIsRecorded '` — Both stale references fail the precondition. Require exit zero and explicit named passes without recording.
+
+## References
+
+- `_prd.md` → User Stories 3 to 5, Core Features 5, 6 and 9 to 12, Decisions.
+- `_techspec.md` → API Contracts 1 and 2, Coverage Map, Build Order 2 and 6.
+- ADR-0380 with the amendment in Build Order 4, ADR-0350 and ADR-0495.
+
+## Result
+
+Skills loaded: implement-task, tech-writer, evidence-gate
+
+The two references now carry the guide's five-of-seven sentence and retain the list command; they are byte-identical (SHA-256 `d5dfe11cb842755cab35f1ec3a6c86640823f6b4645a111895e1fb8ae0b317f3`). The initial search of live guides and Roundfix skill copies found the obsolete claim only in those references. The backend module lists exactly `inngest-cli`, `inngest-durable-functions`, `inngest-events`, `inngest-flow-control`, and `inngest-steps`; the retirement map lists only `inngest`. The guide identifies middleware and setup as removed requirements.
+
+The approved grant and both Project Constraints rows cover the three governed edits. The overlay `speccheck.GovernedPath` probe classified those three as governed and the two derived outputs as ordinary. Initial status contained only the Daemon's Task status change; inventory included modes, hashes, symlinks and untracked files. A disposable copy measured successive changes: canonical reference only; packaged reference only after sync; then the two entry files and version record only after recording. Actual final inventory matched the rehearsal except for the worktree's `.git` file, which the disposable copy omitted. The recorder raised both versions from 0.1.306 to 0.1.307 and appended one digest, preserving previous entries. The final diff contains only the five authorized outputs and this Result.
+
+The direct overlay attempt initially hit a read-only Go cache; the repository Makefile selected its shared writable cache for the successful probe and tests. The canonical skill mount was read-only; the authorized edit and recorder ran with sandbox escalation. Focused `go test ./skills` passed through Makefile cache selection. The full `go test -tags docscontract ./internal/docscontract` package passed in 149.658s.

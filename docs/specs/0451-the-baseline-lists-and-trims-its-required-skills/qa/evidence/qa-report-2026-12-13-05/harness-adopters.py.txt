@@ -1,0 +1,42 @@
+exec(open('/tmp/qa451-run.py').read().split('rf=str(')[0])
+import shutil,hashlib,stat
+rf=str(root/'bin/roundfix');cut={'backend':['inngest-middleware','inngest-setup','vertical-slice-architecture'],'frontend':['core-web-vitals','fixing-motion-performance','frontend-docs','motion','react-hook-form-zod','tanstack-table','wcag-audit-patterns','web-design-guidelines'],'go':['golang-lint'],'python':['fastapi','developing-with-streamlit'],'rust':['clap-rust','cut-release','rust-cli'],'tui-surface':['bubbletea'],'typescript':['architectural-analysis','business-storyteller','git-rebase','typescript-advanced']};names=sum(cut.values(),[])
+def snapshot(repo):
+ result={};lp=repo/'skills-lock.json';lock=json.loads(lp.read_text());result['lock_sha256']=hashlib.sha256(lp.read_bytes()).hexdigest();result['entries']={n:lock['skills'].get(n) for n in names};result['paths']={}
+ for harness in ['.agents/skills','.claude/skills','.codex/skills']:
+  for name in names:
+   rel=harness+'/'+name;p=repo/rel
+   try:
+    st=p.lstat();kind='link' if p.is_symlink() else 'directory' if p.is_dir() else 'file';data={'type':kind,'mode':stat.S_IMODE(st.st_mode)}
+    if p.is_symlink():data['target']=os.readlink(p)
+    if p.is_dir():data['files']={str(x.relative_to(p)):hashlib.sha256(x.read_bytes()).hexdigest() for x in sorted(p.rglob('*')) if x.is_file()}
+    result['paths'][rel]=data
+   except FileNotFoundError:result['paths'][rel]={'type':'missing'}
+ return result
+for shape in ['absent','installed']:
+ tmp=pathlib.Path(tempfile.mkdtemp(prefix='qa451-'+shape+'.'));repo=tmp/'adopter';p=run(shape+'-clone',['git','clone','--no-hardlinks','--no-checkout',str(root),str(repo)]);assert p.returncode==0
+ assert run(shape+'-checkout',['git','checkout','--detach',s['base']],repo).returncode==0
+ actual=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip();assert actual==s['base'];(d/(shape+'-base.txt')).write_text('Detached HEAD before fixture edits: '+actual+'\nSelected Delivery Base: '+s['base']+'\nComparison: equal\n')
+ if shape=='absent':
+  for harness in ['.agents/skills','.claude/skills','.codex/skills']:
+   p=repo/harness/'golang-lint'
+   if p.is_symlink() or p.is_file():p.unlink()
+   elif p.exists():shutil.rmtree(p)
+  lp=repo/'skills-lock.json';lock=json.loads(lp.read_text());lock['skills'].pop('golang-lint',None);lp.write_text(json.dumps(lock,indent=2)+'\n')
+  assert run(shape+'-fixture-stage',['git','add','-A'],repo).returncode==0
+  assert run(shape+'-fixture-commit',['git','-c','user.name=QA fixture','-c','user.email=qa@example.invalid','-c','core.hooksPath=/dev/null','commit','-m','test: prepare optional skill absence'],repo).returncode==0
+ before=snapshot(repo);(d/(shape+'-before.txt')).write_text(json.dumps(before,indent=2)+'\n');snaps=[before];home=tempfile.mkdtemp(prefix='qa451-'+shape+'-home.');productenv=dict(env,HOME=home)
+ if shape=='absent':assert all(before['paths'][h+'/golang-lint']['type']=='missing' for h in ['.agents/skills','.claude/skills','.codex/skills']);assert before['entries']['golang-lint'] is None
+ else:assert before['paths']['.agents/skills/golang-lint']['type']=='directory' and before['entries']['golang-lint']
+ preview=run(shape+'-preview',[rf,'baseline','update','--repo','.','--no-history','--format','json'],repo,True);plan=json.loads(preview.stdout);digest=plan.get('planDigest');checks={'preview':preview.returncode==3 and plan.get('state')=='plan_ready' and bool(digest)}
+ snaps.append(snapshot(repo));(d/(shape+'-after-preview.txt')).write_text(json.dumps(snaps[-1],indent=2)+'\n')
+ approved=run(shape+'-approved',[rf,'baseline','update','--repo','.','--no-history','--format','json','--yes'],repo,True);result=json.loads(approved.stdout);checks['approval']=approved.returncode==0 and result.get('approvedPlanDigest')==digest
+ snaps.append(snapshot(repo));(d/(shape+'-after-approval.txt')).write_text(json.dumps(snaps[-1],indent=2)+'\n')
+ doctor=run(shape+'-doctor',[rf,'doctor'],repo,True);checks['skills_ready']='skills: ok' in doctor.stdout
+ repeat=run(shape+'-repeat-preview',[rf,'baseline','update','--repo','.','--no-history','--format','json'],repo,True);r=json.loads(repeat.stdout);checks['converged']=repeat.returncode==0 and r.get('state')=='current'
+ snaps.append(snapshot(repo));(d/(shape+'-after-repeat.txt')).write_text(json.dumps(snaps[-1],indent=2)+'\n');checks['full_preservation']=all(a==before for a in snaps)
+ guide=(repo/'docs/agents/skill-dispatch.md').read_text();checks['dispatch_cut']=all(not re.search(r'^- `'+re.escape(n)+r'`:',guide,re.M) for n in names)
+ checks['no_missing_or_retired']=all(n not in json.dumps(plan.get('skills',{})) for n in names) and not result.get('skills',{}).get('retired') and not result.get('skills',{}).get('deleted')
+ if shape=='absent':checks['directory_absence']=all(a['paths'][h+'/golang-lint']['type']=='missing' for a in snaps for h in ['.agents/skills','.claude/skills','.codex/skills'])
+ else:checks['directory_preservation']=all(all(a['paths'][h+'/golang-lint']==before['paths'][h+'/golang-lint'] for h in ['.agents/skills','.claude/skills','.codex/skills']) for a in snaps)
+ (d/(shape+'-comparison.txt')).write_text(json.dumps(checks,indent=2)+'\nDoctor overall exit: '+str(doctor.returncode)+'; only Repository Skill Set readiness claimed.\n');ok=all(checks.values());row('R2F1a' if shape=='absent' else 'R2F1b',ok,f'[Fresh {shape} public flow and comparisons](evidence/qa-report-2026-12-13-05/{shape}-comparison.txt). All 22 optional skills inventoried by path type, contents hash and complete lock entry before preview, after preview, after approval and after repeat. Fresh base HEAD equals Delivery Base.');row('CRF4a' if shape=='absent' else 'CRF4b',ok,f'[Fresh lstat and preservation comparisons](evidence/qa-report-2026-12-13-05/{shape}-comparison.txt); snapshots at before, after-preview, after-approval and after-repeat. Missing paths remain missing, installed paths retain type and bytes.');print(checks,flush=True)

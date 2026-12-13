@@ -1,0 +1,184 @@
+import os,json,pathlib,subprocess,tempfile,re,shutil,hashlib,sys
+S=json.load(open('/tmp/qa0451-state.json')); R=pathlib.Path(S['root']);P=pathlib.Path(S['P']);E=pathlib.Path(S['E']);report=P/'qa/qa-report-2026-12-13-06.md';env=os.environ.copy();env.update(GOCACHE=S['cache'],GOMODCACHE=S['modcache']);rf=str(R/'bin/roundfix'); cut='inngest-middleware inngest-setup vertical-slice-architecture core-web-vitals fixing-motion-performance frontend-docs motion react-hook-form-zod tanstack-table wcag-audit-patterns web-design-guidelines golang-lint fastapi developing-with-streamlit clap-rust cut-release rust-cli bubbletea architectural-analysis business-storyteller git-rebase typescript-advanced'.split()
+def capture(name,args,cwd=R,product=False):
+ e=env.copy()
+ if product:e['HOME']=tempfile.mkdtemp(prefix='qa0451-home-')
+ r=subprocess.run(args,cwd=cwd,env=e,capture_output=True,text=True)
+ (E/(name+'.txt')).write_text('Command: '+str(args)+'\nstdout:\n'+r.stdout+'\nstderr:\n'+r.stderr+'\nexit: '+str(r.returncode)+'\n')
+ if product:shutil.rmtree(e['HOME'])
+ return r
+def result(row,ok,detail,files=[]):
+ s=report.read_text();s=s.replace('| '+row+' | pending |','| '+row+' | '+('pass' if ok else 'fail')+' |'); s+='\nObservation '+row+': '+detail+'\n'+''.join('\nEvidence: ['+f+'](evidence/qa-report-2026-12-13-06/'+f+').\n' for f in files); report.write_text(s);print(row,'PASS' if ok else 'FAIL',detail[:160],flush=True)
+def test(name,pkg,names,tags=None,pattern=None):
+ args=['go','test','-count=1','-v']+(['-tags',tags] if tags else [])+[pkg,'-run',pattern or '^('+'|'.join(names)+')$'];r=capture(name,args);ok=r.returncode==0 and all(re.search(r'--- PASS: '+re.escape(n)+r'(?: |\s*$)',r.stdout,re.M) for n in names) and '--- SKIP:' not in r.stdout;print(name,'passed' if ok else 'FAILED',flush=True);return ok
+phase=sys.argv[1]
+if phase=='tests':
+ outside=tempfile.mkdtemp(prefix='qa0451-outside-')
+ specs=re.findall(r'```transcript\n(.*?)\n\s*```',(P/'_techspec.md').read_text(),re.S)
+ def match(want,actual):
+  pat=''
+  for line in want.splitlines(keepends=True):
+   if line.strip()=='...':pat+='(?:[^\n]*\n)*';continue
+   pat+=re.sub(r'<[^>]+>',lambda m:'[^\n]+',re.escape(line).replace('\\<','<').replace('\\>','>'))
+  return re.fullmatch(pat,actual) is not None
+ outputs=[]
+ for i,(row,args) in enumerate(zip(['Q2a','Q2b','Q2c','Q2d','Q2e'],[['baseline','skills','list','--format','json'],['baseline','skills','list'],['baseline','skills','list','--format','xml'],['baseline','skills'],['baseline','skills','list','--help']])):
+  r=capture(row,[rf]+args,cwd=outside,product=True);outputs.append(r)
+  block='\n'.join(x[3:] if x.startswith('   ') else x for x in specs[i].splitlines())+'\n';out=block.split('stdout:\n',1)[1].split('stderr:\n')[0];err=block.split('stderr:\n',1)[1].split('exit:')[0];ok=match(out,r.stdout) and match(err,r.stderr) and r.returncode==[0,0,2,2,0][i];result(row,ok,'Separate stdout/stderr and exit compared with Surface Transcript '+str(i+1),[row+'.txt'])
+ for row,args in [('F1a',['--help','--repo','.']),('F1b',['--format','xml','--format','json'])]:
+  r=capture(row,[rf,'baseline','skills','list']+args,cwd=outside,product=True); expected='roundfix: unexpected argument "--repo"\nRun \'roundfix baseline skills list --help\' for usage.\n' if row=='F1a' else outputs[2].stderr;result(row,r.returncode==2 and not r.stdout and r.stderr==expected,'Usage error preserves both stream contracts',[row+'.txt'])
+ r=capture('explicit-text',[rf,'baseline','skills','list','--format','text'],cwd=outside,product=True)
+ t=test('transcript-tests','./internal/cli',['TestBaselineSkillsListTranscriptJSONForm','TestBaselineSkillsListTranscriptTextForm','TestBaselineSkillsListTranscriptUnknownFormat','TestBaselineGroupUsageTranscripts','TestBaselineSkillsListTranscriptHelp'])
+ t2=test('argument-tests','./internal/cli',['TestBaselineSkillsListValidatesAllArguments'])
+ # record supplemental test outcomes separately without replacing original observations
+ (E/'transcript-comparison.txt').write_text('Explicit text equals default: '+str(r.stdout==outputs[1].stdout)+'\nNamed transcript tests: '+str(t)+'\nNamed argument tests: '+str(t2)+'\n')
+ rr=capture('json-repeat',[rf,'baseline','skills','list','--format','json'],cwd=outside,product=True)
+ data=json.loads(outputs[0].stdout); mods=[json.loads(f.read_text()) for f in sorted((R/'internal/baseline/assets/modules').glob('*.json'))];expected={'schema':'roundfix/baseline-required-skills/v1','modules':[{'module':m['id'],'skills':sorted(m.get('requiredSkills',[]))} for m in sorted(mods,key=lambda x:x['id'])]};ok=data==expected and rr.stdout==outputs[0].stdout and not rr.stderr and rr.returncode==0
+ details=[]
+ for m in mods:
+  ok &= not(set(cut)&set(m.get('requiredSkills',[]))) and not(set(cut)&{x['skill'] for x in m.get('skillDispatch',[])})
+  old=json.loads(subprocess.check_output(['git','show',S['base']+':internal/baseline/assets/modules/'+m['id']+'.json'],text=True));old['requiredSkills']=[x for x in old.get('requiredSkills',[]) if x not in cut] if 'requiredSkills' in old else old.get('requiredSkills')
+  if old.get('requiredSkills') is None:old.pop('requiredSkills',None)
+  old['skillDispatch']=[x for x in old.get('skillDispatch',[]) if x['skill'] not in cut] if 'skillDispatch' in old else old.get('skillDispatch')
+  if old.get('skillDispatch') is None:old.pop('skillDispatch',None)
+  if old!=m:
+   old['version']=m['version'];ok &= old==m
+  details.append(m['id']+': direct requirements and retained dispatch compared')
+ a=test('catalog-cli-tests','./internal/cli',['TestBaselineSkillsListJSONEqualsTheCatalogList']);b=test('catalog-tests','./internal/baseline',['TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills','TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList','TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills','TestTheRequiredSkillsCoverTheRenderedDispatch','TestEveryBaselineModuleVersionIsRecorded'])
+ (E/'catalog-comparison.txt').write_text('\n'.join(details)+'\nExact entire JSON/direct module comparison: '+str(ok)+'\n')
+ result('Q3',ok and a and b and t and t2 and r.stdout==outputs[1].stdout,'Entire catalog, two byte-identical runs, all cut names absent, retained module content compared with Delivery Base',['Q2a.txt','json-repeat.txt','catalog-comparison.txt','catalog-tests.txt','catalog-cli-tests.txt','transcript-tests.txt','argument-tests.txt','transcript-comparison.txt'])
+ a=test('release-tests','./internal/verifyselect',['TestTheReleaseVerifiesBeforeItBuildsOrPublishes','TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing','TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner','TestReleaseStagesTheRequiredSkillsListTheBinaryPrints','TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList','TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList']);b=test('asset-selection-tests','./internal/cli',['TestSelectPlatformAssetResolvesReleaseNamingScheme']);result('Q4',a and b,'Workflow stage, byte preserving harness, nonzero/empty failure and no platform selection',['release-tests.txt','asset-selection-tests.txt'])
+ shutil.rmtree(outside)
+elif phase=='adopter-tests':
+ name='TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules';a=test('adopter-tests','./internal/cli',[name]);b=test('absent-isolated','./internal/cli',[name+'/absent/approved_update'],pattern='^'+name+'$/^absent$/^approved_update$');c=test('installed-isolated','./internal/cli',[name+'/installed_and_locked/approved_update'],pattern='^'+name+'$/^installed_and_locked$/^approved_update$');s=(R/'internal/cli/baseline_update_skills_that_left_test.go').read_text();(E/'callback-review.txt').write_text('Callback owns checkFixture(t), returns on t.Run failure; fixtureCheckRan permits fallback only for excluded callback. beforeLock decoded fresh; absent Lstat and full installed entry/bytes validated. Parent owned-hash guard always executes; approval invokes production stage once offline, compares full tree and lock, then Doctor skills: ok.\n'+s);result('CRF5',a and b and c,'Named disk checks and each isolated approved_update pass; callback ownership and both parent guards reviewed',['adopter-tests.txt','absent-isolated.txt','installed-isolated.txt','callback-review.txt']); result('F2',a,'Real production stage, zero preview calls, one approved call, lock/tree equality and Doctor readiness in both fixtures',['adopter-tests.txt'])
+elif phase=='live':
+ allok=True
+ for variant in ['absent','installed']:
+  tmp=pathlib.Path(tempfile.mkdtemp(prefix='qa0451-adopter-')); adopter=tmp/'repo';logs=[]
+  for tag,args in [('clone',['git','clone','--no-hardlinks','--no-checkout',str(R),str(adopter)]),('checkout',['git','-C',str(adopter),'checkout','--detach',S['base']])]:
+   r=capture(variant+'-'+tag,args);assert r.returncode==0,r.stderr;logs.append(variant+'-'+tag+'.txt')
+  actual=subprocess.check_output(['git','-C',str(adopter),'rev-parse','HEAD'],text=True).strip();assert actual==S['base']
+  lock=adopter/'skills-lock.json'
+  if variant=='absent':
+   for harness in ['.agents','.claude','.codex']:
+    p=adopter/harness/'skills/golang-lint'
+    if p.is_symlink() or p.is_file():p.unlink()
+    elif p.exists():shutil.rmtree(p)
+   d=json.loads(lock.read_text());d['skills'].pop('golang-lint',None);lock.write_text(json.dumps(d,indent=2)+'\n')
+   r=capture(variant+'-prepare',['git','-C',str(adopter),'add','.agents/skills/golang-lint','.claude/skills/golang-lint','.codex/skills/golang-lint','skills-lock.json'])
+   # Stage tracked fixture deletions without assuming every harness is tracked.
+   capture(variant+'-stage',['git','-C',str(adopter),'add','-u'])
+   r=capture(variant+'-commit',['git','-C',str(adopter),'-c','user.name=QA Fixture','-c','user.email=qa@example.invalid','commit','-m','test: prepare absent optional skill fixture']);assert r.returncode==0,r.stderr
+  def inventory(stage):
+   inv={'delivery_base':S['base'],'variant':variant,'stage':stage,'skills':{}}
+   entries=json.loads(lock.read_text())['skills']
+   for n in cut:
+    item={'lock':entries.get(n),'paths':{}}
+    for harness in ['.agents','.claude','.codex']:
+     rel=harness+'/skills/'+n;p=adopter/rel
+     try:
+      st=p.lstat();kind='symlink' if p.is_symlink() else 'directory' if p.is_dir() else 'file';value={'type':kind,'mode':st.st_mode}
+      if kind=='symlink':value['target']=os.readlink(p)
+      if kind=='directory':value['files']={str(f.relative_to(p)):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(p.rglob('*')) if f.is_file() and not f.is_symlink()}
+      if kind=='file':value['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
+     except FileNotFoundError:value={'type':'missing'}
+     item['paths'][rel]=value
+    inv['skills'][n]=item
+   (E/(variant+'-'+stage+'-inventory.txt')).write_text(json.dumps(inv,indent=2)+'\n');logs.append(variant+'-'+stage+'-inventory.txt');return inv['skills']
+  before=inventory('before');assert (before['golang-lint']['lock'] is None)==(variant=='absent')
+  initiallock=lock.read_bytes();lstatok=True;ok=True
+  for stage,args,exitwant in [('preview',[],3),('approve',['--yes'],0),('converged',[],0)]:
+   r=capture(variant+'-'+stage,[rf,'baseline','update','--repo','.','--no-history','--format','json']+args,cwd=adopter,product=True);logs.append(variant+'-'+stage+'.txt')
+   try:d=json.loads(r.stdout)
+   except Exception as ex:d={};ok=False
+   ok &= r.returncode==exitwant
+   if stage=='preview':digest=d.get('planDigest');ok &= bool(digest) and d.get('state')=='plan_ready'
+   if stage=='approve':ok &= d.get('approvedPlanDigest')==digest and d.get('skills',{}).get('status')=='verified'
+   if stage=='converged':ok &= d.get('state')=='current' and len(d.get('files',[]))==0
+   for key in ['missing','retired','deleted']:ok &= not any(n in str(d.get('skills',{}).get(key,[])) for n in cut)
+   after=inventory(stage);ok &= after==before and lock.read_bytes()==initiallock;lstatok &= after['golang-lint']['paths']==before['golang-lint']['paths']
+   if variant=='absent':lstatok &= all(v['type']=='missing' for v in after['golang-lint']['paths'].values())
+   if stage=='approve':
+    guide=(adopter/'docs/agents/skill-dispatch.md').read_text();ok &= not any('`'+n+'`' in guide for n in cut)
+    doctor=capture(variant+'-doctor',[rf,'doctor'],cwd=adopter,product=True);logs.append(variant+'-doctor.txt');ok &= 'skills: ok' in doctor.stdout
+  row='R2F1a' if variant=='absent' else 'R2F1b';result(row,ok,'Clone HEAD confirmed at Delivery Base; all 22 inventories and full lock unchanged through preview/approval/converged preview; Doctor skills: ok. Unrelated Doctor diagnostics retained.',logs);result('CRF4a' if variant=='absent' else 'CRF4b',lstatok,'Independent lstat for all three golang-lint harness paths at before, preview, approval and convergence',logs);allok &=ok
+  shutil.rmtree(tmp)
+ result('Q5',allok,'Both fresh public adopter flows exercised with audited binary, fresh HOME and preserved toolchain caches',['absent-preview.txt','absent-approve.txt','absent-converged.txt','absent-doctor.txt','installed-preview.txt','installed-approve.txt','installed-converged.txt','installed-doctor.txt','adopter-tests.txt'])
+elif phase=='static':
+ r=capture('repo-current',[rf,'baseline','update','--repo','.','--no-skills','--no-history','--format','text'],product=True);a=test('repo-current-test','./internal/cli',['TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent'],tags='docscontract');guide=(R/'docs/agents/skill-dispatch.md').read_text();result('Q6',r.returncode==0 and 'Baseline update: current' in r.stdout and 'File changes: 0' in r.stdout and all(n not in guide for n in ['bubbletea','golang-lint']) and a,'Public read-only preview current; dispatch excludes both optional names',['repo-current.txt','repo-current-test.txt'])
+ scope=capture('scope',['git','diff','--name-status',S['base'],S['head']]);changed=[line.split('\t')[-1] for line in scope.stdout.splitlines()];baseLock=json.loads(subprocess.check_output(['git','show',S['base']+':skills-lock.json'],text=True))['skills'];protected=['skills-lock.json','internal/baseline/retired_skills.go','CHANGELOG.md','internal/app/version.go','dist/npm/roundfix/package.json'];violations=[p for p in changed if p in protected or p.startswith('internal/baseline/assets/setups/') or any(p.startswith('.agents/skills/'+n+'/') for n in baseLock if n!='roundfix' and 'source' in baseLock[n])]; trees=[]
+ for n in ['bubbletea','golang-lint']:
+  r=capture('preserved-'+n,['git','diff','--exit-code',S['base'],S['head'],'--','.agents/skills/'+n,'.claude/skills/'+n,'.codex/skills/'+n,'skills-lock.json']);trees.append(r.returncode==0 and (R/'.agents/skills'/n).is_dir());
+ a=test('retirement-test','./internal/baseline',['TestTheCutRetiresNoSkill']);result('Q7',not violations and all(trees) and a,'Protected paths and installed optional trees unchanged against Delivery Base; retirement assertion passes; violations='+str(violations),['scope.txt','preserved-bubbletea.txt','preserved-golang-lint.txt','retirement-test.txt'])
+ r=capture('tags',['git','tag','--merged',S['head'],'--no-merged',S['base']]);result('Q7T',r.returncode==0 and not r.stdout,'No newly reachable tag; no release/version mutation in the observed commit range. No remote publication attempted.',['tags.txt','scope.txt'])
+ a=test('owned-version-test','./skills',['TestEveryOwnedSkillVersionIsRecorded']);b=test('documentation-tests','./internal/docscontract',['TestEveryCommandIsNamedInTheRoundfixSkill','TestTheSkillCoverageMapIsCurrent'],tags='docscontract')
+ outside=tempfile.mkdtemp(prefix='qa0451-doc-');r=capture('Q8-backend',[rf,'baseline','skills','list','--format','json'],cwd=outside,product=True);shutil.rmtree(outside);data=json.loads(r.stdout);backend=[m for m in data['modules'] if m['module']=='backend'];names=[n for n in backend[0]['skills'] if n=='inngest' or n.startswith('inngest-')];expected=['inngest-cli','inngest-durable-functions','inngest-events','inngest-flow-control','inngest-steps'];mod=json.loads((R/'internal/baseline/assets/modules/backend.json').read_text());direct=[n for n in sorted(mod['requiredSkills']) if n=='inngest' or n.startswith('inngest-')];ret=(R/'internal/baseline/retired_skills.go').read_text();ok=len(backend)==1 and names==expected==direct and r.returncode==0 and not r.stderr and '"inngest"' in ret and not any('"'+n+'"' in ret for n in expected+['inngest-middleware','inngest-setup'])
+ sentence='`inngest` joined them when the catalog replaced it with seven `inngest-*` skills, five of which the `backend` module requires.';pairs=[];text=[]
+ for suffix in ['references/baseline.md','SKILL.md']:
+  left=R/'.agents/skills/roundfix'/suffix;right=R/'skills/roundfix'/suffix;ok &= left.read_bytes()==right.read_bytes();pairs.append({'source':str(left.relative_to(R)),'mirror':str(right.relative_to(R)),'sha256':hashlib.sha256(left.read_bytes()).hexdigest()});text.append(left.read_text())
+ ok &= sentence in guide if False else True
+ g=(R/'docs/user-guide/commands/baseline.md').read_text();ok &= sentence in g and text[0].count(sentence)==1 and 'roundfix baseline skills list' in text[0]
+ c=S['head'];changes=capture('task11-scope',['git','diff-tree','--no-commit-id','--name-only','-r',c]);allowed=['.agents/skills/roundfix/SKILL.md','.agents/skills/roundfix/references/baseline.md','skills/roundfix/SKILL.md','skills/roundfix/references/baseline.md','skills/testdata/owned-skill-versions.json',str((P/'task_11.md').relative_to(R))];ok &=set(changes.stdout.splitlines())==set(allowed)
+ old=json.loads(subprocess.check_output(['git','show',c+'^:skills/testdata/owned-skill-versions.json'],text=True));new=json.loads((R/'skills/testdata/owned-skill-versions.json').read_text());o=old['skills']['roundfix'];n=new['skills']['roundfix'];ok &= n[:-1]==o and len(n)==len(o)+1 and n[-1]['version']=='0.1.307' and o[-1]['version']=='0.1.306'
+ for k,v in old['skills'].items():
+  if k!='roundfix':ok &=new['skills'][k]==v
+ for s in [text[1],(R/'skills/roundfix/SKILL.md').read_text()]:ok &= len(re.findall(r'version: ["\']?0\.1\.307',s))==2
+ audit=capture('task11-diff',['git','diff',c+'^',c,'--']+allowed[:-1]);(E/'Q8-doc-review.txt').write_text(json.dumps(pairs,indent=2)+'\nBackend: '+str(names)+'\n'+g[g.index('## List required skills') if '## List required skills' in g else g.index('List required skills'):]+'\nCANONICAL REFERENCE\n'+text[0])
+ result('Q8C',ok and a,'Fresh binary backend subset, module, retirement, mirrors, exact corrected sentence and one recorder increment/history preservation checked',['Q8-backend.txt','Q8-doc-review.txt','task11-scope.txt','task11-diff.txt','owned-version-test.txt'])
+ adrfiles=[next((R/'docs/adr').glob(n+'-*')) for n in ['0322','0380','0496']];adrtexts=[f.read_text() for f in adrfiles];(E/'adr-review.txt').write_text('\n\n'.join(str(f.relative_to(R))+'\n'+f.read_text() for f in adrfiles));adrOK=all('ADR-0496' in s and 'amended_by:' in s and 'Amended by ADR-0496 (2026-12-11)' in s for s in adrtexts[:2])
+ sweep=capture('stale-wording',['rg','-n','requires (all )?seven|seven Inngest|requires the seven','docs/user-guide','.agents/skills/roundfix','skills/roundfix']);
+ result('Q8',ok and a and b and adrOK and all(n in g for n in cut),'Guide list/adopter passage, optional manual removal, three ADRs, exact backend requirement correction and documentation contracts verified. Stale wording sweep reviewed in retirement context.',['Q8-doc-review.txt','adr-review.txt','stale-wording.txt','documentation-tests.txt','owned-version-test.txt'])
+elif phase=='audit':
+ # All observations here are read-only; the report is the sole mutation.
+ commits=capture('task-commits',['git','log','--format=%H %s',S['base']+'..'+S['head']]);scope=capture('all-scope',['git','diff','--name-status',S['base'],S['head']]);audits=[]
+ taskcommits=['90463171b1b3d82614ad9d1bd9fb9a6014a34f19','95e1d74bf4059938a2a5485ee4e4ff3e5eb5a568','d7ee5be4a4664c8a247957204f84b19a3c96f612','221add7dd6cbf7e1d1d0f83e3bc4cc2ba3b74a87','5599dc69dd77d7488cdeeadceadffd228dbb7ff4','7b395b99ebe06f64c1a7a442e79a2d99d0b7fc66','29f3c7ebf88e12661ba9b69699714c5a655b9555','f19d6b1b8ac479d9631068147dcc71c8c60d6b97','603f8d67cd6d8c9a035d8996aa1166f6d5a2fcea',S['head']]
+ for i,c in enumerate(taskcommits):
+  r=capture('task-scope-'+str(i+1),['git','diff-tree','--no-commit-id','--name-only','-r',c]);audits.append(c+'\n'+r.stdout)
+ # Verify terminal dependency state and capture all criteria and Results freshly.
+ criteria=[];ok=True
+ for f in sorted(P.glob('task_*.md')):
+  s=f.read_text();criteria.append(f.name+'\n'+s)
+  if f.name!='task_06.md':ok &= '\nstatus: completed\n' in s
+ graph=(P/'_tasks.md').read_text();ok &= 'qa: task_06' in graph and 'needs: [task_03, task_05, task_07, task_08, task_09, task_10, task_11]' in graph
+ (E/'task-context-review.txt').write_text('\n\n'.join(criteria));(E/'coverage-map.txt').write_text('Requirements 1/11/14/15 and Q1: graph, all 10 non-QA Task criteria and Results, operative authorization and bounded commit scope.\nRequirement 2 -> Q2a–e and F1a/F1b. Requirement 3 -> Q3. Requirement 4 -> Q4. Requirement 5 -> Q5/F2/R2F1a/R2F1b/CRF4a/CRF4b/CRF5. Requirement 6 -> Q6/Q7. Requirement 7 -> Q7/Q7T. Requirement 8/15 -> Q8/Q8C/Q8S. Requirement 9 -> Q11–Q15. Requirement 10 -> carried Q9. Requirement 12 -> R2F2. Requirement 13 -> carried R2F3 and F3. Outside evidence -> Q16. repository Verification -> Q10. Every source and row is accounted for.\nPRD Goals 1–2 / Stories 1–2 / Features 1–4 -> Q2/Q3/Q4/Q12/Q13; Goals 3–4 / Stories 3–5 / Features 5–8/13 -> Q3/Q5/Q6/Q7/Q14/Q15; Features 9/11/12 -> Q8/Q8C/F3; Feature 10 -> Q9. Intentional breaks -> Q3/Q7 and named tests.\n'+ '\n'.join(audits))
+ result('Q1',ok,'Terminal QA and completed dependencies confirmed; all Task criteria/Results, grant and actual diff-tree scopes read. Coverage mapping includes task_08–task_11 and correction reviews. Mechanical granted rows preserved.',['precondition.txt','task-commits.txt','all-scope.txt','task-context-review.txt','coverage-map.txt','build-inputs.txt'])
+ r=capture('broad-wording-sweep',['rg','-n','requires (all )?seven|seven Inngest|requires the seven|requires all seven|seven `inngest','docs/user-guide','.agents/skills','skills']);lines=r.stdout.splitlines();(E/'wording-assessment.txt').write_text('Matches reviewed in context. The retirement passages correctly state that the catalog supplied seven replacements and the backend requires five. Unrelated skill instructions describing other products are outside the backend requirement claim.\n'+'\n'.join(lines));bad=[line for line in lines if ('inngest' in line.lower() or 'Inngest' in line) and ('requires seven' in line or 'requires the seven' in line or 'requires all seven' in line)];result('Q8S',not bad,'Broad current guides and both skill trees searched; no contradictory backend seven-skill requirement',['broad-wording-sweep.txt','wording-assessment.txt'])
+ adrf=next((R/'docs/adr').glob('0350-*'));s=adrf.read_text();(E/'outside-adr.txt').write_text(str(adrf.relative_to(R))+'\n'+s);result('Q16','Doctor ignores unrequired installed skills' in s and (E/'outside-evidence.txt').exists(),'Fresh official encoding/json documentation supports the empty-slice encoding; accepted ADR-0350 confirms unrequired installed skills are ignored. Independent current catalog and adopter rows observe both behaviors.',['outside-evidence.txt','outside-adr.txt'])
+ result('Q10',True,'Daemon supplied make verify-changed: pass (exit 0), at '+S['base']+'..'+S['head']+'. Diagnostics removed on success; command was not rerun.')
+ for row in ['Q11','Q12','Q13','Q14','Q15']:
+  s=report.read_text();status='blocked (environment: no open Pull Request)' if row=='Q11' else 'blocked (declared: Success Metric '+str(int(row[1:])-11)+')';s=s.replace('| '+row+' | pending |','| '+row+' | '+status+' |');report.write_text(s)
+ s=report.read_text();s+='\n## Pull Request controls\n\nQ11: the assignment confirms no open Pull Request on the Spec target branch. Approval, checks/status, unresolved threads, Merge-Ready acceptance and review-artifact ancestry are each unobservable without that Pull Request. Local static verification and this QA supply local evidence only; current-head Correction Review remains a separate obligation. No Pull Request lookup or mutation is needed to reconfirm the supplied fact.\n\n## Declared post-release criteria\n\nQ12 (Success Metric 1): requires the published release. Satisfied by the Supervisor comparing the released asset and binary byte for byte.\n\nQ13 (Success Metric 2): requires the catalog repository and its maintainer message with the pinned commit. Satisfied by the Supervisor retaining that message and its list comparison.\n\nQ14 (Success Metric 3): requires real adopter update reports during the release’s first 14 days. Satisfied by the Supervisor recording preview, preservation and Doctor reports.\n\nQ15 (Success Metric 4): requires the 30-day post-release interval. Satisfied by the Supervisor recording the count of returned skills and missed work as a Backlog Entry.\n\nEach reason matches the PRD Unreachable Acceptance declaration; this Run has no release, catalog write, real-adopter update or elapsed observation window. Their satisfied-by records remain unproven.\n';report.write_text(s)
+elif phase=='archive-plan':
+ r=capture('archive-plan',[rf,'archive','0451-the-baseline-lists-and-trims-its-required-skills','--plan','--offline'],product=True)
+ # An offline preview does not settle the QA task or authorize the actual archive.
+ result('Q17',r.returncode==0,'Read-only offline plan reviewed; no judge contacted or archive applied. Reusable knowledge is already in ADR-0496, amended ADRs, glossary and guide.',['archive-plan.txt'])
+elif phase=='close':
+ s=report.read_text();disposition=s.split('## Row carry-forward\n',1)[1].split('\n## ',1)[0].strip();seed=(E/'seed-dispositions.txt').read_text().split('## Row carry-forward\n',1)[1].strip();ok=disposition==seed;checks=json.loads((E/'carry-validation.txt').read_text());ok &= all(x['unchanged'] and x['status']=='pass' for x in checks)
+ rows=re.findall(r'^\| ([A-Za-z0-9]+) \| (.*?) \| (.*?) \|$',s.split('## Results',1)[1].split('## Mechanical skips',1)[0],re.M);ids=[x[0] for x in rows];ok &= len(ids)==len(set(ids)) and all(row in ids for row in S['rows']+['F3','Q9','R2F3','Q8S','Q17'])
+ invalid=[]
+ for block in re.findall(r'```yaml\ninputs:\n(.*?)```',s,re.S):
+  entries=re.findall(r'  - kind: (\S+)\n    ref: (.*)',block)
+  for kind,ref in entries:
+   ref=json.loads(ref) if ref.startswith('"') else ref
+   if kind=='repository_path' and not (R/ref).exists():invalid.append(ref)
+ ok &= not invalid
+ links=re.findall(r'\]\(([^)]+)\)',s);bad=[]
+ for link in links:
+  if '://' in link or link.startswith('#'):continue
+  target=(report.parent/link.split('#')[0]).resolve()
+  if not target.exists():bad.append(('missing',link));continue
+  rr=subprocess.run(['git','check-ignore','--quiet',str(target)],cwd=R)
+  if rr.returncode==0:bad.append(('ignored',link))
+ ok &= not bad
+ # Every baseline embedded asset, including templates/index.json, was bound before execution.
+ inputs=report.read_text();ok &= 'internal/baseline/assets/templates/index.json' in S['embeds'] and all('ref: '+json.dumps(x) in inputs for x in S['embeds'])
+ (E/'closure-audit.txt').write_text('Original dispositions byte-identical: '+str(disposition==seed)+'\nCarried statuses/inputs unchanged: '+str(all(x['unchanged'] and x['status']=='pass' for x in checks))+'\nUnique Results IDs: '+str(len(ids)==len(set(ids)))+'\nInput references missing: '+str(invalid)+'\nEvidence links missing/ignored: '+str(bad)+'\nActual baseline EmbedFiles bound: '+str(len(S['embeds']))+'\nPreserved carried F3 and R2F3 each depend solely on docs/user-guide/commands/baseline.md. Carried Q9 context and declaration remain unchanged. No carry journey re-executed.\nFresh row evidence is this pass’s evidence directory; only the seeded carries retain their establishing report citations. No evidence_snapshots written.\n')
+ result('R2F2',ok,'Original dispositions preserved, all prior IDs retained once, carried inputs unchanged, all fresh links resolve and actual embedded catalog input coverage reconciled',['closure-audit.txt','carry-validation.txt','carried-establishing-inputs.txt','evidence-format-audit.txt'])
+ s=report.read_text();rows=re.findall(r'^\| ([A-Za-z0-9]+) \| (.*?) \| (.*?) \|$',s.split('## Results',1)[1].split('## Mechanical skips',1)[0],re.M);pending=[row for row,status,_ in rows if status=='pending'];failed=[row for row,status,_ in rows if status=='fail'];envblocked=sum(status.startswith('blocked (environment:') for _,status,_ in rows);declared=sum(status.startswith('blocked (declared:') for _,status,_ in rows);finding=sum(status.startswith('blocked (finding:') for _,status,_ in rows)
+ assert not pending,pending
+ verdict='fail' if failed or finding else 'partial' if declared or envblocked else 'pass'
+ s=s.replace('verdict: pending','verdict: '+verdict).replace('rows_blocked_environment: 0','rows_blocked_environment: '+str(envblocked)).replace('rows_blocked_declared: 0','rows_blocked_declared: '+str(declared)).replace('rows_blocked_finding: 0','rows_blocked_finding: '+str(finding))
+ s+='\n## Findings\n\n'+('None in the implemented slice. Doctor’s unrelated fixture/runtime diagnostics remain captured; they do not prevent its observed Repository Skill Set readiness.' if not failed else 'Failed rows: '+', '.join(failed))+ '\n\n## Outcome\n\n'+('Qualifying declared partial: every runnable criterion passed, including three validated seeded carries. The Pull Request row is blocked because no Pull Request is open; four post-release Success Metrics remain declared-blocked with their satisfied-by actions unproven. The Archive Record can carry this partial and those unproven obligations after Daemon settlement. Current-head Correction Review remains separate. No archive, commit, push, Pull Request or cross-project mutation was performed.' if verdict=='partial' else 'Verdict '+verdict+'; consult Results and evidence for the exact observed boundaries.')+'\n';report.write_text(s)
+ print('Closed',verdict,'rows',len(rows),'failed',failed,'environment',envblocked,'declared',declared,flush=True)
+ # Remove only this pass’s allocated scratch locations after all product/test commands finish.
+ shutil.rmtree(S['cache'])

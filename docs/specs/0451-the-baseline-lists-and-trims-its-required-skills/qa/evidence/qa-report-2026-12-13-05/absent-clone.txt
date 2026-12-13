@@ -1,0 +1,8 @@
+COMMAND: ['git', 'clone', '--no-hardlinks', '--no-checkout', '/home/dev/.roundfix/worktrees/roundfix-deliver-0451-the-baseline-lists-and-trims-its-required-skills-4014b5aef0f6f221-471f7021-fb603704/run_20261213T072048Z_b055c9a82df801f0', '/tmp/qa451-absent.ewtfcm4r/adopter']
+STDOUT:
+
+STDERR:
+Cloning into '/tmp/qa451-absent.ewtfcm4r/adopter'...
+done.
+
+EXIT: 0

@@ -1,0 +1,17 @@
+COMMAND: ['go', 'test', '-count=1', '-v', './internal/cli', '-run', '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^installed_and_locked$/^approved_update$']
+STDOUT:
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules
+=== PAUSE TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules
+=== CONT  TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/approved_update
+--- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules (0.89s)
+    --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked (0.89s)
+        --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/approved_update (0.09s)
+PASS
+suiteguard: guard cost: measured 3939 paths; fingerprint took 406.512132ms before and 430.583057ms after
+ok  	roundfix/internal/cli	1.767s
+
+STDERR:
+
+EXIT: 0

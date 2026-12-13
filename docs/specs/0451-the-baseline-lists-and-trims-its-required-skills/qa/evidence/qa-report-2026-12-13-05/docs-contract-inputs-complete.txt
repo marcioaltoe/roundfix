@@ -1,0 +1,12 @@
+COMMAND: ['go', 'test', '-count=1', '-v', '-tags', 'docscontract', './internal/docscontract', '-run', '^(TestEveryCommandIsNamedInTheRoundfixSkill|TestTheSkillCoverageMapIsCurrent)$']
+STDOUT:
+=== RUN   TestEveryCommandIsNamedInTheRoundfixSkill
+--- PASS: TestEveryCommandIsNamedInTheRoundfixSkill (0.01s)
+=== RUN   TestTheSkillCoverageMapIsCurrent
+--- PASS: TestTheSkillCoverageMapIsCurrent (0.22s)
+PASS
+ok  	roundfix/internal/docscontract	0.259s
+
+STDERR:
+
+EXIT: 0

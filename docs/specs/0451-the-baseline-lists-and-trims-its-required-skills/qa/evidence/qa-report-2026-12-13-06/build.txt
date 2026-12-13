@@ -1,0 +1,3 @@
+Command: make build
+Exit: 0
+Built bin/roundfix in this Run Worktree with commit 27258b53-dirty.

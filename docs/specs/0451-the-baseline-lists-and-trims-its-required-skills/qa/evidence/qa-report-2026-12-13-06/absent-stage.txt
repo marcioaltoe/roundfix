@@ -1,0 +1,6 @@
+Command: ['git', '-C', '/tmp/qa0451-adopter-ocms7hes/repo', 'add', '-u']
+stdout:
+
+stderr:
+
+exit: 0

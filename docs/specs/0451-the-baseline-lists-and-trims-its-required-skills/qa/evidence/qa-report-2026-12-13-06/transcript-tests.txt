@@ -1,0 +1,41 @@
+Command: ['go', 'test', '-count=1', '-v', './internal/cli', '-run', '^(TestBaselineSkillsListTranscriptJSONForm|TestBaselineSkillsListTranscriptTextForm|TestBaselineSkillsListTranscriptUnknownFormat|TestBaselineGroupUsageTranscripts|TestBaselineSkillsListTranscriptHelp)$']
+stdout:
+=== RUN   TestBaselineGroupUsageTranscripts
+=== PAUSE TestBaselineGroupUsageTranscripts
+=== RUN   TestBaselineSkillsListTranscriptJSONForm
+=== PAUSE TestBaselineSkillsListTranscriptJSONForm
+=== RUN   TestBaselineSkillsListTranscriptTextForm
+=== PAUSE TestBaselineSkillsListTranscriptTextForm
+=== RUN   TestBaselineSkillsListTranscriptUnknownFormat
+=== PAUSE TestBaselineSkillsListTranscriptUnknownFormat
+=== RUN   TestBaselineSkillsListTranscriptHelp
+=== PAUSE TestBaselineSkillsListTranscriptHelp
+=== CONT  TestBaselineGroupUsageTranscripts
+=== CONT  TestBaselineSkillsListTranscriptUnknownFormat
+=== CONT  TestBaselineSkillsListTranscriptTextForm
+=== CONT  TestBaselineSkillsListTranscriptHelp
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_1
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_2
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_3
+--- PASS: TestBaselineSkillsListTranscriptHelp (0.00s)
+=== CONT  TestBaselineSkillsListTranscriptJSONForm
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_4
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_5
+=== RUN   TestBaselineGroupUsageTranscripts/transcript_6
+--- PASS: TestBaselineSkillsListTranscriptUnknownFormat (0.00s)
+--- PASS: TestBaselineGroupUsageTranscripts (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_1 (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_2 (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_3 (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_4 (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_5 (0.00s)
+    --- PASS: TestBaselineGroupUsageTranscripts/transcript_6 (0.00s)
+--- PASS: TestBaselineSkillsListTranscriptTextForm (0.09s)
+--- PASS: TestBaselineSkillsListTranscriptJSONForm (0.09s)
+PASS
+suiteguard: guard cost: measured 3989 paths; fingerprint took 357.097849ms before and 360.528362ms after
+ok  	roundfix/internal/cli	0.837s
+
+stderr:
+
+exit: 0

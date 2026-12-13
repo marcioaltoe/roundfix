@@ -1,0 +1,359 @@
+{
+  "delivery_base": "a4d72da330ee10f39ef2d89e8ccec6094ab7c86a",
+  "variant": "installed",
+  "stage": "converged",
+  "skills": {
+    "inngest-middleware": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/inngest-middleware": {
+          "type": "missing"
+        },
+        ".claude/skills/inngest-middleware": {
+          "type": "missing"
+        },
+        ".codex/skills/inngest-middleware": {
+          "type": "missing"
+        }
+      }
+    },
+    "inngest-setup": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/inngest-setup": {
+          "type": "missing"
+        },
+        ".claude/skills/inngest-setup": {
+          "type": "missing"
+        },
+        ".codex/skills/inngest-setup": {
+          "type": "missing"
+        }
+      }
+    },
+    "vertical-slice-architecture": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/vertical-slice-architecture": {
+          "type": "missing"
+        },
+        ".claude/skills/vertical-slice-architecture": {
+          "type": "missing"
+        },
+        ".codex/skills/vertical-slice-architecture": {
+          "type": "missing"
+        }
+      }
+    },
+    "core-web-vitals": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/core-web-vitals": {
+          "type": "missing"
+        },
+        ".claude/skills/core-web-vitals": {
+          "type": "missing"
+        },
+        ".codex/skills/core-web-vitals": {
+          "type": "missing"
+        }
+      }
+    },
+    "fixing-motion-performance": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/fixing-motion-performance": {
+          "type": "missing"
+        },
+        ".claude/skills/fixing-motion-performance": {
+          "type": "missing"
+        },
+        ".codex/skills/fixing-motion-performance": {
+          "type": "missing"
+        }
+      }
+    },
+    "frontend-docs": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/frontend-docs": {
+          "type": "missing"
+        },
+        ".claude/skills/frontend-docs": {
+          "type": "missing"
+        },
+        ".codex/skills/frontend-docs": {
+          "type": "missing"
+        }
+      }
+    },
+    "motion": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/motion": {
+          "type": "missing"
+        },
+        ".claude/skills/motion": {
+          "type": "missing"
+        },
+        ".codex/skills/motion": {
+          "type": "missing"
+        }
+      }
+    },
+    "react-hook-form-zod": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/react-hook-form-zod": {
+          "type": "missing"
+        },
+        ".claude/skills/react-hook-form-zod": {
+          "type": "missing"
+        },
+        ".codex/skills/react-hook-form-zod": {
+          "type": "missing"
+        }
+      }
+    },
+    "tanstack-table": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/tanstack-table": {
+          "type": "missing"
+        },
+        ".claude/skills/tanstack-table": {
+          "type": "missing"
+        },
+        ".codex/skills/tanstack-table": {
+          "type": "missing"
+        }
+      }
+    },
+    "wcag-audit-patterns": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/wcag-audit-patterns": {
+          "type": "missing"
+        },
+        ".claude/skills/wcag-audit-patterns": {
+          "type": "missing"
+        },
+        ".codex/skills/wcag-audit-patterns": {
+          "type": "missing"
+        }
+      }
+    },
+    "web-design-guidelines": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/web-design-guidelines": {
+          "type": "missing"
+        },
+        ".claude/skills/web-design-guidelines": {
+          "type": "missing"
+        },
+        ".codex/skills/web-design-guidelines": {
+          "type": "missing"
+        }
+      }
+    },
+    "golang-lint": {
+      "lock": {
+        "source": "marcioaltoe/skills",
+        "ref": "e45466d2b9e15480eb286a4c19b513494a867bce",
+        "sourceType": "github",
+        "skillPath": "skills/05-implementation-loop/golang-lint/SKILL.md",
+        "computedHash": "386edc2ea3e124ead8c03adec369070aa569bf4fe6b0e02a5e59566a2991e665"
+      },
+      "paths": {
+        ".agents/skills/golang-lint": {
+          "type": "directory",
+          "mode": 16893,
+          "files": {
+            "SKILL.md": "45e510222626ab4367e7831dcef2560c9c54a7f489ec4219eec89f4fdc4e6930",
+            "assets/.golangci.yml": "ad4284596f57d66bcdbc92687011a4dce1699cc684283eb172cd3dd91047646e",
+            "evals/evals.json": "b075c4894cb663b067b5cfeaf5525ed49af1dffda24b36c458d09c2f40ffb90a",
+            "references/linter-reference.md": "0858adf98ca9cdcd8f614176008a58098a267bdbc4a5de976d7180e8a11e4f18",
+            "references/nolint-directives.md": "be12adeb536e134398243b8cee0433eb27fefabae3f13092b826198c5e461067"
+          }
+        },
+        ".claude/skills/golang-lint": {
+          "type": "directory",
+          "mode": 16893,
+          "files": {
+            "SKILL.md": "45e510222626ab4367e7831dcef2560c9c54a7f489ec4219eec89f4fdc4e6930",
+            "assets/.golangci.yml": "ad4284596f57d66bcdbc92687011a4dce1699cc684283eb172cd3dd91047646e",
+            "evals/evals.json": "b075c4894cb663b067b5cfeaf5525ed49af1dffda24b36c458d09c2f40ffb90a",
+            "references/linter-reference.md": "0858adf98ca9cdcd8f614176008a58098a267bdbc4a5de976d7180e8a11e4f18",
+            "references/nolint-directives.md": "be12adeb536e134398243b8cee0433eb27fefabae3f13092b826198c5e461067"
+          }
+        },
+        ".codex/skills/golang-lint": {
+          "type": "missing"
+        }
+      }
+    },
+    "fastapi": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/fastapi": {
+          "type": "missing"
+        },
+        ".claude/skills/fastapi": {
+          "type": "missing"
+        },
+        ".codex/skills/fastapi": {
+          "type": "missing"
+        }
+      }
+    },
+    "developing-with-streamlit": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/developing-with-streamlit": {
+          "type": "missing"
+        },
+        ".claude/skills/developing-with-streamlit": {
+          "type": "missing"
+        },
+        ".codex/skills/developing-with-streamlit": {
+          "type": "missing"
+        }
+      }
+    },
+    "clap-rust": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/clap-rust": {
+          "type": "missing"
+        },
+        ".claude/skills/clap-rust": {
+          "type": "missing"
+        },
+        ".codex/skills/clap-rust": {
+          "type": "missing"
+        }
+      }
+    },
+    "cut-release": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/cut-release": {
+          "type": "missing"
+        },
+        ".claude/skills/cut-release": {
+          "type": "missing"
+        },
+        ".codex/skills/cut-release": {
+          "type": "missing"
+        }
+      }
+    },
+    "rust-cli": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/rust-cli": {
+          "type": "missing"
+        },
+        ".claude/skills/rust-cli": {
+          "type": "missing"
+        },
+        ".codex/skills/rust-cli": {
+          "type": "missing"
+        }
+      }
+    },
+    "bubbletea": {
+      "lock": {
+        "source": "marcioaltoe/skills",
+        "ref": "e45466d2b9e15480eb286a4c19b513494a867bce",
+        "sourceType": "github",
+        "skillPath": "skills/05-implementation-loop/bubbletea/SKILL.md",
+        "computedHash": "1c0f7c55e874bd9b878c9c7c0b67729955dd078c43441f1d52d80194d2cd8bc4"
+      },
+      "paths": {
+        ".agents/skills/bubbletea": {
+          "type": "directory",
+          "mode": 16893,
+          "files": {
+            "SKILL.md": "7b62464bae78ad9ee7a59c71defd5af5aaf56ab57f0b2097532fce7dfe3eecab",
+            "references/components.md": "6451392ba89ed92c1d71bb0685b68c234887103b3b7fbfe53464961067cbc918",
+            "references/emoji-width-fix.md": "757a9647e89ff875ff2deec0fe19aff7cb69dc4b14376373e8898d874d73cfec",
+            "references/golden-rules.md": "6c96b045dc498b82cbdc5f82ebb256b7476d58cf7e79dfe1ac065d2dadc3bb40",
+            "references/troubleshooting.md": "e8ee119c1b6b8ae476212c6f05b41ff9c345b155c10083921edc61fd820165da"
+          }
+        },
+        ".claude/skills/bubbletea": {
+          "type": "directory",
+          "mode": 16893,
+          "files": {
+            "SKILL.md": "7b62464bae78ad9ee7a59c71defd5af5aaf56ab57f0b2097532fce7dfe3eecab",
+            "references/components.md": "6451392ba89ed92c1d71bb0685b68c234887103b3b7fbfe53464961067cbc918",
+            "references/emoji-width-fix.md": "757a9647e89ff875ff2deec0fe19aff7cb69dc4b14376373e8898d874d73cfec",
+            "references/golden-rules.md": "6c96b045dc498b82cbdc5f82ebb256b7476d58cf7e79dfe1ac065d2dadc3bb40",
+            "references/troubleshooting.md": "e8ee119c1b6b8ae476212c6f05b41ff9c345b155c10083921edc61fd820165da"
+          }
+        },
+        ".codex/skills/bubbletea": {
+          "type": "missing"
+        }
+      }
+    },
+    "architectural-analysis": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/architectural-analysis": {
+          "type": "missing"
+        },
+        ".claude/skills/architectural-analysis": {
+          "type": "missing"
+        },
+        ".codex/skills/architectural-analysis": {
+          "type": "missing"
+        }
+      }
+    },
+    "business-storyteller": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/business-storyteller": {
+          "type": "missing"
+        },
+        ".claude/skills/business-storyteller": {
+          "type": "missing"
+        },
+        ".codex/skills/business-storyteller": {
+          "type": "missing"
+        }
+      }
+    },
+    "git-rebase": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/git-rebase": {
+          "type": "missing"
+        },
+        ".claude/skills/git-rebase": {
+          "type": "missing"
+        },
+        ".codex/skills/git-rebase": {
+          "type": "missing"
+        }
+      }
+    },
+    "typescript-advanced": {
+      "lock": null,
+      "paths": {
+        ".agents/skills/typescript-advanced": {
+          "type": "missing"
+        },
+        ".claude/skills/typescript-advanced": {
+          "type": "missing"
+        },
+        ".codex/skills/typescript-advanced": {
+          "type": "missing"
+        }
+      }
+    }
+  }
+}

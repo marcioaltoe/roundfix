@@ -1,0 +1,26 @@
+import pathlib,subprocess,json,os,tempfile,re,sys
+s=json.load(open('/tmp/qa451-state.json'));root=pathlib.Path(s['root']);d=pathlib.Path(s['evidence']);report=pathlib.Path(s['report']);env=os.environ.copy();env.update(GOCACHE=s['cache'],GOMODCACHE=s['modcache']);home=tempfile.mkdtemp(prefix='qa451-home.');outside=tempfile.mkdtemp(prefix='qa451-outside.');productenv=dict(env,HOME=home)
+def run(name,args,cwd=None,product=False):
+ p=subprocess.run(args,cwd=cwd or root,env=productenv if product else env,capture_output=True,text=True);(d/(name+'.txt')).write_text('COMMAND: '+repr(args)+'\nSTDOUT:\n'+p.stdout+'\nSTDERR:\n'+p.stderr+'\nEXIT: '+str(p.returncode)+'\n');print(name,p.returncode,flush=True);return p
+
+def row(i,ok,detail):
+ t=report.read_text();t=t.replace('| '+i+' | pending |','| '+i+' | '+('pass' if ok else 'fail')+' |');start=t.index('\n### '+i+'\n');end=t.find('\n### ',start+5);end=len(t) if end<0 else end;t=t[:start]+t[start:end].replace('Observation pending.',detail)+t[end:];report.write_text(t)
+rf=str(root/'bin/roundfix');v=run('version',[rf,'--version'],product=True);report.write_text(report.read_text().replace('user_flow_executables:', 'user_flow_binary: '+json.dumps(v.stdout.strip())+'\nuser_flow_executables:',1))
+# Transcripts, compared independently by stream and exit.
+tech=(root/s['spec']/'_techspec.md').read_text();blocks=re.findall(r'```transcript\n(.*?)```',tech,re.S)
+for idx,args in enumerate([['--format','json'],[],['--format','xml'],None,['--help']]):
+ i='Q2'+chr(97+idx);a=['baseline','skills']+([] if args is None else ['list']+args);p=run(i,[rf]+a,outside,True);b=blocks[idx];lines=b.splitlines();lines=[x[3:] if x.startswith('   ') else x for x in lines];out=lines[lines.index('stdout:')+1:lines.index('stderr:')];err=lines[lines.index('stderr:')+1:next(n for n,x in enumerate(lines) if x.startswith('exit:'))]
+ def pattern(lines):return '\\A'+''.join('(?:[^\\n]*\\n)*' if x=='...' else re.sub(r'<[^>]+>',r'[^\\n]+',re.escape(x))+'\\n' for x in lines)+'\\Z'
+ ok=p.returncode==[0,0,2,2,0][idx] and re.fullmatch(pattern(out),p.stdout)!=None and re.fullmatch(pattern(err),p.stderr)!=None
+ row(i,ok,f'[Fresh command and separate streams](evidence/qa-report-2026-12-13-05/{i}.txt). Transcript {idx+1} comparison: {ok}.')
+for i,args,diagnostic in [('F1a',['--help','--repo','.'],'roundfix: unexpected argument "--repo"'),('F1b',['--format','xml','--format','json'],'roundfix: unsupported --format "xml"; use text or json')]:
+ p=run(i,[rf,'baseline','skills','list']+args,outside,True);ok=p.returncode==2 and not p.stdout and diagnostic in p.stderr;row(i,ok,f'[Invalid argument probe](evidence/qa-report-2026-12-13-05/{i}.txt): exit 2, empty stdout, expected diagnostic: {ok}.')
+checks=[('transcript-tests','./internal/cli','TestBaselineSkillsListTranscriptJSONForm|TestBaselineSkillsListTranscriptTextForm|TestBaselineSkillsListTranscriptUnknownFormat|TestBaselineGroupUsageTranscripts|TestBaselineSkillsListTranscriptHelp|TestBaselineSkillsListValidatesAllArguments',False),('catalog-cli-tests','./internal/cli','TestBaselineSkillsListJSONEqualsTheCatalogList',False),('catalog-tests','./internal/baseline','TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills|TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList|TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills|TestTheRequiredSkillsCoverTheRenderedDispatch|TestEveryBaselineModuleVersionIsRecorded',False),('release-tests','./internal/verifyselect','TestTheReleaseVerifiesBeforeItBuildsOrPublishes|TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing|TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner|TestReleaseStagesTheRequiredSkillsListTheBinaryPrints|TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList|TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList',False),('asset-tests','./internal/cli','TestSelectPlatformAssetResolvesReleaseNamingScheme',False),('adopter-tests','./internal/cli','TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules',False),('absent-isolated','./internal/cli','TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^absent$/^approved_update',False),('installed-isolated','./internal/cli','TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^installed_and_locked$/^approved_update',False),('current-test','./internal/cli','TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent',True),('retired-test','./internal/baseline','TestTheCutRetiresNoSkill',False),('docs-tests','./internal/docscontract','TestEveryCommandIsNamedInTheRoundfixSkill|TestTheSkillCoverageMapIsCurrent',True)]
+results={}
+for name,pkg,regex,tags in checks:
+ args=['go','test','-count=1','-v']+(['-tags','docscontract'] if tags else [])+[pkg,'-run','^('+regex+')$'];p=run(name,args);expected=regex.split('|');ok=p.returncode==0 and '--- SKIP:' not in p.stdout and 'no tests to run' not in p.stdout
+ if 'isolated' in name:ok=ok and '/approved_update ' in p.stdout
+ else:ok=ok and all('--- PASS: '+t+' ' in p.stdout for t in expected)
+ results[name]=ok
+ (d/'test-summary.txt').write_text(json.dumps(results,indent=2)+'\n')
+json.dump(results,open('/tmp/qa451-tests.json','w'))

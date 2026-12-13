@@ -1,0 +1,7 @@
+command: ./bin/roundfix --version
+stdout:
+roundfix 0.157.0 (27258b53-dirty, built 2026-12-13 09:32:48 +0000)
+
+stderr:
+
+exit: 0

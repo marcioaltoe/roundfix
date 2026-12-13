@@ -1,0 +1,13 @@
+COMMAND: ['go', 'test', '-count=1', '-v', '-tags', 'docscontract', './internal/cli', '-run', '^(TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent)$']
+STDOUT:
+=== RUN   TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent
+=== PAUSE TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent
+=== CONT  TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent
+--- PASS: TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent (0.60s)
+PASS
+suiteguard: guard cost: measured 3935 paths; fingerprint took 366.744994ms before and 358.989488ms after
+ok  	roundfix/internal/cli	1.356s
+
+STDERR:
+
+EXIT: 0

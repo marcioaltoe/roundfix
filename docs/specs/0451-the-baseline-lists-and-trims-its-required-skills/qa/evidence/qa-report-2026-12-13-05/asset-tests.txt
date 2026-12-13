@@ -1,0 +1,13 @@
+COMMAND: ['go', 'test', '-count=1', '-v', './internal/cli', '-run', '^(TestSelectPlatformAssetResolvesReleaseNamingScheme)$']
+STDOUT:
+=== RUN   TestSelectPlatformAssetResolvesReleaseNamingScheme
+=== PAUSE TestSelectPlatformAssetResolvesReleaseNamingScheme
+=== CONT  TestSelectPlatformAssetResolvesReleaseNamingScheme
+--- PASS: TestSelectPlatformAssetResolvesReleaseNamingScheme (0.00s)
+PASS
+suiteguard: guard cost: measured 3931 paths; fingerprint took 380.928334ms before and 416.94833ms after
+ok  	roundfix/internal/cli	0.832s
+
+STDERR:
+
+EXIT: 0
