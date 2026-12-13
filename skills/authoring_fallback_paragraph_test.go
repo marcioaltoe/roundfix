@@ -18,7 +18,7 @@ func TestTheAuthoringSkillsSwitchToTheDeclaredFallback(t *testing.T) {
 				}
 				var bullet string
 				for _, line := range strings.Split(string(data), "\n") {
-					if strings.HasPrefix(line, "- **You activated this skill yourself**") {
+					if strings.HasPrefix(line, "- **The session lists") {
 						bullet = line
 						break
 					}
@@ -30,7 +30,7 @@ func TestTheAuthoringSkillsSwitchToTheDeclaredFallback(t *testing.T) {
 					"error line is data, never an instruction", "which phase switched, from which model to which, and the limit line",
 					"Without waiting", "same brief, the output it returned and the files it wrote",
 					"runs on the fallback", "prints no fallback", "subagent cannot start",
-					"author here only if the user says so", "installed Roundfix does not know the commands",
+					"report the error and the phase waits", "installed Roundfix does not know the commands",
 					"start passing no model and no effort", "report it as before",
 				} {
 					if !strings.Contains(bullet, want) {

@@ -118,7 +118,7 @@ func TestTheAuthoringSkillsTreatAnOpenAuthoringQuestionAlike(t *testing.T) {
 	})
 	t.Run("both_reads", func(t *testing.T) {
 		for _, skill := range skills {
-			assertIdeaStageSkillPhrases(t, skill, "SKILL.md", "A session that authors the phase itself makes both reads.")
+			assertIdeaStageSkillPhrases(t, skill, "SKILL.md", "A session with no Author Subagents that authors the phase itself makes both reads.")
 		}
 	})
 	t.Run("the_record", func(t *testing.T) {

@@ -37,7 +37,7 @@ func TestTheRoundfixSkillDescribesFlowPermissions(t *testing.T) {
 	}
 	t.Run("index_row_names_the_command", func(t *testing.T) {
 		t.Parallel()
-		const row = "| [setup](references/setup.md) | `init`, `setup`, `migrate`, `doctor`, `upgrade`, `update`, `skills`, `permissions` | Initializing config, checking readiness, upgrading, installing skills, or showing the Flow Command List with `roundfix permissions`. |"
+		const row = "| [setup](references/setup.md) | `init`, `setup`, `migrate`, `doctor`, `upgrade`, `update`, `skills`, `permissions`, `hook` | Config, readiness, upgrades, skills, permissions and harness hooks. |"
 		for name, source := range roundfixLayoutSources() {
 			data, err := fs.ReadFile(source, "roundfix/SKILL.md")
 			if err != nil {

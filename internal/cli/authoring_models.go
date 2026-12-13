@@ -11,13 +11,24 @@ import (
 	roundskills "roundfix/skills"
 )
 
-func loadAuthoringDeclaration(environment commandEnvironment, root string, stderr io.Writer) (*roundskills.AuthoringDeclaration, error) {
+type authoringInstallPolicy struct {
+	Declaration               *roundskills.AuthoringDeclaration
+	DeferClaudeAuthoringGuard bool
+}
+
+func loadAuthoringInstallPolicy(environment commandEnvironment, root string, stderr io.Writer) (authoringInstallPolicy, error) {
 	environment.workDir, environment.workDirErr = root, nil
 	loaded, err := loadCommandConfig(environment, stderr)
 	if err != nil {
-		return nil, err
+		return authoringInstallPolicy{}, err
 	}
-	return authoringDeclaration(loaded.Config.Skills), nil
+	settings := loaded.Config.Skills
+	return authoringInstallPolicy{Declaration: authoringDeclaration(settings), DeferClaudeAuthoringGuard: settings.DeferClaudeAuthoringGuard}, nil
+}
+
+func loadAuthoringDeclaration(environment commandEnvironment, root string, stderr io.Writer) (*roundskills.AuthoringDeclaration, error) {
+	policy, err := loadAuthoringInstallPolicy(environment, root, stderr)
+	return policy.Declaration, err
 }
 
 func authoringDeclaration(settings config.Skills) *roundskills.AuthoringDeclaration {
@@ -67,6 +78,7 @@ func writeAuthoringInstall(result roundskills.AuthoringInstall, declaration *rou
 	for _, path := range result.Subagents {
 		fmt.Fprintf(stdout, "Generated subagent: %s\n", path)
 	}
+	writeGuardReport(result.WriteGuard, stdout)
 	for _, path := range result.Removed {
 		fmt.Fprintf(stdout, "Removed generated subagent: %s\n", path)
 	}
@@ -84,17 +96,27 @@ func writeUncoveredAuthoringNotices(result roundskills.AuthoringInstall, stderr 
 }
 
 func authoringInstallReport(result roundskills.AuthoringInstall) *roundskills.AuthoringInstall {
-	if len(result.Headers)+len(result.Withheld)+len(result.Subagents)+len(result.Removed) == 0 {
+	if result.WriteGuard == nil && len(result.Headers)+len(result.Withheld)+len(result.Subagents)+len(result.Removed) == 0 {
 		return nil
 	}
 	return &result
 }
 
-func baselineAuthoringLoader(environment commandEnvironment, stderr io.Writer) func(context.Context, string) (*roundskills.AuthoringDeclaration, error) {
-	return func(ctx context.Context, root string) (*roundskills.AuthoringDeclaration, error) {
+func baselineAuthoringLoader(environment commandEnvironment, stderr io.Writer) func(context.Context, string) (authoringInstallPolicy, error) {
+	return func(ctx context.Context, root string) (authoringInstallPolicy, error) {
 		if err := ctx.Err(); err != nil {
-			return nil, err
+			return authoringInstallPolicy{}, err
 		}
-		return loadAuthoringDeclaration(environment, root, stderr)
+		return loadAuthoringInstallPolicy(environment, root, stderr)
+	}
+}
+
+func writeGuardReport(report *roundskills.WriteGuardReport, stdout io.Writer) {
+	if report != nil {
+		action := report.Action
+		if action == "added" || action == "replaced" || action == "removed" {
+			action = "entry " + action
+		}
+		fmt.Fprintf(stdout, "Authoring Write Guard: %s %s\n", report.Path, action)
 	}
 }

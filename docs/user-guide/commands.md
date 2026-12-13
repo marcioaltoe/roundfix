@@ -24,6 +24,7 @@ installing, substitute `go run ./cmd/roundfix`.
 | `fetch` | [command guide](commands/fetch.md) |
 | `follow-up` | [command guide](commands/follow-up.md) |
 | `gc` | [command guide](commands/gc.md) |
+| `hook` | [command guide](commands/hook.md) |
 | `history` | [command guide](commands/history.md) |
 | `implement` | [command guide](commands/implement.md) |
 | `init` | [command guide](commands/init.md) |
@@ -117,3 +118,5 @@ Inside a Run, Agents own only assigned issue or task files, triage, code
 edits, tests, verification commands, and assigned status updates. They must
 not commit, push, resolve Review Source threads, edit unassigned files, or
 mark issues `duplicated` — the Daemon owns every one of those boundaries.
+
+Claude Code invokes `roundfix hook authoring-write` before Write and Edit.

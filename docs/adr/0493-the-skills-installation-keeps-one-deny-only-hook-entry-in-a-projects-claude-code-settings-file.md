@@ -1,5 +1,6 @@
 ---
 status: accepted
+amended_by: [ADR-0501]
 knowledge: true
 created_at: 2026-12-11T14:20:00Z
 updated_at: 2026-12-11T14:20:00Z
@@ -44,6 +45,12 @@ stops a plan is amended in the same Spec.
 and the skills stage of `roundfix baseline update` write the entry only when
 Project Config declares `skills.authoring.claude`. Where the declaration is
 absent they write none, and they remove the entry a former declaration left.
+
+Amended by ADR-0501 (2026-12-13): this remains the default. A project may set
+`skills.defer_claude_authoring_guard: true` to suspend entry creation, addition,
+replacement and removal through both installation routes. Deferral preserves
+any existing entry and changes neither the deny-only rule nor ADR-0494.
+
 
 **One entry, and nothing else.** The installation adds, replaces and removes
 its own entry. It creates the file when none exists. In a file that exists it

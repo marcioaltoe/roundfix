@@ -186,9 +186,7 @@ Without a fallback effort, `and effort <e>` reads `and no effort`. Tell the
 user which phase switched, from which model to which, and the limit line.
 Without waiting, start the same Author Subagent with the printed model and
 effort, the same brief, its returned output and the files it wrote; say in
-the brief that it runs on the fallback. If no fallback applies or the restart
-cannot start, report the error and author in the session only if the user
-says so. The entry remains even if the restart fails.
+the brief that it runs on the fallback. If no fallback applies, the author cannot start or the restart fails, report the reason and leave the phase and artifact pending. The entry remains even if the restart fails.
 
 | Exit | Meaning |
 | --- | --- |

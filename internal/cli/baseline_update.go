@@ -84,7 +84,7 @@ type baselineUpdateSkillsStage func(
 ) (baselineUpdateSkillsResult, error)
 
 type baselineUpdateSkillsDependencies struct {
-	loadAuthoring      func(context.Context, string) (*roundskills.AuthoringDeclaration, error)
+	loadAuthoring      func(context.Context, string) (authoringInstallPolicy, error)
 	stderr             io.Writer
 	recordLock         func(context.Context, string, []string) (baseline.OwnedSkillsLockUpdate, error)
 	resolveProjectRoot func(context.Context, string) (string, error)
@@ -614,24 +614,27 @@ func runBaselineUpdateSkillsStageWith(
 		result.Status = baselineUpdateSkillsFailed
 		return result, fmt.Errorf("resolve repository root for skills refresh: %w", err)
 	}
-	var declaration *roundskills.AuthoringDeclaration
+	var policy authoringInstallPolicy
 	if dependencies.loadAuthoring != nil {
-		declaration, err = dependencies.loadAuthoring(ctx, root)
+		policy, err = dependencies.loadAuthoring(ctx, root)
 		if err != nil {
 			result.Status = baselineUpdateSkillsFailed
 			return result, fmt.Errorf("apply the Authoring Model Declaration: %w", err)
 		}
 	}
 	installed, installErr := dependencies.install(ctx, roundskills.InstallRequest{
-		Target:     "project",
-		ProjectDir: root,
-		Authoring:  declaration,
+		Target:                    "project",
+		ProjectDir:                root,
+		Authoring:                 policy.Declaration,
+		DeferClaudeAuthoringGuard: policy.DeferClaudeAuthoringGuard,
 	})
 	if installErr != nil {
 		result.Status = baselineUpdateSkillsFailed
 		return result, fmt.Errorf("apply the Authoring Model Declaration: %w", installErr)
 	}
-	result.Authoring = authoringInstallReport(installed.Authoring)
+	if !policy.DeferClaudeAuthoringGuard {
+		result.Authoring = authoringInstallReport(installed.Authoring)
+	}
 	if dependencies.stderr != nil {
 		writeUncoveredAuthoringNotices(installed.Authoring, dependencies.stderr)
 	}
@@ -657,6 +660,9 @@ func runBaselineUpdateSkillsStageWith(
 		return result, errors.New("resolve external Repository Skill Set: Setup Manifest is unavailable")
 	}
 	if len(external) == 0 {
+		if policy.DeferClaudeAuthoringGuard {
+			result.Authoring = authoringInstallReport(installed.Authoring)
+		}
 		return result, nil
 	}
 
@@ -694,6 +700,9 @@ func runBaselineUpdateSkillsStageWith(
 	}
 	if len(result.Drifted) != 0 {
 		result.Status = baselineUpdateSkillsWarning
+	}
+	if policy.DeferClaudeAuthoringGuard {
+		result.Authoring = authoringInstallReport(installed.Authoring)
 	}
 	return result, nil
 }
@@ -833,7 +842,12 @@ func writeBaselineUpdateFailure(
 	result.Category = category
 	result.Message = err.Error()
 	result.NextAction = nextAction
-	fmt.Fprintf(stderr, "%s: baseline update failed: %v\n", app.Name, err)
+	var guardErr *roundskills.WriteGuardError
+	if errors.As(err, &guardErr) {
+		fmt.Fprintf(stderr, "%s: skills install failed: %v\n", app.Name, guardErr)
+	} else {
+		fmt.Fprintf(stderr, "%s: baseline update failed: %v\n", app.Name, err)
+	}
 	return writeBaselineUpdateOutcome(result, exit, jsonOutput, stdout, stderr)
 }
 
@@ -999,6 +1013,7 @@ func writeBaselineUpdateResult(result baselineUpdateResult, jsonOutput bool, std
 	}
 	if authoring := result.Skills.Authoring; authoring != nil {
 		fmt.Fprintf(stdout, "Authoring models: %d header(s), %d generated subagent(s), %d removed\n", len(authoring.Headers), len(authoring.Subagents), len(authoring.Removed))
+		writeGuardReport(authoring.WriteGuard, stdout)
 	}
 	if len(result.Skills.LockUpdated) != 0 {
 		fmt.Fprintf(stdout, "Skills lock updated: %d\n", len(result.Skills.LockUpdated))

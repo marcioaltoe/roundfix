@@ -267,6 +267,7 @@ authoring:
   open_questions: follow
 
 skills:
+  defer_claude_authoring_guard: true
   authoring:
     claude:
       idea:

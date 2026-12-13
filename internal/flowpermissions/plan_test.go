@@ -8,6 +8,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
+
+	"roundfix/internal/authoringguard"
 	"slices"
 	"strings"
 	"testing"
@@ -665,4 +668,471 @@ func TestPermissionPathBoundary(t *testing.T) {
 			t.Fatalf("%s: %s", state, reason)
 		}
 	})
+}
+
+func TestClaudeSettingsWritersShareLock(t *testing.T) {
+	const file = ".claude/settings.json"
+	const seed = `{"permissions":{"allow":["Bash(personal *)"]},"hooks":{"Stop":[{"hooks":[{"type":"command","command":"personal-hook"}]}]},"other":true}`
+	// The holder owns acquisition and release on one goroutine. Windows mutexes
+	// are recursive per OS thread, so a second handle on that thread is no test
+	// of exclusion. Cleanup signals and joins the holder even after t.Fatal.
+	hold := func(t *testing.T, path string) func() {
+		t.Helper()
+		acquired := make(chan error, 1)
+		release := make(chan struct{})
+		done := make(chan error, 1)
+		go func() {
+			handle, err := os.OpenRoot(path)
+			if err != nil {
+				acquired <- err
+				done <- nil
+				return
+			}
+			unlock, err := authoringguard.LockSettingsRoot(handle)
+			acquired <- err
+			if err == nil {
+				<-release
+				unlock()
+			}
+			done <- handle.Close()
+		}()
+		stopped := false
+		stop := func() {
+			if !stopped {
+				stopped = true
+				close(release)
+				if err := <-done; err != nil {
+					t.Errorf("close holder root: %v", err)
+				}
+			}
+		}
+		t.Cleanup(stop)
+		if err := <-acquired; err != nil {
+			t.Fatal(err)
+		}
+		return stop
+	}
+
+	for _, order := range []string{"contention", "guard_first", "permissions_first"} {
+		t.Run(order, func(t *testing.T) {
+			if order == "contention" {
+				t.Run("prepare", func(t *testing.T) {
+					root := t.TempDir()
+					guard, err := authoringguard.PlanFile(root, true)
+					if err != nil {
+						t.Fatal(err)
+					}
+					release := hold(t, root)
+					if err := guard.PrepareDirectory(); err == nil {
+						t.Fatal("preparation ignored held lock")
+					}
+					entries, err := os.ReadDir(root)
+					if err != nil || len(entries) != 0 {
+						t.Fatalf("preparation wrote under contention: %v %v", entries, err)
+					}
+					release()
+					if err := guard.PrepareDirectory(); err != nil {
+						t.Fatal(err)
+					}
+					if err := guard.Apply(); err != nil {
+						t.Fatal(err)
+					}
+				})
+				t.Run("checkout_identity", func(t *testing.T) {
+					root := t.TempDir()
+					alias := root + string(os.PathSeparator) + "."
+					first, err := os.OpenRoot(root)
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer first.Close()
+					second, err := os.OpenRoot(alias)
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer second.Close()
+					original, err := first.Stat(".")
+					if err != nil {
+						t.Fatal(err)
+					}
+					aliased, err := second.Stat(".")
+					if err != nil || !os.SameFile(original, aliased) {
+						t.Fatalf("alias identity: %v", err)
+					}
+					release := hold(t, root)
+					if unlock, err := authoringguard.LockSettingsRoot(second); err == nil {
+						unlock()
+						t.Fatal("alias ignored held lock")
+					}
+					other, err := os.OpenRoot(t.TempDir())
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer other.Close()
+					unlock, err := authoringguard.LockSettingsRoot(other)
+					if err != nil {
+						t.Fatalf("independent root: %v", err)
+					}
+					unlock()
+					release()
+					unlock, err = authoringguard.LockSettingsRoot(second)
+					if err != nil {
+						t.Fatalf("alias reacquisition: %v", err)
+					}
+					unlock()
+				})
+			}
+			for _, action := range []Action{ActionApply, ActionRemove} {
+				t.Run(string(action), func(t *testing.T) {
+					root := t.TempDir()
+					writeFixture(t, root, file, []byte(seed))
+					if action == ActionRemove {
+						p := previewFixture(t, root, Claude, ActionApply)
+						if _, err := Apply(root, Claude, ActionApply, p.Digest); err != nil {
+							t.Fatal(err)
+						}
+					}
+					path := filepath.Join(root, file)
+					if err := os.Chmod(path, 0600); err != nil {
+						t.Fatal(err)
+					}
+					preview := previewFixture(t, root, Claude, action)
+					guard, err := authoringguard.PlanFile(root, true)
+					if err != nil {
+						t.Fatal(err)
+					}
+					before := readFixture(t, root, file)
+					if order == "contention" {
+						beforeInfo, err := os.Stat(path)
+						if err != nil {
+							t.Fatal(err)
+						}
+						release := hold(t, root)
+						if _, err := Apply(root, Claude, action, preview.Digest); err == nil {
+							t.Fatal("permissions writer ignored held guard lock")
+						}
+						if err := guard.Apply(); err == nil {
+							t.Fatal("guard ignored held lock")
+						}
+						if got := readFixture(t, root, file); !bytes.Equal(got, before) {
+							t.Fatal("contention changed bytes")
+						}
+						info, err := os.Stat(path)
+						if err != nil || !os.SameFile(beforeInfo, info) || info.Mode() != beforeInfo.Mode() {
+							t.Fatalf("contention changed file identity or mode: %v %v", info, err)
+						}
+						if runtime.GOOS != "windows" && info.Mode().Perm() != 0600 {
+							t.Fatalf("Unix mode changed: %v", info.Mode())
+						}
+						entries, err := os.ReadDir(filepath.Dir(path))
+						if err != nil || len(entries) != 1 {
+							t.Fatalf("residue: %v %v", entries, err)
+						}
+						t.Log("nonblocking directory exclusion observed on", runtime.GOOS)
+						release()
+						if _, err := Apply(root, Claude, action, preview.Digest); err != nil {
+							t.Fatal(err)
+						}
+						guard, err = authoringguard.PlanFile(root, true)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if err := guard.Apply(); err != nil {
+							t.Fatal(err)
+						}
+					} else if order == "guard_first" {
+						if err := guard.Apply(); err != nil {
+							t.Fatal(err)
+						}
+						guarded := readFixture(t, root, file)
+						if _, err := Apply(root, Claude, action, preview.Digest); !errors.Is(err, ErrPreviewChanged) {
+							t.Fatalf("stale permissions: %v", err)
+						}
+						if !bytes.Equal(readFixture(t, root, file), guarded) {
+							t.Fatal("stale confirmation wrote")
+						}
+						preview = previewFixture(t, root, Claude, action)
+						if _, err := Apply(root, Claude, action, preview.Digest); err != nil {
+							t.Fatal(err)
+						}
+						var originalHooks, currentHooks map[string]json.RawMessage
+						if err := json.Unmarshal(guarded, &originalHooks); err != nil {
+							t.Fatal(err)
+						}
+						if err := json.Unmarshal(readFixture(t, root, file), &currentHooks); err != nil {
+							t.Fatal(err)
+						}
+						if !bytes.Equal(originalHooks["hooks"], currentHooks["hooks"]) {
+							t.Fatal("permissions changed exact hook bytes")
+						}
+					} else {
+						if _, err := Apply(root, Claude, action, preview.Digest); err != nil {
+							t.Fatal(err)
+						}
+						permitted := readFixture(t, root, file)
+						if err := guard.Apply(); err == nil {
+							t.Fatal("stale guard accepted")
+						}
+						if !bytes.Equal(readFixture(t, root, file), permitted) {
+							t.Fatal("stale guard wrote")
+						}
+						guard, err = authoringguard.PlanFile(root, true)
+						if err != nil {
+							t.Fatal(err)
+						}
+						expected, _, err := authoringguard.Edit(permitted, true)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if err := guard.Apply(); err != nil {
+							t.Fatal(err)
+						}
+						if !bytes.Equal(readFixture(t, root, file), expected) {
+							t.Fatal("fresh guard lost permissions")
+						}
+					}
+					after := readFixture(t, root, file)
+					state, err := authoringguard.Inspect(after)
+					if err != nil || state != "present" {
+						t.Fatalf("guard %s: %v", state, err)
+					}
+					for _, personal := range []string{`"Bash(personal *)"`, `"Stop":[{"hooks":[{"type":"command","command":"personal-hook"}]}]`, `"other":true`} {
+						if !bytes.Contains(after, []byte(personal)) {
+							t.Fatalf("lost %s", personal)
+						}
+					}
+					if p := previewFixture(t, root, Claude, action); p.Digest != "" {
+						t.Fatal("permissions update lost")
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestClaudeSettingsUseLockedRoot(t *testing.T) {
+	const file = ".claude/settings.json"
+	seed, _, err := authoringguard.Edit([]byte(`{"permissions":{"allow":["Bash(personal *)"]},"hooks":{"Stop":[{"hooks":[{"type":"command","command":"personal-hook"}]}]},"other":true}`), true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"read", "apply", "remove", "absent", "stale"} {
+		t.Run(name, func(t *testing.T) {
+			for _, wrongDigest := range []bool{false, true} {
+				t.Run(fmt.Sprint(wrongDigest), func(t *testing.T) {
+					a, b := t.TempDir(), t.TempDir()
+					action := ActionApply
+					data := seed
+					if name == "remove" {
+						p, err := planDataForTest(t, a, data)
+						if err != nil {
+							t.Fatal(err)
+						}
+						data = p
+						action = ActionRemove
+					}
+					if name != "absent" {
+						writeFixture(t, a, file, data)
+						writeFixture(t, b, file, data)
+					}
+					if name == "read" {
+						writeFixture(t, b, file, append(bytes.Clone(data), ' '))
+					}
+					expectedPlan, err := plan(a, Claude, action, shipped)
+					if err != nil {
+						t.Fatal(err)
+					}
+					pa := expectedPlan.Plan
+					pb := previewFixture(t, b, Claude, action)
+					if name == "read" && pa.Digest == pb.Digest {
+						t.Fatal("read snapshots must differ")
+					}
+					if (name == "apply" || name == "remove") && pa.Digest != pb.Digest {
+						t.Fatal("publication snapshots must match")
+					}
+					digest := pa.Digest
+					if wrongDigest {
+						digest = pb.Digest
+						if name != "read" {
+							digest = "wrong"
+						}
+					}
+					var beforeB os.FileInfo
+					if name != "absent" {
+						var err error
+						beforeB, err = os.Stat(filepath.Join(b, file))
+						if err != nil {
+							t.Fatal(err)
+						}
+						if err = os.Chmod(filepath.Join(a, file), 0600); err != nil {
+							t.Fatal(err)
+						}
+					}
+					alias := filepath.Join(t.TempDir(), "checkout")
+					if err := os.Symlink(a, alias); err != nil {
+						t.Fatal(err)
+					}
+					root, err := os.OpenRoot(alias)
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer root.Close()
+					unlock, err := authoringguard.LockSettingsRoot(root)
+					if err != nil {
+						root.Close()
+						t.Fatal(err)
+					}
+					defer func() {
+						if unlock != nil {
+							unlock()
+						}
+					}()
+					if err = os.Remove(alias); err != nil {
+						t.Fatal(err)
+					}
+					if err = os.Symlink(b, alias); err != nil {
+						t.Fatal(err)
+					}
+					if name == "stale" {
+						writeFixture(t, a, file, append(bytes.Clone(data), ' '))
+					}
+					_, err = applyPermissions(root, alias, Claude, action, digest)
+					unlock()
+					unlock = nil
+					root.Close()
+					refuse := wrongDigest || name == "stale"
+					if refuse && name == "absent" {
+						if _, err := os.Stat(filepath.Join(a, ".claude")); !errors.Is(err, os.ErrNotExist) {
+							t.Fatalf("refusal created A directory: %v", err)
+						}
+					}
+					if refuse {
+						if !errors.Is(err, ErrPreviewChanged) {
+							t.Fatalf("want stale refusal: %v", err)
+						}
+					} else if err != nil {
+						t.Fatalf("confirmation for A: %v", err)
+					}
+					if name == "absent" {
+						if _, err := os.Stat(filepath.Join(b, ".claude")); !errors.Is(err, os.ErrNotExist) {
+							t.Fatalf("B created: %v", err)
+						}
+					} else {
+						wantB := data
+						if name == "read" {
+							wantB = append(bytes.Clone(data), ' ')
+						}
+						if !bytes.Equal(readFixture(t, b, file), wantB) {
+							t.Fatal("B changed")
+						}
+						afterB, err := os.Stat(filepath.Join(b, file))
+						if err != nil || !os.SameFile(beforeB, afterB) || beforeB.Mode() != afterB.Mode() {
+							t.Fatalf("B identity/mode changed: %v", err)
+						}
+					}
+					if refuse && name != "absent" && name != "stale" && !bytes.Equal(readFixture(t, a, file), data) {
+						t.Fatal("refusal changed A")
+					}
+					if !refuse {
+						after := readFixture(t, a, file)
+						if !bytes.Equal(after, expectedPlan.after) {
+							t.Fatal("A output bytes differ from confirmed edit")
+						}
+						if name != "absent" {
+							state, err := authoringguard.Inspect(after)
+							if err != nil || state != "present" {
+								t.Fatalf("guard lost: %s %v", state, err)
+							}
+							for _, personal := range []string{`"Bash(personal *)"`, `"Stop":[{"hooks":[{"type":"command","command":"personal-hook"}]}]`, `"other":true`} {
+								if !bytes.Contains(after, []byte(personal)) {
+									t.Fatalf("lost exact bytes %s", personal)
+								}
+							}
+						}
+						expected, err := plan(a, Claude, action, shipped)
+						if err != nil || expected.Digest != "" {
+							t.Fatalf("A did not receive changes: %+v %v", expected, err)
+						}
+						if name != "absent" && runtime.GOOS != "windows" {
+							info, err := os.Stat(filepath.Join(a, file))
+							if err != nil || info.Mode().Perm() != 0600 {
+								t.Fatalf("A mode: %v %v", info, err)
+							}
+						}
+					}
+					if name == "stale" {
+						if !bytes.Equal(readFixture(t, a, file), append(bytes.Clone(data), ' ')) {
+							t.Fatal("newer A overwritten")
+						}
+						fresh := previewFixture(t, a, Claude, action)
+						if _, err := Apply(a, Claude, action, fresh.Digest); err != nil {
+							t.Fatal(err)
+						}
+					}
+					for _, tree := range []string{a, b} {
+						matches, err := filepath.Glob(filepath.Join(tree, ".claude/.roundfix-flow-*"))
+						if err != nil || len(matches) != 0 {
+							t.Fatalf("temporary residue: %v %v", matches, err)
+						}
+					}
+				})
+			}
+		})
+	}
+	t.Run("stale_publication", func(t *testing.T) {
+		for _, action := range []Action{ActionApply, ActionRemove} {
+			t.Run("before_publication/"+string(action), func(t *testing.T) {
+				a, b := t.TempDir(), t.TempDir()
+				data := seed
+				if action == ActionRemove {
+					data, err = planDataForTest(t, a, data)
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				writeFixture(t, a, file, data)
+				writeFixture(t, b, file, data)
+				root, err := os.OpenRoot(a)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer root.Close()
+				unlock, err := authoringguard.LockSettingsRoot(root)
+				if err != nil {
+					t.Fatal(err)
+				}
+				prepared, err := planFromRoot(root, "", Claude, action, shipped)
+				if err != nil {
+					unlock()
+					t.Fatal(err)
+				}
+				newer := append(bytes.Clone(data), ' ')
+				writeFixture(t, a, file, newer)
+				_, err = publishClaude(root, prepared, prepared.Digest)
+				unlock()
+				if !errors.Is(err, ErrPreviewChanged) {
+					t.Fatalf("publication accepted stale bytes: %v", err)
+				}
+				if !bytes.Equal(readFixture(t, a, file), newer) || !bytes.Equal(readFixture(t, b, file), data) {
+					t.Fatal("stale publication changed a tree")
+				}
+				matches, err := filepath.Glob(filepath.Join(a, ".claude/.roundfix-flow-*"))
+				if err != nil || len(matches) > 0 {
+					t.Fatalf("residue: %v %v", matches, err)
+				}
+				fresh := previewFixture(t, a, Claude, action)
+				if _, err := Apply(a, Claude, action, fresh.Digest); err != nil {
+					t.Fatalf("fresh retry after unlock: %v", err)
+				}
+			})
+		}
+	})
+
+}
+
+func planDataForTest(t *testing.T, root string, data []byte) ([]byte, error) {
+	t.Helper()
+	writeFixture(t, root, ".claude/settings.json", data)
+	p, err := plan(root, Claude, ActionApply, shipped)
+	return p.after, err
 }

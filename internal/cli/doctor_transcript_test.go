@@ -52,7 +52,7 @@ func TestDoctorTranscriptNamesTheDifferingFieldAndTheLargeWindow(t *testing.T) {
 	for i, line := range lines {
 		if line == want {
 			found = true
-			if i == 0 || !strings.HasPrefix(lines[i-1], "authoring-models: warn (the installed files do not match the Authoring Model Declaration: ") || !strings.HasSuffix(lines[i-1], "; claude: prd.reasoning_effort "+declared+", recommended "+recommendation.PRD.ReasoningEffort+"; next: set skills.authoring in .roundfixrc.yml to the recommended values, then run roundfix skills install --target project)") {
+			if i < 2 || lines[i-1] != "authoring-write-guard: ok (.claude/settings.json holds the entry; it needs Claude Code 2.1.69 or newer)" || !strings.HasPrefix(lines[i-2], "authoring-models: warn (the installed files do not match the Authoring Model Declaration: ") || !strings.HasSuffix(lines[i-2], "; claude: prd.reasoning_effort "+declared+", recommended "+recommendation.PRD.ReasoningEffort+"; next: set skills.authoring in .roundfixrc.yml to the recommended values, then run roundfix skills install --target project)") {
 				t.Fatalf("authoring transcript mismatch: %s", &out)
 			}
 		}

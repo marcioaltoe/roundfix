@@ -136,13 +136,13 @@ func TestTheRoundfixSkillRecordsEachPhaseAndStatesThePhaseBoundary(t *testing.T)
 		}, phrase: "A scheduled wake-up returns to the same session with its whole context; never use one to watch a Delivery Queue or Run.", want: 1},
 		{name: "a_fix_stays_in_the_session", place: func(text string) string {
 			return roundfixNumberedItem(roundfixSection(text, "--follow-up"), 8)
-		}, phrase: "A fix or a refactor is authored in the session", want: 1},
+		}, phrase: "A fix or a refactor is authored in the session", want: 0},
 		{name: "the_turn_still_arms_or_says", place: func(text string) string {
 			return roundfixNumberedItem(roundfixSection(text, "--follow-up"), 8)
 		}, phrase: "arm a detached Run, the Delivery Queue or a scheduled wake-up, or say plainly that work stops and what remains", want: 1},
 		{name: "unattended_asks_no_question", place: func(text string) string {
 			return roundfixSection(text, "--unattended")
-		}, phrase: "This mode asks no question about where a fix or a refactor is authored", want: 1},
+		}, phrase: "A fix or a refactor follows the same Author Subagent route as every other Authoring Phase", want: 1},
 		{name: "unattended_no_phase_ends_the_session", place: func(text string) string {
 			return roundfixSection(text, "--unattended")
 		}, phrase: "With nobody present no phase of a Spec ends the session either", want: 1},

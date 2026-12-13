@@ -16,6 +16,7 @@ import (
 
 	"roundfix/internal/agent"
 	"roundfix/internal/app"
+	"roundfix/internal/authoringguard"
 	"roundfix/internal/baseline"
 	roundconfig "roundfix/internal/config"
 	"roundfix/internal/lighttier"
@@ -127,6 +128,9 @@ func runDoctorCommand(ctx context.Context, args []string, stdout, stderr io.Writ
 	}
 	if state, report := loadedAuthoringState(loaded); report {
 		results = append(results, doctorAuthoringModelsResult(state))
+	}
+	if result, report := doctorAuthoringWriteGuardResult(loaded); report {
+		results = append(results, result)
 	}
 	claudeHome := ""
 	for _, entry := range environment.environ {
@@ -957,4 +961,35 @@ func printDoctorResult(stdout io.Writer, result CheckResult) {
 func printDoctorFailure(err error, stderr io.Writer) {
 	fmt.Fprintf(stderr, "%s: doctor failed: %v\n", app.Name, err)
 	fmt.Fprintf(stderr, "Run '%s doctor --help' for usage.\n", app.Name)
+}
+
+func doctorAuthoringWriteGuardResult(loaded roundconfig.Loaded) (CheckResult, bool) {
+	h := loaded.Config.Skills.Authoring.Claude
+	if h == nil || (h.Idea == nil && h.PRD == nil && h.TechSpec == nil && h.Tasks == nil) {
+		return CheckResult{}, false
+	}
+	result := CheckResult{Name: "authoring-write-guard", Status: CheckStatusWarn, NextAction: "roundfix skills install --target project"}
+	data, err := authoringguard.ReadSettings(loaded.GitRoot)
+	state := authoringguard.State("missing")
+	if err == nil {
+		state, err = authoringguard.Inspect(data)
+	} else if errors.Is(err, os.ErrNotExist) {
+		err = nil
+	}
+	if err != nil {
+		result.Detail = ".claude/settings.json cannot be read as strict JSON"
+		result.NextAction = "fix the file, then run roundfix skills install --target project"
+	} else {
+		switch state {
+		case "present":
+			result.Status = CheckStatusOK
+			result.Detail = ".claude/settings.json holds the entry; it needs Claude Code 2.1.69 or newer"
+			result.NextAction = ""
+		case "other-form":
+			result.Detail = ".claude/settings.json holds another form of the Authoring Write Guard entry"
+		default:
+			result.Detail = ".claude/settings.json lacks the Authoring Write Guard entry"
+		}
+	}
+	return result, true
 }

@@ -6,6 +6,7 @@
 package baseline
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -67,4 +68,60 @@ func TestTheSpecWorkflowRootBlockStatesHowAnAuthoringPhaseKeepsItsModel(t *testi
 		}
 		t.Fatal("missing authoring bullet scoped to Claude Code")
 	})
+}
+
+func TestGuardReinstallWaitsForActivationPrerequisites(t *testing.T) {
+	t.Parallel()
+	catalog := mustEmbeddedCatalog(t)
+	template, ok := catalog.TemplateContent("template.root.spec-workflow")
+	if !ok {
+		t.Fatal("missing template")
+	}
+	check := func(name, text string) {
+		t.Helper()
+		text = strings.Join(strings.Fields(text), " ")
+		for _, want := range []string{"After the Baseline update, when the repository’s activation prerequisites are satisfied, run `roundfix skills install --target project`.", "Where Author Subagents are declared for Claude Code, a session writes no Authoring Artifact; the Authoring Write Guard refuses the attempt."} {
+			if strings.Count(text, want) != 1 {
+				t.Errorf("%s omits conditional contract %q", name, want)
+			}
+		}
+		if strings.Contains(text, "After the Baseline update that brings this text, run") {
+			t.Errorf("%s retains unconditional activation", name)
+		}
+	}
+	check("template", string(template.Data))
+	plan := buildTestPlan(t, newPlanRepository(t))
+	for _, path := range []string{"AGENTS.md", "docs/agents/spec-routing.md"} {
+		check(path, string(planPostimage(t, plan, path).Content))
+		golden, ok := catalog.Asset("formatter-fixtures/standard-typescript-monorepo/golden/" + path)
+		if !ok {
+			t.Fatal("missing golden", path)
+		}
+		check("golden "+path, string(golden.Data))
+	}
+	// The routing clause is also checked directly, so a renderer cannot hide stale source.
+	data, ok := catalog.Asset("modules/spec-workflow.json")
+	if !ok {
+		t.Fatal("missing module")
+	}
+	var module struct {
+		Rules []struct {
+			Clauses []struct{ ID, Guidance string }
+		}
+	}
+	if err := json.Unmarshal(data.Data, &module); err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, rule := range module.Rules {
+		for _, clause := range rule.Clauses {
+			if clause.ID == "clause.spec.open-authoring-question-02-record" {
+				check(clause.ID, clause.Guidance)
+				found = true
+			}
+		}
+	}
+	if !found {
+		t.Fatal("missing routing clause")
+	}
 }

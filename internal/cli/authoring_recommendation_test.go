@@ -77,6 +77,9 @@ func TestDoctorRecommendsAnAuthoringDeclarationWhenNoneIsDeclared(t *testing.T) 
 				want = expectedAuthoringDifferenceLine(t, "", false) + "\n"
 			}
 			following := "claude-auto-compact:"
+			if name == "declared" {
+				following = "authoring-write-guard:"
+			}
 			assertAuthoringRecommendationPosition(t, stdout.String(), "skills:", "authoring-models:", want, following)
 			if after := snapshotDoctorPath(t, root); !reflect.DeepEqual(before, after) {
 				t.Fatal("Doctor changed the repository")

@@ -18,6 +18,16 @@ func TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines(t *testing.T) {
 		{"mirror_reference", "skills/roundfix/references/deliver.md"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			if tc.name == "guide" {
+				t.Run("author_amendment", func(t *testing.T) {
+					guide := strings.Join(strings.Fields(readContractDocument(t, filepath.Join(root, tc.path))), " ")
+					reference := strings.Join(strings.Fields(readContractDocument(t, filepath.Join(root, ".agents/skills/roundfix/references/deliver.md"))), " ")
+					action := "if the failed Task's text prescribes the value the blocker locates, amend it in <worktree> to one no Secret Pattern matches (letters only, or fewer than 20 characters); then run roundfix deliver retry <slug>, whose rerun returns any Secret Match to the Agent as Verification Feedback"
+					if !strings.Contains(reference, action) || !strings.Contains(guide, "`"+action+"`. If the session lists an Author Subagent, it gives that author the exact text and the author makes the amendment.") {
+						t.Error("recovery action or adjacent author handoff missing")
+					}
+				})
+			}
 			text := strings.Join(strings.Fields(readContractDocument(t, filepath.Join(root, tc.path))), " ")
 			for _, want := range []string{
 				"Owner: Delivery Queue has no recorded owner and <n> item(s) can still advance; run roundfix deliver resume",

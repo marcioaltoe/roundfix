@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -100,6 +101,7 @@ Usage:
   roundfix storage report
   roundfix upgrade [--check]
   roundfix update check [--refresh] [--format <text|json>]
+  roundfix hook authoring-write
   roundfix permissions [--harness <claude|codex|opencode>] [--remove] [--apply <digest>] [--format <text|json>]
   roundfix runs
   roundfix runs list [--all] [--state <active|terminal|all>] [--limit N] [--format <table|plain>] [--wide]
@@ -145,6 +147,7 @@ Commands:
   storage    Report measured Run Database and Artifact Root storage
   upgrade    Upgrade the Roundfix binary from GitHub Releases
   update     Report a newer release and this repository's Baseline plan
+  hook         Run a harness hook
   permissions  Show or apply the Flow Command List for an Agent harness
   runs       List Runs from the Run Database
   corrections  Declare the cause of a delivery correction and report Corrections by authoring model
@@ -314,6 +317,7 @@ type commandDependencies struct {
 	runBrowserSession               func(context.Context, io.Writer, []store.Run, []store.Run) (roundtui.BrowserOutcome, error)
 	browserAttachCockpit            func(context.Context, roundconfig.Loaded, *store.Store, store.Run, attachCapacities, io.Writer, io.Writer) int
 	setup                           setupDependencies
+	hookInput                       func() io.Reader
 	profilesConfigureInput          func() io.Reader
 	confirmProfilesConfigure        func(context.Context, io.Writer, string) (bool, error)
 	implementOwnerIdentity          func(context.Context) string
@@ -399,6 +403,7 @@ func defaultCommandDependencies() commandDependencies {
 		runBrowserSession:               runBrowserSession,
 		browserAttachCockpit:            browserAttachCockpit,
 		setup:                           defaultSetupDependencies(),
+		hookInput:                       func() io.Reader { return os.Stdin },
 		profilesConfigureInput:          func() io.Reader { return os.Stdin },
 		confirmProfilesConfigure:        defaultConfirmProfilesConfigure,
 		implementOwnerIdentity:          implementOwnerIdentity,
@@ -635,6 +640,8 @@ func runWithContext(ctx context.Context, args []string, stdout, stderr io.Writer
 		return runUpgradeCommand(ctx, args[1:], stdout, stderr, environment)
 	case "update":
 		return runUpdateCommand(ctx, args[1:], stdout, stderr, environment)
+	case "hook":
+		return runHookCommand(ctx, args[1:], stdout, stderr, environment)
 	case "permissions":
 		return runPermissionsCommand(ctx, args[1:], stdout, stderr, environment)
 	case "runs":
@@ -1433,7 +1440,7 @@ func runSkillsInstall(ctx context.Context, args []string, stdout, stderr io.Writ
 		targetDirs[targetValue] = strings.TrimSpace(*dir)
 	}
 	projectRoot := ""
-	var declaration *roundskills.AuthoringDeclaration
+	var policy authoringInstallPolicy
 	if targetValue == "project" && strings.TrimSpace(*dir) == "" {
 		var err error
 		workDir, workDirErr := environment.resolveWorkDir("resolve work directory")
@@ -1446,26 +1453,33 @@ func runSkillsInstall(ctx context.Context, args []string, stdout, stderr io.Writ
 			fmt.Fprintf(stderr, "%s: skills install failed: %v\n", app.Name, err)
 			return exitPreflight
 		}
-		declaration, err = loadAuthoringDeclaration(environment, projectRoot, stderr)
+		policy, err = loadAuthoringInstallPolicy(environment, projectRoot, stderr)
 		if err != nil {
 			fmt.Fprintf(stderr, "%s: skills install failed: %v\n", app.Name, err)
 			return exitPreflight
 		}
 	}
 	result, err := roundskills.Install(ctx, roundskills.InstallRequest{
-		Target:     targetValue,
-		TargetDirs: targetDirs,
-		ProjectDir: projectRoot,
-		Authoring:  declaration,
+		Target:                    targetValue,
+		TargetDirs:                targetDirs,
+		ProjectDir:                projectRoot,
+		Authoring:                 policy.Declaration,
+		DeferClaudeAuthoringGuard: policy.DeferClaudeAuthoringGuard,
 	})
 	if err != nil {
 		fmt.Fprintf(stderr, "%s: skills install failed: %v\n", app.Name, err)
 		return exitPreflight
 	}
+	// Defer success output until lock recording and project setup also succeed.
+	successOutput := stdout
+	var deferredOutput bytes.Buffer
+	if result.Authoring.WriteGuard != nil && result.Authoring.WriteGuard.Action == "deferred" {
+		stdout = &deferredOutput
+	}
 	for _, installed := range result.Targets {
 		fmt.Fprintf(stdout, "Installed Roundfix skill for %s: %s (%d file(s))\n", installed.Target, installed.Dir, installed.Files)
 	}
-	writeAuthoringInstall(result.Authoring, declaration, stdout, stderr)
+	writeAuthoringInstall(result.Authoring, policy.Declaration, stdout, stderr)
 	if targetValue == "project" && projectRoot != "" {
 		updated, err := baseline.RecordInstalledOwnedSkills(ctx, projectRoot, roundskills.Names())
 		if err != nil {
@@ -1482,6 +1496,9 @@ func runSkillsInstall(ctx context.Context, args []string, stdout, stderr io.Writ
 			fmt.Fprintf(stderr, "%s: skills install failed: %v\n", app.Name, err)
 			return exitPreflight
 		}
+	}
+	if deferredOutput.Len() != 0 {
+		fmt.Fprint(successOutput, deferredOutput.String())
 	}
 	return exitOK
 }
@@ -6140,6 +6157,10 @@ Options:
   --category  Agent Work Category: general, backend, frontend, data, infra, docs, test, chore, qa, or review
   --json      Print deterministic validation JSON
 `
+	case "hook":
+		return hookUsage
+	case "hook authoring-write":
+		return authoringWriteUsage
 	case "permissions":
 		return permissionsUsage
 	case "history":

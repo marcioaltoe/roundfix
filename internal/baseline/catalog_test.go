@@ -1400,8 +1400,8 @@ func catalogMutationTests() []catalogMutationTest {
 					t,
 					assets,
 					"modules/autonomous-work.json",
-					`"guidance": "The Supervisor must not write feature code or tests."`,
-					`"guidance": "The Supervisor must not write feature code or tests.", "weakens": ["clause.core.fix-root-causes"]`,
+					`"guidance": "The Supervisor must not write feature code or tests. A Supervisor with Author Subagents hands every Authoring Artifact to them."`,
+					`"guidance": "The Supervisor must not write feature code or tests. A Supervisor with Author Subagents hands every Authoring Artifact to them.", "weakens": ["clause.core.fix-root-causes"]`,
 				)
 			},
 		},

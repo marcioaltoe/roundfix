@@ -76,6 +76,7 @@ var shipped = list{
 		{Words: []string{"gh", "pr", "view"}},
 	},
 	exclusions: []Exclusion{
+		{Words: []string{"roundfix", "hook"}, Reason: "a harness invokes it, not an Agent"},
 		{Words: []string{"roundfix", "baseline"}, Reason: "the Roundfix skill tells a session to ask you first"},
 		{Words: []string{"roundfix", "profiles"}, Reason: "the Roundfix skill tells a session to ask you first"},
 		{Words: []string{"roundfix", "release"}, Reason: "the Roundfix skill tells a session to ask you first"},

@@ -64,6 +64,7 @@ Would add under permissions.ask, to keep these options asked about (<m>):
 
 Left out, and still asked about:
   roundfix permissions: the command that applies this list
+  roundfix hook: a harness invokes it, not an Agent
   roundfix baseline, profiles, release, skills: the Roundfix skill tells a session to ask you first
   git -C, config, init, merge, mv, push, remote, repack, switch, worktree: they change the repository or its configuration
   gh auth: it changes your credentials

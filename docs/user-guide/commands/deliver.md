@@ -650,7 +650,7 @@ Task's commit carried a secret, the next action is `if the failed Task's
 text prescribes the value the blocker locates, amend it in <worktree> to
 one no Secret Pattern matches (letters only, or fewer than 20 characters);
 then run roundfix deliver retry <slug>, whose rerun returns any Secret
-Match to the Agent as Verification Feedback`.
+Match to the Agent as Verification Feedback`. If the session lists an Author Subagent, it gives that author the exact text and the author makes the amendment.
 
 If retry cannot prove the started Queue Owner is live while an item can
 advance, it exits `2` and prints `Retry failed` on standard error, with

@@ -111,8 +111,7 @@ task_01 stays failed — verification failed
 ```
 
 If a Task's Verification is unsatisfiable because the task file names a
-non-hermetic or impossible command, fix that task file's `## Verification`
-section and re-run Settle. Settle re-reads the task file on each invocation.
+non-hermetic or impossible command, discover the available Author Subagents first. When any author is listed, have an Author Subagent fix that task file's `## Verification` section and re-run Settle. The session gives the Author Subagent the exact text or the decision; the Author Subagent writes it. Only a session listing no Author Subagents may repair an authorized unsatisfiable Verification inline. Settle re-reads the task file on each invocation.
 There is no skip-verification flag: Verification is the only gate before
 settling, committing, or integrating Task work.
 

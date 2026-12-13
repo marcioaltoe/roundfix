@@ -228,3 +228,66 @@ matching lock entry exists. Each name whose hash changed is reported as
 `Removed skills-lock.json ref: <name>` for each entry whose `ref` was removed.
 
 Roundfix reads a `skills-lock.json` of version 1 or 2, the version the skills CLI 1.8 writes; every `computedHash` it writes into the lock or compares with an installed folder follows the hash algorithm of the version the file declares, and it never changes that version.
+
+Project Config may set `skills.defer_claude_authoring_guard: true` (a YAML
+boolean, default `false`). Both `roundfix skills install --target project` and
+the applied skills stage of `roundfix baseline update` read the target
+project's setting, even without an authoring declaration. User Config's entire
+`skills` mapping is ignored before validation, with one warning:
+`config: skills in User Config is ignored; set skills in Project Config`.
+Quoted booleans and other non-boolean project values fail before installation
+with `skills.defer_claude_authoring_guard must be a boolean`.
+
+While true, installation skips all guard inspection and writes, including
+removal on declaration withdrawal; it preserves a preinstalled entry. Skills,
+headers, generated authors, cleanup and lock recording still run. Each
+successful project installation prints exactly once on stdout:
+`Authoring Write Guard: .claude/settings.json deferred`.
+Baseline JSON includes `skills.authoring.writeGuard` as
+`{"path":".claude/settings.json","action":"deferred"}`, even when this is the
+only authoring result. Deferred is a policy report, not a file action or proof
+of installation, and does not disable an existing guard. Failed installation
+never reports successful deferral. Direct install is text only; success exits
+0. Existing stderr notices and failure exits remain: direct install exits 2,
+and a failed Baseline skills stage exits 1. Reports contain no settings text.
+
+Doctor continues to inspect the physical entry. Reinstalling cannot clear its
+missing-entry warning while deferral holds. Remove the key or set it to false
+to resume normal management, including entry removal when the declaration is
+withdrawn. Non-project targets and explicit directory overrides do not use this
+policy. Baseline preview and `--no-skills` skip installation and report no
+deferral.
+
+By default, the Authoring Write Guard is installed in `.claude/settings.json` when
+`skills.authoring.claude` declares an authoring phase. Installation reports
+`Authoring Write Guard: .claude/settings.json created`, or `entry added`,
+`entry replaced`, `entry removed`, or `unchanged`. Baseline JSON includes
+`skills.authoring.writeGuard` with `path` and `action`.
+Outside deferral, remove the declaration and reinstall to remove the guard entry. With no declaration
+and no entry, no report is printed. Settings that cannot be edited safely stop
+the skills installation before any installation file is written; fix the file
+and run `roundfix skills install --target project` again.
+
+
+Settings access stays confined to the intended checkout: linked or non-regular
+settings paths and changed directory identities are refused. Doctor uses the
+same confinement for read-only inspection. Outside deferral, all settings and generated-author
+preflight checks finish before installation writes. A preflight refusal writes
+no installation files. Installation publishes a new or replacement guard only
+after skills and authors succeed; outside deferral, withdrawal removes the guard before authors.
+
+If settings change during installation, publication is refused and the newer
+file is preserved. This late failure can leave skills or authors installed;
+it does not roll back unrelated writes. Run a fresh
+`roundfix skills install --target project` to replan and retry. Snapshot checks
+cover existence, file identity, contents and permissions. Cooperating Roundfix
+settings applies serialize on the checkout directory on Unix. External editors
+can still race the final check and atomic rename; this is not filesystem
+compare-and-swap.
+
+The first governing repository decides the hook call, including silent
+acceptance of an exact declared author. Session configuration is consulted only
+when the target checkout does not govern. Existing directory aliases resolve
+consistently for the Spec Root and target parent; uncreated directory suffixes
+remain valid. The guard still covers only Write/Edit on the five Authoring
+Artifact kinds directly inside a Spec folder, with archive paths excluded.

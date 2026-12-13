@@ -13,6 +13,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"roundfix/internal/authoringguard"
 	"roundfix/internal/mdtree"
 	"roundfix/internal/skillhash"
 )
@@ -79,10 +80,11 @@ type openAIManifest struct {
 }
 
 type InstallRequest struct {
-	Authoring  *AuthoringDeclaration
-	Target     string
-	TargetDirs map[string]string
-	ProjectDir string
+	Authoring                 *AuthoringDeclaration
+	DeferClaudeAuthoringGuard bool
+	Target                    string
+	TargetDirs                map[string]string
+	ProjectDir                string
 }
 
 type InstalledTarget struct {
@@ -469,15 +471,45 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
 	}
 
 	var authoring authoringInstallPlan
+	var guard authoringguard.FilePlan
 	project := (strings.TrimSpace(req.Target) == "" || strings.TrimSpace(req.Target) == "project") && strings.TrimSpace(req.TargetDirs["project"]) == ""
 	if project {
+		declared := false
+		if req.Authoring != nil && req.Authoring.Harness == "claude" {
+			for _, phase := range AuthoringPhases() {
+				if _, ok := req.Authoring.Entries[phase.Key]; ok {
+					declared = true
+				}
+			}
+		}
+		if !req.DeferClaudeAuthoringGuard {
+			guard, err = authoringguard.PlanFile(req.ProjectDir, declared)
+			if err != nil {
+				return InstallResult{}, &WriteGuardError{Reason: err}
+			}
+		}
 		authoring, err = prepareAuthoringInstall(ctx, req.ProjectDir, req.Authoring, files)
 		if err != nil {
 			return InstallResult{}, err
 		}
 	}
+	if project {
+		if err := ctx.Err(); err != nil {
+			return InstallResult{}, err
+		}
+		if !req.DeferClaudeAuthoringGuard {
+			if err := guard.PrepareDirectory(); err != nil {
+				return InstallResult{}, &WriteGuardError{Reason: err}
+			}
+		}
+	}
 	result := InstallResult{Targets: make([]InstalledTarget, 0, len(targets))}
 	result.Authoring = authoring.result
+	if project && req.DeferClaudeAuthoringGuard {
+		result.Authoring.WriteGuard = &WriteGuardReport{Path: ".claude/settings.json", Action: "deferred"}
+	} else if guard.Action != "" {
+		result.Authoring.WriteGuard = &WriteGuardReport{Path: ".claude/settings.json", Action: string(guard.Action)}
+	}
 	for _, target := range orderedTargets(targets) {
 		if err := ctx.Err(); err != nil {
 			return InstallResult{}, err
@@ -498,8 +530,24 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
 		})
 	}
 	if project {
+		if err := ctx.Err(); err != nil {
+			return InstallResult{}, err
+		}
+		if !req.DeferClaudeAuthoringGuard && guard.Action == "removed" {
+			if err := guard.Apply(); err != nil {
+				return InstallResult{}, &WriteGuardError{Reason: err}
+			}
+		}
 		if err := authoring.apply(ctx, req.ProjectDir); err != nil {
 			return InstallResult{}, err
+		}
+		if err := ctx.Err(); err != nil {
+			return InstallResult{}, err
+		}
+		if !req.DeferClaudeAuthoringGuard && guard.Action != "removed" && guard.Action != "" {
+			if err := guard.Apply(); err != nil {
+				return InstallResult{}, &WriteGuardError{Reason: err}
+			}
 		}
 	}
 	return result, nil

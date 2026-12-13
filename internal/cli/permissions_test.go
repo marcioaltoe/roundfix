@@ -52,6 +52,7 @@ func permissionsClaudeTranscript(p flowpermissions.Plan) string {
 	}
 	out.WriteString("  These ask in every permission mode, a session that skips prompts included.\n\nLeft out, and still asked about:\n")
 	out.WriteString("  roundfix permissions: the command that applies this list\n")
+	out.WriteString("  roundfix hook: a harness invokes it, not an Agent\n")
 	out.WriteString("  roundfix baseline, profiles, release, skills: the Roundfix skill tells a session to ask you first\n")
 	out.WriteString("  git -C, config, init, merge, mv, push, remote, repack, switch, worktree: they change the repository or its configuration\n")
 	out.WriteString("  gh auth: it changes your credentials\n")
@@ -470,8 +471,8 @@ func TestRootHelpNamesThePermissionsCommand(t *testing.T) {
 	var out, diagnostics bytes.Buffer
 	code := runCLI(t, []string{"--help"}, &out, &diagnostics)
 	for _, line := range []string{
-		"  roundfix update check [--refresh] [--format <text|json>]\n  roundfix permissions [--harness <claude|codex|opencode>] [--remove] [--apply <digest>] [--format <text|json>]\n",
-		"  update     Report a newer release and this repository's Baseline plan\n  permissions  Show or apply the Flow Command List for an Agent harness\n",
+		"  roundfix update check [--refresh] [--format <text|json>]\n  roundfix hook authoring-write\n  roundfix permissions [--harness <claude|codex|opencode>] [--remove] [--apply <digest>] [--format <text|json>]\n",
+		"  update     Report a newer release and this repository's Baseline plan\n  hook         Run a harness hook\n  permissions  Show or apply the Flow Command List for an Agent harness\n",
 	} {
 		if code != 0 || diagnostics.Len() != 0 || !strings.Contains(out.String(), line) {
 			t.Fatalf("missing %q: exit=%d stdout=%s stderr=%s", line, code, &out, &diagnostics)

@@ -146,3 +146,11 @@ while the Praetor, the Jarvis and the Censor stay on the global model.
 
 - Idea, PRD, TechSpec and Tasks are not written by the Sonnet session: the session asks Marcio the questions and gathers the decisions; writing the files goes to the phase's Author Subagent (`.claude/agents/roundfix-<phase>-author.md`), on the model declared in `skills.authoring`; where the repository does not have it yet, to the Agent tool with model `opus`. The subagent loads the `write-*` skill with the full context.
 - Plan review belongs to the Praetor.
+
+- In this repository only an Author Subagent writes an Authoring Artifact; the Authoring Write Guard enforces this rule in Claude Code.
+
+## Authoring Write Guard activation hold
+
+- **mandatory**: Marcio’s decision of 2026-12-12 22:25 BRT keeps activation pending. The Supervisor owns the real successful Run Exemption Proof from 2026-12-14 BRT onward, independent of migration and preserving ongoing Runs. Roundfix itself must wait for that proof and separate authorization before activation, including through the Baseline skills stage. Fixtures confer no activation authority.
+
+- **mandatory**: Marcio’s decision 129 of 2026-12-13 sets `skills.defer_claude_authoring_guard: true` in this repository. Keep that hold through both project skills installation and the Baseline skills stage, even after successful fixture checks. The Supervisor owns the real successful Run Exemption Proof from 2026-12-14 BRT onward, independent of migration and preserving ongoing Runs. Lifting deferral and publishing the entry through either route require that proof and separate express activation authority; this decision authorizes no activation or release. Preserve the existence, bytes and mode of the shared Claude settings and checked-in agents.

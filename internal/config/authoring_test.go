@@ -67,7 +67,7 @@ func TestTheAuthoringModelDeclarationIsReadFromProjectConfig(t *testing.T) {
 func TestTheAuthoringModelDeclarationRefusesWhatItDoesNotKnow(t *testing.T) {
 	t.Parallel()
 	cases := []struct{ name, text, message string }{
-		{"skills_key", "skills: {other: {}}", "skills.other is not a supported key; expected authoring"},
+		{"skills_key", "skills: {other: {}}", "skills.other is not a supported key; expected authoring or defer_claude_authoring_guard"},
 		{"harness", "skills: {authoring: {codex: {}}}", "skills.authoring.codex is not a supported harness; this Roundfix supports claude"},
 		{"phase_key", "skills: {authoring: {claude: {other: {}}}}", "skills.authoring.claude.other is not a supported key; expected idea, prd, techspec, tasks, research or reader"},
 		{"phase_field", "skills: {authoring: {claude: {prd: {effort: high}}}}", "skills.authoring.claude.prd.effort is not a supported key; expected model, reasoning_effort or fallback"},
@@ -156,4 +156,156 @@ func TestTheReaderEntryHoldsOnlyAModelAndAnEffort(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDeferClaudeAuthoringGuardProjectConfig(t *testing.T) {
+	t.Parallel()
+	for _, declared := range []bool{false, true} {
+		for _, value := range []string{"", "false", "true", `"true"`, `"false"`, "null", "~", "0", "1", "yes", "other", "[]", "{}"} {
+			t.Run(fmt.Sprintf("declared=%v/value=%s", declared, value), func(t *testing.T) {
+				home, root := t.TempDir(), t.TempDir()
+				gittest.MarkRepository(t, root)
+				text := "skills:\n"
+				if value != "" {
+					text += "  defer_claude_authoring_guard: " + value + "\n"
+				}
+				if declared {
+					text += "  authoring: {claude: {prd: {model: opus}}}\n"
+				} else if value == "" {
+					text = ""
+				}
+				mustWrite(t, filepath.Join(root, ".roundfixrc.yml"), text)
+				for _, user := range []string{"true", "[invalid]"} {
+					mustMkdir(t, filepath.Join(home, ".roundfix"))
+					mustWrite(t, filepath.Join(home, ".roundfix/config.yml"), "skills: {defer_claude_authoring_guard: "+user+"}\n")
+					var warnings bytes.Buffer
+					got, err := Load(LoadOptions{HomeDir: home, WorkDir: root, Stderr: &warnings})
+					valid := value == "" || value == "false" || value == "true"
+					if !valid {
+						if err == nil || !strings.Contains(err.Error(), "skills.defer_claude_authoring_guard must be a boolean") {
+							t.Fatalf("error=%v", err)
+						}
+					} else if err != nil || got.Config.Skills.DeferClaudeAuthoringGuard != (value == "true") || (got.Config.Skills.Authoring.Claude != nil) != declared {
+						t.Fatalf("loaded=%+v error=%v", got.Config.Skills, err)
+					}
+					if warnings.String() != "config: skills in User Config is ignored; set skills in Project Config\n" {
+						t.Fatalf("warnings=%s", &warnings)
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestEffectiveSkillsPolicy(t *testing.T) {
+	load := func(t *testing.T, project, user string) (Skills, string, error) {
+		t.Helper()
+		home, root := t.TempDir(), t.TempDir()
+		gittest.MarkRepository(t, root)
+		mustMkdir(t, filepath.Join(home, ".roundfix"))
+		mustWrite(t, filepath.Join(home, ".roundfix/config.yml"), user)
+		mustWrite(t, filepath.Join(root, ".roundfixrc.yml"), project)
+		var warnings bytes.Buffer
+		got, err := Load(LoadOptions{HomeDir: home, WorkDir: root, Stderr: &warnings})
+		if err == nil && !got.Config.Defaults.AutoCommit {
+			t.Fatal("independent option lost")
+		}
+		return got.Config.Skills, warnings.String(), err
+	}
+	const option = "defaults: {auto_commit: true}\n"
+	t.Run("project", func(t *testing.T) {
+		for _, author := range []string{"", ", authoring: {claude: {prd: {model: opus}}}"} {
+			for _, value := range []string{"", "true", "false", `"true"`, `"false"`, `"on"`, "null", "1", "[]", "{}"} {
+				for _, inherited := range []bool{false, true} {
+					t.Run(fmt.Sprintf("%s/%s/%v", author, value, inherited), func(t *testing.T) {
+						mapping := "{}"
+						if value != "" {
+							mapping = "{defer_claude_authoring_guard: " + value + author + "}"
+						} else if author != "" {
+							mapping = "{" + strings.TrimPrefix(author, ", ") + "}"
+						}
+						project := "skills: " + mapping + "\n"
+						if inherited {
+							project = "<<: {skills: " + mapping + "}\n"
+						}
+						got, _, err := load(t, option+project, "")
+						if value != "" && value != "true" && value != "false" {
+							if err == nil || !strings.Contains(err.Error(), "skills.defer_claude_authoring_guard must be a boolean") {
+								t.Fatalf("error=%v", err)
+							}
+							return
+						}
+						if err != nil || got.DeferClaudeAuthoringGuard != (value == "true") || (got.Authoring.Claude != nil) != (author != "") {
+							t.Fatalf("skills=%+v error=%v", got, err)
+						}
+					})
+				}
+			}
+		}
+	})
+
+	t.Run("project_aliases_and_errors", func(t *testing.T) {
+
+		for _, tc := range []struct{ mapping, message string }{
+			{"{other: true}", "skills.other is not a supported key"},
+			{"{authoring: {claude: {prd: {}}}}", "skills.authoring.claude.prd declares nothing"},
+			{"{authoring: {claude: {prd: {<<: {model: bad model}}}}}", "is not a model name"},
+		} {
+			_, _, err := load(t, option+"<<: {skills: "+tc.mapping+"}\n", "")
+			if err == nil || !strings.Contains(err.Error(), tc.message) {
+				t.Fatalf("inherited declaration %s: %v; want %s", tc.mapping, err, tc.message)
+			}
+		}
+
+		got, _, err := load(t, "skills: {defer_claude_authoring_guard: &flag true}\ndefaults: {auto_commit: *flag}\n", "")
+		if err != nil || !got.DeferClaudeAuthoringGuard {
+			t.Fatalf("shared scalar alias: %+v %v", got, err)
+		}
+	})
+
+	t.Run("user", func(t *testing.T) {
+		for _, user := range []string{"", "skills: [bad]\n", "<<: {skills: [bad]}\n", "skills: {}\n<<: {skills: [bad]}\n", "<<: {skills: [bad]}\nskills: {}\n", "skills: &shared {auto_commit: true}\ndefaults: *shared\n", "skills: &cycle [*cycle]\n"} {
+			for _, project := range []string{"", "skills: {defer_claude_authoring_guard: false}\n", "skills: {defer_claude_authoring_guard: true, authoring: {claude: {prd: {model: project}}}}\n"} {
+				userText := user
+				if !strings.Contains(user, "defaults:") {
+					userText = option + user
+				}
+				got, warning, err := load(t, project, userText)
+				expected := "config: skills in User Config is ignored; set skills in Project Config\n"
+				if user == "" {
+					expected = ""
+				}
+				declared := strings.Contains(project, "authoring:")
+				if err != nil || warning != expected || got.DeferClaudeAuthoringGuard != declared || (got.Authoring.Claude != nil) != declared {
+					t.Fatalf("user=%s project=%s skills=%+v warning=%q err=%v", user, project, got, warning, err)
+				}
+				if declared && got.Authoring.Claude.PRD.Model != "project" {
+					t.Fatalf("wrong project declaration: %+v", got)
+				}
+			}
+		}
+		if _, _, err := load(t, "", option+"skills: []\nunknown_option: true\n"); err == nil || !strings.Contains(err.Error(), "field unknown_option not found") {
+			t.Fatalf("unrelated error lost: %v", err)
+		}
+	})
+
+	t.Run("precedence", func(t *testing.T) {
+		for _, winner := range []string{"true", `"on"`} {
+			for _, fallback := range []string{"false", `"bad"`} {
+				a, b := "{defer_claude_authoring_guard: "+winner+"}", "{defer_claude_authoring_guard: "+fallback+"}"
+				for _, mapping := range []string{"<<: " + b + ", defer_claude_authoring_guard: " + winner, "defer_claude_authoring_guard: " + winner + ", <<: " + b, "<<: [" + a + ", " + b + "]"} {
+					for _, project := range []string{"skills: {" + mapping + "}\n", "<<: {skills: " + b + "}\nskills: {" + mapping + "}\n", "skills: {" + mapping + "}\n<<: {skills: " + b + "}\n", "<<: [{skills: {" + mapping + "}}, {skills: " + b + "}]\n"} {
+						got, _, err := load(t, option+project, "")
+						if winner == "true" {
+							if err != nil || !got.DeferClaudeAuthoringGuard {
+								t.Fatalf("%s: %+v %v", mapping, got, err)
+							}
+						} else if err == nil || !strings.Contains(err.Error(), "skills.defer_claude_authoring_guard must be a boolean") {
+							t.Fatalf("%s: %v", mapping, err)
+						}
+					}
+				}
+			}
+		}
+	})
 }
