@@ -19,6 +19,9 @@ Execute the qa-gate skill after the runner settles. Check the observed replaceme
 3. MUST include the outside-evidence row “Requested high from a low default on acpx 0.24.0”. Compare [the isolated Supervisor measurement](measurement.md) with the harness for Interfaces 1–3. Check set and both sessions show projections, strict stream request IDs and the prompted replacement ID against the separate rollout. Require low at session/new and after model replay, then high after effort replay without prompt --model. A high machine default cannot satisfy this row.
 4. MUST check Success Metric 1 against missing, stale and skipped evidence, and Success Metric 2 against both failure stages. Verify custom Codex, empty effort and unchanged non-Codex arguments. No live credentials, network or host configuration edits.
 5. MUST write the dated QA report under this Spec's qa/ directory with one verdict.
+6. MUST independently exercise the F1–F3 controls in Task 03 against the corrective implementation, including unestablished identity, delayed prior-generation reply, original authentication/process and correlated prompt failures, and malformed recognized parameters retaining a decoded identity. Check valid replacement and stable sessions, parsed nonzero and read-only outcomes, prompt counts, receipts and unchanged success and cancellation behavior. Use offline unit observer and process fixture checks, with no live adapter, credentials or network.
+7. MUST preserve every approved PRD QA row, including both outside-evidence rows above, and record new evidence in a fresh dated report and evidence directory; leave previous QA reports and evidence intact. Bind the new report and three review dispositions to the corrective commit. Follow the public review and disposition process through merge under the existing grant.
+8. MUST retain the pre-PR Pull Request recognition rule: when the QA prompt establishes that no PR is open, record the PR row as `blocked (environment: no open Pull Request)`, count it as environment-blocked and enumerate equivalent evidence for approval, checks/status, unresolved threads, Merge-Ready acceptance and review-artifact ancestry. Do not silently pass or omit the row. When a PR is open, observe those controls read-only; an unresolved PR is not proof that none exists.
 
 ## Subtasks
 
@@ -30,6 +33,8 @@ Execute the qa-gate skill after the runner settles. Check the observed replaceme
 
 - [ ] The report shows the ID and effective pair for each measured branch and accounts for every failure boundary.
 - [ ] Both Success Metrics have command results and a single verdict covers the matrix.
+- [ ] Fresh independent evidence exercises each F1–F3 failure and positive control, showing original errors where applicable, no failure receipt and no repeated submitted prompt, while preserving the approved PRD rows and outside evidence.
+- [ ] The fresh report identifies the corrective commit, records the three dispositions and the applicable pre-PR or open-PR evidence, and leaves earlier QA evidence unchanged; public review and dispositions remain required through merge.
 
 ## Context
 
