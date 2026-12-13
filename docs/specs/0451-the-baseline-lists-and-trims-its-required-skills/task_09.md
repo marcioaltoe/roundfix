@@ -1,7 +1,7 @@
 ---
 task: task_09
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: pending
+status: completed
 type: test
 complexity: low
 ---
@@ -48,3 +48,26 @@ None. The fixture and its assertions are private to this regression. No Shared C
 
 - `_prd.md` → User Stories 3 and 4, Core Feature 6, Success Metric 3.
 - `_techspec.md` → Invariant 8, Testing Approach (The cut), Build Order 5.
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-testing, testing-boss, systematic-debugging, no-workarounds, tech-writer, evidence-gate.
+
+Addressed F1 of Codex Pre-PR Review round 2 (2026-12-13) only in the named regression. Initial inspection confirmed optional insertion preceded the production owned-hash writer and the absence assertion reused the pre-writer map; all four requested disk-check subtests were absent.
+
+- Both variants now install required skills offline, seed owned entries and call `RecordInstalledOwnedSkills` before optional setup. Each `after_owned_hashes` reads disk into a fresh decode target, rejects read/decode errors, a missing/null/non-object skills map and any optional key (including null), and stops setup on failure. Parent validation also runs when subtest selection excludes the named check.
+- The installed variant alone writes the original optional bytes, computes `SkillFolderHash` and inserts exactly the independently expected `computedHash` entry into the validated post-writer lock, retaining owned entries. The absent variant inserts nothing.
+- `beforeLock` comes from disk after fixture writes. `absent_on_disk` freshly decodes those bytes and requires both optional paths to report not-exist and the key to be absent. `installed_on_disk` freshly decodes the same bytes, compares the entire entry with the expected hash-only map and reads the actual file against the constant expected bytes. Missing keys, extra fields, wrong hashes and altered/missing file contents cannot satisfy those comparisons. These validations also run in the parent for isolated approval selection.
+- All existing real preview, approval request/digest/call-count/production-result, full-lock/tree preservation and Doctor assertions remain. The whole-package output explicitly reports passes for both variants, both `after_owned_hashes`, `absent_on_disk`, `installed_on_disk`, both `approved_update` paths and the parent regression. Thus both previews and applies preserved the validated snapshots and Doctor reported `skills: ok` under the existing assertions.
+
+Focused checks:
+
+- Initial isolated-approval check could not compile using the read-only default `/home/dev/.cache/go-build`; no tests ran in that attempt. Subsequent checks used a writable temporary cache and disabled module network lookups.
+- `GOCACHE=/tmp/roundfix-task09-go-cache GOPROXY=off GOSUMDB=off go test -count=1 -v ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^(absent|installed_and_locked)$/^approved_update$'`: exit 0; both approved updates passed with sibling disk checks excluded, demonstrating selection-independent setup.
+- Final whole touched unit: `GOCACHE=/tmp/roundfix-task09-go-cache GOPROXY=off GOSUMDB=off go test -count=1 -json ./internal/cli > /tmp/roundfix-task09-cli-tests.json`: exit 1 after 341.72 seconds. The assigned regression and all eight descendant checks passed. The sole failing test path was `TestBaselineMacroJourneysPublicCLI/cross-clone_apply`, which returned exit 3 with `Baseline Plan preimage is stale at ".agents/skills/context7/SKILL.md"` (`baseline_release_gate_test.go:467`). Its parent and package consequently failed. No implementation edits followed this whole-unit run.
+- `git diff --check`: exit 0 before recording this Result.
+
+Follow-up for the Supervisor: investigate the cross-clone Plan preimage failure above. Its test and production behavior are outside this Task's expressly bounded slice and remain unchanged. The package failure is not presented as a passing check.
+
+The declared Verification and repository Verification were not run; the Daemon owns them and Task settlement. No Task status, other Task, manifest, repository lock, installed skill, generated record, authorization or product file was changed.

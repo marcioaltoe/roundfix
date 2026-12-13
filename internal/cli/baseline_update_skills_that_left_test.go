@@ -33,24 +33,6 @@ func TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules(t *testin
 			}
 			installRequiredExternalSkills(t, repo)
 			lockPath := filepath.Join(repo, "skills-lock.json")
-			const relative = ".agents/skills/golang-lint/SKILL.md"
-			if shape == "installed and locked" {
-				writeBaselinePlanTestFile(t, repo, relative, "# Optional lint guidance\n")
-				hash, err := skills.SkillFolderHash(t.Context(), filepath.Join(repo, ".agents/skills/golang-lint"))
-				if err != nil {
-					t.Fatal(err)
-				}
-				var lock map[string]any
-				if err := json.Unmarshal(mustReadBytes(t, lockPath), &lock); err != nil {
-					t.Fatal(err)
-				}
-				lock["skills"].(map[string]any)["golang-lint"] = map[string]any{"computedHash": hash}
-				data, err := json.Marshal(lock)
-				if err != nil {
-					t.Fatal(err)
-				}
-				mustWrite(t, lockPath, string(data))
-			}
 			// Seed every owned entry, then use the production writer to prepare hashes.
 			var lock map[string]any
 			if err := json.Unmarshal(mustReadBytes(t, lockPath), &lock); err != nil {
@@ -67,16 +49,83 @@ func TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules(t *testin
 			if _, err := baseline.RecordInstalledOwnedSkills(t.Context(), repo, skills.Names()); err != nil {
 				t.Fatal(err)
 			}
-			commitBaselinePlanTestRepository(t, repo)
-			if shape == "absent" {
-				if _, err := os.Lstat(filepath.Join(repo, ".agents/skills/golang-lint")); !os.IsNotExist(err) {
-					t.Fatalf("optional copy exists: %v", err)
+			readOwnedLock := func(t *testing.T) map[string]any {
+				t.Helper()
+				var fresh map[string]any
+				if err := json.Unmarshal(mustReadBytes(t, lockPath), &fresh); err != nil {
+					t.Fatalf("decode lock after owned hashes: %v", err)
 				}
-				if _, exists := lock["skills"].(map[string]any)["golang-lint"]; exists {
-					t.Fatal("optional lock entry exists")
+				entries, ok := fresh["skills"].(map[string]any)
+				if !ok || entries == nil {
+					t.Fatal("missing or malformed skills map after owned hashes")
 				}
+				if _, exists := entries["golang-lint"]; exists {
+					t.Fatal("optional lock entry exists after owned hashes")
+				}
+				return fresh
+			}
+			if !t.Run("after_owned_hashes", func(t *testing.T) { readOwnedLock(t) }) {
+				t.Fatal("invalid lock after owned hashes; refusing optional insertion")
+			}
+			// Validate in the parent too: selecting approved_update skips its sibling checks.
+			lock = readOwnedLock(t)
+			const relative = ".agents/skills/golang-lint/SKILL.md"
+			const optionalContents = "# Optional lint guidance\n"
+			optionalDirectory := filepath.Join(repo, ".agents/skills/golang-lint")
+			var expectedEntry map[string]any
+			if shape == "installed and locked" {
+				writeBaselinePlanTestFile(t, repo, relative, optionalContents)
+				hash, err := skills.SkillFolderHash(t.Context(), optionalDirectory)
+				if err != nil {
+					t.Fatal(err)
+				}
+				expectedEntry = map[string]any{"computedHash": hash}
+				lock["skills"].(map[string]any)["golang-lint"] = expectedEntry
+				data, err := json.Marshal(lock)
+				if err != nil {
+					t.Fatal(err)
+				}
+				mustWrite(t, lockPath, string(data))
 			}
 			beforeLock := mustReadBytes(t, lockPath)
+			checkFixture := func(t *testing.T) {
+				t.Helper()
+				var fresh map[string]any
+				if err := json.Unmarshal(beforeLock, &fresh); err != nil {
+					t.Fatalf("decode final fixture lock: %v", err)
+				}
+				entries, ok := fresh["skills"].(map[string]any)
+				if !ok || entries == nil {
+					t.Fatal("missing or malformed final skills map")
+				}
+				entry, exists := entries["golang-lint"]
+				if shape == "absent" {
+					if exists {
+						t.Fatal("optional lock entry exists")
+					}
+					for _, path := range []string{optionalDirectory, filepath.Join(repo, relative)} {
+						if _, err := os.Lstat(path); !os.IsNotExist(err) {
+							t.Fatalf("optional path %s is not absent: %v", path, err)
+						}
+					}
+					return
+				}
+				if !exists || !reflect.DeepEqual(entry, expectedEntry) {
+					t.Fatalf("optional lock entry = %#v, want %#v", entry, expectedEntry)
+				}
+				if contents := mustReadBytes(t, filepath.Join(repo, relative)); !bytes.Equal(contents, []byte(optionalContents)) {
+					t.Fatalf("optional file bytes = %q, want %q", contents, optionalContents)
+				}
+			}
+			checkFixture(t)
+			fixtureCheck := "absent_on_disk"
+			if shape == "installed and locked" {
+				fixtureCheck = "installed_on_disk"
+			}
+			if !t.Run(fixtureCheck, checkFixture) {
+				t.Fatal("invalid final fixture")
+			}
+			commitBaselinePlanTestRepository(t, repo)
 			beforeTree := baselinePlanTestTree(t, repo)
 			calls := 0
 			var actual baselineUpdateSkillsResult
