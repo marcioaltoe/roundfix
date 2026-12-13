@@ -1,7 +1,7 @@
 ---
 task: task_12
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: completed
+status: pending
 type: qa
 complexity: high
 ---
@@ -26,8 +26,8 @@ Run the `qa-gate` skill after every implementation Task settles. Exercise the bu
 10. MUST compare this repository's `.claude/settings.json` byte for byte with the Delivery Base, the merge base of the audited head with the default branch. Use that base for every repository byte invariant. Keep all installation and removal writes in disposable fixtures.
 11. MUST check the indexed Run Exemption Proof record against Task 06's deferred status, command and owner, Task 15's preserved history and Task 16's current candidate. Confirm the hermetic checks pass and the opt-in test skips without opt-in. Reject any claim of live success or repository activation.
 12. MUST audit the grant and changed paths and require every local row to pass. Apply normal QA settlement for a qualifying declared `partial` only. No failed, skipped or finding-blocked QA row qualifies. The expected opt-in test skip is evidence for the local check. Neither declaration excuses any other missing evidence. Use no QA Archive Override.
-13. MUST rerun the local prerequisites and collect fresh independent evidence for Codex round 2 findings F1, F2, F4, F5 and F6 dated 2026-12-13 at head `f75cf91b3335c5a56b46aff62a4a906a62968312` (`review-f75cf91b.json`). Identify the repaired candidate separately. Use disposable fixtures for every product exercise. Preserve earlier reports, evidence, Results and carry-forward provenance. Reconcile Tasks 16 and 17 against the original grant and actual Git deltas.
-14. MUST report round 2 F3 as standing with the Supervisor for a separate authorization decision. ADR-0493 makes the Claude declaration sufficient for project skills install and the Baseline skills stage. Confirm the repository-specific hold still requires a real successful Run Exemption Proof and separate authorization for either route here. Leave installer and policy unchanged. QA cannot fix, dismiss or otherwise dispose of F3. Keep the configured current-candidate review, resolution of standing findings and all delivery checks and approvals.
+13. MUST rerun the local prerequisites and collect fresh independent evidence for Codex round 2 findings F1, F2, F4, F5 and F6 dated 2026-12-13 at head `f75cf91b3335c5a56b46aff62a4a906a62968312` (`review-f75cf91b.json`). Identify the repaired candidate separately. Use disposable fixtures for every product exercise. Preserve earlier reports, evidence, Results and carry-forward provenance. Reconcile Tasks 16–18 against the original grant and actual Git deltas.
+14. MUST report round 2 F3 as standing with the Supervisor pending decision 125. ADR-0493 makes the Claude declaration sufficient for project skills install and the Baseline skills stage. Confirm the repository-specific hold still requires a real successful Run Exemption Proof and separate authorization for either route here. Leave installer and policy unchanged. QA cannot fix, dismiss or otherwise dispose of F3. Keep the configured current-candidate review, the existing two-round ceiling, resolution of standing findings and all delivery checks and approvals.
 
 ### Independent checks and evidence
 
@@ -48,7 +48,7 @@ Keep the two review rounds distinct. For each row below record the inputs, expec
 
 - F1. Compare the rule metadata with the independent expectation of 2 and check that the Baseline test changed only that literal. Require both the parent and `the_rule` to pass.
 - F2. Compare the fixture with Task 16's supplied frozen [v0.84.0 renderer reference](https://github.com/agentclientprotocol/claude-agent-acp/blob/v0.84.0/src/tool-calls/renderer.ts#L152-L217) or locally matched adapter evidence. Use the recorded sequence offline. A native start with ID can precede input, the same-session same-ID path refinement omits status, and an explicit successful result completes the call. Check both tools and probe outcomes, incomplete and conflicting streams, wrong bytes and unsuccessful results. Compare the nine lines to the reviewed revision and recompute both hashes. Only the candidate digest may change. Keep the real proof deferred.
-- F4. Check the shared critical section from revalidation through rename. Require `contention`, `guard_first` and `permissions_first` with actual guard and permission operations. Compare bytes, modes, stale refusals and retries. Verify that a fresh confirmation preserves the hook and a fresh guard plan preserves confirmed rules. Record host lock behavior separately from Task 17's cross-builds and Windows limitations.
+- F4. Check the shared critical section from revalidation through rename. Require fresh named passes under `TestClaudeSettingsWritersShareLock` for `apply` and `remove` in `contention`, `guard_first` and `permissions_first`, plus `contention/prepare` and `contention/checkout_identity`. Verify independent contenders, alias exclusion, distinct-root progress, unchanged bytes and observed modes, no residue, stale refusals and retries preserving both updates. Inspect Task 18's Windows identity, wait, thread ownership and cleanup paths and confirm neither contention branch bypasses Windows. Repeat `GOOS="$os" go build -buildvcs=false ./internal/authoringguard ./internal/flowpermissions` for each of `linux`, `darwin` and `windows`. Record host observations separately from each build. Preserve the earlier Linux observation and the race with noncooperating editors. On Linux report Windows as build-only, with runtime exclusion unproved. Record any native Windows run separately only if already available.
 - F5. Require `macos_alias`. Repeat the external Spec Root case with the rebuilt hook in a disposable checkout reached by physical and symlink paths. Compare both full responses to the same checkout-relative refusal, including stderr and exit. Verify silence for an allowed author and preserve foreign checkout priority.
 - F6. Require `split_root` and `split_nested`. Compare actual inserted keys to the first sibling key's indentation when its value starts on another line. Check exact surrounding bytes, reinstall, replacement and removal against independent expectations.
 
@@ -185,3 +185,9 @@ Require the Task 13 subtests for partial declarations in both copies of all four
 - Date: `2026-12-13`
 - QA Report: `qa/qa-report-2026-12-13-03.md`
 - Dependencies not completed: `task_16`, `task_17`
+
+## Invalidation
+
+- Date: `2026-12-13`
+- QA Report: `qa/qa-report-2026-12-13-04.md`
+- Dependencies not completed: `task_18`
