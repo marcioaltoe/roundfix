@@ -1,7 +1,7 @@
 ---
 status: approved
 granted: 2026-12-09
-action: record a pre-PR review entry that states no defect as a Review Note, let a leading no-findings verdict carry notes, let a Supervisor hold one Delivery Queue item with deliver park and see what a stop interrupted, end an idle Agent turn as runtime infrastructure, and journal the QA Report's decision lines, with the Roundfix skill text that describes them
+action: deliver the carried Review Notes correction with terminal QA, preserving real-defect refusals and recording notes separately from findings
 consuming: 0438-the-queue-parks-an-item-the-review-reads-no-defect-notes-and-an-idle-turn-ends
 paths:
   - .agents/skills/roundfix/SKILL.md
@@ -62,3 +62,11 @@ outputs:
 ## Limits
 
 No Makefile, CI workflow, `go.mod`, lint configuration, `.roundfixrc.yml`, Baseline asset, release, tag, `CHANGELOG.md` or version file changes. No Governed Path beyond the list above. The Run executes on the droplet after Specs 0437 and 0432 merge and before Spec 0433.
+
+## Decisions 160 and 161 — Review Notes delivery
+
+On 2026-12-13 at 13:44 BRT, Marcio narrowed the deliverable to Review Notes and authorized one additional official continuation after 0453 merges. Praetor relayed both decisions in ai-memory message `01a2704b-20f9-79c2-860e-75a9e42f9f16`, answering `01a2703d-0d5b-76d1-98fe-b07547726f0c`.
+
+Decision 160 covers the PRD, TechSpec, Task Graph, Tasks and this authorization amendment. Revalidate the Task 01 settlement from `60b40976` on the effective delivery base and retain terminal QA for Review Notes. The idle turn, QA decision lines and manual queue controls from Tasks 02–04 remain deferred proposals. They retain their history and stay outside the active QA dependency closure.
+
+Decision 161 permits one additional continuation after 0453 merges and after both decisions are present in the delivery base. Revalidate the five Review Notes tests and exercise the public review surface, including a real-defect refusal. Reuse the approved paths and sanctioned generators above. Use the current Project Config and leave the historical temporary Claude profile in its original branch. Keep QA, configured review and verification through merge. Record consumption against the original item history. A subsequent failure returns to diagnosis for a separate decision. This continuation adds no new Governed Path, release grouping, publication or activation authority. The development host and preservation limits remain binding.
