@@ -14,7 +14,34 @@ A skills refresh can publish a guard before the Supervisor knows whether a Run c
 
 ## Requirements
 
-1. MUST address Codex round 2 F3 of 2026-12-13 on `f75cf91b3335c5a56b46aff62a4a906a62968312` under Marcio’s decision 129. Decision 125 covered planning alone. Before implementation require the Supervisor’s proof that main already contains the separate amendment and the original Item’s Delivery Base supplies the approved grant for this Spec. Check the grant revision, consumer, operations, paths and limits against the frozen record. A planning copy, a later main tip alone or a grant in the consuming change is insufficient. Stop before any protected write on missing proof, conflict or scope drift. Never edit the grant.
+1. MUST address Codex round 2 F3 of 2026-12-13 on `f75cf91b3335c5a56b46aff62a4a906a62968312` under Marcio’s decision 129. Decision 125 covered planning alone. Before implementation or consuming delivery, verify the separate antecedent grant from PR #1099 in both this Run’s `HEAD` and its current Delivery Base.
+
+   The Supervisor replayed the production settlement checks without writing files. The checks selected the merge base of `HEAD` with the fetched `refs/remotes/origin/main` as the Delivery Base. That merge base was the grant commit below. The checks reported no prospective findings for `.roundfixrc.yml` or `docs/agents/specific-repository.md`. The old local `main` is outside that calculation. Historical QA head `b76b5648` retains Delivery Base `56cc33c4173f7ca790541e888eb08f6822d7d115`, whose grant excludes `.roundfixrc.yml`.
+
+   Recompute the Delivery Base in the new Run. Run this Bash block from the repository root. It reads existing Git objects and refs.
+
+   ```bash
+   (
+     set -eo pipefail
+     grant=a809e0c8f00b1804a723ae7e99c0824ace89eb38
+     record=docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/_authorization.md
+     digest=b0a8be0f56f1da444b07b030833ffa513a8f08e70858c76784f5d4f2dd6c8fef
+     base=$(git merge-base HEAD refs/remotes/origin/main)
+     git merge-base --is-ancestor "$grant" HEAD
+     git merge-base --is-ancestor "$grant" "$base"
+     printf '%s  %s\n' "$digest" "$record" | shasum -a 256 -c -
+     for rev in "$grant" HEAD "$base"; do
+       git cat-file blob "$rev:$record" | cmp - "$record"
+     done
+     printf 'Delivery Base %s\n' "$base"
+     sed -n -e '/^status:/p' -e '/^consuming:/p' \
+       -e '/^  - \.roundfixrc\.yml$/p' -e '/^  - docs\/agents\/specific-repository\.md$/p' \
+       -e '/^operations:$/,/^---$/p' -e '/^## Decision 129$/,/^## How the list was measured$/p' \
+       -e '/^## Limits$/,$p' "$record"
+   )
+   ```
+
+   Check the verbatim output for `status: approved`, `consuming: 0450-spec-artifacts-are-written-by-their-author-subagent` and exactly `implement`, `commit`, `push`, `pull_request` and `merge` under `operations`. Require both governed paths and enforce Decision 129 and Limits in full. Decision 129 restricts the change in `.roundfixrc.yml` to the boolean `skills.defer_claude_authoring_guard: true` and grants the matching local hold in `docs/agents/specific-repository.md`. A planning copy, a later main tip alone or a grant in the consuming change is insufficient. Stop before any protected write or consuming delivery on a failed check, missing proof, changed record, conflict or scope drift. Never edit the grant.
 2. MUST stay within the TechSpec’s Exact F3 implementation files. Recheck ordinal 0501 against the tree and other active claims before writing. Report a collision without renumbering. The governed changes are `.roundfixrc.yml` for the true boolean under the existing skills mapping and `docs/agents/specific-repository.md` for the dated local hold. Preserve every other setting, model, effort and fallback. Leave actual Claude settings, permissions, generated agents, dependencies, workflows, CI, versions and catalog untouched.
 3. MUST implement Project installation policy in the existing overlay. Accept `defer_claude_authoring_guard` under `skills` as a YAML boolean scalar, default false. Reject quoted booleans, nulls, numbers, other strings, sequences and mappings before installation with `skills.defer_claude_authoring_guard must be a boolean`. Keep unknown keys invalid. Ignore user skills before validation and warn once. Update the expected supported keys in the `skills_key` case of `TestTheAuthoringModelDeclarationRefusesWhatItDoesNotKnow` and preserve its other cases.
 4. MUST pass the declaration and boolean independently from one Project Config load at the resolved root to the same installer for `roundfix skills install --target project` and the applied skills stage of `roundfix baseline update`. Cover a nested caller and a Baseline target distinct from the caller. Preserve declaration readers, cancellation, errors, preview, directory overrides, non-project targets and `--no-skills`. Add no override, remote or name check, file heuristic or inference from proof.
