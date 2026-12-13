@@ -1,6 +1,0 @@
-Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
-Command: git add .
-exit: 0
-stdout:
-
-stderr:

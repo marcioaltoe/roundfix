@@ -1,9 +1,0 @@
-Command: ['git', 'diff-tree', '--no-commit-id', '--name-only', '-r', '90463171b1b3d82614ad9d1bd9fb9a6014a34f19']
-stdout:
-docs/specs/0451-the-baseline-lists-and-trims-its-required-skills/task_01.md
-internal/baseline/required_skills_list.go
-internal/baseline/required_skills_list_test.go
-
-stderr:
-
-exit: 0

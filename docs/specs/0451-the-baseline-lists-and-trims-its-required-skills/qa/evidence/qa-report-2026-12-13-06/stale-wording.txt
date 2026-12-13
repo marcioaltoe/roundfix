@@ -1,6 +1,0 @@
-Command: ['rg', '-n', 'requires (all )?seven|seven Inngest|requires the seven', 'docs/user-guide', '.agents/skills/roundfix', 'skills/roundfix']
-stdout:
-
-stderr:
-
-exit: 1

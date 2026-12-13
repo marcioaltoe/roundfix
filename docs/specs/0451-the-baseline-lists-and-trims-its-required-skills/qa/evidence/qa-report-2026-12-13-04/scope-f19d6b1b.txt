@@ -1,8 +1,0 @@
-Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
-Command: git diff-tree --no-commit-id --name-only -r f19d6b1b
-exit: 0
-stdout:
-docs/specs/0451-the-baseline-lists-and-trims-its-required-skills/task_09.md
-internal/cli/baseline_update_skills_that_left_test.go
-
-stderr:

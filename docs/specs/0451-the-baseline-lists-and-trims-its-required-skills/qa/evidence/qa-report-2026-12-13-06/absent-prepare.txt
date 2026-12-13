@@ -1,7 +1,0 @@
-Command: ['git', '-C', '/tmp/qa0451-adopter-ocms7hes/repo', 'add', '.agents/skills/golang-lint', '.claude/skills/golang-lint', '.codex/skills/golang-lint', 'skills-lock.json']
-stdout:
-
-stderr:
-fatal: pathspec '.claude/skills/golang-lint' is beyond a symbolic link
-
-exit: 128

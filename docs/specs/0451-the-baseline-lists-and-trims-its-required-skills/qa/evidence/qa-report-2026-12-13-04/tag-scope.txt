@@ -1,6 +1,0 @@
-Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
-Command: git tag --merged f19d6b1b8ac479d9631068147dcc71c8c60d6b97 --no-merged a4d72da330ee10f39ef2d89e8ccec6094ab7c86a
-exit: 0
-stdout:
-
-stderr:

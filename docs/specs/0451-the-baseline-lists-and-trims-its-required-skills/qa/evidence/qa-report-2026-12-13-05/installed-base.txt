@@ -1,3 +1,0 @@
-Detached HEAD before fixture edits: a4d72da330ee10f39ef2d89e8ccec6094ab7c86a
-Selected Delivery Base: a4d72da330ee10f39ef2d89e8ccec6094ab7c86a
-Comparison: equal

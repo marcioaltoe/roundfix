@@ -1,8 +1,0 @@
-COMMAND: ['/home/dev/.roundfix/worktrees/roundfix-deliver-0451-the-baseline-lists-and-trims-its-required-skills-4014b5aef0f6f221-471f7021-fb603704/run_20261213T072048Z_b055c9a82df801f0/bin/roundfix', 'baseline', 'skills']
-STDOUT:
-
-STDERR:
-roundfix: baseline skills requires the restore, reconcile or list command
-Run 'roundfix baseline skills --help' for usage.
-
-EXIT: 2

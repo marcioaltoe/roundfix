@@ -1,7 +1,0 @@
-Command: ['git', '-C', '/tmp/qa0451-adopter-5xyiaqzq/repo', 'checkout', '--detach', 'a4d72da330ee10f39ef2d89e8ccec6094ab7c86a']
-stdout:
-
-stderr:
-HEAD is now at a4d72da3 feat: deliver 0448-supervising-sessions-and-runs-spend-fewer-tokens (#1092)
-
-exit: 0

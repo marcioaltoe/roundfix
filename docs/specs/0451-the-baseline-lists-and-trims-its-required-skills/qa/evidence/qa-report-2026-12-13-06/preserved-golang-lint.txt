@@ -1,6 +1,0 @@
-Command: ['git', 'diff', '--exit-code', 'a4d72da330ee10f39ef2d89e8ccec6094ab7c86a', '27258b537c367f5f6545f27c16d19f151ad08905', '--', '.agents/skills/golang-lint', '.claude/skills/golang-lint', '.codex/skills/golang-lint', 'skills-lock.json']
-stdout:
-
-stderr:
-
-exit: 0

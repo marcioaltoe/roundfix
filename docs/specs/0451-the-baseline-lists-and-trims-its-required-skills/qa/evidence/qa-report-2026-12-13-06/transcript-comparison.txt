@@ -1,3 +1,0 @@
-Explicit text equals default: True
-Named transcript tests: True
-Named argument tests: True

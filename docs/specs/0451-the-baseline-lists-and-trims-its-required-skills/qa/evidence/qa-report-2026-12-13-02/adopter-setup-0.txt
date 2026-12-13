@@ -1,4 +1,0 @@
-Cloning into '/tmp/tmpyk7ampb3/adopter'...
-done.
-
-exit: 0

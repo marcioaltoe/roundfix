@@ -1,3 +1,0 @@
-Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
-28 unique Results, no pending observations, all local evidence links resolve and are not ignored; bounded input audit and unchanged seed dispositions pass.
-Counts: {"pass": 23, "fail": 0, "environment": 1, "finding": 0, "declared": 4, "pending": 0}

@@ -1,7 +1,0 @@
-COMMAND: ['git', 'checkout', '--detach', 'a4d72da330ee10f39ef2d89e8ccec6094ab7c86a']
-STDOUT:
-
-STDERR:
-HEAD is now at a4d72da3 feat: deliver 0448-supervising-sessions-and-runs-spend-fewer-tokens (#1092)
-
-EXIT: 0

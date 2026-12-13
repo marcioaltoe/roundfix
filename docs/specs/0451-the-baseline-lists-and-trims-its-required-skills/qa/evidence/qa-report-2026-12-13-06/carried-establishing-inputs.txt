@@ -1,3 +1,0 @@
-F3: establishing input refs ['docs/user-guide/commands/baseline.md']; section found=True
-Q9: establishing input refs ['"CONTEXT.md"', '"docs/specs/0451-the-baseline-lists-and-trims-its-required-skills/_prd.md"']; section found=True
-R2F3: establishing input refs ['"docs/user-guide/commands/baseline.md"']; section found=True

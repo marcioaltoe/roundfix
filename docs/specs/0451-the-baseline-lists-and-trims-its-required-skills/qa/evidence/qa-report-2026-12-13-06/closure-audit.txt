@@ -1,8 +1,0 @@
-Original dispositions byte-identical: True
-Carried statuses/inputs unchanged: True
-Unique Results IDs: True
-Input references missing: []
-Evidence links missing/ignored: []
-Actual baseline EmbedFiles bound: 194
-Preserved carried F3 and R2F3 each depend solely on docs/user-guide/commands/baseline.md. Carried Q9 context and declaration remain unchanged. No carry journey re-executed.
-Fresh row evidence is this pass’s evidence directory; only the seeded carries retain their establishing report citations. No evidence_snapshots written.

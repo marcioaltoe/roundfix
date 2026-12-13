@@ -1,7 +1,0 @@
-Usage:
-  roundfix baseline skills list [--format <text|json>]
-
-Print the Required Skills List from the embedded catalog.
-
-Flags:
-  --format  Output format: text or json (default text)

@@ -1,8 +1,0 @@
-Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
-Command: git clone --no-hardlinks --no-checkout /home/dev/.roundfix/worktrees/roundfix-deliver-0451-the-baseline-lists-and-trims-its-required-skills-4014b5aef0f6f221-471f7021-fb603704/run_20261213T053325Z_d33032e7c10e0412 /tmp/qa0451-absent.v5tosz10/adopter
-exit: 0
-stdout:
-
-stderr:
-Cloning into '/tmp/qa0451-absent.v5tosz10/adopter'...
-done.

@@ -1,3 +1,0 @@
-Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
-No recursive globs or evidence/report input paths. Guide-only R2F3 has exactly its one file. Removed nonmatching predeclared patterns (no inputs expanded):
-internal/baseline/assets/templates/*.md

@@ -1,8 +1,0 @@
-Command: ['/home/dev/.roundfix/worktrees/roundfix-deliver-0451-the-baseline-lists-and-trims-its-required-skills-4014b5aef0f6f221-471f7021-fb603704/run_20261213T090742Z_f36c4c40ffe263a9/bin/roundfix', 'baseline', 'skills', 'list', '--format', 'xml']
-stdout:
-
-stderr:
-roundfix: unsupported --format "xml"; use text or json
-Run 'roundfix baseline skills list --help' for usage.
-
-exit: 2

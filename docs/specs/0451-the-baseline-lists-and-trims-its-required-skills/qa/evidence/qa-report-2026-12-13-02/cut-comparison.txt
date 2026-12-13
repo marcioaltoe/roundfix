@@ -1,1 +1,0 @@
-PASS: all modules preserve every uncut requirement and dispatch entry; zero cut names remain.
