@@ -2,6 +2,7 @@ package flowpermissions
 
 import (
 	"bytes"
+	"crypto/rand"
 	"crypto/sha256"
 	"errors"
 	"fmt"
@@ -87,6 +88,10 @@ func Preview(repoRoot string, harness Harness, action Action) (Plan, error) {
 // plan is the single planner, parameterized by a list so retired entries can be
 // exercised without changing the binary's shipped data.
 func plan(repoRoot string, harness Harness, action Action, rules list) (planned, error) {
+	return planFromRoot(nil, repoRoot, harness, action, rules)
+}
+
+func planFromRoot(root *os.Root, repoRoot string, harness Harness, action Action, rules list) (planned, error) {
 	result := planned{Plan: Plan{Harness: harness, Action: action}}
 	if action != ActionApply && action != ActionRemove {
 		return result, fmt.Errorf("unknown permission action %q", action)
@@ -102,14 +107,24 @@ func plan(repoRoot string, harness Harness, action Action, rules list) (planned,
 	default:
 		return result, fmt.Errorf("unknown permission harness %q", harness)
 	}
-	if err := checkTarget(repoRoot, result.File); err != nil {
+	if err := permissionTarget(root, repoRoot, result.File); err != nil {
 		if errors.Is(err, ErrOutsideRepository) {
 			return result, err
 		}
 		result.State, result.Reason, result.readErr = Unreadable, err.Error(), err
 		return result, nil
 	}
-	data, err := os.ReadFile(filepath.Join(repoRoot, filepath.FromSlash(result.File)))
+	var data []byte
+	var err error
+	if root != nil {
+		name, resolveErr := rootedPermissionTarget(root, result.File)
+		if resolveErr != nil {
+			return result, resolveErr
+		}
+		data, err = root.ReadFile(name)
+	} else {
+		data, err = os.ReadFile(filepath.Join(repoRoot, filepath.FromSlash(result.File)))
+	}
 	result.FileExists = !errors.Is(err, os.ErrNotExist)
 	if err != nil && result.FileExists {
 		result.State, result.Reason, result.readErr = Unreadable, err.Error(), err
@@ -251,7 +266,15 @@ func Apply(repoRoot string, harness Harness, action Action, digest string) (Plan
 		return Plan{Harness: harness, Action: action}, ErrNotWritable
 	}
 	if harness == Claude {
-		root, err := os.OpenRoot(repoRoot)
+		resolved, err := filepath.EvalSymlinks(repoRoot)
+		if err != nil {
+			return Plan{Harness: harness, Action: action}, fmt.Errorf("resolve settings checkout: %w", err)
+		}
+		resolved, err = filepath.Abs(resolved)
+		if err != nil {
+			return Plan{Harness: harness, Action: action}, fmt.Errorf("resolve absolute settings checkout: %w", err)
+		}
+		root, err := os.OpenRoot(resolved)
 		if err != nil {
 			return Plan{Harness: harness, Action: action}, fmt.Errorf("open settings checkout: %w", err)
 		}
@@ -261,6 +284,18 @@ func Apply(repoRoot string, harness Harness, action Action, digest string) (Plan
 			return Plan{Harness: harness, Action: action}, fmt.Errorf("lock settings checkout: %w", err)
 		}
 		defer unlock()
+		return applyPermissions(root, repoRoot, harness, action, digest)
+	}
+	return applyPermissions(nil, repoRoot, harness, action, digest)
+}
+
+func applyPermissions(root *os.Root, repoRoot string, harness Harness, action Action, digest string) (Plan, error) {
+	if harness == Claude {
+		result, err := planFromRoot(root, "", harness, action, shipped)
+		if err != nil {
+			return result.Plan, err
+		}
+		return publishClaude(root, result, digest)
 	}
 	result, err := plan(repoRoot, harness, action, shipped)
 	if err != nil {
@@ -317,15 +352,6 @@ func Apply(repoRoot string, harness Harness, action Action, digest string) (Plan
 	if err := checkTarget(repoRoot, result.File); err != nil {
 		return result.Plan, err
 	}
-	if harness == Claude {
-		current, err := plan(repoRoot, harness, action, shipped)
-		if err != nil {
-			return result.Plan, err
-		}
-		if current.Digest != digest {
-			return result.Plan, ErrPreviewChanged
-		}
-	}
 	// A noncooperating editor can still write between this check and rename.
 	if err := os.Rename(temp.Name(), target); err != nil {
 		return result.Plan, fmt.Errorf("replace permission file: %w", err)
@@ -373,4 +399,130 @@ func checkTarget(repoRoot, relative string) error {
 		path = resolved
 	}
 	return nil
+}
+
+// permissionTarget uses only the locked root during Claude publication. Root
+// confines directory links; the final component must never be a link.
+func permissionTarget(root *os.Root, repoRoot, relative string) error {
+	if root == nil {
+		return checkTarget(repoRoot, relative)
+	}
+	_, err := rootedPermissionTarget(root, relative)
+	return err
+}
+
+// publishClaude owns the prepared file through cleanup. Its caller holds the
+// settings lock on root until this operation returns, then unlocks and closes.
+func publishClaude(root *os.Root, result planned, digest string) (p Plan, returnErr error) {
+	p = result.Plan
+	if result.State == Unreadable {
+		return p, fmt.Errorf("%w: %s: %w", ErrUnreadable, result.File, result.readErr)
+	}
+	if digest == "" {
+		return p, ErrNotWritable
+	}
+	if result.Digest != digest {
+		return p, ErrPreviewChanged
+	}
+	if err := permissionTarget(root, "", result.File); err != nil {
+		return p, err
+	}
+	target, err := rootedPermissionTarget(root, result.File)
+	if err != nil {
+		return p, err
+	}
+	directory := filepath.Dir(target)
+	if err := root.MkdirAll(directory, 0755); err != nil {
+		return p, fmt.Errorf("create permission directory: %w", err)
+	}
+	mode := os.FileMode(0644)
+	if result.FileExists {
+		info, err := root.Stat(target)
+		if err != nil {
+			return p, fmt.Errorf("stat permission target: %w", err)
+		}
+		mode = info.Mode().Perm()
+	}
+	name := filepath.Join(directory, ".roundfix-flow-"+rand.Text())
+	temp, err := root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return p, fmt.Errorf("create permission temporary file: %w", err)
+	}
+	defer func() {
+		if err := root.Remove(name); err != nil && !errors.Is(err, os.ErrNotExist) {
+			returnErr = errors.Join(returnErr, fmt.Errorf("clean permission temporary: %w", err))
+		}
+	}()
+	if err = temp.Chmod(mode); err == nil {
+		_, err = temp.Write(result.after)
+	}
+	closeErr := temp.Close()
+	if err != nil {
+		return p, fmt.Errorf("write permission file: %w", err)
+	}
+	if closeErr != nil {
+		return p, fmt.Errorf("close permission file: %w", closeErr)
+	}
+	current, err := planFromRoot(root, "", Claude, result.Action, shipped)
+	if err != nil {
+		return p, err
+	}
+	if current.State == Unreadable {
+		return p, fmt.Errorf("%w: %s: %w", ErrUnreadable, current.File, current.readErr)
+	}
+	if current.Digest != digest {
+		return p, ErrPreviewChanged
+	}
+	// Atomic replacement is not compare-and-swap: a noncooperating editor can
+	// still change the target after this final check and before Rename.
+	if err := root.Rename(name, target); err != nil {
+		return p, fmt.Errorf("replace permission file: %w", err)
+	}
+	return p, nil
+}
+
+// Resolve directory links using root-relative operations. os.Root rejects even
+// confined absolute links, so translate those names before using its IO methods.
+// The root name is used only to translate text, never to reopen the checkout.
+func rootedPermissionTarget(root *os.Root, relative string) (string, error) {
+	parts := strings.Split(filepath.FromSlash(relative), string(filepath.Separator))
+	path := "."
+	links := 0
+	for len(parts) > 0 {
+		part := parts[0]
+		parts = parts[1:]
+		path = filepath.Clean(filepath.Join(path, part))
+		if path == ".." || strings.HasPrefix(path, ".."+string(filepath.Separator)) || filepath.IsAbs(path) {
+			return "", fmt.Errorf("%w: %s", ErrOutsideRepository, relative)
+		}
+		info, err := root.Lstat(path)
+		if errors.Is(err, os.ErrNotExist) {
+			return filepath.Join(append([]string{path}, parts...)...), nil
+		}
+		if err != nil {
+			return "", fmt.Errorf("inspect permission target: %w", err)
+		}
+		if info.Mode()&os.ModeSymlink == 0 {
+			continue
+		}
+		if len(parts) == 0 || links >= 255 {
+			return "", fmt.Errorf("%w: %s", ErrOutsideRepository, relative)
+		}
+		links++
+		link, err := root.Readlink(path)
+		if err != nil {
+			return "", fmt.Errorf("read permission directory link: %w", err)
+		}
+		if filepath.IsAbs(link) {
+			link, err = filepath.Rel(root.Name(), link)
+			if err != nil {
+				return "", fmt.Errorf("%w: %s", ErrOutsideRepository, relative)
+			}
+		} else {
+			link = filepath.Join(filepath.Dir(path), link)
+		}
+		parts = append(strings.Split(filepath.Clean(link), string(filepath.Separator)), parts...)
+		path = "."
+	}
+	return path, nil
 }

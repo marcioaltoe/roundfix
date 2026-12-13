@@ -58,6 +58,39 @@ var authoringModelName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/@\[\]-]{0
 var authoringMCPTool = regexp.MustCompile(`^mcp__[A-Za-z0-9_.*-]+$`)
 
 func prepareAuthoringConfig(document *yaml.Node, warnings *configWarnings, source ProfileSource) error {
+	// Resolve the top-level winners before removing user skills, so an inherited
+	// fallback cannot reappear in the strict decoding pass.
+	if len(document.Content) > 0 && document.Content[0].Kind == yaml.MappingNode {
+		effective, err := effectiveAuthoringMapping(document.Content[0])
+		if err != nil {
+			return err
+		}
+		document.Content[0] = effective
+	}
+
+	if node, found := yamlValueAtPath(document, []string{"skills"}); found {
+		if source == ProfileSourceUser {
+			removeYAMLPath(document, []string{"skills"})
+			if warnings != nil && !warnings.emitted["skills"] {
+				warnings.emitted["skills"] = true
+				fmt.Fprintln(warnings.stderr, "config: skills in User Config is ignored; set skills in Project Config")
+			}
+		} else {
+			effective, err := expandAuthoringValues(node, true, map[*yaml.Node]bool{})
+			if err != nil {
+				return err
+			}
+			*node = *effective
+		}
+	}
+	// Expand remaining aliases on a copy so removing an ignored anchor does not
+	// discard independent settings that reuse its data.
+	expanded, err := expandAuthoringValues(document, false, map[*yaml.Node]bool{})
+	if err != nil {
+		return err
+	}
+	*document = *expanded
+
 	if source == ProfileSourceUser && removeYAMLPath(document, []string{"authoring", "open_questions"}) {
 		const key = "authoring.open_questions"
 		if warnings != nil && !warnings.emitted[key] {
@@ -79,14 +112,6 @@ func prepareAuthoringConfig(document *yaml.Node, warnings *configWarnings, sourc
 	}
 	node, found := yamlValueAtPath(document, []string{"skills"})
 	if !found {
-		return nil
-	}
-	if source == ProfileSourceUser {
-		removeYAMLPath(document, []string{"skills"})
-		if warnings != nil && !warnings.emitted["skills"] {
-			warnings.emitted["skills"] = true
-			fmt.Fprintln(warnings.stderr, "config: skills in User Config is ignored; set skills in Project Config")
-		}
 		return nil
 	}
 	return validateAuthoringMapping(node, "skills")
@@ -258,4 +283,56 @@ func invalidAuthoringTool(value string) error {
 
 func (h *AuthoringHarness) empty() bool {
 	return h != nil && h.Idea == nil && h.PRD == nil && h.TechSpec == nil && h.Tasks == nil && h.Research == nil && h.Reader == nil
+}
+
+// Let the pinned decoder choose explicit keys and merge-sequence winners.
+// Decoding into Nodes preserves scalar tags instead of coercing bool values.
+func effectiveAuthoringMapping(node *yaml.Node) (*yaml.Node, error) {
+	var values map[string]yaml.Node
+	if err := node.Decode(&values); err != nil {
+		return nil, err
+	}
+	out := *node
+	out.Content = nil
+	keys := make([]string, 0, len(values))
+	for key := range values {
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+	for _, key := range keys {
+		value := values[key]
+		out.Content = append(out.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: key}, &value)
+	}
+	return &out, nil
+}
+
+// Copy aliases rather than altering shared anchor data. Outside skills, retain
+// the original mappings for the existing validators and strict decoder.
+func expandAuthoringValues(node *yaml.Node, merges bool, active map[*yaml.Node]bool) (*yaml.Node, error) {
+	if active[node] {
+		return nil, fmt.Errorf("yaml: alias cycle in configuration")
+	}
+	active[node] = true
+	defer delete(active, node)
+	if node.Kind == yaml.AliasNode {
+		return expandAuthoringValues(node.Alias, merges, active)
+	}
+	out := *node
+	out.Anchor = ""
+	if merges && node.Kind == yaml.MappingNode {
+		effective, err := effectiveAuthoringMapping(node)
+		if err != nil {
+			return nil, err
+		}
+		out = *effective
+	}
+	out.Content = append([]*yaml.Node(nil), out.Content...)
+	for i, child := range out.Content {
+		expanded, err := expandAuthoringValues(child, merges, active)
+		if err != nil {
+			return nil, err
+		}
+		out.Content[i] = expanded
+	}
+	return &out, nil
 }
