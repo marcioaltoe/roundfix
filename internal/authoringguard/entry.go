@@ -315,6 +315,13 @@ func (p FilePlan) revalidate(root *os.Root, parent os.FileInfo) error {
 	return nil
 }
 
+// LockSettingsRoot coordinates writers of shared Claude settings on the stable
+// checkout directory. The caller keeps root open until it releases the lock.
+// Unix acquisition is nonblocking; Windows retains snapshot checks only.
+func LockSettingsRoot(root *os.Root) (func(), error) {
+	return lockSettingsRoot(root)
+}
+
 // PrepareDirectory creates a missing settings parent after all installer
 // preflight has succeeded, before generated authors need that same parent.
 func (p *FilePlan) PrepareDirectory() error {
@@ -326,7 +333,7 @@ func (p *FilePlan) PrepareDirectory() error {
 		return e
 	}
 	defer root.Close()
-	unlock, e := lockSettingsRoot(root)
+	unlock, e := LockSettingsRoot(root)
 	if e != nil {
 		return e
 	}
@@ -352,7 +359,7 @@ func (p FilePlan) Apply() (returnErr error) {
 		return e
 	}
 	defer root.Close()
-	unlock, e := lockSettingsRoot(root)
+	unlock, e := LockSettingsRoot(root)
 	if e != nil {
 		return e
 	}
@@ -472,26 +479,21 @@ func objectStyle(data []byte, object jsonSpan, fields map[string]jsonSpan) (inde
 	for i := line; i < object.start && (data[i] == ' ' || data[i] == '\t'); i++ {
 		indent += string(data[i])
 	}
-	first := object.end
-	for _, span := range fields {
-		if span.start < first {
-			first = span.start
+	if len(fields) > 0 {
+		// The first direct key starts after the opening brace and whitespace.
+		// A value's continuation line need not share its key's indentation.
+		key := object.start + 1
+		for key < object.end && strings.ContainsRune(" \t\r\n", rune(data[key])) {
+			key++
 		}
-	}
-	if first < object.end {
-		// Locate the key preceding the first value via the colon; keys cannot
-		// contain a literal newline in strict JSON.
-		keyLine := bytes.LastIndexByte(data[object.start:first], '\n')
-		if keyLine >= 0 {
-			start := object.start + keyLine + 1
-			end := start
-			for end < first && (data[end] == ' ' || data[end] == '\t') {
-				end++
-			}
-			sibling := string(data[start:end])
-			if strings.HasPrefix(sibling, indent) && len(sibling) > len(indent) {
-				unit = strings.TrimPrefix(sibling, indent)
-			}
+		start := bytes.LastIndexByte(data[:key], '\n') + 1
+		end := start
+		for end < key && (data[end] == ' ' || data[end] == '\t') {
+			end++
+		}
+		sibling := string(data[start:end])
+		if strings.HasPrefix(sibling, indent) && len(sibling) > len(indent) {
+			unit = strings.TrimPrefix(sibling, indent)
 		}
 	}
 	return

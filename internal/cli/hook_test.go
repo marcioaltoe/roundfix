@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"roundfix/internal/config"
 )
 
 func hookFixture(t *testing.T, configText string) string {
@@ -183,7 +185,7 @@ func TestHookUsesTheSessionOnlyWhenNeeded(t *testing.T) {
 	external := t.TempDir()
 	writeAuthoringCommandFile(t, root, ".roundfixrc.yml", authoringCommandFixture+"\nspecs:\n  root: "+strconv.Quote(external)+"\n")
 	path := filepath.Join(external, "example/_prd.md")
-	rel, err := filepath.Rel(root, path)
+	rel, err := filepath.Rel(config.CanonicalizeResolvedPath(root), config.CanonicalizeResolvedPath(path))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -198,4 +200,55 @@ func TestHookUsesTheSessionOnlyWhenNeeded(t *testing.T) {
 	if got := hookCall(t, root, hookBody(root, "", "PreToolUse", path), "", external, nil); got != "" {
 		t.Fatal(got)
 	}
+}
+
+func TestHookCanonicalizesExternalSpecRootAliases(t *testing.T) {
+	t.Parallel()
+	t.Run("macos_alias", func(t *testing.T) {
+		root := hookFixture(t, authoringCommandFixture)
+		base := t.TempDir()
+		physical := filepath.Join(base, "private", "var")
+		if err := os.MkdirAll(physical, 0755); err != nil {
+			t.Fatal(err)
+		}
+		logical := filepath.Join(base, "var")
+		if err := os.Symlink(physical, logical); err != nil {
+			t.Fatal(err)
+		}
+		checkout := filepath.Join(physical, "checkout")
+		if err := os.Rename(root, checkout); err != nil {
+			t.Fatal(err)
+		}
+		external := filepath.Join(physical, "specs")
+		if err := os.Mkdir(external, 0755); err != nil {
+			t.Fatal(err)
+		}
+		writeAuthoringCommandFile(t, checkout, ".roundfixrc.yml", authoringCommandFixture+"\nspecs:\n  root: "+strconv.Quote(filepath.Join(logical, "specs"))+"\n")
+		for _, present := range []bool{false, true} {
+			if present {
+				if err := os.Mkdir(filepath.Join(external, "example"), 0755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			for _, session := range []string{checkout, filepath.Join(logical, "checkout")} {
+				for _, project := range []string{"", session} {
+					for _, target := range []string{filepath.Join(external, "example/_prd.md"), filepath.Join(logical, "specs/example/_prd.md")} {
+						got := hookCall(t, session, hookBody(session, "", "PreToolUse", target), "", project, nil)
+						if want := hookRefusal("../specs/example/_prd.md"); got != want {
+							t.Fatalf("session=%s project=%s present=%v got %q want %q", session, project, present, got, want)
+						}
+						if got := hookCall(t, session, hookBody(session, "roundfix-prd-author", "PreToolUse", target), "", project, nil); got != "" {
+							t.Fatal(got)
+						}
+					}
+				}
+			}
+		}
+		if err := os.RemoveAll(external); err != nil {
+			t.Fatal(err)
+		}
+		if got := hookCall(t, checkout, hookBody(checkout, "", "PreToolUse", filepath.Join(logical, "specs/example/_prd.md")), "", checkout, nil); got != "" {
+			t.Fatal(got)
+		}
+	})
 }

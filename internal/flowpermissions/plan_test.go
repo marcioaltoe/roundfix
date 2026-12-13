@@ -8,6 +8,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
+
+	"roundfix/internal/authoringguard"
 	"slices"
 	"strings"
 	"testing"
@@ -665,4 +668,180 @@ func TestPermissionPathBoundary(t *testing.T) {
 			t.Fatalf("%s: %s", state, reason)
 		}
 	})
+}
+
+func TestClaudeSettingsWritersShareLock(t *testing.T) {
+	const file = ".claude/settings.json"
+	const seed = `{"permissions":{"allow":["Bash(personal *)"]},"hooks":{"Stop":[{"hooks":[{"type":"command","command":"personal-hook"}]}]},"other":true}`
+	for _, order := range []string{"contention", "guard_first", "permissions_first"} {
+		t.Run(order, func(t *testing.T) {
+			if order == "contention" {
+				root := t.TempDir()
+				guard, err := authoringguard.PlanFile(root, true)
+				if err != nil {
+					t.Fatal(err)
+				}
+				handle, err := os.OpenRoot(root)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer handle.Close()
+				release, err := authoringguard.LockSettingsRoot(handle)
+				if err != nil {
+					t.Fatal(err)
+				}
+				func() {
+					defer release()
+					if runtime.GOOS == "windows" {
+						return
+					}
+					if err := guard.PrepareDirectory(); err == nil {
+						t.Fatal("preparation ignored held lock")
+					}
+					entries, err := os.ReadDir(root)
+					if err != nil || len(entries) != 0 {
+						t.Fatalf("preparation wrote under contention: %v %v", entries, err)
+					}
+				}()
+				if err := guard.PrepareDirectory(); err != nil {
+					t.Fatal(err)
+				}
+				if err := guard.Apply(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			for _, action := range []Action{ActionApply, ActionRemove} {
+				t.Run(string(action), func(t *testing.T) {
+					root := t.TempDir()
+					writeFixture(t, root, file, []byte(seed))
+					if action == ActionRemove {
+						p := previewFixture(t, root, Claude, ActionApply)
+						if _, err := Apply(root, Claude, ActionApply, p.Digest); err != nil {
+							t.Fatal(err)
+						}
+					}
+					path := filepath.Join(root, file)
+					if err := os.Chmod(path, 0600); err != nil {
+						t.Fatal(err)
+					}
+					preview := previewFixture(t, root, Claude, action)
+					guard, err := authoringguard.PlanFile(root, true)
+					if err != nil {
+						t.Fatal(err)
+					}
+					before := readFixture(t, root, file)
+					if order == "contention" {
+						handle, err := os.OpenRoot(root)
+						if err != nil {
+							t.Fatal(err)
+						}
+						defer handle.Close()
+						release, err := authoringguard.LockSettingsRoot(handle)
+						if err != nil {
+							t.Fatal(err)
+						}
+						// Every attempt uses a separately opened directory handle. No timing or goroutine is needed.
+						func() {
+							defer release()
+							if runtime.GOOS == "windows" {
+								t.Log("Windows: directory exclusion unavailable; runtime exclusion unproved")
+								return
+							}
+							if _, err := Apply(root, Claude, action, preview.Digest); err == nil {
+								t.Fatal("permissions writer ignored held guard lock")
+							}
+							if err := guard.Apply(); err == nil {
+								t.Fatal("guard ignored held lock")
+							}
+							if got := readFixture(t, root, file); !bytes.Equal(got, before) {
+								t.Fatal("contention changed bytes")
+							}
+							info, err := os.Stat(path)
+							if err != nil || info.Mode().Perm() != 0600 {
+								t.Fatalf("mode changed: %v %v", info, err)
+							}
+							entries, err := os.ReadDir(filepath.Dir(path))
+							if err != nil || len(entries) != 1 {
+								t.Fatalf("residue: %v %v", entries, err)
+							}
+							t.Log("nonblocking directory exclusion observed on", runtime.GOOS)
+						}()
+						if _, err := Apply(root, Claude, action, preview.Digest); err != nil {
+							t.Fatal(err)
+						}
+						guard, err = authoringguard.PlanFile(root, true)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if err := guard.Apply(); err != nil {
+							t.Fatal(err)
+						}
+					} else if order == "guard_first" {
+						if err := guard.Apply(); err != nil {
+							t.Fatal(err)
+						}
+						guarded := readFixture(t, root, file)
+						if _, err := Apply(root, Claude, action, preview.Digest); !errors.Is(err, ErrPreviewChanged) {
+							t.Fatalf("stale permissions: %v", err)
+						}
+						if !bytes.Equal(readFixture(t, root, file), guarded) {
+							t.Fatal("stale confirmation wrote")
+						}
+						preview = previewFixture(t, root, Claude, action)
+						if _, err := Apply(root, Claude, action, preview.Digest); err != nil {
+							t.Fatal(err)
+						}
+						var originalHooks, currentHooks map[string]json.RawMessage
+						if err := json.Unmarshal(guarded, &originalHooks); err != nil {
+							t.Fatal(err)
+						}
+						if err := json.Unmarshal(readFixture(t, root, file), &currentHooks); err != nil {
+							t.Fatal(err)
+						}
+						if !bytes.Equal(originalHooks["hooks"], currentHooks["hooks"]) {
+							t.Fatal("permissions changed exact hook bytes")
+						}
+					} else {
+						if _, err := Apply(root, Claude, action, preview.Digest); err != nil {
+							t.Fatal(err)
+						}
+						permitted := readFixture(t, root, file)
+						if err := guard.Apply(); err == nil {
+							t.Fatal("stale guard accepted")
+						}
+						if !bytes.Equal(readFixture(t, root, file), permitted) {
+							t.Fatal("stale guard wrote")
+						}
+						guard, err = authoringguard.PlanFile(root, true)
+						if err != nil {
+							t.Fatal(err)
+						}
+						expected, _, err := authoringguard.Edit(permitted, true)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if err := guard.Apply(); err != nil {
+							t.Fatal(err)
+						}
+						if !bytes.Equal(readFixture(t, root, file), expected) {
+							t.Fatal("fresh guard lost permissions")
+						}
+					}
+					after := readFixture(t, root, file)
+					state, err := authoringguard.Inspect(after)
+					if err != nil || state != "present" {
+						t.Fatalf("guard %s: %v", state, err)
+					}
+					for _, personal := range []string{`"Bash(personal *)"`, `"Stop":[{"hooks":[{"type":"command","command":"personal-hook"}]}]`, `"other":true`} {
+						if !bytes.Contains(after, []byte(personal)) {
+							t.Fatalf("lost %s", personal)
+						}
+					}
+					if p := previewFixture(t, root, Claude, action); p.Digest != "" {
+						t.Fatal("permissions update lost")
+					}
+				})
+			}
+		})
+	}
 }

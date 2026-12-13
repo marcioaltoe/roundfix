@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"roundfix/internal/authoringguard"
 )
 
 type Harness string
@@ -248,6 +250,18 @@ func Apply(repoRoot string, harness Harness, action Action, digest string) (Plan
 	if harness == OpenCode {
 		return Plan{Harness: harness, Action: action}, ErrNotWritable
 	}
+	if harness == Claude {
+		root, err := os.OpenRoot(repoRoot)
+		if err != nil {
+			return Plan{Harness: harness, Action: action}, fmt.Errorf("open settings checkout: %w", err)
+		}
+		defer root.Close()
+		unlock, err := authoringguard.LockSettingsRoot(root)
+		if err != nil {
+			return Plan{Harness: harness, Action: action}, fmt.Errorf("lock settings checkout: %w", err)
+		}
+		defer unlock()
+	}
 	result, err := plan(repoRoot, harness, action, shipped)
 	if err != nil {
 		return result.Plan, err
@@ -303,6 +317,16 @@ func Apply(repoRoot string, harness Harness, action Action, digest string) (Plan
 	if err := checkTarget(repoRoot, result.File); err != nil {
 		return result.Plan, err
 	}
+	if harness == Claude {
+		current, err := plan(repoRoot, harness, action, shipped)
+		if err != nil {
+			return result.Plan, err
+		}
+		if current.Digest != digest {
+			return result.Plan, ErrPreviewChanged
+		}
+	}
+	// A noncooperating editor can still write between this check and rename.
 	if err := os.Rename(temp.Name(), target); err != nil {
 		return result.Plan, fmt.Errorf("replace permission file: %w", err)
 	}

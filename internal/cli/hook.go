@@ -131,11 +131,23 @@ func runHookCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 			if session == "" {
 				session = cwd
 			}
-			return config.FindGitRoot(session)
+			resolved, err := resolveHookDirectory(session)
+			if err != nil {
+				return ""
+			}
+			return config.FindGitRoot(config.CanonicalizeResolvedPath(resolved))
 		},
 	} {
 		root := candidate()
-		if root == "" || seen[root] {
+		if root == "" {
+			continue
+		}
+		root, err = resolveHookDirectory(root)
+		if err != nil {
+			return 0
+		}
+		root = config.CanonicalizeResolvedPath(root)
+		if seen[root] {
 			continue
 		}
 		seen[root] = true
@@ -206,7 +218,7 @@ func resolveHookDirectory(path string) (string, error) {
 			for i := len(suffix) - 1; i >= 0; i-- {
 				resolved = filepath.Join(resolved, suffix[i])
 			}
-			return resolved, nil
+			return config.CanonicalizeResolvedPath(resolved), nil
 		}
 		if !os.IsNotExist(err) {
 			return "", err

@@ -215,6 +215,8 @@ func TestGuardSettingsStayWithinTheProject(t *testing.T) {
 
 func TestGuardEntryUsesLocalIndentation(t *testing.T) {
 	cases := []struct{ name, input, added, removed string }{
+		{"split_root", "{\n  \"other\":\n      1\n}\n", "{\n  \"other\":\n      1,\n  \"hooks\": {\n    \"PreToolUse\": [" + currentEntry + "]\n  }\n}\n", "{\n  \"other\":\n      1,\n  \"hooks\": {\n    \"PreToolUse\": []\n  }\n}\n"},
+		{"split_nested", "{\n  \"hooks\": {\n    \"Stop\":\n        []\n  }\n}", "{\n  \"hooks\": {\n    \"Stop\":\n        [],\n    \"PreToolUse\": [" + currentEntry + "]\n  }\n}", "{\n  \"hooks\": {\n    \"Stop\":\n        [],\n    \"PreToolUse\": []\n  }\n}"},
 		{"compact", "{}", `{"hooks": {"PreToolUse": [` + currentEntry + `]}}`, `{"hooks": {"PreToolUse": []}}`},
 		{"tabs", "{\n\t\"other\": 1\n}", "{\n\t\"other\": 1,\n\t\"hooks\": {\n\t\t\"PreToolUse\": [" + currentEntry + "]\n\t}\n}", "{\n\t\"other\": 1,\n\t\"hooks\": {\n\t\t\"PreToolUse\": []\n\t}\n}"},
 		{"four", "{\n    \"other\": 1\n}\n", "{\n    \"other\": 1,\n    \"hooks\": {\n        \"PreToolUse\": [" + currentEntry + "]\n    }\n}\n", "{\n    \"other\": 1,\n    \"hooks\": {\n        \"PreToolUse\": []\n    }\n}\n"},
