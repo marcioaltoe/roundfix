@@ -66,4 +66,4 @@ Two Roundfix writers can replace the same Claude settings from competing snapsho
 
 - `_prd.md` → User Stories 1–4, Core Features 8–13 and 15–18, Success Metric 2 and Non-Goals / Out of Scope.
 - `_techspec.md` → Guard and Entry invariants, API Contracts 1 and 2, Testing Approach and Build Order steps 1 and 2.
-- `task_14.md` → Requirements 1–6 and Result. ADR-0348, ADR-0444 and ADR-0493.
+- `task_14.md` → Requirements 1–6 and Result. ADR-0444 and ADR-0493.
