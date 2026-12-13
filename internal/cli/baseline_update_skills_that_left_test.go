@@ -117,13 +117,20 @@ func TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules(t *testin
 					t.Fatalf("optional file bytes = %q, want %q", contents, optionalContents)
 				}
 			}
-			checkFixture(t)
 			fixtureCheck := "absent_on_disk"
 			if shape == "installed and locked" {
 				fixtureCheck = "installed_on_disk"
 			}
-			if !t.Run(fixtureCheck, checkFixture) {
-				t.Fatal("invalid final fixture")
+			fixtureCheckRan := false
+			if !t.Run(fixtureCheck, func(t *testing.T) {
+				fixtureCheckRan = true
+				checkFixture(t)
+			}) {
+				return
+			}
+			// Selecting approved_update skips the named disk check.
+			if !fixtureCheckRan {
+				checkFixture(t)
 			}
 			commitBaselinePlanTestRepository(t, repo)
 			beforeTree := baselinePlanTestTree(t, repo)

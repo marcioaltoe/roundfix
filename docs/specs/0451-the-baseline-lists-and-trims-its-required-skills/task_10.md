@@ -1,7 +1,7 @@
 ---
 task: task_10
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: pending
+status: completed
 type: test
 complexity: low
 ---
@@ -47,3 +47,27 @@ None. Only the failure attribution and selection handling of a private test chan
 
 - `_prd.md` → User Stories 3 and 4, Core Feature 6, Success Metric 3.
 - `_techspec.md` → Invariant 8, Testing Approach (The cut), Build Order 5.
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-cli, golang-testing, testing-boss, systematic-debugging, no-workarounds, evidence-gate, tech-writer.
+
+Changed only the final-fixture validation sequence in `TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules`. Each variant tracks callback entry, runs its named disk check with the callback's own `*testing.T`, and returns immediately on failure. The parent calls `checkFixture(t)` only when selection skipped that callback. A passing callback is not repeated. Both owned-hash checks, optional setup, fresh decoding of `beforeLock`, disk assertions, real skills stage, preview, approval and Doctor flows remain unchanged.
+
+Acceptance evidence:
+
+- Malformed-fixture attribution and early return: `python3 /tmp/task10-probes/run.py` exercised temporary Go overlays for a stray directory, regular file and lock key in the absent variant, plus missing bytes, altered bytes and a mismatched complete lock entry in the installed variant. All six produced the expected failure in `absent/absent_on_disk` or `installed_and_locked/installed_on_disk`. An injected failure sentinel immediately before the fixture commit was never reached, so neither preview nor approval ran. Each mutation also ran with only `approved_update` selected: all six failed in the parent guard before commit and never entered approval. Probe overlays and logs are under `/tmp/task10-probes/`; no mutations were retained in repository fixtures.
+- Exactly one final-fixture check before use: the same harness instrumented check entry through a temporary overlay. The full regression recorded exactly two entries (one per variant), and each isolated `approved_update` recorded exactly one parent entry. All three runs exited 0. Source inspection confirms both `after_owned_hashes` guards still precede optional insertion and final lock decoding remains inside `checkFixture`.
+- Preserved product assertions: the valid full regression and both isolated approvals passed the existing zero-stage-call preview, missing-skill exclusion, single real-stage approval call, repository/source/profile, digest, production result/count, restoration/drift/retirement/deletion, full lock/tree comparison and Doctor `skills: ok` assertions. Logs: `/tmp/task10-probes/valid-None.log`, `valid-absent.log` and `valid-installed_and_locked.log`.
+
+Before the edit, `go test -overlay=/tmp/task10-before-overlay.json ./internal/cli -run '^TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules$/^absent$/^absent_on_disk$' -count=1 -v` reproduced the attribution defect: a stray directory failed in the parent `absent`, and the named disk callback never ran. Output: `/tmp/task10-before.log`.
+
+Whole affected test unit after the implementation edit: `go test -count=1 ./internal/cli` exited 1 after 334.112s. The reported failure was `TestBaselineMacroJourneysPublicCLI/cross-clone_apply` at `baseline_release_gate_test.go:467`: apply exited 3 with `Baseline Plan preimage is stale at ".agents/skills/context7/SKILL.md"`. Output: `/tmp/task10-cli-package.log`. This separate test and its fixtures were left unchanged; the Supervisor should triage this package-check failure outside this slice. No implementation edits followed the whole-package run.
+
+`gofmt` applied to the changed Go file; `git diff --check` passed. The first sandboxed Go probe could not write the existing Go build cache; subsequent checks used approved cache access without changing cache configuration. The Task's declared Verification and repository Verification were not run; settlement and Task status remain Daemon-owned. No commit, push, pull request or cross-project message was made.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T072048Z_b055c9a82df801f0`
+- Source commit: `91f9a49ea5be59eef406a5e5f78f1e5850d515a4`
