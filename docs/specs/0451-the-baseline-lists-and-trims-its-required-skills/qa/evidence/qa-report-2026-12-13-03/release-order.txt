@@ -1,0 +1,10 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+Release provenance
+Guard Trusted Publishing runtime
+Validate tag
+Publication preflight
+Cross-compile and stage
+Stage the Required Skills List
+Compare published packages
+Publish to npm
+GitHub Release

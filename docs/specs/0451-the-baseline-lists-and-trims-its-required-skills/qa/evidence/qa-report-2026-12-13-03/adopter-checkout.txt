@@ -1,0 +1,8 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+command: git checkout --detach a4d72da330ee10f39ef2d89e8ccec6094ab7c86a
+stdout:
+
+stderr:
+HEAD is now at a4d72da3 feat: deliver 0448-supervising-sessions-and-runs-spend-fewer-tokens (#1092)
+
+exit: 0

@@ -1,0 +1,16 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+command: go test -count=1 -v ./internal/cli -run ^(TestSelectPlatformAssetResolvesReleaseNamingScheme)$
+stdout:
+=== RUN   TestSelectPlatformAssetResolvesReleaseNamingScheme
+=== PAUSE TestSelectPlatformAssetResolvesReleaseNamingScheme
+=== CONT  TestSelectPlatformAssetResolvesReleaseNamingScheme
+--- PASS: TestSelectPlatformAssetResolvesReleaseNamingScheme (0.00s)
+PASS
+suiteguard: guard cost: measured 3791 paths; fingerprint took 297.535429ms before and 323.275097ms after
+ok  	roundfix/internal/cli	0.651s
+
+stderr:
+
+exit: 0
+
+named PASS audit: True

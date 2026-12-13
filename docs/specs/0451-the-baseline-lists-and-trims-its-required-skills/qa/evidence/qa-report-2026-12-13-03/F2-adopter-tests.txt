@@ -1,0 +1,24 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+command: go test -count=1 -v ./internal/cli -run ^(TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules|TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent|TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent/approved_update|TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked|TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/approved_update)$
+stdout:
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules
+=== PAUSE TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules
+=== CONT  TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent/approved_update
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/approved_update
+--- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules (1.84s)
+    --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent (1.00s)
+        --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent/approved_update (0.12s)
+    --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked (0.84s)
+        --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/approved_update (0.10s)
+PASS
+suiteguard: guard cost: measured 3792 paths; fingerprint took 380.559506ms before and 416.615605ms after
+ok  	roundfix/internal/cli	2.670s
+
+stderr:
+
+exit: 0
+
+named PASS audit: True

@@ -1,0 +1,13 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+command: go test -count=1 -v ./skills -run ^(TestEveryOwnedSkillVersionIsRecorded)$
+stdout:
+=== RUN   TestEveryOwnedSkillVersionIsRecorded
+--- PASS: TestEveryOwnedSkillVersionIsRecorded (0.01s)
+PASS
+ok  	roundfix/skills	0.054s
+
+stderr:
+
+exit: 0
+
+named PASS audit: True

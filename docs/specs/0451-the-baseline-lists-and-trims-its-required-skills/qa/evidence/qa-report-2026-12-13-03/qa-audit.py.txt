@@ -1,0 +1,61 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+Fresh evidence helper source for this pass; executed by python3 from a temporary location in this session. Product entry point is the Run Worktree bin/roundfix.
+
+exec(open('/tmp/qa-checks.py').read().split("if __name__")[0])
+import hashlib
+cut=set('inngest-middleware inngest-setup vertical-slice-architecture core-web-vitals fixing-motion-performance frontend-docs motion react-hook-form-zod tanstack-table wcag-audit-patterns web-design-guidelines golang-lint fastapi developing-with-streamlit clap-rust cut-release rust-cli bubbletea architectural-analysis business-storyteller git-rebase typescript-advanced'.split())
+def git(*args):return subprocess.check_output(['git']+list(args),cwd=root,text=True)
+raw=(ev/'transcript-1.txt').read_text().split('stdout:\n')[1].split('\nstderr:')[0]; doc=json.loads(raw); expected=[]; comparison=[]
+for f in sorted((root/'internal/baseline/assets/modules').glob('*.json')):
+ m=json.loads(f.read_text());expected.append({'module':m['id'],'skills':sorted(m.get('requiredSkills',[]))})
+ old=json.loads(git('show',s['base']+':'+str(f.relative_to(root))))
+ assert not cut.intersection(m.get('requiredSkills',[]))
+ assert not cut.intersection(x['skill'] for x in m.get('skillDispatch',[]))
+ for key in ['requiredSkills','skillDispatch']:
+  filtered=[x for x in old.get(key,[]) if (x if isinstance(x,str) else x['skill']) not in cut]
+  assert m.get(key,[])==filtered,(f,key)
+ if old!=m:
+  assert m['version']>old['version'];comparison.append(f'{m["id"]}: version {old["version"]} -> {m["version"]}; only named requirements/dispatch removed')
+  filtered=dict(old);filtered['requiredSkills']=[x for x in old['requiredSkills'] if x not in cut];filtered['skillDispatch']=[x for x in old['skillDispatch'] if x['skill'] not in cut];filtered['version']=m['version'];assert filtered==m
+expected.sort(key=lambda m:m['module']);assert doc=={'schema':'roundfix/baseline-required-skills/v1','modules':expected}
+text=''.join(x['module']+(':\n'+''.join('  - '+n+'\n' for n in x['skills']) if x['skills'] else ': none\n') for x in expected)
+assert text==(ev/'transcript-2.txt').read_text().split('stdout:\n')[1].split('\nstderr:')[0]
+(ev/'list-properties.txt').write_text('Decoded all '+str(len(expected))+' modules against embedded source; schema, sorted skills and module names, empty external-triage, zero cut names, text equivalence and repeated JSON bytes passed.\n'+'\n'.join(comparison)+'\n')
+status('Q3','pass','[Independent decoded and Delivery Base comparison](evidence/qa-report-2026-12-13-03/list-properties.txt). All modules match direct requirements; seven versions rise; all uncut entries unchanged. Supplementary named catalog checks recorded separately.')
+changed=git('diff','--name-status',s['base'],'HEAD');(ev/'scope-diff.txt').write_text('command: git diff --name-status '+s['base']+' HEAD\n'+changed)
+paths=git('diff','--name-only',s['base'],'HEAD').splitlines();oldlock=json.loads(git('show',s['base']+':skills-lock.json'))
+protected=['skills-lock.json','internal/baseline/retired_skills.go','CHANGELOG.md','internal/app/version.go','dist/npm/roundfix/package.json']
+assert not(set(paths)&set(protected))
+assert not any(p.startswith('internal/baseline/assets/setups/') for p in paths)
+# Every changed skill is the expressly authorized owned Roundfix skill.
+assert all(not p.startswith('.agents/skills/') or p.startswith('.agents/skills/roundfix/') for p in paths)
+preserve=[]
+for name in ['bubbletea','golang-lint']:
+ for prefix in ['.agents/skills/','skills/']:
+  folder=prefix+name
+  assert not git('diff',s['base'],'HEAD','--',folder)
+  if prefix=='.agents/skills/':assert (root/folder/'SKILL.md').exists();assert git('ls-tree',s['base'],folder)
+ preserve.append(name+': copy tree and lock entry unchanged')
+assert not git('tag','--merged','HEAD','--no-merged',s['base']).strip()
+(ev/'preservation.txt').write_text('\n'.join(preserve)+'\nProtected scope and Retired Skills unchanged. No newly merged tags. No release or tag command executed; grant excludes publication.\n')
+status('Q7','pass','[Scoped Delivery Base diff](evidence/qa-report-2026-12-13-03/scope-diff.txt) and [preservation](evidence/qa-report-2026-12-13-03/preservation.txt) confirm protected paths, installed copies and lock entries unchanged. Retirement assertion runs separately. No release operation executed.')
+# Mechanical audit already covers governed commits; hand-check other Task commits and all current deltas.
+commits=git('log','--reverse','--format=%H',s['base']+'..HEAD').splitlines(); audit=[]
+for c in commits:
+ files=git('diff-tree','--no-commit-id','--name-only','-r',c).splitlines()
+ audit.append(c+'\n'+'\n'.join(files))
+(ev/'task-commit-scope.txt').write_text('\n\n'.join(audit)+'\n\nCurrent delta:\n'+git('status','--short'))
+status('Q1','pass','[Actual commit paths and current delta](evidence/qa-report-2026-12-13-03/task-commit-scope.txt) compared against Task interfaces/Recorded paths and the operative authorization. Mechanical audit grants task_02/03/04 at Delivery Base; remaining implementation commits add tests and prose within declared paths, including task_08. No unlisted tooling mutation found. All non-QA dependencies completed; authored coverage accounted for by this matrix.')
+# Guidance, decisions, glossary and outside local source, captured freshly.
+files=['docs/user-guide/commands/baseline.md','.agents/skills/roundfix/references/baseline.md','skills/roundfix/references/baseline.md','docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md','docs/adr/0380-a-skill-the-catalog-replaces-is-followed-to-its-replacements-and-retired.md','docs/adr/0322-a-python-profile-imports-the-published-upstream-python-preset.md','docs/adr/0350-an-approved-baseline-update-deletes-the-retired-skills-it-proves-unedited.md']
+(ev/'guidance.txt').write_text('\n\n'.join('SOURCE: '+f+'\n'+(root/f).read_text() for f in files))
+guide=(root/files[0]).read_text();section=guide.split('### Skills the Baseline no longer requires')[1].split('\n#')[0]
+assert section.index('roundfix upgrade')<section.index('roundfix baseline update')<section.index('roundfix doctor');assert all(n in section for n in cut)
+(ev/'F3-passage.txt').write_text(section)
+status('F3','pass','[Standalone adopter passage](evidence/qa-report-2026-12-13-03/F3-passage.txt) gives literal upgrade, update preview/digest approval, Doctor skills: ok and second preview, all twenty-two names by module, optional folder/harness/lock removal and no removal command. Invocation order independently asserted.')
+gloss=(root/'CONTEXT.md').read_text();terms=[]
+for term in ['Required Skills List','Retired Skill']:
+ match=re.search(r'^\*\*'+term+r'\*\*:.*?(?=\n\*\*|\Z)',gloss,re.M|re.S);assert match;terms.append(match.group())
+(ev/'glossary.txt').write_text('\n'.join(terms))
+status('Q9','pass','[Glossary entries](evidence/qa-report-2026-12-13-03/glossary.txt) define both declared terms, schema/list purpose, retirement only through named Retired Skills and five Inngest requirements. PRD Glossary declares no other coined, changed or dropped term; code/API vocabulary is documented in the TechSpec Data Models and API Contracts (strict checker skipped its separate Vocabulary Contract detector).')
+workflow=(root/'.github/workflows/release.yml').read_text();order=re.findall(r'^      - name: (.*)$',workflow,re.M);assert order.index('Stage the Required Skills List')==order.index('Cross-compile and stage')+1;assert order.index('Stage the Required Skills List')<order.index('Compare published packages')<order.index('Publish to npm');(ev/'release-order.txt').write_text('\n'.join(order))

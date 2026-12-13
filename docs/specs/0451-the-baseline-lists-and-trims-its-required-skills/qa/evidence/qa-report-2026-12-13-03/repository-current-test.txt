@@ -1,0 +1,16 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+command: go test -count=1 -v -tags docscontract ./internal/cli -run ^(TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent)$
+stdout:
+=== RUN   TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent
+=== PAUSE TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent
+=== CONT  TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent
+--- PASS: TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent (0.56s)
+PASS
+suiteguard: guard cost: measured 3794 paths; fingerprint took 323.0646ms before and 307.2066ms after
+ok  	roundfix/internal/cli	1.226s
+
+stderr:
+
+exit: 0
+
+named PASS audit: True

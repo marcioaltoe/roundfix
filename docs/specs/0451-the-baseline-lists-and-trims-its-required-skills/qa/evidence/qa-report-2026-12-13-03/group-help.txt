@@ -1,0 +1,44 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+command: /home/dev/.roundfix/worktrees/roundfix-deliver-0451-the-baseline-lists-and-trims-its-required-skills-4014b5aef0f6f221-471f7021-fb603704/run_20261213T042937Z_e7a84d36b87a6520/bin/roundfix baseline skills --help
+stdout:
+Usage:
+  roundfix baseline [--repo <path>] [--format <text|json>]
+  roundfix baseline update [--repo <path>] [--format <text|json>] [--yes | --confirm-plan <digest>] [--adopt-suggested] [--decision <id=value> ...] [--no-skills] [--no-history] [--skills-source-dir <path>]
+  roundfix baseline plan (--profile <id> | --profile-file <draft.json>) [--decision <id=value> ...] [--decision-file <path> ...] [--repo <path>] [--format <text|json>]
+  roundfix baseline apply --plan <file> --confirm-plan <digest> [--repo <path>] [--format <text|json>]
+  roundfix baseline capabilities check [--profile <id>] [--repo <path>] [--format <text|json>]
+  roundfix baseline profile init --id <id> [--from <built-in-id>]
+  roundfix baseline profile show <id> [--format <text|json>]
+  roundfix baseline profile validate [<id>|<path>] [--format <text|json>]
+  roundfix baseline skills list [--format <text|json>]
+  roundfix baseline skills restore --profile <id> [--skill <name> ...] [--source-dir <path>] [--confirm-plan <digest>] [--repo <path>] [--format <text|json>]
+  roundfix baseline skills reconcile --profile <id> --source <owner/repo> --revision <commit> [--source-dir <path>] [--confirm-plan <digest>] [--repo <path>] [--format <text|json>]
+  roundfix baseline starters --profile <id> [--confirm-plan <digest>] [--repo <path>] [--format <text|json>]
+  roundfix baseline assets sync --source-dir <path> [--check] [--format <text|json>]
+
+The root command guides one interactive adoption or update from repository
+preflight through Baseline verification. Numbered linear prompts collect one
+Baseline Profile and repository decisions, then present one consolidated
+Change Plan with file changes first. Repository mutation occurs only after
+explicit confirmation of the displayed Plan Digest.
+
+Commands:
+  update   Refresh an adopted repository from its stored Setup Manifest without prompting.
+  plan     Automation: emit a portable, digest-bound Baseline Plan without prompting or writing.
+  apply    Automation: apply and verify exactly one approved portable Baseline Plan without prompting.
+  capabilities  Re-check Profile capability evidence without decisions, prompts, or writes.
+  profile  Author, inspect, and validate built-in or repository-owned Baseline Profiles.
+  skills   Restore external Repository Skill Set members, reconcile obsolete lock entries, or list required skills.
+  assets   Check or refresh Go-owned canonical Baseline setup snapshots.
+
+The interactive root command refuses redirected or absent terminal input.
+Automation must use baseline plan followed by baseline apply with the exact
+approved Plan Digest.
+
+Repository-owned profiles live only under
+.roundfix/baseline/profiles/<id>.json and may reference only entries in the
+embedded Baseline catalog.
+
+stderr:
+
+exit: 0

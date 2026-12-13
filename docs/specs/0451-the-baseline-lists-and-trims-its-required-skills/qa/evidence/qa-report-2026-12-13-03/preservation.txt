@@ -1,0 +1,4 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+bubbletea: copy tree and lock entry unchanged
+golang-lint: copy tree and lock entry unchanged
+Protected scope and Retired Skills unchanged. No newly merged tags. No release or tag command executed; grant excludes publication.

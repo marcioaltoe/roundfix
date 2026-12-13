@@ -1,0 +1,8 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+command: ./bin/roundfix --version
+stdout:
+roundfix 0.157.0 (29f3c7eb-dirty, built 2026-12-13 04:55:27 +0000)
+
+stderr:
+
+exit: 0

@@ -1,0 +1,36 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+command: go test -count=1 -v ./internal/verifyselect -run ^(TestTheReleaseVerifiesBeforeItBuildsOrPublishes|TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing|TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner|TestReleaseStagesTheRequiredSkillsListTheBinaryPrints|TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList|TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList)$
+stdout:
+=== RUN   TestReleaseStagesTheRequiredSkillsListTheBinaryPrints
+=== PAUSE TestReleaseStagesTheRequiredSkillsListTheBinaryPrints
+=== RUN   TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList
+=== PAUSE TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList
+=== RUN   TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList
+=== PAUSE TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList
+=== RUN   TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner
+=== PAUSE TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner
+=== RUN   TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing
+=== PAUSE TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing
+=== RUN   TestTheReleaseVerifiesBeforeItBuildsOrPublishes
+=== PAUSE TestTheReleaseVerifiesBeforeItBuildsOrPublishes
+=== CONT  TestReleaseStagesTheRequiredSkillsListTheBinaryPrints
+=== CONT  TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner
+=== CONT  TestTheReleaseVerifiesBeforeItBuildsOrPublishes
+=== CONT  TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing
+--- PASS: TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing (0.00s)
+=== CONT  TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList
+--- PASS: TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner (0.00s)
+=== CONT  TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList
+--- PASS: TestTheReleaseVerifiesBeforeItBuildsOrPublishes (0.00s)
+--- PASS: TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList (0.01s)
+--- PASS: TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList (0.01s)
+--- PASS: TestReleaseStagesTheRequiredSkillsListTheBinaryPrints (0.02s)
+PASS
+suiteguard: guard cost: measured 3790 paths; fingerprint took 297.743585ms before and 303.687424ms after
+ok  	roundfix/internal/verifyselect	0.655s
+
+stderr:
+
+exit: 0
+
+named PASS audit: True

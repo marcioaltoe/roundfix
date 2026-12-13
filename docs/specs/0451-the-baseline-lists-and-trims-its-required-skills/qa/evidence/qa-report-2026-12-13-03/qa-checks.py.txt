@@ -1,0 +1,45 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+Fresh evidence helper source for this pass; executed by python3 from a temporary location in this session. Product entry point is the Run Worktree bin/roundfix.
+
+import pathlib,subprocess,json,os,re
+s=json.load(open('/tmp/qa-state.json')); root=pathlib.Path(s['root']); ev=pathlib.Path(s['ev']); report=root/'docs/specs/0451-the-baseline-lists-and-trims-its-required-skills/qa/qa-report-2026-12-13-03.md'
+env=os.environ|dict(GOCACHE=s['cache'],GOMODCACHE=s['mod']); productenv=env|dict(HOME=s['home']); rf=str(root/'bin/roundfix')
+def status(row,state,note):
+ t=report.read_text(); t=re.sub(r'(?m)^\| '+re.escape(row)+r' \| [^|]+ \|',f'| {row} | {state} |',t); t=t.replace(f'### {row}\n',f'### {row}\n\n{note}\n',1); report.write_text(t)
+def run(name,args,cwd=None,product=False):
+ p=subprocess.run(args,cwd=cwd or root,env=productenv if product else env,capture_output=True,text=True); (ev/(name+'.txt')).write_text('command: '+' '.join(args)+'\nstdout:\n'+p.stdout+'\nstderr:\n'+p.stderr+f'\nexit: {p.returncode}\n'); print(name,'exit',p.returncode,flush=True); return p
+def test(name,pkg,names,tags=False,extra=[]):
+ args=['go','test','-count=1','-v']+(['-tags','docscontract'] if tags else [])+[pkg,'-run','^('+'|'.join(names)+')$']+extra; p=run(name,args)
+ ok=p.returncode==0 and all(re.search(r'--- PASS: '+re.escape(n)+r' ',p.stdout) for n in names)
+ with (ev/(name+'.txt')).open('a') as f:f.write('\nnamed PASS audit: '+str(ok)+'\n')
+ print(name,'named PASS',ok,flush=True);return ok
+if __name__=='__main__':
+ # Exact stream comparisons, using only the transcript-declared elisions.
+ commands=[['baseline','skills','list','--format','json'],['baseline','skills','list'],['baseline','skills','list','--format','xml'],['baseline','skills'],['baseline','skills','list','--help']]
+ outs=[]
+ for i,args in enumerate(commands):
+  p=run('transcript-'+str(i+1),[rf]+args,cwd=s['outside'],product=True);outs.append(p)
+  code=[0,0,2,2,0][i]; good=p.returncode==code
+  if i in [0,1,4]: good=good and p.stderr==''
+  else: good=good and p.stdout==''
+  if i==0: good=good and p.stdout.startswith('{\n  "schema": "roundfix/baseline-required-skills/v1",\n  "modules": [\n    {\n      "module": "autonomous-work",\n      "skills": [\n') and '"module": "external-triage",\n      "skills": []\n    }' in p.stdout and p.stdout.endswith('  ]\n}\n')
+  if i==1: good=good and p.stdout.startswith('autonomous-work:\n  - ') and '\nexternal-triage: none\n' in p.stdout
+  if i==2: good=good and p.stderr=='roundfix: unsupported --format "xml"; use text or json\nRun \'roundfix baseline skills list --help\' for usage.\n'
+  if i==3: good=good and p.stderr=="roundfix: baseline skills requires the restore, reconcile or list command\nRun 'roundfix baseline skills --help' for usage.\n"
+  if i==4: good=good and p.stdout.startswith('Usage:\n  roundfix baseline skills list [--format <text|json>]\n')
+  status('Q2'+'abcde'[i],'pass' if good else 'fail',f'[Transcript {i+1}](evidence/qa-report-2026-12-13-03/transcript-{i+1}.txt): separate streams and exit compared with TechSpec, declared elisions only; comparison {good}.')
+ p=run('explicit-text',[rf,'baseline','skills','list','--format','text'],cwd=s['outside'],product=True);assert p.stdout==outs[1].stdout
+ p=run('repeat-json',[rf]+commands[0],cwd=s['outside'],product=True);assert p.stdout==outs[0].stdout
+ for row,args in [('F1a',['--help','--repo','.']),('F1b',['--format','xml','--format','json'])]:
+  p=run(row,[rf,'baseline','skills','list']+args,cwd=s['outside'],product=True)
+  expected='roundfix: unexpected argument "--repo"\nRun \'roundfix baseline skills list --help\' for usage.\n' if row=='F1a' else outs[2].stderr
+  good=p.returncode==2 and p.stdout=='' and p.stderr==expected
+  status(row,'pass' if good else 'fail',f'[Fresh public reproduction](evidence/qa-report-2026-12-13-03/{row}.txt): comparison {good}; exit 2, stdout empty, exact two-line stderr.')
+ test('transcript-tests','./internal/cli',['TestBaselineSkillsListTranscriptJSONForm','TestBaselineSkillsListTranscriptTextForm','TestBaselineSkillsListTranscriptUnknownFormat','TestBaselineGroupUsageTranscripts','TestBaselineSkillsListTranscriptHelp'])
+ ok=test('F1-argument-tests','./internal/cli',['TestBaselineSkillsListValidatesAllArguments'])
+ if not ok:status('F1b','fail','Full argument regression failed.')
+ test('list-cli-test','./internal/cli',['TestBaselineSkillsListJSONEqualsTheCatalogList'])
+ test('list-catalog-tests','./internal/baseline',['TestRequiredSkillsListPairsEachModuleWithItsOwnSortedSkills','TestRequiredSkillsListEncodesAModuleWithoutSkillsAsAnEmptyList','TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills','TestTheRequiredSkillsCoverTheRenderedDispatch','TestEveryBaselineModuleVersionIsRecorded'])
+ ok=test('release-stage-tests','./internal/verifyselect',['TestTheReleaseVerifiesBeforeItBuildsOrPublishes','TestReleaseComparesPublishedPackagesAfterTheBuildAndBeforePublishing','TestTheReleaseRunsTheLinuxAmd64BinaryOnAnX64Runner','TestReleaseStagesTheRequiredSkillsListTheBinaryPrints','TestReleaseFailsWhenTheBinaryCannotPrintTheRequiredSkillsList','TestReleaseFailsWhenTheBinaryPrintsNoRequiredSkillsList'])
+ ok=test('asset-selection-tests','./internal/cli',['TestSelectPlatformAssetResolvesReleaseNamingScheme']) and ok
+ status('Q4','pass' if ok else 'fail','[Release harness](evidence/qa-report-2026-12-13-03/release-stage-tests.txt) and [selection](evidence/qa-report-2026-12-13-03/asset-selection-tests.txt): named passes required, including actual staging shell, exact JSON arguments, binary failure and empty output leaving no asset. Workflow order read independently during scope audit.')

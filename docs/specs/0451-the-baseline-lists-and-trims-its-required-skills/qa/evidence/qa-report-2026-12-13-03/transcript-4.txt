@@ -1,0 +1,9 @@
+Fresh capture: qa-report-2026-12-13-03; Run run_20261213T042937Z_e7a84d36b87a6520; audited head 29f3c7ebf88e12661ba9b69699714c5a655b9555.
+command: /home/dev/.roundfix/worktrees/roundfix-deliver-0451-the-baseline-lists-and-trims-its-required-skills-4014b5aef0f6f221-471f7021-fb603704/run_20261213T042937Z_e7a84d36b87a6520/bin/roundfix baseline skills
+stdout:
+
+stderr:
+roundfix: baseline skills requires the restore, reconcile or list command
+Run 'roundfix baseline skills --help' for usage.
+
+exit: 2
