@@ -1,7 +1,7 @@
 ---
 task: task_10
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: docs
 complexity: high
 ---
@@ -98,3 +98,17 @@ access.
 - `_prd.md` → Goal 5, Core Features 22, 23 and 24.
 - `_techspec.md` → Build Order 6, System Architecture: Baseline Texts, Risks & Considerations (Spec 0448; the owed measurement).
 - ADR-0431, ADR-0465, ADR-0371, ADR-0494.
+
+## Result
+
+Skills loaded: implement-task, tech-writer, knowledge-workspace, evidence-gate
+
+- The root template and refreshed AGENTS.md and spec-routing.md contain the guard rule and installation instruction; `rg` confirmed both refreshed guides.
+- The refreshed autonomous-work guide states that a Supervisor with Author Subagents hands every Authoring Artifact to them; `rg` confirmed both clauses.
+- The repository-specific guide states the Author Subagent and guard rule; `rg` confirmed it.
+- The module version record and `make baseline-digests` passed; the latter restored the inadvertently changed docs-layout golden after the rule was moved to the correct record clause. The Managed Refresh succeeded after escalation for its Git-private transaction directory. `go test ./internal/baseline` passed with a temporary Go build cache, including the formatter goldens and profile digest. Changed paths were inspected; the out-of-grant golden is no longer changed.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T031558Z_bbaa819405dbb1bc`
+- Source commit: `c3b018455d3dc0f95a6c718249dea1973a3b006a`

@@ -8,7 +8,7 @@
   },
   "profile": "go-cli-tui",
   "profileDigest": "sha256:6867b0c395c609d594fef82c9909705090cef44c7235d95c17cf91b494f9a2c5",
-  "catalogDigest": "sha256:17bc833487c7524c4f3beb7bde66dd72fe8ea38eb0c9a2ee8595a0537b85e9a6",
+  "catalogDigest": "sha256:4144af03ae559caf387e88d105f8034202748e71c0d3496a8602c1c863f99b87",
   "modules": [
     "core",
     "context-workflow",
@@ -114,7 +114,7 @@
       "module": "spec-workflow",
       "template": "template.root.spec-workflow",
       "version": "0.0.1",
-      "digest": "73e86ce8249ceb0d7ca4994f81792960bd59d7505a751a66641ff6d198151f9b"
+      "digest": "2fa810f71f7a46984d259ca6f79f93580c19a7bbccac2d64cacb0d11f0d906b2"
     },
     {
       "id": "guide.cli-surface",
@@ -177,7 +177,7 @@
       "module": "spec-workflow",
       "template": "template.guide.spec-routing",
       "version": "0.0.1",
-      "digest": "55f1d4dcf2973339c67314f112b2149a792ddbede211a2343e9d968d5e496f40"
+      "digest": "bd62e63935099671401320bc9d6d1fb63375ed1212b94cc853a764cddd4b1f00"
     },
     {
       "id": "guide.issue-tracker",
@@ -222,7 +222,7 @@
       "module": "autonomous-work",
       "template": "template.guide.autonomous-work",
       "version": "0.0.1",
-      "digest": "a59426e4bdc61dbec31d88f0ccade59126ab4f9e8003ebb52e75f4544f23e24e"
+      "digest": "991ece88b97b083f8accda8c35f88c645ebf3a8d516a3ed787a1dbfdf08c424f"
     },
     {
       "id": "root.secondbrain",
@@ -273,5 +273,5 @@
       "declarationDigest": "sha256:a856e820c0f49b6c8d1a4e11a1998bd55728b14cabae2b78dae59a1269bbca3e"
     }
   ],
-  "roundfixVersion": "0.157.0"
+  "roundfixVersion": "0.158.0"
 }

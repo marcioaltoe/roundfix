@@ -22,7 +22,7 @@
       "formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/spec-routing.md",
       "formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/typescript-bun.md"
     ],
-    "goldenDigest": "e69b22ffb57216a1c99d91cdbbcba68c8bea5029f8d70997efc41c2cc9ed6c7b",
+    "goldenDigest": "02fcd006d32732956cd724613bc014563aa36ab46352ab00f5782ac53afabc08",
     "id": "formatter.oxfmt-markdown",
     "kind": "selected",
     "version": "0.59.0"

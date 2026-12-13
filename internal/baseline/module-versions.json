@@ -37,6 +37,10 @@
       {
         "version": 20,
         "digest": "sha256:cbb2b82197f8a7f476bce98b8bbd9873cb5aade1bcf0fbc81e058542b61394a7"
+      },
+      {
+        "version": 21,
+        "digest": "sha256:899f4f2e37ec384948990fa6a3095fba93305d79e1e9808adf5ab1808bc6ed1e"
       }
     ],
     "backend": [
@@ -349,6 +353,14 @@
       {
         "version": 29,
         "digest": "sha256:e36bc326eae64825b62e687aec46ffc92cf2a0c41589cab17aa858f8883f6a23"
+      },
+      {
+        "version": 30,
+        "digest": "sha256:1e10891a6240982778b090d9509671faa919d938baae6e37f2b7ef6f93c777c9"
+      },
+      {
+        "version": 31,
+        "digest": "sha256:deaf641ae42c7babd137f9a541fd83d9a81d40697a74cb234831659fa58aee70"
       }
     ],
     "tui-surface": [

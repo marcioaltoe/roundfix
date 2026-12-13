@@ -146,3 +146,5 @@ while the Praetor, the Jarvis and the Censor stay on the global model.
 
 - Idea, PRD, TechSpec and Tasks are not written by the Sonnet session: the session asks Marcio the questions and gathers the decisions; writing the files goes to the phase's Author Subagent (`.claude/agents/roundfix-<phase>-author.md`), on the model declared in `skills.authoring`; where the repository does not have it yet, to the Agent tool with model `opus`. The subagent loads the `write-*` skill with the full context.
 - Plan review belongs to the Praetor.
+
+- In this repository only an Author Subagent writes an Authoring Artifact; the Authoring Write Guard enforces this rule in Claude Code.

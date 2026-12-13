@@ -42,6 +42,8 @@ Apply active guidance in this order. A narrower guide may add constraints for it
   This bullet does not apply to Codex or OpenCode, whose models come from
   the Agent Selection Profiles.
 
+- Where Author Subagents are declared for Claude Code, a session writes no Authoring Artifact; the Authoring Write Guard refuses the attempt. After the Baseline update that brings this text, run `roundfix skills install --target project`.
+
 <!-- setup-context-driven:end id=root.spec-workflow -->
 <!-- setup-context-driven:begin id=root.autonomous-work version=0.0.1 -->
 
