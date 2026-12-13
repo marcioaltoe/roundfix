@@ -1,0 +1,5 @@
+PASS: 11 earlier QA files byte-identical to HEAD.
+PASS: all report links exist and are not ignored.
+PASS: 8 contiguous Results rows: 7 pass, 1 environment-blocked, 0 pending.
+PASS: sole frontmatter verdict and all three blocked counts.
+PASS: fresh evidence files are nonignored UTF-8 text; required top-level tests passed.

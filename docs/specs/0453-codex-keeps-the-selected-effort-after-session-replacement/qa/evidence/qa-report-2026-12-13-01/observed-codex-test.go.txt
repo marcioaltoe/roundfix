@@ -1,0 +1,593 @@
+package agent
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"reflect"
+	"strings"
+	"testing"
+
+	"roundfix/internal/rounds"
+	"roundfix/internal/runevent"
+)
+
+const fakeCodexScenario = "ROUNDFIX_FAKE_CODEX_SCENARIO"
+
+func fakeSessionEffort(path string) string {
+	content, _ := os.ReadFile(path)
+	lines := strings.Split(strings.TrimSpace(string(content)), "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		var args []string
+		if json.Unmarshal([]byte(lines[i]), &args) == nil && fakeACPXCommandKey(args) == "set reasoning_effort" {
+			return args[len(args)-3]
+		}
+	}
+	return "medium"
+}
+
+func codexStableStream(id string) string {
+	return `{"jsonrpc":"2.0","id":10,"method":"session/resume","params":{"sessionId":"` + id + `"}}` + "\n" +
+		`{"jsonrpc":"2.0","id":10,"result":{}}` + "\n" +
+		`{"jsonrpc":"2.0","id":11,"method":"session/prompt","params":{"sessionId":"` + id + `"}}` + "\n" +
+		`{"jsonrpc":"2.0","id":11,"result":{"stopReason":"end_turn"}}` + "\n"
+}
+
+func codexTestOptions(model, effort string) []any {
+	return []any{
+		map[string]any{"id": "model", "category": "model", "type": "select", "currentValue": model, "options": []any{map[string]string{"value": "gpt-6.1-sol"}, map[string]string{"value": "gpt-6.2-sol"}}},
+		map[string]any{"id": "reasoning_effort", "type": "select", "currentValue": effort, "options": []any{map[string]string{"value": "low"}, map[string]string{"value": "high"}}},
+	}
+}
+
+// fakeCodexScenarioOutput replays the measured command and JSON-RPC boundary.
+// State is derived from the process harness invocation journal, never host config.
+func fakeCodexScenarioOutput(args []string, path string) (qaOutput string) {
+ defer func() {
+  var safe []string
+  for _, line := range strings.Split(qaOutput, "\n") {
+   if !strings.Contains(line, "rawOutput") { safe = append(safe, line) }
+  }
+  b, _ := json.Marshal(map[string]any{"args": args, "output": strings.Join(safe, "\n")})
+  f, err := os.OpenFile(path+".qa", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+  if err == nil { _, _ = f.Write(append(b, '\n')); _ = f.Close() }
+ }()
+
+	scenario := os.Getenv(fakeCodexScenario)
+	if scenario == "" {
+		return ""
+	}
+	parts := strings.Split(scenario, ",")
+	effort, mode := parts[0], parts[1]
+	initial := "low"
+	if effort == "low" {
+		initial = "high"
+	}
+	content, _ := os.ReadFile(path)
+	var calls [][]string
+	for _, line := range strings.Split(strings.TrimSpace(string(content)), "\n") {
+		var call []string
+		if json.Unmarshal([]byte(line), &call) == nil {
+			calls = append(calls, call)
+		}
+	}
+	sets, prompts, shows := 0, 0, 0
+	for _, call := range calls {
+		switch fakeACPXCommandKey(call) {
+		case "set reasoning_effort":
+			sets++
+		case "prompt":
+			prompts++
+		case "sessions show":
+			shows++
+		}
+	}
+	marshal := func(v any) string { b, _ := json.Marshal(v); return string(b) }
+	command := fakeACPXCommandKey(args)
+	id := "setup-effort"
+	record := "measured-record"
+	if command == "sessions show" {
+		observed := effort
+		if sets == 0 {
+			observed = initial
+			id = "setup-new"
+		}
+		if mode == "stable" || mode == "repair" {
+			id = "setup-effort"
+		} else if prompts > 0 {
+			id = "replacement"
+		}
+		if shows >= 2 && prompts == 0 && (mode == "repair" || mode == "repair-drift") {
+			id = "drift"
+			observed = initial
+			if sets >= 2 {
+				id = "setup-effort"
+				observed = effort
+				if mode == "repair-drift" {
+					id = "further-drift"
+				}
+			}
+		}
+		if mode == "selection-drift" && shows == 2 {
+			observed = initial
+		}
+		if mode == "record-change" && shows >= 2 {
+			record = "changed-record"
+		}
+		if mode == "missing-id" && shows >= 2 {
+			id = ""
+		}
+		if mode == "final-mismatch" && prompts > 0 {
+			observed = initial
+		}
+		return marshal(map[string]any{"schema": "acpx.session.v1", "acpxRecordId": record, "acpSessionId": id, "acpx": map[string]any{"current_model_id": "gpt-6.1-sol", "desired_config_options": map[string]string{"reasoning_effort": effort}, "config_options": codexTestOptions("gpt-6.1-sol", observed)}})
+	}
+	if command == "set model" {
+		return marshal(map[string]any{"action": "model_set", "modelId": "gpt-6.1-sol", "acpxRecordId": record, "acpxSessionId": "setup-model"})
+	}
+	if command == "set reasoning_effort" {
+		if mode == "changed-set-record" {
+			record = "changed-record"
+		}
+		if mode == "missing-set-id" {
+			id = ""
+		}
+		options := codexTestOptions("gpt-6.1-sol", effort)
+		if mode == "split-pair" {
+			options = options[1:]
+		}
+		return marshal(map[string]any{"action": "config_set", "configId": "reasoning_effort", "value": effort, "acpxRecordId": record, "acpxSessionId": id, "configOptions": options})
+	}
+	if command != "prompt" {
+		return ""
+	}
+	if mode == "stable" || mode == "repair" {
+		return codexStableStream("setup-effort")
+	}
+	var lines []string
+	rpc := func(id int, method string, params any, result any, failed bool) {
+		v := map[string]any{"jsonrpc": "2.0", "id": id}
+		if method != "" {
+			v["method"] = method
+			v["params"] = params
+		} else if failed {
+			v["error"] = map[string]any{"code": -1, "message": "no rollout found"}
+		} else {
+			v["result"] = result
+		}
+		lines = append(lines, marshal(v))
+	}
+	// Earlier unrelated state must never select the prompted ACP identity.
+	lines = append(lines, marshal(map[string]any{"method": "session/update", "params": map[string]any{"sessionId": "stale", "update": map[string]any{"sessionUpdate": "config_option_update", "configOptions": codexTestOptions("gpt-6.1-sol", effort)}}}))
+	rpc(1, "session/resume", map[string]string{"sessionId": "setup-effort"}, nil, false)
+	rpc(1, "", nil, nil, true)
+	rpc(2, "session/new", map[string]any{}, nil, false)
+	replacementOptions := func(model, effort string) []any {
+		options := codexTestOptions(model, effort)
+		if mode == "silent-skip" {
+			options[1].(map[string]any)["options"] = []any{map[string]string{"value": initial}}
+		}
+		return options
+	}
+	rpc(2, "", nil, map[string]any{"sessionId": "replacement", "configOptions": replacementOptions("gpt-6.2-sol", initial)}, false)
+	rpc(3, "session/set_config_option", map[string]string{"sessionId": "replacement", "configId": "model", "value": "gpt-6.1-sol"}, nil, false)
+	model := "gpt-6.1-sol"
+	if mode == "wrong-model" {
+		model = "gpt-6.2-sol"
+	}
+	rpc(3, "", nil, map[string]any{"configOptions": replacementOptions(model, initial)}, false)
+	// acpx's --model branch suppresses replay of saved reasoning_effort.
+	if !containsArg(args, "--model") && mode != "silent-skip" && mode != "mismatch-nonzero" && mode != "readonly-mismatch" {
+		target := "replacement"
+		if mode == "unrelated-id" {
+			target = "other"
+		}
+		rpc(4, "session/set_config_option", map[string]string{"sessionId": target, "configId": "reasoning_effort", "value": effort}, nil, false)
+		if mode != "missing-response" {
+			rpc(4, "", nil, map[string]any{"configOptions": codexTestOptions(model, effort)}, mode == "rejected" || mode == "stale-after-rejection")
+		}
+	}
+	if mode == "stale-after-rejection" {
+		lines = append(lines, marshal(map[string]any{"method": "session/update", "params": map[string]any{"sessionId": "replacement", "update": map[string]any{"sessionUpdate": "config_option_update", "configOptions": codexTestOptions("gpt-6.1-sol", effort)}}}))
+	}
+	if mode != "no-prompt" {
+		rpc(5, "session/prompt", map[string]string{"sessionId": "replacement"}, nil, false)
+	}
+	if mode == "ambiguous" {
+		rpc(6, "session/prompt", map[string]string{"sessionId": "replacement"}, nil, false)
+	}
+	lines = append(lines, marshal(map[string]any{"method": "session/update", "params": map[string]any{"sessionId": "replacement", "update": map[string]any{"sessionUpdate": "agent_message_chunk", "content": map[string]string{"type": "text", "text": "work survives"}}}}))
+	lines = append(lines, marshal(map[string]any{"method": "session/update", "params": map[string]any{"sessionId": "replacement", "update": map[string]any{"sessionUpdate": "tool_call", "toolCallId": "tool", "title": "inspect", "kind": "read", "status": "completed", "rawOutput": map[string]string{"content": "sentinel-tool-content"}}}}))
+	rpc(5, "", nil, map[string]any{"stopReason": "end_turn", "usage": map[string]int{"totalTokens": 42, "inputTokens": 30, "outputTokens": 12}}, false)
+	return strings.Join(lines, "\n") + "\n"
+}
+
+func TestCodexPromptSelection(t *testing.T) {
+
+	t.Run("argument scope", func(t *testing.T) {
+		for _, mode := range []string{"empty effort", "unprepared", "inert", "other runtime", "disposable"} {
+			t.Run(mode, func(t *testing.T) {
+				h := newFakeACPXHarness(t)
+				runtime := RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: "high"}
+				req := ExecuteRequest{Runtime: runtime, Session: SessionRef{Name: "scope-session"}, GitRoot: h.gitRoot, Access: SessionAccessReadWrite, Prompt: "prompt"}
+				var err error
+				switch mode {
+				case "disposable":
+					h.setEnv(fakeACPXStdoutCall, mustJSONForTest(t, map[string]string{"sessions show": sessionCapabilitySnapshotFixture(t, runtime.Model, []string{runtime.Model}, "reasoning_effort", "low", []string{"low", "high"})}))
+					_, err = h.runner.ProveExactSelection(context.Background(), ProbeRequest{Runtime: runtime, WorkDir: h.gitRoot})
+				case "unprepared", "inert":
+					_, err = h.runner.RunPrompt(context.Background(), ACPXPromptRequest{ExecuteRequest: req, Session: req.Session.Name, Inert: mode == "inert"}, runevent.Discard)
+				case "empty effort":
+					req.Runtime.ReasoningEffort = ""
+					h.setEnv(fakeACPXStdoutCall, mustJSONForTest(t, map[string]string{"sessions show": sessionCapabilitySnapshotFixture(t, runtime.Model, []string{runtime.Model}, "", "", nil)}))
+					_, err = h.runner.Run(context.Background(), req, runevent.Discard)
+				case "other runtime":
+					req.Runtime = RuntimeSpec{ID: "claude", Protocol: ProtocolACP, Model: "opus-test", ReasoningEffort: "high"}
+					_, err = h.runner.Run(context.Background(), req, runevent.Discard)
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				prompts := 0
+				for _, args := range readJSONInvocations(t, h.invocationsPath) {
+					if fakeACPXCommandKey(args) == "prompt" {
+						prompts++
+						if invocationValue(args, "--model") != req.Runtime.Model {
+							t.Fatalf("lost model argument: %v", args)
+						}
+					}
+				}
+				if mode == "disposable" && prompts != 0 || mode != "disposable" && prompts != 1 {
+					t.Fatalf("prompts=%d", prompts)
+				}
+			})
+		}
+	})
+	t.Run("measured explicit model suppresses effort replay", func(t *testing.T) {
+		h := newFakeACPXHarness(t)
+		h.setEnv(fakeCodexScenario, "high,replacement")
+		runtime := RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: "high"}
+		req := ExecuteRequest{Runtime: runtime, Session: SessionRef{Name: "measurement-control"}, GitRoot: h.gitRoot, Access: SessionAccessReadWrite, Prompt: "prompt"}
+		if err := h.runner.PrepareSession(context.Background(), req, runevent.Discard); err != nil {
+			t.Fatal(err)
+		}
+		unprepared := &ACPXRunner{Command: h.runner.Command, Environment: h.runner.Environment, codexSpawn: codexSpawnDependencies{goos: "linux"}}
+		result, err := unprepared.RunPrompt(context.Background(), ACPXPromptRequest{ExecuteRequest: req, Session: req.Session.Name}, runevent.Discard)
+		// The unprepared path retains its existing contract, including --model.
+		// Its raw stream exposes the measured loss of replay, independently of the guard.
+		if err == nil {
+			t.Fatal("failed resume must retain the unprepared error contract")
+		}
+		if strings.Contains(result.Output, `"configId":"reasoning_effort"`) || !strings.Contains(result.Output, `"currentValue":"low"`) {
+			t.Fatal("explicit model did not reproduce skipped effort replay")
+		}
+		qaFrames, _ := os.ReadFile(h.invocationsPath+".qa")
+ t.Logf("QA explicit: error=%T %v frames=%s", err, err, qaFrames)
+ calls := readJSONInvocations(t, h.invocationsPath)
+		args := calls[len(calls)-1]
+		if fakeACPXCommandKey(args) != "prompt" || invocationValue(args, "--model") != runtime.Model {
+			t.Fatal(args)
+		}
+	})
+	for _, custom := range []bool{false, true} {
+		for _, effort := range []string{"high", "low"} {
+			for _, mode := range []string{"replacement", "stable", "repair", "repair-drift", "split-pair", "record-change", "missing-id", "silent-skip", "wrong-model", "missing-response", "unrelated-id", "ambiguous", "rejected", "final-mismatch", "nonzero", "stale-after-rejection", "changed-set-record", "missing-set-id", "selection-drift", "no-prompt", "mismatch-nonzero", "readonly-mismatch", "readonly"} {
+				name := mode + "/" + effort
+				if custom {
+					name += "/custom"
+				}
+				t.Run(name, func(t *testing.T) {
+					h := newFakeACPXHarness(t)
+					h.setEnv(fakeCodexScenario, effort+","+mode)
+					runtime := RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: effort}
+					if custom {
+						runtime.ID = "codex-custom"
+						runtime.Protocol = ProtocolStdio
+						runtime.Command = h.adapterDir + "/codex-acp"
+					}
+					if mode == "readonly" || mode == "readonly-mismatch" {
+						h.setEnv(fakeACPXExitBy, mustJSONForTest(t, map[string]int{"prompt": 5}))
+					}
+					if mode == "nonzero" || mode == "mismatch-nonzero" {
+						h.setEnv(fakeACPXExitBy, mustJSONForTest(t, map[string]int{"prompt": 1}))
+					}
+					sink := newCaptureSink("")
+					var result ExecuteResult
+					var err error
+					if mode == "readonly" || mode == "readonly-mismatch" {
+						result, err = h.runner.Run(context.Background(), ExecuteRequest{Runtime: runtime, Session: SessionRef{Name: "roundfix-selection"}, GitRoot: h.gitRoot, Access: SessionAccessReadOnly, Prompt: "prompt", RunID: "run-acpx", Batch: rounds.Batch{Number: 7}}, sink)
+					} else {
+						result, err = h.runWithSink(context.Background(), runtime, "roundfix-selection", sink)
+					}
+					success := mode == "replacement" || mode == "stable" || mode == "repair" || mode == "nonzero" || mode == "readonly" || mode == "selection-drift"
+					if (err == nil) != success {
+						t.Fatalf("success=%v result=%+v error=%v", success, result, err)
+					}
+					if err != nil && strings.Contains(err.Error(), "sentinel-tool-content") {
+						t.Fatalf("raw content in error: %v", err)
+					}
+					qaFrames, _ := os.ReadFile(h.invocationsPath+".qa")
+ t.Logf("QA frames: %s", qaFrames)
+ t.Logf("QA result: id=%s error=%T %v usage=%+v", result.ACPSessionID, err, err, result.Usage)
+ invocations := readJSONInvocations(t, h.invocationsPath)
+					if success {
+						keys := []string{}
+						for _, args := range invocations {
+							keys = append(keys, fakeACPXCommandKey(args))
+						}
+						wantKeys := []string{"sessions ensure", "sessions show", "set model", "set reasoning_effort", "sessions show"}
+						if mode == "repair" || mode == "selection-drift" {
+							wantKeys = append(wantKeys, "set model", "set reasoning_effort", "sessions show")
+						}
+						wantKeys = append(wantKeys, "prompt", "sessions show")
+						if strings.Join(keys, "|") != strings.Join(wantKeys, "|") {
+							t.Fatalf("control order=%v want=%v", keys, wantKeys)
+						}
+					}
+					count := 0
+					for _, args := range invocations {
+						if fakeACPXCommandKey(args) == "prompt" {
+							count++
+							if containsArg(args, "--model") {
+								t.Fatalf("prompt carries model: %v", args)
+							}
+							wantArgs := []string{"--cwd", h.gitRoot, "--format", "json", "--json-strict"}
+							if mode == "readonly" || mode == "readonly-mismatch" {
+								wantArgs = append(wantArgs, "--approve-reads", "--non-interactive-permissions", "deny")
+							} else {
+								wantArgs = append(wantArgs, "--approve-all")
+							}
+							if custom {
+								wantArgs = append(wantArgs, "--agent", runtime.Command)
+							} else {
+								wantArgs = append(wantArgs, "codex")
+							}
+							wantArgs = append(wantArgs, "prompt", "-s", "roundfix-selection", "-f", "-")
+							if !reflect.DeepEqual(args, wantArgs) {
+								t.Fatalf("prompt args=%v want=%v", args, wantArgs)
+							}
+						}
+					}
+					preFailure := mode == "repair-drift" || mode == "split-pair" || mode == "record-change" || mode == "missing-id" || mode == "changed-set-record" || mode == "missing-set-id"
+					want := 1
+					if preFailure {
+						want = 0
+					}
+					if count != want {
+						t.Fatalf("prompts=%d want=%d calls=%v", count, want, invocations)
+					}
+					receipts := 0
+					for _, event := range sink.Events() {
+						if event.Kind == runevent.KindAgentSelectionReceipt {
+							receipts++
+							if !strings.Contains(string(event.Payload), `"reasoning_effort":"`+effort+`"`) {
+								t.Fatal(string(event.Payload))
+							}
+						}
+					}
+					t.Logf("QA matrix: prompts=%d receipts=%d", count, receipts)
+ if mode == "readonly" && !result.PermissionRefused {
+						t.Fatal("missing read-only refusal result")
+					}
+					if success && receipts != 1 || !success && receipts != 0 {
+						t.Fatalf("receipts=%d", receipts)
+					}
+					if count > 0 && !success {
+						var selection *SelectionFailureError
+						var batch *BatchFailureError
+						if errors.As(err, &selection) || errors.As(err, &batch) {
+							t.Fatalf("submitted work became retry eligible: %T %v", err, err)
+						}
+						if result.Usage.TotalTokens != 42 {
+							t.Fatalf("lost usage: %+v", result.Usage)
+						}
+					}
+					if count > 0 && !success && !strings.Contains(result.Output, "work survives") {
+						t.Fatal("lost work output")
+					}
+					if success {
+						expected := "replacement"
+						if mode == "stable" || mode == "repair" {
+							expected = "setup-effort"
+						}
+						if result.ACPSessionID != expected {
+							t.Fatalf("session=%s", result.ACPSessionID)
+						}
+						if mode == "stable" {
+							if _, err := h.runWithSink(context.Background(), runtime, "roundfix-selection", sink); err != nil {
+								t.Fatal(err)
+							}
+							count := 0
+							for _, event := range sink.Events() {
+								if event.Kind == runevent.KindAgentSelectionReceipt {
+									count++
+								}
+							}
+							if count != 2 {
+								t.Fatalf("second turn receipts=%d", count)
+							}
+						}
+					}
+				})
+			}
+		}
+	}
+}
+
+// These traces are standalone protocol fixtures; no historical checkout is needed.
+func codexCorrectionTraces(t *testing.T) map[string]string {
+	t.Helper()
+	pair := mustJSONForTest(t, codexTestOptions("gpt-6.1-sol", "high"))
+	resume := `{"id":1,"method":"session/resume","params":{"sessionId":"setup-effort"}}` + "\n" + `{"id":1,"result":{}}` + "\n"
+	newSession := `{"id":2,"method":"session/new","params":{}}` + "\n" + `{"id":2,"result":{"sessionId":"replacement"}}` + "\n"
+	optionRequest := `{"id":3,"method":"session/set_config_option","params":{"sessionId":"replacement","configId":"reasoning_effort","value":"high"}}` + "\n"
+	optionReply := `{"id":3,"result":{"configOptions":` + pair + `}}` + "\n"
+	prompt := `{"id":4,"method":"session/prompt","params":{"sessionId":"replacement"}}` + "\n"
+	result := `{"id":4,"result":{"stopReason":"end_turn","usage":{"totalTokens":42,"inputTokens":30,"outputTokens":12}}}` + "\n"
+	work := acpxUpdateLine(`{"sessionId":"replacement","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"retained work"}}}`)
+	good := resume + newSession + optionRequest + optionReply + prompt + work + result
+	return map[string]string{
+		"fresh":                  good,
+		"malformed-new":          strings.Replace(good, `"method":"session/new","params":{}`, `"method":"session/new","params":{"cwd":42}`, 1),
+		"null-resume":            strings.Replace(codexStableStream("setup-effort"), `"result":{}`, `"result":null`, 1),
+		"malformed-reply":        strings.Replace(good, `"id":3,"result":{"configOptions":`, `"id":3,"result":{"sessionId":42,"configOptions":`, 1),
+		"provider":               strings.Replace(good, prompt, prompt+strings.ReplaceAll(providerSystemStatus, "fake-thread-0268", "replacement"), 1),
+		"error-then-result":      strings.Replace(good, result, `{"id":4,"error":{"code":-1,"message":"correlated prompt diagnostic"}}`+"\n"+result, 1),
+		"stable":                 codexStableStream("setup-effort"),
+		"load":                   strings.ReplaceAll(codexStableStream("setup-effort"), "session/resume", "session/load"),
+		"unknown":                optionRequest + optionReply + prompt + work + result,
+		"before-establishment":   optionRequest + newSession + optionReply + prompt + work + result,
+		"delayed":                resume + newSession + optionRequest + strings.ReplaceAll(newSession, `"id":2`, `"id":8`) + optionReply + prompt + work + result,
+		"malformed-option":       resume + newSession + strings.Replace(optionRequest, `"configId":"reasoning_effort"`, `"configId":42`, 1) + optionReply + prompt + work + result,
+		"malformed-prompt":       strings.Replace(good, `"method":"session/prompt","params":{"sessionId":"replacement"}`, `"method":"session/prompt","params":{"sessionId":"replacement","prompt":42}`, 1),
+		"malformed-resume":       strings.Replace(resume, `"sessionId":"setup-effort"`, `"sessionId":"setup-effort","cwd":42`, 1) + strings.TrimPrefix(codexStableStream("setup-effort"), resume),
+		"unrelated":              resume + newSession + optionRequest + optionReply + `{"method":"other/notification","params":{"arbitrary":42}}` + "\n" + prompt + work + result,
+		"prompt-error":           strings.Replace(good, result, `{"id":4,"error":{"code":-1,"message":"correlated prompt diagnostic"}}`+"\n", 1),
+		"malformed-resume-error": `{"id":1,"method":"session/resume","params":{"sessionId":"setup-effort","cwd":42}}` + "\n" + `{"id":1,"error":{"code":-1,"message":"malformed resume diagnostic"}}` + "\n" + strings.TrimPrefix(good, resume),
+	}
+}
+
+func TestCodexSelectionProofCorrectionObserver(t *testing.T) {
+	t.Parallel()
+	for name, trace := range codexCorrectionTraces(t) {
+		t.Run(name, func(t *testing.T) {
+			initial := codexSelectionState{id: "setup-effort", model: "gpt-6.1-sol", effort: "high"}
+			proof := &codexPromptEvidence{initial: initial, assignment: SelectionAssignment{AdapterModel: initial.model, ReasoningValue: initial.effort}, pending: map[string]codexRPCRequest{}, states: map[string]codexSelectionState{initial.id: initial}}
+			for _, line := range strings.Split(strings.TrimSpace(trace), "\n") {
+				var message acpxJSONRPCMessage
+				if err := json.Unmarshal([]byte(line), &message); err != nil {
+					t.Fatal(err)
+				}
+				proof.observe(message)
+			}
+			want := name == "fresh" || name == "stable" || name == "load" || name == "unrelated" || name == "provider"
+			t.Logf("QA observer %s: proven=%v generation=%d", name, proof.streamProven(), proof.generation)
+ if proof.streamProven() != want {
+				t.Fatalf("proof=%v want=%v", proof.streamProven(), want)
+			}
+		})
+	}
+}
+
+func TestCodexSelectionProofCorrectionProcess(t *testing.T) {
+	t.Parallel()
+	traces := codexCorrectionTraces(t)
+	for _, name := range []string{"fresh", "stable", "load", "unknown", "before-establishment", "delayed", "malformed-option", "malformed-prompt", "malformed-resume", "malformed-new", "null-resume", "malformed-reply", "unrelated", "provider", "provider-nonzero", "prompt-error", "error-then-result", "error-then-result-nonzero", "malformed-resume-error", "authentication", "process", "cancel", "nonzero", "readonly", "nonzero-invalid", "readonly-invalid"} {
+		t.Run(name, func(t *testing.T) {
+			h := newFakeACPXHarness(t)
+			mode, trace, code := "replacement", traces[name], 0
+			if name == "stable" || name == "load" || name == "malformed-resume" || name == "null-resume" {
+				mode = "stable"
+			}
+			switch name {
+			case "provider-nonzero":
+				trace = traces["provider"]
+				code = 1
+			case "error-then-result-nonzero":
+				trace = traces["error-then-result"]
+				code = 1
+			case "authentication", "process", "cancel":
+				trace = "{}\n"
+				code = map[string]int{"authentication": 2, "process": 4, "cancel": 130}[name]
+			case "nonzero", "readonly":
+				trace = traces["fresh"]
+				code = 1
+				if name == "readonly" {
+					code = 5
+				}
+			case "nonzero-invalid", "readonly-invalid":
+				trace = traces["delayed"]
+				code = 1
+				if name == "readonly-invalid" {
+					code = 5
+				}
+			}
+			h.setEnv(fakeCodexScenario, "high,"+mode)
+			h.setEnv(fakeACPXStdoutBy, mustJSONForTest(t, map[string]string{"prompt": trace}))
+			h.setEnv(fakeACPXExitBy, mustJSONForTest(t, map[string]int{"prompt": code}))
+			h.setEnv(fakeACPXStderrBy, mustJSONForTest(t, map[string]string{"prompt": "original diagnostic"}))
+			runtime := RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: "high"}
+			req := ExecuteRequest{Runtime: runtime, Session: SessionRef{Name: "correction"}, GitRoot: h.gitRoot, Access: SessionAccessReadWrite, Prompt: "one work prompt"}
+			if strings.HasPrefix(name, "readonly") {
+				req.Access = SessionAccessReadOnly
+			}
+			sink := newCaptureSink("")
+			result, err := h.runner.Run(context.Background(), req, sink)
+			want := name == "fresh" || name == "stable" || name == "load" || name == "unrelated" || name == "nonzero" || name == "readonly"
+			if (err == nil) != want {
+				t.Fatalf("success=%v error=%v result=%+v", want, err, result)
+			}
+			if name == "authentication" || name == "process" {
+				var original *InfrastructureError
+				if !errors.As(err, &original) || original.ExitCode != code || !strings.Contains(err.Error(), "original diagnostic") {
+					t.Fatalf("lost process error: %T %v", err, err)
+				}
+			}
+			if name == "prompt-error" || name == "malformed-resume-error" || strings.HasPrefix(name, "error-then-result") {
+				var original *BatchFailureError
+				if !errors.As(err, &original) || !strings.Contains(err.Error(), "diagnostic") {
+					t.Fatalf("lost protocol error: %T %v", err, err)
+				}
+			}
+			if strings.HasPrefix(name, "provider") {
+				var original *BatchFailureError
+				if !errors.As(err, &original) || original.Reason != ProviderSystemErrorReason {
+					t.Fatalf("lost provider failure: %v", err)
+				}
+			}
+			if name == "cancel" {
+				var stopped StopError
+				if !errors.As(err, &stopped) || !errors.Is(err, context.Canceled) {
+					t.Fatalf("lost cancellation: %v", err)
+				}
+			}
+			if name == "nonzero" && result.TransportAnomaly == "" {
+				t.Fatal("lost transport anomaly")
+			}
+			if name == "readonly" && !result.PermissionRefused {
+				t.Fatal("lost read-only outcome")
+			}
+			if strings.Contains(trace, "retained work") && (!strings.Contains(result.Output, "retained work") || result.Usage.TotalTokens != 42 && name != "prompt-error") {
+				t.Fatalf("lost work/usage: %+v", result)
+			}
+			prompts, receipts := 0, 0
+			for _, args := range readJSONInvocations(t, h.invocationsPath) {
+				if fakeACPXCommandKey(args) == "prompt" {
+					prompts++
+				}
+			}
+			if submitted := readJSONStrings(t, h.promptsPath); !reflect.DeepEqual(submitted, []string{req.Prompt}) {
+				t.Fatalf("submitted prompts=%q", submitted)
+			}
+			if !want && name != "authentication" && name != "process" && name != "cancel" && name != "prompt-error" && name != "malformed-resume-error" && !strings.HasPrefix(name, "provider") && !strings.HasPrefix(name, "error-then-result") {
+				var selection *SelectionFailureError
+				var batch *BatchFailureError
+				if errors.As(err, &selection) || errors.As(err, &batch) {
+					t.Fatalf("proof failure became retry eligible: %v", err)
+				}
+			}
+			for _, event := range sink.Events() {
+				if event.Kind == runevent.KindAgentSelectionReceipt {
+					receipts++
+					if !strings.Contains(string(event.Payload), `"reasoning_effort":"high"`) {
+						t.Fatal(string(event.Payload))
+					}
+				}
+			}
+			t.Logf("QA process %s: id=%s error=%T %v prompts=%d receipts=%d usage=%+v trace=%s", name, result.ACPSessionID, err, err, prompts, receipts, result.Usage, trace)
+ if prompts != 1 || want && receipts != 1 || !want && receipts != 0 {
+				t.Fatalf("prompts=%d receipts=%d", prompts, receipts)
+			}
+			if want {
+				id := "replacement"
+				if mode == "stable" {
+					id = "setup-effort"
+				}
+				if result.ACPSessionID != id {
+					t.Fatalf("session=%q want=%q", result.ACPSessionID, id)
+				}
+			}
+		})
+	}
+}
