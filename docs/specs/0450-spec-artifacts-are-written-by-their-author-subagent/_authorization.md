@@ -60,7 +60,7 @@ The operations above apply to the correction with the recorded review, QA and re
 
 ## How the list was measured
 
-The `paths` list is the list of the TechSpec phase of 2026-12-11. It holds every Governed Path among the files the TechSpec's Build Order names and the files its regeneration commands rewrite. Each file was classified by reading the patterns and the bounded list of `internal/speccheck/governed.go`.
+The TechSpec phase of 2026-12-11 measured the original `paths` list. Decision 129 added only `.roundfixrc.yml`, as measured for the F3 plan. It holds every Governed Path among the files the TechSpec's Build Order names and the files its regeneration commands rewrite. Each file was classified by reading the patterns and the bounded list of `internal/speccheck/governed.go`.
 
 Both measurements that `docs/agents/specific-repository.md` asks for were run on 2026-12-11 at `ab9f872c`, before the ask: the `speccheck.GovernedPath` probe under `go test -overlay` returned true for all thirty-three paths, and a scratch run of the regeneration commands changed no Governed Path outside the list. `.claude/settings.json` was not written in that run, because the guard's writer does not exist yet. The run also found that `internal/baseline/catalog_test.go` pins the sentence of `clause.autonomous.supervisor-prohibition`: a Task that changes that guidance updates the test.
 
@@ -166,5 +166,5 @@ outputs:
 
 - No release. The release ships once, after Spec 0448, this Spec and Spec 0451 are merged, and it is asked for separately.
 - No Harness Permission File other than this repository's shared Claude Code settings file, and in that file only the entry of ADR-0493, written by the built installation after the Run Exemption Proof of the TechSpec passed.
-- No change to Project Config, to the declared models, efforts or fallbacks, or to a third-party skill.
+- The sole Project Config change is `skills.defer_claude_authoring_guard: true` in `.roundfixrc.yml` under decision 129. The declared models, efforts and fallbacks and all third-party skills keep their existing configuration.
 - No Governed test file: the bounded tests under `internal/cli/`, `internal/baseline/`, `internal/docscontract/`, `internal/speccheck/` and `skills/` keep their bytes.
