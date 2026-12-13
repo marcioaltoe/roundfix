@@ -1,7 +1,7 @@
 ---
 task: task_11
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: pending
+status: completed
 type: docs
 complexity: low
 verification: independent
@@ -66,3 +66,13 @@ None. The correction changes guidance and its recorded version. The public comma
 - `_prd.md` → User Stories 3 to 5, Core Features 5, 6 and 9 to 12, Decisions.
 - `_techspec.md` → API Contracts 1 and 2, Coverage Map, Build Order 2 and 6.
 - ADR-0380 with the amendment in Build Order 4, ADR-0350 and ADR-0495.
+
+## Result
+
+Skills loaded: implement-task, tech-writer, evidence-gate
+
+The two references now carry the guide's five-of-seven sentence and retain the list command; they are byte-identical (SHA-256 `d5dfe11cb842755cab35f1ec3a6c86640823f6b4645a111895e1fb8ae0b317f3`). The initial search of live guides and Roundfix skill copies found the obsolete claim only in those references. The backend module lists exactly `inngest-cli`, `inngest-durable-functions`, `inngest-events`, `inngest-flow-control`, and `inngest-steps`; the retirement map lists only `inngest`. The guide identifies middleware and setup as removed requirements.
+
+The approved grant and both Project Constraints rows cover the three governed edits. The overlay `speccheck.GovernedPath` probe classified those three as governed and the two derived outputs as ordinary. Initial status contained only the Daemon's Task status change; inventory included modes, hashes, symlinks and untracked files. A disposable copy measured successive changes: canonical reference only; packaged reference only after sync; then the two entry files and version record only after recording. Actual final inventory matched the rehearsal except for the worktree's `.git` file, which the disposable copy omitted. The recorder raised both versions from 0.1.306 to 0.1.307 and appended one digest, preserving previous entries. The final diff contains only the five authorized outputs and this Result.
+
+The direct overlay attempt initially hit a read-only Go cache; the repository Makefile selected its shared writable cache for the successful probe and tests. The canonical skill mount was read-only; the authorized edit and recorder ran with sandbox escalation. Focused `go test ./skills` passed through Makefile cache selection. The full `go test -tags docscontract ./internal/docscontract` package passed in 149.658s.
