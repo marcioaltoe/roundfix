@@ -316,8 +316,9 @@ func (p FilePlan) revalidate(root *os.Root, parent os.FileInfo) error {
 }
 
 // LockSettingsRoot coordinates writers of shared Claude settings on the stable
-// checkout directory. The caller keeps root open until it releases the lock.
-// Unix acquisition is nonblocking; Windows retains snapshot checks only.
+// checkout directory with nonblocking acquisition. The caller must keep root
+// open and call the release function exactly once on the acquiring goroutine;
+// Windows pins that goroutine to its OS thread until release.
 func LockSettingsRoot(root *os.Root) (func(), error) {
 	return lockSettingsRoot(root)
 }

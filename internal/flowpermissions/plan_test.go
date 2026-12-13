@@ -673,28 +673,56 @@ func TestPermissionPathBoundary(t *testing.T) {
 func TestClaudeSettingsWritersShareLock(t *testing.T) {
 	const file = ".claude/settings.json"
 	const seed = `{"permissions":{"allow":["Bash(personal *)"]},"hooks":{"Stop":[{"hooks":[{"type":"command","command":"personal-hook"}]}]},"other":true}`
+	// The holder owns acquisition and release on one goroutine. Windows mutexes
+	// are recursive per OS thread, so a second handle on that thread is no test
+	// of exclusion. Cleanup signals and joins the holder even after t.Fatal.
+	hold := func(t *testing.T, path string) func() {
+		t.Helper()
+		acquired := make(chan error, 1)
+		release := make(chan struct{})
+		done := make(chan error, 1)
+		go func() {
+			handle, err := os.OpenRoot(path)
+			if err != nil {
+				acquired <- err
+				done <- nil
+				return
+			}
+			unlock, err := authoringguard.LockSettingsRoot(handle)
+			acquired <- err
+			if err == nil {
+				<-release
+				unlock()
+			}
+			done <- handle.Close()
+		}()
+		stopped := false
+		stop := func() {
+			if !stopped {
+				stopped = true
+				close(release)
+				if err := <-done; err != nil {
+					t.Errorf("close holder root: %v", err)
+				}
+			}
+		}
+		t.Cleanup(stop)
+		if err := <-acquired; err != nil {
+			t.Fatal(err)
+		}
+		return stop
+	}
+
 	for _, order := range []string{"contention", "guard_first", "permissions_first"} {
 		t.Run(order, func(t *testing.T) {
 			if order == "contention" {
-				root := t.TempDir()
-				guard, err := authoringguard.PlanFile(root, true)
-				if err != nil {
-					t.Fatal(err)
-				}
-				handle, err := os.OpenRoot(root)
-				if err != nil {
-					t.Fatal(err)
-				}
-				defer handle.Close()
-				release, err := authoringguard.LockSettingsRoot(handle)
-				if err != nil {
-					t.Fatal(err)
-				}
-				func() {
-					defer release()
-					if runtime.GOOS == "windows" {
-						return
+				t.Run("prepare", func(t *testing.T) {
+					root := t.TempDir()
+					guard, err := authoringguard.PlanFile(root, true)
+					if err != nil {
+						t.Fatal(err)
 					}
+					release := hold(t, root)
 					if err := guard.PrepareDirectory(); err == nil {
 						t.Fatal("preparation ignored held lock")
 					}
@@ -702,13 +730,57 @@ func TestClaudeSettingsWritersShareLock(t *testing.T) {
 					if err != nil || len(entries) != 0 {
 						t.Fatalf("preparation wrote under contention: %v %v", entries, err)
 					}
-				}()
-				if err := guard.PrepareDirectory(); err != nil {
-					t.Fatal(err)
-				}
-				if err := guard.Apply(); err != nil {
-					t.Fatal(err)
-				}
+					release()
+					if err := guard.PrepareDirectory(); err != nil {
+						t.Fatal(err)
+					}
+					if err := guard.Apply(); err != nil {
+						t.Fatal(err)
+					}
+				})
+				t.Run("checkout_identity", func(t *testing.T) {
+					root := t.TempDir()
+					alias := root + string(os.PathSeparator) + "."
+					first, err := os.OpenRoot(root)
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer first.Close()
+					second, err := os.OpenRoot(alias)
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer second.Close()
+					original, err := first.Stat(".")
+					if err != nil {
+						t.Fatal(err)
+					}
+					aliased, err := second.Stat(".")
+					if err != nil || !os.SameFile(original, aliased) {
+						t.Fatalf("alias identity: %v", err)
+					}
+					release := hold(t, root)
+					if unlock, err := authoringguard.LockSettingsRoot(second); err == nil {
+						unlock()
+						t.Fatal("alias ignored held lock")
+					}
+					other, err := os.OpenRoot(t.TempDir())
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer other.Close()
+					unlock, err := authoringguard.LockSettingsRoot(other)
+					if err != nil {
+						t.Fatalf("independent root: %v", err)
+					}
+					unlock()
+					release()
+					unlock, err = authoringguard.LockSettingsRoot(second)
+					if err != nil {
+						t.Fatalf("alias reacquisition: %v", err)
+					}
+					unlock()
+				})
 			}
 			for _, action := range []Action{ActionApply, ActionRemove} {
 				t.Run(string(action), func(t *testing.T) {
@@ -731,41 +803,33 @@ func TestClaudeSettingsWritersShareLock(t *testing.T) {
 					}
 					before := readFixture(t, root, file)
 					if order == "contention" {
-						handle, err := os.OpenRoot(root)
+						beforeInfo, err := os.Stat(path)
 						if err != nil {
 							t.Fatal(err)
 						}
-						defer handle.Close()
-						release, err := authoringguard.LockSettingsRoot(handle)
-						if err != nil {
-							t.Fatal(err)
+						release := hold(t, root)
+						if _, err := Apply(root, Claude, action, preview.Digest); err == nil {
+							t.Fatal("permissions writer ignored held guard lock")
 						}
-						// Every attempt uses a separately opened directory handle. No timing or goroutine is needed.
-						func() {
-							defer release()
-							if runtime.GOOS == "windows" {
-								t.Log("Windows: directory exclusion unavailable; runtime exclusion unproved")
-								return
-							}
-							if _, err := Apply(root, Claude, action, preview.Digest); err == nil {
-								t.Fatal("permissions writer ignored held guard lock")
-							}
-							if err := guard.Apply(); err == nil {
-								t.Fatal("guard ignored held lock")
-							}
-							if got := readFixture(t, root, file); !bytes.Equal(got, before) {
-								t.Fatal("contention changed bytes")
-							}
-							info, err := os.Stat(path)
-							if err != nil || info.Mode().Perm() != 0600 {
-								t.Fatalf("mode changed: %v %v", info, err)
-							}
-							entries, err := os.ReadDir(filepath.Dir(path))
-							if err != nil || len(entries) != 1 {
-								t.Fatalf("residue: %v %v", entries, err)
-							}
-							t.Log("nonblocking directory exclusion observed on", runtime.GOOS)
-						}()
+						if err := guard.Apply(); err == nil {
+							t.Fatal("guard ignored held lock")
+						}
+						if got := readFixture(t, root, file); !bytes.Equal(got, before) {
+							t.Fatal("contention changed bytes")
+						}
+						info, err := os.Stat(path)
+						if err != nil || !os.SameFile(beforeInfo, info) || info.Mode() != beforeInfo.Mode() {
+							t.Fatalf("contention changed file identity or mode: %v %v", info, err)
+						}
+						if runtime.GOOS != "windows" && info.Mode().Perm() != 0600 {
+							t.Fatalf("Unix mode changed: %v", info.Mode())
+						}
+						entries, err := os.ReadDir(filepath.Dir(path))
+						if err != nil || len(entries) != 1 {
+							t.Fatalf("residue: %v %v", entries, err)
+						}
+						t.Log("nonblocking directory exclusion observed on", runtime.GOOS)
+						release()
 						if _, err := Apply(root, Claude, action, preview.Digest); err != nil {
 							t.Fatal(err)
 						}

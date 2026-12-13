@@ -1,7 +1,7 @@
 ---
 task: task_18
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -55,3 +55,43 @@ On Windows the guard installer and Claude permission writer can both validate th
 - `_techspec.md` → Hook Entry Edit, Entry invariants, API Contract 2, Testing Approach and Build Order step 2.
 - `task_17.md` → F4 requirements and Result. ADR-0444, ADR-0446 and ADR-0493.
 - Microsoft Learn, [Mutex Objects](https://learn.microsoft.com/en-us/windows/win32/sync/mutex-objects), [Kernel Object Namespaces](https://learn.microsoft.com/en-us/windows/win32/termserv/kernel-object-namespaces), [WaitForSingleObject](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject) and [FILE_ID_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_info) (Supervisor-verified references).
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, golang-concurrency, golang-error-handling, golang-testing, testing-boss, no-workarounds, systematic-debugging, context7-cli, tech-writer, evidence-gate.
+
+Implemented the bounded Windows F4 slice in the three declared Go files. The Task status and graph remain Daemon-owned; no commit, publication, repository activation, live Claude proof, or cross-project message was performed.
+
+Starting evidence: source inspection found `lockSettingsRoot` returned a successful no-op and both contention blocks in `TestClaudeSettingsWritersShareLock` returned early on Windows. This corroborates the Windows limitation in [the prior F4 observation](qa/qa-report-2026-12-13-04.md), Codex round 2 at `f75cf91b3335c5a56b46aff62a4a906a62968312`. It is source evidence, not a Windows runtime reproduction.
+
+The Windows lock now uses the pinned x/sys bindings to query `FileIdInfo` through `root.Open(".")` and name one machine-wide `Global` mutex from the volume serial and full 128-bit file ID. There is no fallback: unavailable identity refuses the write, preventing per-writer key disagreement and ReFS ID truncation. Names contain no path or settings data; no lock file, persistent state, dependency or configuration was added. Default OS security applies.
+
+Ownership/cleanup inspection:
+
+- Directory-open or identity-query failure refuses before waiting; the opened directory is closed on every later return. Open-error diagnostics omit the path.
+- Create/open requests only synchronization and mutex modification rights, with zero initial-owner flags. Null/invalid handles refuse. A valid handle plus `ERROR_ALREADY_EXISTS` proceeds to the wait; other errors close the handle and refuse.
+- The goroutine is pinned immediately before the zero-timeout wait. `WAIT_OBJECT_0` returns a release closure that releases ownership, closes the handle and unpins on the acquiring goroutine. The shared contract comment requires keeping root open and releasing exactly once there.
+- `WAIT_ABANDONED` confers ownership: release it, close the handle, unpin and refuse with a fresh-plan diagnostic. Contention, failed and unexpected waits close and unpin without releasing an unowned mutex. Failure cleanup errors are joined into the refusal.
+
+Acceptance evidence on Linux:
+
+| Criterion | Implementation and focused evidence |
+| --- | --- |
+| `contention/prepare` | Dedicated synchronized holder refuses preparation, proves the root stays empty, then joins before preparation and publication retries. Named case PASS. |
+| `contention/apply`, `contention/remove` | Both real writers refuse while the holder owns the lock. Tests compare exact bytes, `os.SameFile`, the full preexisting stat mode on every OS, the retained Unix 0600 assertion, and absence of temporary residue. Permission and fresh guard retries succeed after joining the holder. Both named cases PASS. |
+| `contention/checkout_identity` | Independently opened root and literal separator-dot alias have the same directory identity; alias refuses under contention, another disposable root acquires independently, and alias reacquires after release. Named case PASS. |
+| `guard_first`, `permissions_first` | Both apply/removal cases retain stale refusal without byte mutation and fresh retries, exact hook bytes, personal rules, unrelated hooks and the confirmed permission state. All four named cases PASS. No selected case skips or returns early on Windows. |
+| Lock scope and platform evidence | Inspection of guard PrepareDirectory/Apply and permission Apply confirms unchanged deferred release around authoritative revalidation, digest checks, temporary-file publication and final rename. Exact-byte/absence snapshots, identity/mode/no-op protections and unreadable/stale refusal remain unchanged. The explicit final-check-to-rename race with noncooperating editors remains. Whole affected packages PASS on Linux; non-test builds PASS for Linux, Darwin and Windows, separately. Runtime exclusion is observed only on Linux. |
+
+Focused commands and outcomes (all Go commands after the initial cache refusal use `GOCACHE=/tmp/roundfix-task18-cache`):
+
+- Initial `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF go test -count=1 -v ./internal/flowpermissions -run '^TestClaudeSettingsWritersShareLock$'`: environment refusal before tests, default Go cache is read-only.
+- Same focused command with the temporary GOCACHE: exit 0, all eight named leaf cases PASS, no skips; apply/removal log nonblocking directory exclusion on `linux`.
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/roundfix-task18-cache go test -count=1 ./internal/authoringguard ./internal/flowpermissions`: exit 0; whole packages PASS (0.039s and 0.195s). This is the final whole-unit run after implementation edits.
+- `env GOCACHE=/tmp/roundfix-task18-cache GOOS=<target> GOARCH=amd64 go build -trimpath -buildvcs=false ./internal/authoringguard ./internal/flowpermissions`: separate exits 0 for `linux`, `darwin`, `windows`. These are non-test builds; Darwin and Windows runtime behavior was not exercised.
+- `env -u ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF GOCACHE=/tmp/roundfix-task18-cache GOOS=windows GOARCH=amd64 go test -c -o /tmp/roundfix-task18-flowpermissions.test.exe ./internal/flowpermissions`: exit 0; Windows test binary compiles, not executed.
+- `gofmt` on the three Go files and `git diff --check`: exit 0.
+
+Microsoft primary documentation checked for [CreateMutexExW](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-createmutexexw), [WaitForSingleObject](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject), and [FILE_ID_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_info); the checked-in module cache confirms the pinned binding signatures and valid-handle/ERROR_ALREADY_EXISTS behavior.
+
+Windows runtime exclusion, cross-session alias behavior and abandoned-owner behavior remain unproved on this Linux host; no native Windows host was available in this Run. No declared Verification command or repository Verification was run; settlement belongs to the Daemon.
