@@ -23,10 +23,14 @@ Execute the qa-gate skill after the runner settles. Check the observed replaceme
 7. MUST preserve every approved PRD QA row, including both outside-evidence rows above, and record new evidence in a fresh dated report and evidence directory; leave previous QA reports and evidence intact. Bind the new report and three review dispositions to the corrective commit. Follow the public review and disposition process through merge under the existing grant.
 8. MUST retain the pre-PR Pull Request recognition rule: when the QA prompt establishes that no PR is open, record the PR row as `blocked (environment: no open Pull Request)`, count it as environment-blocked and enumerate equivalent evidence for approval, checks/status, unresolved threads, Merge-Ready acceptance and review-artifact ancestry. Do not silently pass or omit the row. When a PR is open, observe those controls read-only; an unresolved PR is not proof that none exists.
 
+9. MUST independently exercise the second-recovery red controls against `0b4098be` and green controls against the Task 04 corrective commit: stale lifecycle acknowledgement after replacement with matching readback; parsed prompt result with exit 4 and a competing protocol error, and separately a provider error; and selection rejection with a synthetic raw-message marker absent from the public error and receipt while typed code and safe context remain visible. Record evidence of each red-to-green transition, one submitted prompt and no receipt on failure. Recheck all prior PRD acceptance, the earlier reproduction matrix and outside-evidence rows, and all prior positive and negative controls offline.
+10. MUST record fresh evidence in a new dated report and evidence directory, preserving all previous reports and evidence. Identify the Task 04 commit and bind all three findings at `2536ece6` once as fixed by that commit after fresh QA acceptance and before the single official Correction Review under the unchanged `max_rounds: 2` ceiling. The normal delivery owns configured review, archive, repository gate and CI; a new review blocker requires recording its cause and stop condition before further action.
+
 ## Subtasks
 
 - [ ] Compare both versions’ traces with the process harness.
 - [ ] Check failures, prompt counts and unaffected paths.
+- [ ] Exercise second-recovery red-to-green controls and retain prior controls and outside evidence.
 - [ ] Record evidence and the verdict.
 
 ## Acceptance Criteria
@@ -35,6 +39,8 @@ Execute the qa-gate skill after the runner settles. Check the observed replaceme
 - [ ] Both Success Metrics have command results and a single verdict covers the matrix.
 - [ ] Fresh independent evidence exercises each F1–F3 failure and positive control, showing original errors where applicable, no failure receipt and no repeated submitted prompt, while preserving the approved PRD rows and outside evidence.
 - [ ] The fresh report identifies the corrective commit, records the three dispositions and the applicable pre-PR or open-PR evidence, and leaves earlier QA evidence unchanged; public review and dispositions remain required through merge.
+
+- [ ] Fresh QA records the three second-recovery red-to-green controls, their failure precedence and bounded diagnostics, and all earlier acceptance and evidence; it identifies the corrective commit and preserves report history.
 
 ## Context
 
