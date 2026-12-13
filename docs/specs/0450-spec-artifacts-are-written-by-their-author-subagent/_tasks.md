@@ -52,9 +52,12 @@ graph:
     - id: task_18
       file: task_18.md
       needs: [task_17]
+    - id: task_19
+      file: task_19.md
+      needs: [task_04, task_05, task_06, task_10, task_16, task_18]
     - id: task_12
       file: task_12.md
-      needs: [task_06, task_10, task_13, task_14, task_15, task_16, task_17, task_18]
+      needs: [task_06, task_10, task_13, task_14, task_15, task_16, task_17, task_18, task_19]
 ---
 
 # Tasks — Spec artifacts are written by their Author Subagent
@@ -77,14 +80,17 @@ graph:
 | task_16 | Check the Baseline rule version and native tool evidence                     | test    | high       | task_15          |
 | task_17 | Preserve shared settings and resolve equivalent checkout paths              | backend | high       | task_15          |
 | task_18 | Serialize Claude settings writers on Windows                               | backend | high       | task_17          |
-| task_12 | Run the final QA gate                                                      | qa      | high       | task_06, task_10, task_13, task_14, task_15, task_16, task_17, task_18 |
+| task_19 | Defer the Authoring Write Guard during project skills installation          | backend | high       | task_04, task_05, task_06, task_10, task_16, task_18 |
+| task_12 | Run the final QA gate                                                      | qa      | high       | task_06, task_10, task_13, task_14, task_15, task_16, task_17, task_18, task_19 |
 
-Waves: 1 → task_01 · 2 → task_02, task_03 · 3 → task_04, task_06 · 4 → task_05 · 5 → task_07 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_13 · 10 → task_14 · 11 → task_15 · 12 → task_16, task_17 · 13 → task_18 · 14 → task_12
+Waves: 1 → task_01 · 2 → task_02, task_03 · 3 → task_04, task_06 · 4 → task_05 · 5 → task_07 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_13 · 10 → task_14 · 11 → task_15 · 12 → task_16, task_17 · 13 → task_18 · 14 → task_19 · 15 → task_12
 
 Tasks 14 and 15 retain the first Codex review (gZdT1M, 2026-12-13) and its evidence. Task 11 stays retired and reserved.
 
-Codex round 2 of 2026-12-13 reviewed `f75cf91b3335c5a56b46aff62a4a906a62968312`. Task 16 covers F1 and F2. Task 17 covers F4, F5 and F6. Their ordinary interfaces are disjoint. The [QA report at d7b99217](qa/qa-report-2026-12-13-04.md) observed F4 exclusion on Linux only. Task 18 completes the Windows portion of that same review finding within Task 17's scope. The Supervisor reopens Task 12 with `roundfix reopen --spec 0450-spec-artifacts-are-written-by-their-author-subagent`. QA runs again after Task 18.
+Codex round 2 of 2026-12-13 reviewed `f75cf91b3335c5a56b46aff62a4a906a62968312`. Task 16 covers F1 and F2. Task 17 covers F4, F5 and F6. Their ordinary interfaces are disjoint. The [QA report at d7b99217](qa/qa-report-2026-12-13-04.md) observed F4 exclusion on Linux only. Task 18 completes the Windows portion of that same review finding within Task 17's scope. The [QA report at 081a2726](qa/qa-report-2026-12-13-05.md) records the subsequent declared partial and leaves native Windows exclusion unproved.
 
-F3 remains standing with the Supervisor pending decision 125. ADR-0493 makes the Claude author declaration sufficient for both public installation paths. The local hold on this repository grants no change to that policy. QA cannot resolve F3. Delivery still requires current-candidate review and resolution of outstanding findings. The existing two-round ceiling and Correction Review conditions remain in force.
+Decision 125 approved planning alone. Marcio’s decision 129 of 2026-12-13 authorized Task 19 and official delivery within the measured scope. Before implementation the Supervisor must prove the separate amendment landed on main and the original Item’s Delivery Base carries that grant. The planning copy grants no protected write. With the new edge in place the Supervisor reopens Task 12 through `roundfix reopen --spec 0450-spec-artifacts-are-written-by-their-author-subagent`. QA runs after Task 19.
 
-[Repository activation](references/repository-activation.md) remains outside this graph. It requires a successful live Run Exemption Proof and separate authorization, including for the Baseline skills stage.
+F3 remains standing with the Supervisor. Disposition requires the actual fix commit, fresh QA evidence and official review of the current candidate under the existing two-round ceiling and Correction Review conditions. QA cannot dispose of F3. Delivery requires resolution of all standing findings and all existing gates.
+
+[Repository activation](references/repository-activation.md) remains outside this graph. The Supervisor owns the real Run Exemption Proof from 2026-12-14 BRT onward. Success leaves deferral in place. Lifting it and writing the guard through either route require separate express activation authority. Decision 129 grants no release.

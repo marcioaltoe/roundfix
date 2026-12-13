@@ -1,7 +1,7 @@
 ---
 task: task_12
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: completed
+status: pending
 type: qa
 complexity: high
 ---
@@ -27,7 +27,10 @@ Run the `qa-gate` skill after every implementation Task settles. Exercise the bu
 11. MUST check the indexed Run Exemption Proof record against Task 06's deferred status, command and owner, Task 15's preserved history and Task 16's current candidate. Confirm the hermetic checks pass and the opt-in test skips without opt-in. Reject any claim of live success or repository activation.
 12. MUST audit the grant and changed paths and require every local row to pass. Apply normal QA settlement for a qualifying declared `partial` only. No failed, skipped or finding-blocked QA row qualifies. The expected opt-in test skip is evidence for the local check. Neither declaration excuses any other missing evidence. Use no QA Archive Override.
 13. MUST rerun the local prerequisites and collect fresh independent evidence for Codex round 2 findings F1, F2, F4, F5 and F6 dated 2026-12-13 at head `f75cf91b3335c5a56b46aff62a4a906a62968312` (`review-f75cf91b.json`). Identify the repaired candidate separately. Use disposable fixtures for every product exercise. Preserve earlier reports, evidence, Results and carry-forward provenance. Reconcile Tasks 16–18 against the original grant and actual Git deltas.
-14. MUST report round 2 F3 as standing with the Supervisor pending decision 125. ADR-0493 makes the Claude declaration sufficient for project skills install and the Baseline skills stage. Confirm the repository-specific hold still requires a real successful Run Exemption Proof and separate authorization for either route here. Leave installer and policy unchanged. QA cannot fix, dismiss or otherwise dispose of F3. Keep the configured current-candidate review, the existing two-round ceiling, resolution of standing findings and all delivery checks and approvals.
+14. MUST report round 2 F3 as standing with the Supervisor. Decision 125 covered planning alone. Decision 129 authorized the scoped implementation and official delivery. Require the actual Task 19 fix commit and fresh independent evidence from the audited candidate. QA cannot fix, dismiss or otherwise dispose of F3. Keep the configured current-candidate review, the existing two-round ceiling, Correction Review conditions, resolution of standing findings and all delivery checks and approvals.
+15. MUST audit Task 19 separately against the original Item’s Delivery Base and the antecedent amendment. Prove from Git that the amendment landed separately on main and was present at that base before the protected write. Compare the operative record and frozen grant, consumer, five operations, paths and limits. Preserve the earlier 33-path audit. The amendment adds one Governed Path for the boolean and confirms the existing local rule. A planning copy or a grant introduced by the consuming change cannot supply authority.
+16. MUST repeat both installation routes and ordinary adoption in separate disposable checkouts with the rebuilt binary as specified below. Apply the TechSpec’s Project installation policy, API Contracts 2 and 3 and Final QA in Task 12. Keep Transcript 4 in its ordinary adopter fixture with deferral absent or false. Require new observations even for carried rows. Keep all earlier reports, including the [prior declared partial](qa/qa-report-2026-12-13-05.md), its Windows limitation and the whole-package failures recorded by Tasks 15–17 visible.
+17. MUST confirm that the Supervisor retains the real Run Exemption Proof from 2026-12-14 BRT onward under the recorded runner, adapter and native event requirements, independent of migration and without disrupting ongoing Runs. This proof remains distinct from the headless matrix. Even a successful proof leaves deferral in place. Lifting it and writing the entry by either route require separate express activation authority. No activation or release belongs to this gate.
 
 ### Independent checks and evidence
 
@@ -48,6 +51,7 @@ Keep the two review rounds distinct. For each row below record the inputs, expec
 
 - F1. Compare the rule metadata with the independent expectation of 2 and check that the Baseline test changed only that literal. Require both the parent and `the_rule` to pass.
 - F2. Compare the fixture with Task 16's supplied frozen [v0.84.0 renderer reference](https://github.com/agentclientprotocol/claude-agent-acp/blob/v0.84.0/src/tool-calls/renderer.ts#L152-L217) or locally matched adapter evidence. Use the recorded sequence offline. A native start with ID can precede input, the same-session same-ID path refinement omits status, and an explicit successful result completes the call. Check both tools and probe outcomes, incomplete and conflicting streams, wrong bytes and unsuccessful results. Compare the nine lines to the reviewed revision and recompute both hashes. Only the candidate digest may change. Keep the real proof deferred.
+- F3. Attach the new route evidence and scope audit below to the dated report. Identify the reviewed head, Task 19 commit, audited head and rebuilt product separately. Leave disposition to the Supervisor even if every local check passes.
 - F4. Check the shared critical section from revalidation through rename. Require fresh named passes under `TestClaudeSettingsWritersShareLock` for `apply` and `remove` in `contention`, `guard_first` and `permissions_first`, plus `contention/prepare` and `contention/checkout_identity`. Verify independent contenders, alias exclusion, distinct-root progress, unchanged bytes and observed modes, no residue, stale refusals and retries preserving both updates. Inspect Task 18's Windows identity, wait, thread ownership and cleanup paths and confirm neither contention branch bypasses Windows. Repeat `GOOS="$os" go build -buildvcs=false ./internal/authoringguard ./internal/flowpermissions` for each of `linux`, `darwin` and `windows`. Record host observations separately from each build. Preserve the earlier Linux observation and the race with noncooperating editors. On Linux report Windows as build-only, with runtime exclusion unproved. Record any native Windows run separately only if already available.
 - F5. Require `macos_alias`. Repeat the external Spec Root case with the rebuilt hook in a disposable checkout reached by physical and symlink paths. Compare both full responses to the same checkout-relative refusal, including stderr and exit. Verify silence for an allowed author and preserve foreign checkout priority.
 - F6. Require `split_root` and `split_nested`. Compare actual inserted keys to the first sibling key's indentation when its value starts on another line. Check exact surrounding bytes, reinstall, replacement and removal against independent expectations.
@@ -105,6 +109,32 @@ Run `"${rf[@]}" skills install --target project` at each step in this fixture. R
 1. Require `entry added` and `cmp expected "$settings"`. Save `cp "$settings" first`.
 2. Reinstall unchanged. Compare Surface Transcript 4 in full, including the unchanged line and empty stderr. Require `cmp expected "$settings"` and `cmp first "$settings"`.
 3. Run `printf '{}\n' > .roundfixrc.yml` before reinstalling. Require `entry removed` and `cmp original "$settings"`. Preserve full stdout and stderr. Expect the standard held-model-or-effort notices for all four newly undeclared skills. Only the second installation requires empty stderr.
+
+#### Round 2 F3 installation evidence
+
+Give direct install, Baseline text and Baseline JSON separate rows and logs. Use clean disposable Git fixtures outside the audited tree and the isolated product prefix above. Seed inert personal settings as in Installation and removal, existing owned skill lock entries and a valid adopted Baseline with offline inputs. Use independent copies for the two Baseline formats so the first call cannot consume the second case. Record the starting inputs and every change between calls.
+
+| Route | Command from the fixture root | Evidence of execution |
+| --- | --- | --- |
+| Project | `"${rf[@]}" skills install --target project` | Installed targets, skill bytes, headers and generated authors for the declaration |
+| Baseline text | `"${rf[@]}" baseline update --repo . --yes --no-history --format text` | Applied skills stage, installed files and guard line |
+| Baseline JSON | `"${rf[@]}" baseline update --repo . --yes --no-history --format json` | Applied skills stage, installed files and decoded guard object |
+
+For every invocation save the command, route, policy, declaration, fixture state, full stdout, stderr and exit separately. Before and after each call record absence explicitly or save the settings bytes, SHA-256 and observed mode and compare them. Never substitute an empty file for absence. Record the installed skill hashes, Declared Skill Headers, generated author bytes or cleanup, owned lock entries and Project Config. Repeat every success and compare these outputs for convergence. Reject preview, skipped refresh or a success line alone as evidence for an applied stage.
+
+1. Set `defer_claude_authoring_guard: true` under `skills`. Cross declared and undeclared phases with missing settings, personal entries, an existing guard and invalid JSON. Require exit 0, unchanged existence, bytes and mode, including on withdrawal with an entry present. Verify ordinary installation and cleanup independently. Require exactly one `Authoring Write Guard: .claude/settings.json deferred` on text stdout. In Baseline JSON require the object at skills → authoring → writeGuard to equal `{"path":".claude/settings.json","action":"deferred"}`, including a repeat with no other authoring result. Check stderr notices separately.
+2. Replay identical starting fixtures changing just the project boolean to false, then omitting it. With a declaration require creation for absence, addition for personal settings, replacement for an earlier guard and unchanged reinstall for a current entry. Check the single current group against Data Models, exact text and decoded actions against API Contract 2 and every byte outside the entry. Unsafe settings must fail preflight without installation writes or a deferred success. Check the reason and retry diagnostic, exit 2 for direct install and 1 for Baseline.
+3. For each ordinary policy withdraw the declaration after installation. Require removal of the owned entry, exact restoration of seeded personal bytes, unchanged permissions and unrelated hooks, and no guard result on repeat. Apply Entry invariant 5 to containers the installer created. In a separate fixture withdraw under deferral, verify preservation, then lift deferral and verify normal removal. This toggle must change the action even when the declaration is absent.
+4. Confirm a true or malformed user value cannot cause deferral and produces the existing warning once. Reject a non-boolean project value before installation. Exercise a non-project target under the disposable home and repeat Baseline with `--no-skills`. Neither may act on the guard or report deferral. Repeat all five Doctor cases below with the hold on, checking the same physical results without writes. Reinstall cannot clear the missing-entry warning during deferral.
+5. Reconcile the actual Task 19 delta, including any derived outputs, with Exact F3 implementation files and the antecedent grant. Check the single true boolean in `.roundfixrc.yml`, the dated hold in `docs/agents/specific-repository.md`, accepted ADR-0493 with its dated notice and amendment link, ADR-0501 and the three existing guides. Repeat the wording sweep across guides and both skill copies. Report any discrepancy. Compare repository settings and checked-in agents for existence, bytes and tracked mode against the Delivery Base and check the working tree against HEAD. Keep the settings grant unused.
+
+Run these additional focused checks under the same setup. Attach each exit and log, require every selected name to PASS and reject skips, including a missing or skipped `skills_key` case. Keep the original focused batches below.
+
+```bash
+go test -count=1 -v ./internal/config -run '^(TestDeferClaudeAuthoringGuardProjectConfig|TestTheAuthoringModelDeclarationRefusesWhatItDoesNotKnow|TestUserConfigIgnoresTheAuthoringModelDeclaration)$'
+go test -count=1 -v ./skills -run '^(TestInstallDefersClaudeAuthoringGuard|TestInstallOrdersGuardPublication)$'
+go test -count=1 -v ./internal/cli -run '^(TestSkillsInstallDefersClaudeAuthoringGuard|TestBaselineUpdateDefersClaudeAuthoringGuard)$'
+```
 
 #### Doctor
 
@@ -191,3 +221,9 @@ Require the Task 13 subtests for partial declarations in both copies of all four
 - Date: `2026-12-13`
 - QA Report: `qa/qa-report-2026-12-13-04.md`
 - Dependencies not completed: `task_18`
+
+## Invalidation
+
+- Date: `2026-12-13`
+- QA Report: `qa/qa-report-2026-12-13-05.md`
+- Dependencies not completed: `task_19`
