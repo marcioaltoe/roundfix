@@ -171,7 +171,7 @@ The command does not exist yet, so these blocks state the contract instead of co
 - Goal 1, Story 1 → `Catalog.RequiredSkillsList`, `runBaselineSkillsList`, the release step.
 - Goal 2, Story 2 → the release step and its harness test; invariants 4 and 7.
 - Goal 3, Stories 3 and 5 → the trim of the seven module files and the derived formatter golden.
-- Goal 4, Story 4 → invariant 8, the command-level test of Build Order step 4, the guide passage of step 5.
+- Goal 4, Story 4 → invariant 8, the command-level test of Build Order step 5, the guide passage of step 6.
 - Core Feature 1 → `Catalog.RequiredSkillsList`, `runBaselineSkillsList`; invariant 5.
 - Core Feature 2 → API Contract 2; invariants 1 to 4; Surface Transcript 1.
 - Core Feature 3 → API Contracts 1 and 4; Surface Transcripts 2 to 5; the three usage texts in `internal/cli/cli.go`.
@@ -181,13 +181,13 @@ The command does not exist yet, so these blocks state the contract instead of co
 - Core Feature 7 → the trim of `skillDispatch`; the formatter golden; `TestThePythonProfileRendersThePythonGuide`.
 - Core Feature 8 → the module record command.
 - Core Feature 9 → the decision record numbered 0496 and the amendments of ADR-0380 and ADR-0322, in Build Order step 4.
-- Core Feature 10 → `CONTEXT.md`: the Required Skills List in step 2, Retired Skill in step 5.
+- Core Feature 10 → `CONTEXT.md`: the Required Skills List in step 2, Retired Skill in step 6.
 - Core Feature 11 → `docs/user-guide/commands/baseline.md`, `.agents/skills/roundfix/references/baseline.md` and its mirror, `docs/references/skill-coverage.json`, `docs/references/behavior-surfaces.json`.
-- Core Feature 12 → the guide passage of step 5.
+- Core Feature 12 → the guide passage of step 6.
 - Core Feature 13 → the Managed Refresh of step 4; `TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent`.
 - Success Metric 1 → the release step, whose harness test proves the asset equals the binary's output, and the test that the list names none of the twenty-two. The comparison on the published release is outside a Run.
 - Success Metric 2 → `runBaselineSkillsList` at this Spec's merged commit, which prints the list the catalog's maintainer checks. The catalog's message is outside a Run.
-- Success Metric 3 → the command-level test of Build Order step 4. The adopters' update reports are outside a Run.
+- Success Metric 3 → the command-level test of Build Order step 5. The adopters' update reports are outside a Run.
 - Success Metric 4 → no component: it is a count taken 30 days after the release.
 
 The PRD's `## Unreachable Acceptance` names the supervising session as the owner of the evidence for all four.
@@ -231,7 +231,9 @@ No new seam. Each test attaches to one that exists.
 - **Command** (`internal/cli`): in-process through `runCLI`, with `setCommandEnvironmentForTest` on two temporary directories so the run sits outside any repository, as `baseline_group_usage_test.go` does. The tests assert the fixed head and tail of the JSON form, `"skills": []` for `external-triage`, equal bytes on two runs, the decoded document against the builder, and Surface Transcripts 2 to 5. No golden of the whole list is kept: it would change with every later change of a required skill. `command_help_test.go` and `baseline_group_usage_test.go` change where they pin the old usage error.
 - **Release step** (`internal/verifyselect`): `wantOrder` in `verifying_runner_test.go` gains the step, and the adjacency check in `release_workflow_compare_test.go` takes the new step as the predecessor of the comparison. New cases run the step through the existing harness with an executable stub at `release-assets/roundfix-linux-amd64`: the asset equals the stub's output; a stub that exits 1 fails the step and leaves no asset; a stub that prints nothing fails the step. One assertion pins `runs-on: ubuntu-latest` beside the binary's name.
 - **Upgrade Command**: `TestSelectPlatformAssetResolvesReleaseNamingScheme` gains the asset in its list and a case that no platform selects it.
-- **The cut**: seven test files change with the modules. `inngest_skills_test.go` and `baseline_update_inngest_migration_test.go` are renamed and assert five of seven. `python_profile_test.go`, `skill_dispatch_review_test.go`, `person_only_skill_test.go` and `doctor_test.go` drop the skills that left. `catalog_activation_requirement_test.go` holds the required-skill count of each built-in profile, read as 41, 105, 38, 34 and 95 and computed to become 39, 89, 36, 31 and 80; the Task recomputes them. New: the list names none of the twenty-two, the Retired Skills set is unchanged, and one command-level test beside `baseline_update_missing_skills_test.go` installs and locks a skill that left, then asserts that the preview offers no Missing Required Skill, the approved update deletes nothing and lists nothing as retired, and the Doctor Command reports the Repository Skill Set ready.
+- **The cut**: seven test files change with the modules. The renamed tests in `inngest_skills_test.go` and `baseline_update_inngest_migration_test.go` assert five of seven. `python_profile_test.go`, `skill_dispatch_review_test.go`, `person_only_skill_test.go` and `doctor_test.go` drop the skills that left. `catalog_activation_requirement_test.go` holds the required-skill count of each built-in profile, read as 41, 105, 38, 34 and 95 and computed to become 39, 89, 36, 31 and 80; the Task recomputes them.
+
+  In step 5, two new catalog tests verify that the list and rendered dispatch exclude all twenty-two and that none joins the Retired Skills. The command-level test beside `baseline_update_missing_skills_test.go` checks the preview with the skill absent and the approved update with the skill installed and locked. The preview offers no Missing Required Skill, the update preserves the copy and lock entry and lists nothing as retired, and the Doctor Command reports the Repository Skill Set ready in both cases.
 - Tests that read a Setup Snapshot or the lock (`upstream_skill_names_test.go`, `python_setup_test.go`, `skills/repository_test.go`, `skills/baseline_skill_contract_test.go`) must pass unchanged; a change there means the Task wrote what only the Catalog Skill Bump may write.
 
 ## Build Order
@@ -239,9 +241,18 @@ No new seam. Each test attaches to one that exists.
 1. `Catalog.RequiredSkillsList` with its types, constant and test. It touches no Governed Path. It is small; `write-tasks` decides whether it earns its own Task or joins step 2.
 2. The `list` command (depends on: 1): the handler, the dispatch and the new usage error, the three help texts, the command tests and the two tests that pin the old error. The documentation tests bind the same change to its documents, so this step also writes the synopsis and the section of `docs/user-guide/commands/baseline.md`, the passage of `.agents/skills/roundfix/references/baseline.md`, the entry `command baseline skills list` of `docs/references/skill-coverage.json` by hand, and the Required Skills List in `CONTEXT.md`. Then it runs `make skills-sync`, the skill version record and the skill coverage record, in that order. Invariant 9 applies: the synopsis goes in the guide's `text` block, and the skill reference names the command in inline code or a `text` fence.
 3. The release step (depends on: 2): the step in `.github/workflows/release.yml`, the two order tests, the harness cases and the Upgrade Command case.
-4. The cut (depends on: 2): the seven module files; the seven test files and the new tests; the decision record numbered 0496, the amendments of ADR-0380 and ADR-0322 and the line of `.secondbrain-export`; then the module record command, `make baseline-digests`, the Managed Refresh of this repository and the coverage record command, in that order. These cannot be split across Tasks: the repository Verification at settlement checks the module record, the digests and that this repository's Baseline is current.
-5. The documents of the cut (depends on: 4): Retired Skill in `CONTEXT.md`; the adopters' passage of Core Feature 12 and the sentence of `docs/user-guide/commands/baseline.md` that says the `backend` module requires seven `inngest-*` skills; then the skill coverage record.
-6. The QA gate (depends on: 3, 5): `write-tasks` decides and authors it.
+4. The cut (`task_04`, depends on step 2). Trim all seven modules. In the same Task, write decision record 0496 with `knowledge: true` directly after `status` and amend ADR-0380 and ADR-0322 with their `amended_by` entries and dated notices, as Core Feature 9 requires. Add the new ADR's path by hand in order to the Standard Export List in `.secondbrain-export` when writing the ADR.
+
+   After registering the ADR, run the module record command, `make baseline-digests` and this repository's Managed Refresh in that order. Complete the affected existing assertions and built-in profile counts, including both Inngest test renames, before running the coverage record command. Use the exact commands and their named outputs in the approved [_authorization.md](_authorization.md#sanctioned-regeneration).
+
+   At settlement, the existing assertions must agree with the edited modules, the module versions and generated records must match them, and this repository's Baseline must be current. Both Inngest renames must land with the regenerated coverage record because the comparison reports a missing recorded test as a regression.
+
+   After the edits and regeneration, apply the existing whole-package rule and require explicit passes for the affected existing tests, including both renamed Inngest tests and the retained replacement-deletion test, the module version check, `TestCatalogCompatibility`, `TestCoverageEquivalence` and `TestBaselineUpdateSurfaceTranscriptThisRepositoryIsCurrent`. Keep the checks for the renamed test in the coverage record and the removal of `bubbletea` and `golang-lint` from the skill dispatch guide. Check that decision record 0496 exists and that both amended ADRs name it in `amended_by`.
+5. The new assertions (`task_07`, depends on step 4). Add `TestTheRequiredSkillsListNamesNoneOfTheTwentyTwoSkills` and `TestTheCutRetiresNoSkill` in `internal/baseline/required_skills_cut_test.go` and `TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules` in `internal/cli/baseline_update_skills_that_left_test.go`.
+
+   These tests verify behavior already established by step 4. The coverage comparison reports added tests as informational, as `TestCompareCoverageRecordsReportsAddedTestWithoutRegression` in `internal/spec/coverage_test.go` shows, so the coverage record from step 4 remains valid. Apply the existing whole-package rule and require explicit passes for all three named tests before the glossary and adopter guide work proceeds.
+6. The documents of the cut (`task_05`, depends on step 5). Update Retired Skill in `CONTEXT.md` with a link to the decision record numbered 0496 from step 4. Add the adopters' passage of Core Feature 12 and update the sentence of `docs/user-guide/commands/baseline.md` that says the `backend` module requires seven `inngest-*` skills. Then run the skill coverage record.
+7. The terminal QA gate (`task_06`, depends on steps 3, 5 and 6). `write-tasks` authors the gate with the existing acceptance, the ADR evidence from `task_04`, and explicit evidence from the three new tests in `task_07` alongside the other prior Task evidence.
 
 Steps 3 and 4 share no file and may run in parallel.
 

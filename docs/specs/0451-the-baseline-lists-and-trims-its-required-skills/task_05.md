@@ -55,5 +55,5 @@ After the modules are trimmed, the glossary and the user guide still state the o
 ## References
 
 - `_prd.md` → Goals (fourth), User Story 4, Core Features 10 and 12, Glossary, Decisions (the Delegated Decision of the PRD phase).
-- `_techspec.md` → Coverage Map (Core Features 10 and 12), Build Order 2 and 5, Risks & Considerations (Restore).
+- `_techspec.md` → Coverage Map (Core Features 10 and 12), Build Order 2 and 6, Risks & Considerations (Restore).
 - ADR-0495, ADR-0350, ADR-0380; the decision record numbered 0496 that task_04 writes.

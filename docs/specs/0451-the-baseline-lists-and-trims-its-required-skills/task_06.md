@@ -14,7 +14,7 @@ Execute the `qa-gate` skill as this Spec's authored terminal gate, after every o
 
 ## Requirements
 
-1. MUST execute the `qa-gate` skill and derive its QA matrix from the PRD's Goals, User Stories 1 to 5, Core Features 1 to 13 and the Success Metrics, and from the evidence of task_01 to task_05.
+1. MUST execute the `qa-gate` skill and derive its QA matrix from the PRD's Goals, User Stories 1 to 5, Core Features 1 to 13 and the Success Metrics, and from the evidence of task_01 to task_05 and from the three new assertions in task_07.
 2. MUST build the product once (`go build -buildvcs=false -o <tmp>/roundfix ./cmd/roundfix`) and reproduce, through that binary and outside any repository, the five Surface Transcripts of the TechSpec: Surface Transcript 1 (the JSON form), Surface Transcript 2 (the text form), Surface Transcript 3 (an unknown format), Surface Transcript 4 (the group without a command) and Surface Transcript 5 (the command's help), comparing stdout, stderr and exit code with each transcript and its declared elisions.
 3. MUST prove through the built binary that the JSON form decodes with `schema` equal to `roundfix/baseline-required-skills/v1`, holds one entry per embedded module sorted by name with each module's skills sorted, encodes `external-triage` with `"skills": []`, prints the same bytes on two runs, and names none of the twenty-two skills of Core Feature 5.
 4. MUST prove that the step `Stage the Required Skills List` of the release workflow precedes `Compare published packages` and `Publish to npm`, and that the tests task_03 added pass: the staged asset equals the binary's output, and a binary that fails or prints nothing fails the step and leaves no asset. The Upgrade Command selects the asset for no platform.
