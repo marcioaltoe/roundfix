@@ -1,0 +1,147 @@
+Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
+{
+  "inngest-middleware": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "inngest-setup": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "vertical-slice-architecture": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "core-web-vitals": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "fixing-motion-performance": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "frontend-docs": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "motion": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "react-hook-form-zod": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "tanstack-table": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "wcag-audit-patterns": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "web-design-guidelines": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "golang-lint": {
+    "entry": {
+      "source": "marcioaltoe/skills",
+      "ref": "e45466d2b9e15480eb286a4c19b513494a867bce",
+      "sourceType": "github",
+      "skillPath": "skills/05-implementation-loop/golang-lint/SKILL.md",
+      "computedHash": "386edc2ea3e124ead8c03adec369070aa569bf4fe6b0e02a5e59566a2991e665"
+    },
+    "present": true,
+    "files": {
+      ".agents/skills/golang-lint/SKILL.md": "45e510222626ab4367e7831dcef2560c9c54a7f489ec4219eec89f4fdc4e6930",
+      ".agents/skills/golang-lint/assets/.golangci.yml": "ad4284596f57d66bcdbc92687011a4dce1699cc684283eb172cd3dd91047646e",
+      ".agents/skills/golang-lint/evals/evals.json": "b075c4894cb663b067b5cfeaf5525ed49af1dffda24b36c458d09c2f40ffb90a",
+      ".agents/skills/golang-lint/references/linter-reference.md": "0858adf98ca9cdcd8f614176008a58098a267bdbc4a5de976d7180e8a11e4f18",
+      ".agents/skills/golang-lint/references/nolint-directives.md": "be12adeb536e134398243b8cee0433eb27fefabae3f13092b826198c5e461067",
+      ".claude/skills/golang-lint/SKILL.md": "45e510222626ab4367e7831dcef2560c9c54a7f489ec4219eec89f4fdc4e6930",
+      ".claude/skills/golang-lint/assets/.golangci.yml": "ad4284596f57d66bcdbc92687011a4dce1699cc684283eb172cd3dd91047646e",
+      ".claude/skills/golang-lint/evals/evals.json": "b075c4894cb663b067b5cfeaf5525ed49af1dffda24b36c458d09c2f40ffb90a",
+      ".claude/skills/golang-lint/references/linter-reference.md": "0858adf98ca9cdcd8f614176008a58098a267bdbc4a5de976d7180e8a11e4f18",
+      ".claude/skills/golang-lint/references/nolint-directives.md": "be12adeb536e134398243b8cee0433eb27fefabae3f13092b826198c5e461067"
+    }
+  },
+  "fastapi": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "developing-with-streamlit": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "clap-rust": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "cut-release": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "rust-cli": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "bubbletea": {
+    "entry": {
+      "source": "marcioaltoe/skills",
+      "ref": "e45466d2b9e15480eb286a4c19b513494a867bce",
+      "sourceType": "github",
+      "skillPath": "skills/05-implementation-loop/bubbletea/SKILL.md",
+      "computedHash": "1c0f7c55e874bd9b878c9c7c0b67729955dd078c43441f1d52d80194d2cd8bc4"
+    },
+    "present": true,
+    "files": {
+      ".agents/skills/bubbletea/SKILL.md": "7b62464bae78ad9ee7a59c71defd5af5aaf56ab57f0b2097532fce7dfe3eecab",
+      ".agents/skills/bubbletea/references/components.md": "6451392ba89ed92c1d71bb0685b68c234887103b3b7fbfe53464961067cbc918",
+      ".agents/skills/bubbletea/references/emoji-width-fix.md": "757a9647e89ff875ff2deec0fe19aff7cb69dc4b14376373e8898d874d73cfec",
+      ".agents/skills/bubbletea/references/golden-rules.md": "6c96b045dc498b82cbdc5f82ebb256b7476d58cf7e79dfe1ac065d2dadc3bb40",
+      ".agents/skills/bubbletea/references/troubleshooting.md": "e8ee119c1b6b8ae476212c6f05b41ff9c345b155c10083921edc61fd820165da",
+      ".claude/skills/bubbletea/SKILL.md": "7b62464bae78ad9ee7a59c71defd5af5aaf56ab57f0b2097532fce7dfe3eecab",
+      ".claude/skills/bubbletea/references/components.md": "6451392ba89ed92c1d71bb0685b68c234887103b3b7fbfe53464961067cbc918",
+      ".claude/skills/bubbletea/references/emoji-width-fix.md": "757a9647e89ff875ff2deec0fe19aff7cb69dc4b14376373e8898d874d73cfec",
+      ".claude/skills/bubbletea/references/golden-rules.md": "6c96b045dc498b82cbdc5f82ebb256b7476d58cf7e79dfe1ac065d2dadc3bb40",
+      ".claude/skills/bubbletea/references/troubleshooting.md": "e8ee119c1b6b8ae476212c6f05b41ff9c345b155c10083921edc61fd820165da"
+    }
+  },
+  "architectural-analysis": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "business-storyteller": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "git-rebase": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  },
+  "typescript-advanced": {
+    "entry": null,
+    "present": false,
+    "files": {}
+  }
+}

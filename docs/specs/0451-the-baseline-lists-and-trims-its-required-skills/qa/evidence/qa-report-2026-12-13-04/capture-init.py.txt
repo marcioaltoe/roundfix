@@ -1,0 +1,38 @@
+from pathlib import Path
+import subprocess,json,tempfile,os
+root=Path.cwd(); spec=root/'docs/specs/0451-the-baseline-lists-and-trims-its-required-skills'; report=spec/'qa/qa-report-2026-12-13-04.md'; ev=spec/'qa/evidence/qa-report-2026-12-13-04'; ev.mkdir(parents=True,exist_ok=True)
+seed=report.read_text(); (ev/'seed-dispositions.txt').write_text(seed.split('## Row carry-forward\n',1)[1]);
+cache=tempfile.mkdtemp(prefix='roundfix-qa-go.'); mod=subprocess.check_output(['go','env','GOMODCACHE'],text=True).strip()
+state={'root':str(root),'spec':str(spec),'report':str(report),'ev':str(ev),'cache':cache,'mod':mod,'base':'a4d72da330ee10f39ef2d89e8ccec6094ab7c86a','head':'f19d6b1b8ac479d9631068147dcc71c8c60d6b97'}
+Path('/tmp/qa0451-state.json').write_text(json.dumps(state))
+rows={'Q1':'Requirements 1, 11: Task 01–05, 07–09 authorization and changed-file scope; intentional breaks: twenty-two requirement/dispatch removals','Q2a':'Surface Transcript 1; Requirement 2','Q2b':'Surface Transcript 2; Requirement 2','Q2c':'Surface Transcript 3; Requirement 2','Q2d':'Surface Transcript 4; Requirement 2','Q2e':'Surface Transcript 5; Requirement 2','F1a':'Requirement 11: task_08 criterion 1 unexpected flag after help','F1b':'Requirement 11: task_08 criterion 1 invalid then valid format','Q3':'Requirement 3: complete list and cut','Q4':'Requirement 4: release staging and selection','Q5':'Requirements 5, 11: both public adopter flows','F2':'Requirement 11: task_08 criterion 2 production stage','Q6':'Requirement 6: repository current','Q7':'Requirement 7: preserved scope and retirement','Q8':'Requirement 8: guidance and ADRs','Q9':'Requirement 10: glossary','Q10':'repository Verification','Q11':'Pull Request row; Requirement 9','Q12':'PRD Unreachable Acceptance Success Metric 1; Requirement 9','Q13':'PRD Unreachable Acceptance Success Metric 2; Requirement 9','Q14':'PRD Unreachable Acceptance Success Metric 3; Requirement 9','Q15':'PRD Unreachable Acceptance Success Metric 4; Requirement 9','Q16':'outside-evidence row: Task 01 criterion 2 encoding/json Marshal; PRD Core Feature 6 ADR-0350','R2F1a':'Requirement 11: task_09 absent disk checks and public flow','R2F1b':'Requirement 11: task_09 installed and locked disk checks and public flow','R2F2':'Requirement 12: seed dispositions preserved and all prior IDs reconciled','R2F3':'Requirement 13: bounded guide-only inputs and fresh adopter passage'}
+# Bounded source patterns for the built product and focused test binaries, including embedded assets.
+paths=['go.mod','go.sum','Makefile','cmd/roundfix/*.go','internal/cli/*.go','internal/baseline/*.go','skills/*.go','internal/baseline/assets/modules/*.json','internal/baseline/assets/profiles/*.json','internal/baseline/assets/templates/*.md','internal/baseline/assets/setups/*.json','internal/baseline/assets/skill-activations.json']
+for d in sorted((root/'internal').iterdir()):
+ if d.is_dir() and d.name not in ('cli','baseline') and list(d.glob('*.go')): paths.append(str(d.relative_to(root))+'/*.go')
+paths+=['skills/*/SKILL.md','skills/*/references/*.md','skills/testdata/*.json','internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/docs/agents/skill-dispatch.md']
+rowinputs={}
+for row in rows:
+ inp=[]
+ if row in ['Q11']: inp=[('live_service','Pull Request row')]
+ elif row in ['Q12','Q13','Q14','Q15']: inp=[('repository_path',str(spec.relative_to(root))+'/_prd.md'),('live_service','published release and catalog/adopter reports'),('elapsed_time','post-release 14-day and 30-day windows')]
+ elif row=='Q10': inp=[('commit_range',state['base']+'..'+state['head'])]
+ elif row=='R2F3': inp=[('repository_path','docs/user-guide/commands/baseline.md')]
+ elif row=='R2F2': inp=[('commit_range','29f3c7ebf88e12661ba9b69699714c5a655b9555..'+state['head']),('repository_path','docs/user-guide/commands/baseline.md')]
+ elif row=='Q16': inp=[('repository_path',str(spec.relative_to(root))+'/task_01.md'),('repository_path','docs/adr/0350-only-a-proven-unedited-retired-skill-is-deleted.md'),('live_service','https://pkg.go.dev/encoding/json')]
+ elif row=='Q9': inp=[('repository_path','CONTEXT.md'),('repository_path',str(spec.relative_to(root))+'/_prd.md')]
+ else:
+  inp=[('repository_path',p) for p in paths]
+  inp += [('repository_path',str(spec.relative_to(root))+'/task_0*.md'),('repository_path',str(spec.relative_to(root))+'/_authorization.md'),('repository_path',str(spec.relative_to(root))+'/_techspec.md')]
+  if row in ['Q1','Q3','Q6','Q7']: inp += [('commit_range',state['base']+'..'+state['head'])]
+  if row in ['Q4','Q8']: inp += [('repository_path','.github/workflows/release.yml'),('repository_path','docs/user-guide/commands/baseline.md'),('repository_path','.agents/skills/roundfix/references/baseline.md'),('repository_path','skills/roundfix/references/baseline.md'),('repository_path','docs/adr/0[34]*.md'),('repository_path','docs/references/skill-coverage.json'),('repository_path','docs/references/behavior-surfaces.json')]
+  if row in ['Q5','Q6','Q7','R2F1a','R2F1b']: inp += [('repository_path','skills-lock.json'),('repository_path','docs/agents/setup-context.json'),('repository_path','docs/agents/skill-dispatch.md'),('repository_path','.agents/skills/*/SKILL.md')]
+ rowinputs[row]=inp
+newrows='\n'.join('| '+r+' | pending | '+p+' |' for r,p in rows.items())
+marker='\n## Mechanical skips'; seed=seed.replace(marker,'\n'+marker,1) if False else seed
+idx=seed.index('\n\n## Mechanical skips'); seed=seed[:idx]+'\n'+newrows+seed[idx:]
+seed=seed.replace('verdict: pending','verdict: pending\nstatus: in-progress\nspec: '+spec.name+'\ndate: 2026-12-13\nbuild: "'+state['head']+'"\nsurfaces: [cli, infra, docs]\nuser_flow_executables: [bin/roundfix]')
+seed+='\n## Scope and environment\n\nFresh self-audit at the assigned head. `make build` exited 0; cache-bound warning did not stop the build. Product runs use fresh temporary HOME with original Go module cache and one writable scratch build cache. Test commands retain session HOME and TMPDIR. No environment values are captured. Reader Language: English.\n\n## Static gate\n\nDaemon: `make verify-changed` passed (exit 0); diagnostics removed on success. Not rerun. Strict Spec check passed with no findings; authored Verification was not executed.\n\n## Observations\n'
+for row,inp in rowinputs.items():
+ seed+='\n### '+row+'\n\nActor: catalog/adopter or release maintainer. Expected: '+rows[row]+'.\n\n```yaml\ninputs:\n'+''.join('  - kind: '+k+'\n    ref: '+json.dumps(v)+'\n' for k,v in inp)+'```\n\nObservation pending.\n'
+report.write_text(seed); print('Matrix materialized:',len(rows)+1,'rows; scratch cache prepared.')

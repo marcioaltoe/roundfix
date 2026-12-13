@@ -1,0 +1,8 @@
+Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
+**Required Skills List**:
+The list of skills each module of the Context-Driven Baseline itself requires, printed by `roundfix baseline skills list` and published with each release as `baseline-required-skills.json` ([ADR-0495](docs/adr/0495-the-baseline-publishes-the-skills-each-module-requires-as-one-list-that-a-command-prints-and-each-release-ships.md)).
+_Avoid_: installed skills list
+
+**Retired Skill**:
+A skill retired only when Roundfix names it in the Retired Skills; a skill that only leaves a module's required skills is not a Retired Skill. An approved `roundfix baseline update` deletes a retired copy it proves unedited and keeps an edited or unrecorded copy ([ADR-0350](docs/adr/0350-an-approved-baseline-update-deletes-the-retired-skills-it-proves-unedited.md)). The `backend` module requires five of the seven `inngest-*` skills ([ADR-0496](docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md)).
+_Avoid_: Deprecated skill, obsolete skill

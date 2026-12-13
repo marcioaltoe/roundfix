@@ -1,0 +1,27 @@
+
+| Prior row | Disposition |
+| --- | --- |
+| Q1 | re-run: always observed: commit_range input |
+| Q2a | re-run: input moved: ** |
+| Q2b | re-run: input moved: ** |
+| Q2c | re-run: input moved: ** |
+| Q2d | re-run: input moved: ** |
+| Q2e | re-run: input moved: ** |
+| F1a | re-run: input moved: ** |
+| F1b | re-run: input moved: ** |
+| Q3 | re-run: always observed: commit_range input |
+| Q4 | re-run: input moved: ** |
+| Q5 | re-run: input moved: ** |
+| F2 | re-run: input moved: ** |
+| Q6 | re-run: always observed: commit_range input |
+| Q7 | re-run: always observed: commit_range input |
+| Q8 | re-run: input moved: ** |
+| F3 | carried |
+| Q9 | re-run: input moved: ** |
+| Q10 | re-run: always observed: repository Verification |
+| Q11 | re-run: not pass |
+| Q12 | re-run: not pass |
+| Q13 | re-run: not pass |
+| Q14 | re-run: not pass |
+| Q15 | re-run: not pass |
+| Q16 | re-run: non-repository input |

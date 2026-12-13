@@ -1,0 +1,2 @@
+Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
+Seed disposition table byte-identical; prior IDs each have exactly one Result; all re-run/new rows executed; F3 establishing pass/head confirmed and guide unchanged across establishing..audited range. Seeded carried row unchanged and counted once. No historical report/evidence/snapshot modified. PASS

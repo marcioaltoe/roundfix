@@ -1,0 +1,17 @@
+Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
+
+The Baseline no longer requires these twenty-two skills:
+
+- `backend`: `inngest-middleware`, `inngest-setup`, `vertical-slice-architecture`.
+- `frontend`: `core-web-vitals`, `fixing-motion-performance`, `frontend-docs`, `motion`, `react-hook-form-zod`, `tanstack-table`, `wcag-audit-patterns`, `web-design-guidelines`.
+- `go`: `golang-lint`.
+- `python`: `fastapi`, `developing-with-streamlit`.
+- `rust`: `clap-rust`, `cut-release`, `rust-cli`.
+- `tui-surface`: `bubbletea`.
+- `typescript`: `architectural-analysis`, `business-storyteller`, `git-rebase`, `typescript-advanced`.
+
+Run `roundfix upgrade`, then run `roundfix baseline update` to preview the changes. Review the preview and approve it with `roundfix baseline update --confirm-plan <digest>`, using the Plan Digest from the preview. Run `roundfix doctor` to check that the Repository Skill Set reports `skills: ok`, then run `roundfix baseline update` again and confirm that the second preview plans no change.
+
+Installed copies remain. Removing one is your choice; no Roundfix command removes it. To remove a copy by hand, delete the skill's folder, its harness entry and its lock entry.
+
+Ordered literal invocations: PASS

@@ -1,0 +1,29 @@
+Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
+Command: go test -count=1 -v ./internal/cli -run ^(TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules)$
+exit: 0
+stdout:
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules
+=== PAUSE TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules
+=== CONT  TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent/after_owned_hashes
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent/absent_on_disk
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent/approved_update
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/after_owned_hashes
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/installed_on_disk
+=== RUN   TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/approved_update
+--- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules (2.10s)
+    --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent (0.93s)
+        --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent/after_owned_hashes (0.00s)
+        --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent/absent_on_disk (0.00s)
+        --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/absent/approved_update (0.12s)
+    --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked (1.17s)
+        --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/after_owned_hashes (0.00s)
+        --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/installed_on_disk (0.00s)
+        --- PASS: TestBaselineUpdateNeitherOffersNorDeletesASkillThatLeftTheModules/installed_and_locked/approved_update (0.14s)
+PASS
+suiteguard: guard cost: measured 3876 paths; fingerprint took 408.129032ms before and 453.777031ms after
+ok  	roundfix/internal/cli	3.003s
+
+stderr:

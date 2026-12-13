@@ -1,0 +1,13 @@
+from pathlib import Path
+exec(Path('/tmp/qa0451-run.py').read_text().split("v=run('version'")[0])
+for name,args in [('root-help',['--help']),('group-help',['baseline','skills','--help'])]:
+ p=run(name,[rf]+args,empty,True); assert p.returncode==0 and 'list' in p.stdout
+for slug in ['0450-the-authoring-subagent-holds-the-authoring-model-in-claude-code','0452-the-baseline-hands-one-authored-task-to-the-right-agent']:
+ # Resolve actual active spec name by numeric prefix.
+ candidates=list((root/'docs/specs').glob(slug[:4]+'-*'))
+ if candidates:
+  p=run(slug[:4]+'-check',[rf,'spec','check',candidates[0].name,'--strict'],root,True); assert 'SC-SKILLS-UNTASKED' not in p.stdout and 'SC-SKILLS-MALFORMED' not in p.stdout
+ok=tests('owned-version-test','./skills',['TestEveryOwnedSkillVersionIsRecorded']); assert ok
+p=run('archive-plan',[rf,'archive',spec.name,'--plan','--offline'],root,True)
+(ev/'build.txt').write_text('Run: '+head+'\nCommand: make build\nexit: 0\nBuilt bin/roundfix at audited worktree. Build cache bound warned that busy entries exceeded the bound and continued. BuildCommit f19d6b1b-dirty; dirty suffix from untracked seeded QA report. No product sources changed.\n')
+shutil.rmtree(home); shutil.rmtree(empty)

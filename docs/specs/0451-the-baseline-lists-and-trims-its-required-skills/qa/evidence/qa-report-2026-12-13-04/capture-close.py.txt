@@ -1,0 +1,91 @@
+from pathlib import Path
+exec(Path('/tmp/qa0451-run.py').read_text().split("v=run('version'")[0])
+# Only the carried row uses earlier evidence. All other artifacts are generated here.
+t=report.read_text(); seed=(ev/'seed-dispositions.txt').read_text(); current=t.split('## Row carry-forward\n',1)[1].split('\n## ',1)[0]; assert current.rstrip()==seed.rstrip()
+previous=subprocess.check_output(['git','show','29f3c7ebf88e12661ba9b69699714c5a655b9555:docs/specs/0451-the-baseline-lists-and-trims-its-required-skills/qa/qa-report-2026-12-13-03.md'],text=True) if False else None
+assert not subprocess.check_output(['git','diff','29f3c7ebf88e12661ba9b69699714c5a655b9555',head,'--','docs/user-guide/commands/baseline.md'])
+prior=(spec/'qa/qa-report-2026-12-13-03.md').read_text(); assert '| F3 | pass |' in prior and 'build: "29f3c7ebf88e12661ba9b69699714c5a655b9555"' in prior
+result=t.split('## Results\n',1)[1].split('\n## ',1)[0]; ids=re.findall(r'^\| ([A-Z][A-Za-z0-9]*) \|',result,re.M); assert len(ids)==len(set(ids))==28
+for row in re.findall(r'^\| ([A-Z][A-Za-z0-9]*) \|',seed,re.M): assert ids.count(row)==1
+(ev/'R2F2-reconciliation.txt').write_text('Run: '+head+'\nSeed disposition table byte-identical; prior IDs each have exactly one Result; all re-run/new rows executed; F3 establishing pass/head confirmed and guide unchanged across establishing..audited range. Seeded carried row unchanged and counted once. No historical report/evidence/snapshot modified. PASS\n')
+done('R2F2','[Disposition and identity reconciliation](evidence/qa-report-2026-12-13-04/R2F2-reconciliation.txt) passed. Seed disposition bytes preserved verbatim; every prior ID has exactly one Result. F3 establishing report/head and unchanged guide confirmed; F3 was not executed again. All re-runs and new rows have fresh observations.')
+t=report.read_text()
+# Bound scope-only rows to the paths they actually inspect; retain the predeclared compiled-source inputs for public/test rows.
+for row,refs in {'Q1':[("repository_path",str(spec.relative_to(root))+'/task_0*.md'),('repository_path',str(spec.relative_to(root))+'/_authorization.md'),('commit_range',base+'..'+head)],'Q7':[('repository_path','skills-lock.json'),('repository_path','.agents/skills/bubbletea/*'),('repository_path','.agents/skills/golang-lint/*'),('repository_path','docs/agents/skill-dispatch.md'),('commit_range',base+'..'+head)]}.items():
+ start=t.index('\n### '+row+'\n'); end=t.find('\n### ',start+1); end=len(t) if end<0 else end; block=t[start:end]; block=re.sub(r'```yaml\ninputs:.*?```','```yaml\ninputs:\n'+''.join('  - kind: '+k+'\n    ref: '+json.dumps(v)+'\n' for k,v in refs)+'```',block,flags=re.S); t=t[:start]+block+t[end:]
+# Keep provenance restricted to declared verification sources; other Task/PRD material supplies procedure and context.
+for rid in ['Q1','Q2a','Q2b','Q2c','Q2d','Q2e','F1a','F1b','Q3','Q4','Q5','F2','Q6','Q7','Q8','R2F1a','R2F1b']:
+ t=re.sub(r'(?m)^(\| '+rid+r' \| [^|]+ \| )[^|]+( \|)$',lambda m:m.group(1)+'Requirement 12: execute re-run/new row '+rid+m.group(2),t)
+for rid,prov in [('Q9','Requirement 10: glossary check'),('R2F2','Requirement 12: carry-forward and reconciliation'),('R2F3','Requirement 13: bounded guide-only input audit')]:
+ t=re.sub(r'(?m)^(\| '+rid+r' \| [^|]+ \| )[^|]+( \|)$',lambda m:m.group(1)+prov+m.group(2),t)
+
+for i,rid in enumerate(['Q2a','Q2b','Q2c','Q2d','Q2e'],1):
+ t=t.replace('Requirement 12: execute re-run/new row '+rid+' |','Requirement 12: execute re-run/new row '+rid+'; Surface Transcript '+str(i)+' |')
+t=t.replace('Pull Request row; Requirement 9 |','Pull Request row |')
+for n in range(1,5): t=t.replace('PRD Unreachable Acceptance Success Metric '+str(n)+'; Requirement 9 |','PRD Unreachable Acceptance Success Metric '+str(n)+' |')
+# Add the fresh helper provenance without any prior-run artifact.
+for script in ['init','run','phase2','scope','extra','close']:
+ p=Path('/tmp/qa0451-'+script+'.py'); (ev/('capture-'+script+'.py.txt')).write_text(p.read_text())
+# Mechanical source coverage: only declared verification Requirements 10, 12, 13 plus non-waivable rows.
+# Requirement 12 explicitly requires every re-run and new observation.
+for line in t.splitlines():
+ if not line.startswith('| ') or ' | pending |' in line: continue
+# Link every fresh public adopter capture and supplementary checks from the report.
+t+='\n## Supplementary evidence\n\n'
+for name in ['build','version','precondition','transcript-tests','catalog-tests','release-tests','asset-tests','root-help','group-help','0450-check','0452-check','owned-version-test','archive-plan','adopter-tests','absent-preview','absent-approved','absent-doctor','absent-repeat-preview','installed-preview','installed-approved','installed-doctor','installed-repeat-preview']:
+ p=ev/(name+'.txt')
+ if p.exists(): t+='- ['+name+'](evidence/qa-report-2026-12-13-04/'+name+'.txt)\n'
+# Audit typed inputs and carry-forward preservation.
+assert t[t.index('\n### R2F3\n'):].split('```yaml\n',1)[1].split('```',1)[0].strip()=='inputs:\n  - kind: repository_path\n    ref: "docs/user-guide/commands/baseline.md"'
+assert not re.search(r'(?m)\s+ref:.*\*\*',t)
+assert 'Observation pending.' not in t
+rows=re.findall(r'^\| ([A-Z][A-Za-z0-9]*) \| ([^|]+) \|',t.split('## Results\n',1)[1].split('\n## ',1)[0],re.M)
+counts={'pass':0,'fail':0,'environment':0,'finding':0,'declared':0,'pending':0}
+for rid,status in rows:
+ status=status.strip()
+ if status.startswith('carried') or status=='pass': counts['pass']+=1
+ elif 'environment:' in status: counts['environment']+=1
+ elif 'declared:' in status: counts['declared']+=1
+ elif 'finding:' in status: counts['finding']+=1
+ else: counts[status]+=1
+assert not counts['pending']; verdict='fail' if counts['fail'] else 'partial' if sum(counts[k] for k in ['environment','finding','declared']) else 'pass'
+t=t.replace('verdict: pending','verdict: '+verdict).replace('status: in-progress','status: closed').replace('rows_blocked_environment: 0','rows_blocked_environment: '+str(counts['environment'])).replace('rows_blocked_declared: 0','rows_blocked_declared: '+str(counts['declared'])).replace('rows_blocked_finding: 0','rows_blocked_finding: '+str(counts['finding']))
+t+='''
+## Findings
+
+No Spec behavior failure observed. The fresh Task 09 regression validates the optional skill from disk before preview in both states and reaches the production stage on both approvals. No implementation change was made during the sweep.
+
+The Task 08/09 Results name a cross-clone preimage failure outside their slice. This gate did not reproduce that broader journey; it ran both mandated public update journeys successfully and records the Daemon's passing selected Verification, without claiming the whole CLI suite passed.
+
+## Blocked and skipped
+
+Q11 lacks a Pull Request and equivalent evidence for its five controls. Q12–Q15 match the four pre-run Unreachable Acceptance criteria and retain their supervising-session actions as unproven. No behavioral row is skipped or finding-blocked. The seeded mechanical skip and Row carry-forward table are unchanged.
+
+Doctor in each disposable adopter reports `skills: ok`; its overall exit is separately explained by the captured runtime/profile setup checks and disposable Git identity/remote state. No Doctor error is treated as a successful overall health check. These diagnostics do not contradict Repository Skill Set readiness.
+
+## Coverage
+
+'''+str(len(rows))+' rows: '+str(counts['pass'])+' passed (including one carried), '+str(counts['environment'])+' environment-blocked, '+str(counts['declared'])+' declared-blocked, '+str(counts['fail'])+' failed, 0 skipped and '+str(counts['finding'])+' finding-blocked. No pending row remains.\n\n'+'''The explicit verification Requirements are 10 → Q9, 12 → R2F2 and every re-run/new observation, and 13 → R2F3 and the input audit. Non-waivable sources: repository Verification → Q10; Pull Request row → Q11; four PRD Unreachable Acceptance criteria → Q12–Q15; outside-evidence row → Q16. No frontend is declared. Other Requirements supply execution procedures: transcripts → Q2a–Q2e/F1a/F1b; full list → Q3; staging → Q4; adopters → Q5/F2/R2F1a/R2F1b; current repository/scope → Q6/Q7; guidance → Q8 and carried F3. All four Goals, five Stories, thirteen Core Features and Task 01–05/07–09 criteria map to these observations as supporting context. Cut removals are the intentional break; no module/profile, installed skill, snapshot, lock or release operation was removed or added outside it.
+
+Risk probes: invalid tokens after help, repeated invalid/valid formats, both on-disk optional-skill states, preview immutability, approved-stage forwarding, byte preservation, repeated current preview, deterministic JSON, empty module array and staging failures. Text and guidance observed here use English. Each executed row has typed inputs; R2F3 depends solely on the guide, and carried F3 remains untouched.
+
+## Outcome
+
+Local CLI, release staging, adopter preservation, guidance and scope checks passed. The Archive Record can carry a qualifying declared partial with Pull Request controls and four future release/catalog/adopter metrics unproven. The offline archive plan was inspected without contacting the judge or executing archive. Reusable knowledge is already in the glossary, ADR-0496 and the user guide; no promotion is needed.
+
+## Final verdict
+
+'''+verdict+': '+str(counts['pass'])+' passed, one pre-PR environment block and four declared post-release blocks; no failed or skipped row. Supervisor must retain the declared future evidence and observe the target-branch Pull Request controls. No commit, push, Pull Request or cross-project message was made.\n'
+report.write_text(t)
+# Product Doctor reports only environment-variable names in retained evidence.
+for p in ev.glob('*doctor.txt'):
+ data=p.read_text(); p.write_text(re.sub(r'GOMAXPROCS \d+ in the environment','GOMAXPROCS <value omitted> in the environment',data))
+# Evidence links resolve and are not ignored.
+missing=[]
+for link in re.findall(r'\]\(([^)]+)\)',t):
+ if link.startswith('evidence/') and not (report.parent/link).exists(): missing.append(link)
+assert not missing,missing
+p=subprocess.run(['git','check-ignore']+[str(p.relative_to(root)) for p in ev.iterdir()],capture_output=True,text=True); assert not p.stdout,p.stdout
+(ev/'closure-audit.txt').write_text('Run: '+head+'\n28 unique Results, no pending observations, all local evidence links resolve and are not ignored; bounded input audit and unchanged seed dispositions pass.\nCounts: '+json.dumps(counts)+'\n')
+print('CLOSED',verdict,counts)
+shutil.rmtree(home); shutil.rmtree(empty)

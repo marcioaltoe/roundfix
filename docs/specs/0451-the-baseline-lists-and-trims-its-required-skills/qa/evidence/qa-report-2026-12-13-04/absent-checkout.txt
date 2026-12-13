@@ -1,0 +1,7 @@
+Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
+Command: git checkout --detach a4d72da330ee10f39ef2d89e8ccec6094ab7c86a
+exit: 0
+stdout:
+
+stderr:
+HEAD is now at a4d72da3 feat: deliver 0448-supervising-sessions-and-runs-spend-fewer-tokens (#1092)

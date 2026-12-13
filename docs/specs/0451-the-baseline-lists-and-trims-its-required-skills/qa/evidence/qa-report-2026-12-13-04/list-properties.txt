@@ -1,0 +1,2 @@
+Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
+Complete independently decoded catalog equality; sorted direct requirements; empty external-triage array; repeated bytes; all 22 absent; seven versions increased; every retained requirement/dispatch unchanged: PASS

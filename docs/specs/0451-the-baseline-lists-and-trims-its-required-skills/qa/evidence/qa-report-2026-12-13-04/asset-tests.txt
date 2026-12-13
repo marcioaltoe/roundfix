@@ -1,0 +1,13 @@
+Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
+Command: go test -count=1 -v ./internal/cli -run ^(TestSelectPlatformAssetResolvesReleaseNamingScheme)$
+exit: 0
+stdout:
+=== RUN   TestSelectPlatformAssetResolvesReleaseNamingScheme
+=== PAUSE TestSelectPlatformAssetResolvesReleaseNamingScheme
+=== CONT  TestSelectPlatformAssetResolvesReleaseNamingScheme
+--- PASS: TestSelectPlatformAssetResolvesReleaseNamingScheme (0.00s)
+PASS
+suiteguard: guard cost: measured 3833 paths; fingerprint took 392.021653ms before and 398.513564ms after
+ok  	roundfix/internal/cli	0.826s
+
+stderr:

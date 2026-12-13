@@ -1,0 +1,14 @@
+Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
+Command: /home/dev/.roundfix/worktrees/roundfix-deliver-0451-the-baseline-lists-and-trims-its-required-skills-4014b5aef0f6f221-471f7021-fb603704/run_20261213T053325Z_d33032e7c10e0412/bin/roundfix spec check 0452-the-baseline-states-the-praetor-protocol --strict
+exit: 0
+stdout:
+Spec 0452-the-baseline-states-the-praetor-protocol
+No findings. Authored Verification commands were not executed.
+Skipped:
+  SC-FINDING-LIFECYCLE: missing docs/findings Finding
+  SC-ROLLUP-MEMBER: missing docs/findings rollup
+  SC-ARCHIVE-LICENSE: missing docs/history/findings
+  vocabulary documentation detector: missing docs/specs/0452-the-baseline-states-the-praetor-protocol/_techspec.md Vocabulary Contract
+  SC-REF-UNRESOLVED: missing docs/specs/0452-the-baseline-states-the-praetor-protocol/references/_index.md
+
+stderr:

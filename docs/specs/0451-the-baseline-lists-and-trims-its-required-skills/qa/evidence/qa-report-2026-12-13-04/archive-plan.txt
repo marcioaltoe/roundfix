@@ -1,0 +1,11 @@
+Run: f19d6b1b8ac479d9631068147dcc71c8c60d6b97
+Command: /home/dev/.roundfix/worktrees/roundfix-deliver-0451-the-baseline-lists-and-trims-its-required-skills-4014b5aef0f6f221-471f7021-fb603704/run_20261213T053325Z_d33032e7c10e0412/bin/roundfix archive 0451-the-baseline-lists-and-trims-its-required-skills --plan --offline
+exit: 0
+stdout:
+archive plan for 0451-the-baseline-lists-and-trims-its-required-skills: removes 173 file(s) (1380537 bytes) and writes docs/history/specs/0451-the-baseline-lists-and-trims-its-required-skills.md
+core 18 file(s): _authorization.md, _prd.md, _tasks.md, _techspec.md, qa/qa-report-2026-12-13-01.md, qa/qa-report-2026-12-13-02.md, qa/qa-report-2026-12-13-03.md, qa/qa-report-2026-12-13-04.md, qa/qa-report-2026-12-13.md, task_01.md, task_02.md, task_03.md, task_04.md, task_05.md, task_06.md, task_07.md, task_08.md, task_09.md
+evidence 155 file(s) (1060686 bytes) under qa/evidence/
+judge: skipped (offline)
+promote with: roundfix archive 0451-the-baseline-lists-and-trims-its-required-skills --promote <path>
+
+stderr:
