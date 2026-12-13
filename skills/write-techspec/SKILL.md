@@ -5,10 +5,10 @@ argument-hint: "<spec slug, path to docs/specs/<slug>/_prd.md, or a refactor/bug
 metadata:
   category: engineering-design
   tags: [architecture, documentation, workflow]
-  version: 0.0.32
+  version: 0.0.33
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/skills
-version: 0.0.32
+version: 0.0.33
 ---
 
 # Write TechSpec
@@ -101,6 +101,8 @@ Who answers:
 - Nobody, in every other case: the Spec waits. Write no artifact for this phase. An open Backlog Entry names the Spec folder when one exists, holds the whole question with its options and the recommended one, and carries `waiting_on`, naming the Open Authoring Question and the phase, and `since` in its frontmatter. When the user answers, record the answer as a dated line of the PRD's `## Decisions`, let the Spec adopt the entry and resume the phase.
 
 When a session started you as an Author Subagent, return each Open Authoring Question with its options, the one you recommend and whether it is reserved, and never adopt the option you recommend yourself. The session checks your statement against the list above before it adopts, and when either of you reads the question as reserved or cannot tell, the Spec waits. A session with no Author Subagents that authors the phase itself makes both reads.
+
+When the session lists an Author Subagent, route records and corrections to Authoring Artifacts through it. The session gives the Author Subagent the exact text or the decision; the Author Subagent writes it. The session itself writes the authorization record, which is not an Authoring Artifact.
 
 Record each Delegated Decision in the PRD's `## Decisions` in the same change that takes it, in the form the Clarification Record guide of `write-prd` gives, never as a dated answer of a person and never under the autonomous-route line, and list it in the report. The Spec then goes on through authoring and delivery inside the authorization it already holds, and the user's later answer wins: write it into the entry while no Run and no delivery of the Spec has started; after that, a changed answer becomes a correction of the Spec in delivery or a Backlog Entry that quotes the user and names the entry.
 

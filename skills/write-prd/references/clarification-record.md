@@ -35,6 +35,8 @@ A PRD committed before the horizon or a repository without the guide skips the
 code with `a PRD committed at or after .agents/skills/write-prd/references/clarification-record.md`;
 a missing PRD skips it with its path. `--strict` promotes the gap to an error.
 
+When the session lists an Author Subagent, route records and corrections to Authoring Artifacts through it. The session gives the Author Subagent the exact text or the decision; the Author Subagent writes it. The session itself writes the authorization record, which is not an Authoring Artifact.
+
 ## Delegated Decisions
 
 When a session adopts the option an author recommended for an Open Authoring
