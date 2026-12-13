@@ -1,7 +1,7 @@
 ---
 task: task_06
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: failed
+status: completed
 type: qa
 complexity: high
 ---
