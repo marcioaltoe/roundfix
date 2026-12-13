@@ -51,6 +51,10 @@
       {
         "version": 8,
         "digest": "sha256:9a9ec3d222d4abce45ad1a7b5bc94d457c60cdac4e2604a539ff0c640f5f673d"
+      },
+      {
+        "version": 9,
+        "digest": "sha256:ac7fb8e7c60ef1f7052664c64988b63bc662fc74e86104328f27743657a2ff4f"
       }
     ],
     "bun": [
@@ -211,6 +215,10 @@
       {
         "version": 8,
         "digest": "sha256:e0b3badc2595e93c7f25183a0a604a9a9bb69b2abee17f7d510f224682796727"
+      },
+      {
+        "version": 9,
+        "digest": "sha256:2b5b788d1f5dc38789046331557bf1d4d5c066a7a88fca4f87760e74d54186e9"
       }
     ],
     "go": [
@@ -221,6 +229,10 @@
       {
         "version": 6,
         "digest": "sha256:3f377897f4c899eb3b2542e06f323e13da8538bdf331590fa2c6e389d8035b85"
+      },
+      {
+        "version": 7,
+        "digest": "sha256:e048bf231fa0f6b76f343d6f68fd6839c4887f6efbf527dcceff89f68f3f1905"
       }
     ],
     "monorepo": [
@@ -237,6 +249,10 @@
       {
         "version": 2,
         "digest": "sha256:8ba346a19c103bb49de7723ec1714285c3496f29a52833a6012bb8a1116244a9"
+      },
+      {
+        "version": 3,
+        "digest": "sha256:4151eb302d11b0de8b74d6c1e481e7831c003e95968da8c72e9aaad687fc20c0"
       }
     ],
     "repository-extension": [
@@ -257,6 +273,10 @@
       {
         "version": 5,
         "digest": "sha256:8a83f7586aac02130fba94f4f6b7977fb1cc00e63d747d160b8151fb82d91239"
+      },
+      {
+        "version": 6,
+        "digest": "sha256:e30db1e50027e7a7279ebbab6e7c1236fe5691f7d4e57e7b62a4e45ff6d05555"
       }
     ],
     "secondbrain": [
@@ -355,6 +375,10 @@
       {
         "version": 3,
         "digest": "sha256:1e0f35971a81b14e12c2b825a9d1ce1b557a1f1be2d7c52c01a4f398fdce1c88"
+      },
+      {
+        "version": 4,
+        "digest": "sha256:47478a6090f2e34723013a4d974f6578b2fe0f25f493f9687b572461d4b781ab"
       }
     ],
     "typescript": [
@@ -373,6 +397,10 @@
       {
         "version": 11,
         "digest": "sha256:0d8ab3b739f0e69e5056dee38808a3cdd86f345a5bea4f8843aa5e7cb48dfe81"
+      },
+      {
+        "version": 12,
+        "digest": "sha256:309e14997cda7f82893bf09397dd41e071a101434ca171283f522317b76adddf"
       }
     ]
   }

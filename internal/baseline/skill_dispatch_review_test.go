@@ -18,11 +18,9 @@ func TestPersonStartedSkillsAreDispatchedOnlyWhenThePersonAsks(t *testing.T) {
 		module string
 		skill  string
 	}{
-		{"typescript", "architectural-analysis"},
 		{"typescript", "humanizer"},
 		{"typescript", "writing-clearly-and-concisely"},
 		{"context-workflow", "grill-with-docs"},
-		{"frontend", "web-design-guidelines"},
 	} {
 		t.Run(tc.skill, func(t *testing.T) {
 			t.Parallel()

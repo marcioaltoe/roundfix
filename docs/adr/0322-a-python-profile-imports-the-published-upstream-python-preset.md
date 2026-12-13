@@ -1,5 +1,6 @@
 ---
 status: accepted
+amended_by: [ADR-0496]
 knowledge: true
 created_at: 2026-10-23T12:00:00Z
 updated_at: 2026-10-24T17:30:00Z
@@ -93,6 +94,8 @@ preset's other skills (`backend-docs`, `external-api-adapters`,
 `pdftk-server` and `agentic-cli-design`) are installed with the setup and
 dispatched by no module of this profile, because the catalog lets one module
 dispatch a skill and the `backend` module already dispatches four of them.
+
+Amended by ADR-0496 (2026-12-11): The python module now requires seven of the nine Python skills. A skill may leave the required skills without becoming a Retired Skill.
 
 ## Considered Options
 

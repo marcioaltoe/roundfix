@@ -1,7 +1,7 @@
 {
   "schemaVersion": "setup-context-driven/module-v2",
   "id": "backend",
-  "version": 8,
+  "version": 9,
   "kind": "application-surface",
   "title": "Backend application guidance",
   "dependsOn": ["typescript"], "conflictsWith": [], "requiredSkills": [
@@ -18,16 +18,13 @@
     "inngest-durable-functions",
     "inngest-events",
     "inngest-flow-control",
-    "inngest-middleware",
-    "inngest-setup",
     "inngest-steps",
     "integration-contract-testing",
     "logtape",
     "observability-audit",
     "security-best-practices",
     "security-threat-model",
-    "tactical-ddd",
-    "vertical-slice-architecture"
+    "tactical-ddd"
   ],
   "skillDispatch": [
     {
@@ -148,24 +145,6 @@
       ]
     },
     {
-      "skill": "inngest-middleware",
-      "triggers": [
-        {
-          "id": "trigger.backend.inngest-middleware",
-          "when": "Adding Inngest middleware for logging, tracing, error tracking, or dependency injection."
-        }
-      ]
-    },
-    {
-      "skill": "inngest-setup",
-      "triggers": [
-        {
-          "id": "trigger.backend.inngest-setup",
-          "when": "Setting up Inngest in a project: the SDK, client configuration, environment variables, and the serve endpoint."
-        }
-      ]
-    },
-    {
       "skill": "inngest-steps",
       "triggers": [
         {
@@ -225,15 +204,6 @@
         {
           "id": "trigger.backend.tactical-ddd",
           "when": "Modeling backend aggregates, entities, values, and domain services."
-        }
-      ]
-    },
-    {
-      "skill": "vertical-slice-architecture",
-      "triggers": [
-        {
-          "id": "trigger.backend.vertical-slice-architecture",
-          "when": "Designing backend features as vertical slices."
         }
       ]
     }
