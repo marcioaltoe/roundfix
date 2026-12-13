@@ -1,0 +1,59 @@
+from pathlib import Path
+import json
+root=Path.cwd()
+e=root/'docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa/evidence/qa-report-2026-12-13'
+p=root/'internal/agent/codex_effort_test.go'
+s=p.read_text().replace('func fakeCodexScenarioOutput(args []string, path string) string {','func qaOriginalCodexScenarioOutput(args []string, path string) string {',1)
+s+='''
+// QA overlay only: capture bounded selection fields at the fake process boundary.
+func fakeCodexScenarioOutput(args []string, path string) string {
+ output := qaOriginalCodexScenarioOutput(args, path)
+ if output == "" { return output }
+ var selected []any
+ for _, line := range strings.Split(output, "\\n") {
+  var v map[string]any
+  if json.Unmarshal([]byte(line), &v) != nil { continue }
+  if v["method"] == "session/update" { continue }
+  selected = append(selected, v)
+ }
+ entry, _ := json.Marshal(map[string]any{"command": fakeACPXCommandKey(args), "arguments": args, "selection_responses": selected})
+ f, err := os.OpenFile(path+".qa", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
+ if err != nil { panic(err) }
+ if _, err := f.Write(append(entry, '\\n')); err != nil { panic(err) }
+ if err := f.Close(); err != nil { panic(err) }
+ return output
+}
+
+func qaObserveHarness(t *testing.T, h *fakeACPXHarness, result ExecuteResult, err error, sink *captureSink) {
+ t.Helper()
+ b, readErr := os.ReadFile(h.invocationsPath+".qa")
+ if readErr != nil { t.Fatal(readErr) }
+ t.Logf("boundary observations:\\n%s", b)
+ t.Logf("result session=%q totalTokens=%d error=%v", result.ACPSessionID, result.Usage.TotalTokens, err)
+ if sink != nil {
+  for _, event := range sink.Events() {
+   if event.Kind == runevent.KindAgentSelectionReceipt { t.Logf("receipt=%s", event.Payload) }
+  }
+ }
+}
+'''
+# Use inferred sink type from existing source rather than introducing a type assumption.
+s=s.replace('sink *captureSink', 'sink interface{ Events() []runevent.RunEvent }')
+needle='\t\t\t\t\tsuccess := mode == "replacement"'
+s=s.replace(needle,'\t\t\t\t\tqaObserveHarness(t, h, result, err, sink)\n'+needle)
+needle='\t\t// The unprepared path retains its existing contract, including --model.'
+s=s.replace(needle,'\t\tqaObserveHarness(t, h, result, err, nil)\n'+needle)
+(e/'observed-codex-test.go.txt').write_text(s)
+(e/'overlay.json.txt').write_text(json.dumps({'Replace':{str(p):str(e/'observed-codex-test.go.txt')}}))
+report=e.parent.parent/'qa-report-2026-12-13.md'
+s=report.read_text().replace('| 1 | pending |','| 1 | pass |').replace('| 2 | pending |','| 2 | pass |')
+s+='''
+## Static gate
+
+The Daemon ran `make verify-changed`: pass, exit 0, diagnostics removed on success. This is the repository Verification result for row 1; it was not rerun. `make build` also exited 0 in this worktree.
+
+## Row 2 evidence
+
+`go test -count=1 ./internal/agent -o bin/qa-agent.test` exited 0: `ok roundfix/internal/agent 23.530s`. The `-o` option retains the locally built process-harness executable inside this worktree. [Full package result](evidence/qa-report-2026-12-13/agent-tests.txt). The unchanged suite includes cancellation/access tests and the replacement matrix. No real adapter, credentials or network are required.
+'''
+report.write_text(s)
