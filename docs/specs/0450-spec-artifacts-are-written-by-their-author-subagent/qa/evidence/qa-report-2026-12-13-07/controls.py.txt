@@ -1,0 +1,26 @@
+import os,pathlib,json,subprocess,tempfile,shutil,re
+R=pathlib.Path.cwd();S=R/'docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent';E=S/'qa/evidence/qa-report-2026-12-13-07';B=str(R/'bin/roundfix');env=os.environ.copy();env.update(json.load(open('/tmp/qa0450-cache.json')));env.pop('ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF',None);env.pop('ROUNDFIX_RUN_ID',None);records=[]
+with tempfile.TemporaryDirectory() as tmp:
+ t=pathlib.Path(tmp);h=t/'home';h.mkdir();env['HOME']=str(h);root=t/'repo';subprocess.run(['git','clone','-q','--shared',str(R),str(root)],check=True)
+ def call(args,inp=None):
+  p=subprocess.run([B,*args],cwd=root,env=env,capture_output=True,input=inp);records.append({'args':args,'input':inp.decode() if inp else None,'exit':p.returncode,'stdout':p.stdout.decode(),'stderr':p.stderr.decode()});(E/'controls.txt').write_text(json.dumps(records,indent=2));return p
+ def write(p,b):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(b)
+ conf=root/'.roundfixrc.yml';settings=root/'.claude/settings.json';original=settings.read_bytes()
+ # Invalid project winning boolean refuses before files install.
+ for val in ['"on"','null','[]']:
+  conf.write_text('<<: {skills: {defer_claude_authoring_guard: '+val+'}}\n');p=call(['skills','install','--target','project']);assert p.returncode==2;assert b'must be a boolean' in p.stderr;assert settings.read_bytes()==original
+ # Ignored user policies, including inherited malformed mappings, warn once.
+ for value in ['true','[ignored]']:
+  write(h/'.roundfix/config.yml','<<: {skills: {defer_claude_authoring_guard: '+value+'}}\n');conf.write_text('skills: {authoring: {claude: {prd: {model: fable}}}}\n');p=call(['skills','install','--target','project']);assert p.returncode==0,p.stderr;assert p.stderr.count(b'config: skills in User Config is ignored; set skills in Project Config\n')==1;assert b'deferred' not in p.stdout
+ # Non-project target and skipped Baseline preserve physical settings.
+ conf.write_text('skills: {defer_claude_authoring_guard: true}\n');before=settings.read_bytes();p=call(['skills','install','--target','claude']);assert p.returncode==0,p.stderr;assert b'Authoring Write Guard:' not in p.stdout;assert settings.read_bytes()==before
+ p=call(['baseline','update','--repo','.','--yes','--no-history','--no-skills','--format','json']);assert p.returncode==0,p.stderr;assert b'deferred' not in p.stdout;assert settings.read_bytes()==before
+ # External spec root reached physically or through symlink yields same refusal.
+ external=t/'external';(external/'example').mkdir(parents=True);alias=t/'alias';alias.symlink_to(external,target_is_directory=True)
+ conf.write_text('specs:\n  root: ../external\nskills: {authoring: {claude: {prd: {model: fable}}}}\n')
+ outputs=[]
+ for folder in [external,alias]:
+  p=call(['hook','authoring-write'],json.dumps({'hook_event_name':'PreToolUse','tool_name':'Edit','tool_input':{'file_path':str(folder/'example/_prd.md')}}).encode());outputs.append((p.returncode,p.stdout,p.stderr));assert p.returncode==0 and not p.stderr and b'permissionDecision' in p.stdout
+ assert outputs[0]==outputs[1];assert b'../external/example/_prd.md' in outputs[0][1]
+ p=call(['hook','authoring-write'],json.dumps({'hook_event_name':'PreToolUse','tool_name':'Edit','agent_type':'roundfix-prd-author','tool_input':{'file_path':str(alias/'example/_prd.md')}}).encode());assert (p.returncode,p.stdout,p.stderr)==(0,b'',b'')
+(E/'controls.txt').write_text(json.dumps(records,indent=2));print('controls pass',len(records))

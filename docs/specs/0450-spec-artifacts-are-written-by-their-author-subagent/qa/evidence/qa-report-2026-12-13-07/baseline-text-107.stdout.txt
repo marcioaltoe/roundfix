@@ -1,0 +1,20 @@
+Baseline update: verified
+Category: skills
+Result: refresh repository skills after guidance apply: apply the Authoring Model Declaration: .claude/settings.json settings are not strict JSON; fix the file, then run roundfix skills install --target project again
+Prior catalog: sha256:4627fd612ef0f55d4b1128e9d0362ee8053638d6aa6f8f8ac8403b83fbe6d3a6
+Current catalog: sha256:4627fd612ef0f55d4b1128e9d0362ee8053638d6aa6f8f8ac8403b83fbe6d3a6
+File changes: 0
+Misplaced repository rules: 0
+Retention evidence: 0
+Declared decisions: 0
+Warning: baseline.inventory.nested-carrier-conflict: internal/baseline/assets/formatter-fixtures/standard-typescript-monorepo/golden/AGENTS.md: nested carrier remains unchanged: bytes inside setup-context-driven begin/end markers are managed; bytes outside those markers are preserved and require conflict review
+Warning: baseline.inventory.nested-carrier-conflict: internal/baseline/assets/source-baselines/baseline.standard-typescript-monorepo-0.0.1/corpus/AGENTS.md: nested carrier remains unchanged: bytes inside setup-context-driven begin/end markers are managed; bytes outside those markers are preserved and require conflict review
+Skills: failed
+Skills installed: 0
+Skills restored: 0
+Skills drifted: 0
+Documentation: current
+ADRs without a Knowledge Mark: 2 of 416; they are not exported
+Plan Digest: sha256:07e1849b3126f90fb4b469f83c8be108b8c21d181bda08cb77af633d96f688f2
+Approved Plan Digest: sha256:07e1849b3126f90fb4b469f83c8be108b8c21d181bda08cb77af633d96f688f2
+Next action: repair the named skills-stage failure and rerun roundfix baseline update

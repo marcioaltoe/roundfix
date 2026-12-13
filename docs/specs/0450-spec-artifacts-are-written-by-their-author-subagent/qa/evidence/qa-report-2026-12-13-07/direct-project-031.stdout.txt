@@ -1,0 +1,2 @@
+Installed Roundfix skill for project: /tmp/qa0450-lg0di5zw/direct-project-false-True-missing/.agents/skills (43 file(s))
+Claude skill symlink skipped: /tmp/qa0450-lg0di5zw/direct-project-false-True-missing/.claude/skills/roundfix already exists

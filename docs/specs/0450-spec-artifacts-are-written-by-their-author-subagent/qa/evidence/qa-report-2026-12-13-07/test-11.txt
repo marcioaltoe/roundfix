@@ -1,0 +1,73 @@
+go test -count=1 -v ./internal/baseline -run '^(TestCatalogMutation|TestCatalogDigest|TestEveryBaselineModuleVersionIsRecorded)$'
+exit: 1
+=== RUN   TestCatalogDigest
+=== PAUSE TestCatalogDigest
+=== RUN   TestCatalogMutation
+=== PAUSE TestCatalogMutation
+=== RUN   TestEveryBaselineModuleVersionIsRecorded
+--- PASS: TestEveryBaselineModuleVersionIsRecorded (0.02s)
+=== CONT  TestCatalogDigest
+=== CONT  TestCatalogMutation
+=== RUN   TestCatalogMutation/duplicate_JSON_key
+=== RUN   TestCatalogMutation/unknown_schema_field
+--- PASS: TestCatalogDigest (0.11s)
+=== RUN   TestCatalogMutation/duplicate_catalog_identifier
+=== RUN   TestCatalogMutation/unknown_profile_module
+=== RUN   TestCatalogMutation/unknown_setup
+=== RUN   TestCatalogMutation/unknown_template_reference
+=== RUN   TestCatalogMutation/module_dependency_cycle
+=== RUN   TestCatalogMutation/decision_dependency_cycle
+=== RUN   TestCatalogMutation/invalid_decision_default
+=== RUN   TestCatalogMutation/unknown_decision_effect_module
+=== RUN   TestCatalogMutation/unknown_retention_target
+=== RUN   TestCatalogMutation/undeclared_template_token
+=== RUN   TestCatalogMutation/unknown_Source_Baseline_profile
+=== RUN   TestCatalogMutation/missing_formatter_fixture
+=== RUN   TestCatalogMutation/formatter_golden_drift
+=== RUN   TestCatalogMutation/stale_Source_Baseline_accounting_target
+=== RUN   TestCatalogMutation/setup_snapshot_digest_drift
+=== RUN   TestCatalogMutation/invalid_instruction_precedence
+=== RUN   TestCatalogMutation/instruction_dependency_after_dependent
+=== RUN   TestCatalogMutation/duplicate_semantic_ownership
+=== RUN   TestCatalogMutation/narrower_clause_weakens_universal_policy
+--- PASS: TestCatalogMutation (1.56s)
+    --- PASS: TestCatalogMutation/duplicate_JSON_key (0.09s)
+    --- PASS: TestCatalogMutation/unknown_schema_field (0.08s)
+    --- PASS: TestCatalogMutation/duplicate_catalog_identifier (0.07s)
+    --- PASS: TestCatalogMutation/unknown_profile_module (0.08s)
+    --- PASS: TestCatalogMutation/unknown_setup (0.08s)
+    --- PASS: TestCatalogMutation/unknown_template_reference (0.07s)
+    --- PASS: TestCatalogMutation/module_dependency_cycle (0.08s)
+    --- PASS: TestCatalogMutation/decision_dependency_cycle (0.08s)
+    --- PASS: TestCatalogMutation/invalid_decision_default (0.08s)
+    --- PASS: TestCatalogMutation/unknown_decision_effect_module (0.07s)
+    --- PASS: TestCatalogMutation/unknown_retention_target (0.07s)
+    --- PASS: TestCatalogMutation/undeclared_template_token (0.08s)
+    --- PASS: TestCatalogMutation/unknown_Source_Baseline_profile (0.04s)
+    --- PASS: TestCatalogMutation/missing_formatter_fixture (0.08s)
+    --- PASS: TestCatalogMutation/formatter_golden_drift (0.08s)
+    --- PASS: TestCatalogMutation/stale_Source_Baseline_accounting_target (0.05s)
+    --- PASS: TestCatalogMutation/setup_snapshot_digest_drift (0.07s)
+    --- PASS: TestCatalogMutation/invalid_instruction_precedence (0.08s)
+    --- PASS: TestCatalogMutation/instruction_dependency_after_dependent (0.08s)
+    --- PASS: TestCatalogMutation/duplicate_semantic_ownership (0.08s)
+    --- PASS: TestCatalogMutation/narrower_clause_weakens_universal_policy (0.08s)
+PASS
+suiteguard: guard cost: measured 5424 paths; fingerprint took 540.286512ms before and 639.531057ms after
+suiteguard: repository boundary violated:
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/preview-004.command.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/preview-004.stderr.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/preview-004.stdout.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/settings-original.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/transcript1-001.command.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/transcript1-001.stderr.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/transcript1-001.stdout.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/transcript2-002.command.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/transcript2-002.stderr.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/transcript2-002.stdout.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/transcript3-003.command.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/transcript3-003.stderr.txt
+suiteguard: created: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/evidence/qa-report-2026-12-13-07/transcript3-003.stdout.txt
+suiteguard: modified: docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/qa/qa-report-2026-12-13-07.md
+FAIL	roundfix/internal/baseline	4.942s
+FAIL

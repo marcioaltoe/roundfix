@@ -1,0 +1,11 @@
+Installed Roundfix skill for project: /tmp/qa0450-lg0di5zw/direct-project-false-True-missing/.agents/skills (43 file(s))
+Withheld declared header: write-idea (this repository publishes skills/write-idea/SKILL.md)
+Withheld declared header: write-prd (this repository publishes skills/write-prd/SKILL.md)
+Withheld declared header: write-techspec (this repository publishes skills/write-techspec/SKILL.md)
+Withheld declared header: write-tasks (this repository publishes skills/write-tasks/SKILL.md)
+Generated subagent: .claude/agents/roundfix-idea-author.md
+Generated subagent: .claude/agents/roundfix-prd-author.md
+Generated subagent: .claude/agents/roundfix-techspec-author.md
+Generated subagent: .claude/agents/roundfix-tasks-author.md
+Authoring Write Guard: .claude/settings.json unchanged
+Claude skill symlink skipped: /tmp/qa0450-lg0di5zw/direct-project-false-True-missing/.claude/skills/roundfix already exists

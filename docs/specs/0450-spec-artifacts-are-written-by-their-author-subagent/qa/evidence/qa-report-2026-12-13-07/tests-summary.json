@@ -1,0 +1,131 @@
+[
+  {
+    "command": "go test -count=1 -v ./internal/flowpermissions -run '^(TestClaudeSettingsUseLockedRoot|TestPermissionPathBoundary)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-01.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/config -run '^TestEffectiveSkillsPolicy$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-02.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/agent -run '^(TestHookProofAcceptsPostToolUseDiff|TestHookProofValidatesNativePaths)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-03.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/config -run '^(TestDeferClaudeAuthoringGuardProjectConfig|TestTheAuthoringModelDeclarationRefusesWhatItDoesNotKnow|TestUserConfigIgnoresTheAuthoringModelDeclaration)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-04.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./skills -run '^(TestInstallDefersClaudeAuthoringGuard|TestInstallOrdersGuardPublication)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-05.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/cli -run '^(TestSkillsInstallDefersClaudeAuthoringGuard|TestBaselineUpdateDefersClaudeAuthoringGuard)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-06.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/agent -run '^(TestTheHookProbeSettingsHoldAWriteEditHandler|TestAClaudeAgentSessionHookSeesTheRunMarker)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-07.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/cli -run '^(TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact|TestHookAuthoringWriteLetsAnAuthorSubagentThrough|TestHookAuthoringWriteLetsARunThrough|TestHookAuthoringWriteLetsEveryOtherCallThrough|TestHookAuthoringWriteDecidesForASiblingCheckout|TestSkillsInstallAddsTheWriteGuardEntryAndKeepsAPersonsSettings|TestSkillsInstallReportsTheWriteGuardEntryUnchanged|TestSkillsInstallRemovesTheWriteGuardEntryWithoutADeclaration|TestSkillsInstallRefusesASettingsFileItCannotEdit|TestBaselineUpdateReportsTheWriteGuardEntry|TestDoctorReportsTheAuthoringWriteGuard|TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-08.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/authoringguard -run '^(TestKindNamesTheFiveAuthoringArtifacts|TestDecideRefusesTheSessionOnAnAuthoringArtifact|TestDecideLetsTheAuthorSubagentsThrough|TestDecideRefusesEveryOtherAgent|TestDecideLetsOtherFilesThrough|TestDecideUsesTheFirstCandidateThatGovernsTheTarget|TestEditKeepsEveryByteOutsideTheEntry|TestEditIsIdempotentAndRoundTrips|TestEditRefusesAFileItCannotEditSafely|TestInspectReportsTheEntryState|TestPlanFileAppliesAtomically)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-09.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./skills -run '^(TestTheAuthoringSkillsDelegateADeclaredPhase|TestTheAuthoringSkillsSwitchToTheDeclaredFallback|TestTheAuthoringSkillsTreatAnOpenAuthoringQuestionAlike|TestTheRoundfixSkillRecordsEachPhaseAndStatesThePhaseBoundary|TestAuthorialSkillSync|TestEveryOwnedSkillVersionIsRecorded)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-10.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/baseline -run '^(TestCatalogMutation|TestCatalogDigest|TestEveryBaselineModuleVersionIsRecorded)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-11-stable.txt",
+    "original_failure_log": "test-11.txt"
+  },
+  {
+    "command": "go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines|TestTheSkillCoverageMapIsCurrent)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-12.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/authoringguard -run '^(TestGuardSettingsStayWithinTheProject|TestGuardSettingsRejectStalePlans|TestGuardEntryUsesLocalIndentation|TestGuardSettingsRevalidateUndeclaredAndNoOpPlans)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-13.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/flowpermissions -run '^(TestClaudeSettingsWritersShareLock|TestPlan|TestApply|TestPermissionPlanEdges|TestOnlyTheCommandAndTheReportsUseTheList)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-14.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/cli -run '^(TestGuardSettingsRefusalStreams|TestDoctorConfinesGuardInspection|TestHookStopsAtTheGoverningRepository|TestHookComparesResolvedSpecFolders|TestHookUsesTheSessionOnlyWhenNeeded|TestHookCanonicalizesExternalSpecRootAliases)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-15.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/agent -run '^(TestHookProofRequiresNativeToolEvidence|TestHookProofAcceptsPinnedRendererUpdates)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-16-stable.txt",
+    "original_failure_log": "test-16.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./skills -run '^(TestInstallOrdersGuardPublication|TestGuardInstallationGuidance|TestInstalledAuthorsHonorTheRequestedPhase|TestGeneratedSubagentsMatchTheirContract|TestSettleRoutesVerificationRepairByAuthorAvailability|TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase|TestTheAuthorBodyDelegatesItsSweepsByDefault)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-17.txt"
+  },
+  {
+    "command": "go test -count=1 -v ./internal/baseline -run '^(TestGuardReinstallWaitsForActivationPrerequisites|TestTheSpecWorkflowRootBlockStatesHowAnAuthoringPhaseKeepsItsModel|TestTheSpecWorkflowModuleCarriesTheOpenAuthoringQuestionClauses)$'",
+    "exit": 0,
+    "missing_pass": [],
+    "unexpected_skips": [],
+    "log": "test-18-stable.txt",
+    "original_failure_log": "test-18.txt"
+  }
+]

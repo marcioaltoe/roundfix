@@ -1,0 +1,91 @@
+go test -count=1 -v ./internal/cli -run '^(TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact|TestHookAuthoringWriteLetsAnAuthorSubagentThrough|TestHookAuthoringWriteLetsARunThrough|TestHookAuthoringWriteLetsEveryOtherCallThrough|TestHookAuthoringWriteDecidesForASiblingCheckout|TestSkillsInstallAddsTheWriteGuardEntryAndKeepsAPersonsSettings|TestSkillsInstallReportsTheWriteGuardEntryUnchanged|TestSkillsInstallRemovesTheWriteGuardEntryWithoutADeclaration|TestSkillsInstallRefusesASettingsFileItCannotEdit|TestBaselineUpdateReportsTheWriteGuardEntry|TestDoctorReportsTheAuthoringWriteGuard|TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration)$'
+exit: 0
+=== RUN   TestSkillsInstallReportsTheWriteGuardEntryUnchanged
+=== PAUSE TestSkillsInstallReportsTheWriteGuardEntryUnchanged
+=== RUN   TestSkillsInstallRemovesTheWriteGuardEntryWithoutADeclaration
+=== PAUSE TestSkillsInstallRemovesTheWriteGuardEntryWithoutADeclaration
+=== RUN   TestSkillsInstallRefusesASettingsFileItCannotEdit
+=== PAUSE TestSkillsInstallRefusesASettingsFileItCannotEdit
+=== RUN   TestSkillsInstallAddsTheWriteGuardEntryAndKeepsAPersonsSettings
+=== PAUSE TestSkillsInstallAddsTheWriteGuardEntryAndKeepsAPersonsSettings
+=== RUN   TestBaselineUpdateReportsTheWriteGuardEntry
+=== PAUSE TestBaselineUpdateReportsTheWriteGuardEntry
+=== RUN   TestDoctorReportsTheAuthoringWriteGuard
+=== PAUSE TestDoctorReportsTheAuthoringWriteGuard
+=== RUN   TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration
+=== PAUSE TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration
+=== RUN   TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact
+=== PAUSE TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact
+=== RUN   TestHookAuthoringWriteLetsAnAuthorSubagentThrough
+=== PAUSE TestHookAuthoringWriteLetsAnAuthorSubagentThrough
+=== RUN   TestHookAuthoringWriteLetsARunThrough
+=== PAUSE TestHookAuthoringWriteLetsARunThrough
+=== RUN   TestHookAuthoringWriteLetsEveryOtherCallThrough
+=== PAUSE TestHookAuthoringWriteLetsEveryOtherCallThrough
+=== RUN   TestHookAuthoringWriteDecidesForASiblingCheckout
+=== PAUSE TestHookAuthoringWriteDecidesForASiblingCheckout
+=== CONT  TestSkillsInstallReportsTheWriteGuardEntryUnchanged
+=== CONT  TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration
+=== CONT  TestSkillsInstallAddsTheWriteGuardEntryAndKeepsAPersonsSettings
+=== RUN   TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration/{}
+=== CONT  TestDoctorReportsTheAuthoringWriteGuard
+=== RUN   TestDoctorReportsTheAuthoringWriteGuard/present
+=== PAUSE TestDoctorReportsTheAuthoringWriteGuard/present
+=== RUN   TestDoctorReportsTheAuthoringWriteGuard/missing
+=== PAUSE TestDoctorReportsTheAuthoringWriteGuard/missing
+=== RUN   TestDoctorReportsTheAuthoringWriteGuard/other
+=== PAUSE TestDoctorReportsTheAuthoringWriteGuard/other
+=== RUN   TestDoctorReportsTheAuthoringWriteGuard/invalid
+=== PAUSE TestDoctorReportsTheAuthoringWriteGuard/invalid
+=== CONT  TestSkillsInstallRefusesASettingsFileItCannotEdit
+=== PAUSE TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration/{}
+=== RUN   TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration/skills:___authoring:_____claude:_______research:_{model:_sonnet}_
+=== PAUSE TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration/skills:___authoring:_____claude:_______research:_{model:_sonnet}_
+=== CONT  TestSkillsInstallRemovesTheWriteGuardEntryWithoutADeclaration
+--- PASS: TestSkillsInstallRefusesASettingsFileItCannotEdit (0.01s)
+=== CONT  TestBaselineUpdateReportsTheWriteGuardEntry
+--- PASS: TestSkillsInstallAddsTheWriteGuardEntryAndKeepsAPersonsSettings (0.02s)
+=== CONT  TestHookAuthoringWriteLetsARunThrough
+--- PASS: TestHookAuthoringWriteLetsARunThrough (0.00s)
+=== CONT  TestHookAuthoringWriteDecidesForASiblingCheckout
+=== RUN   TestHookAuthoringWriteDecidesForASiblingCheckout/sibling
+=== RUN   TestHookAuthoringWriteDecidesForASiblingCheckout/sibling/target
+--- PASS: TestSkillsInstallReportsTheWriteGuardEntryUnchanged (0.02s)
+=== CONT  TestHookAuthoringWriteLetsEveryOtherCallThrough
+=== RUN   TestHookAuthoringWriteLetsEveryOtherCallThrough/malformed
+--- PASS: TestHookAuthoringWriteDecidesForASiblingCheckout (0.00s)
+    --- PASS: TestHookAuthoringWriteDecidesForASiblingCheckout/sibling (0.00s)
+        --- PASS: TestHookAuthoringWriteDecidesForASiblingCheckout/sibling/target (0.00s)
+=== CONT  TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact
+=== RUN   TestHookAuthoringWriteLetsEveryOtherCallThrough/event
+=== RUN   TestHookAuthoringWriteLetsEveryOtherCallThrough/artifact
+--- PASS: TestHookAuthoringWriteRefusesTheSessionOnAnAuthoringArtifact (0.00s)
+=== CONT  TestHookAuthoringWriteLetsAnAuthorSubagentThrough
+=== RUN   TestHookAuthoringWriteLetsEveryOtherCallThrough/undeclared
+--- PASS: TestHookAuthoringWriteLetsAnAuthorSubagentThrough (0.00s)
+=== CONT  TestDoctorReportsTheAuthoringWriteGuard/present
+=== RUN   TestHookAuthoringWriteLetsEveryOtherCallThrough/invalid
+--- PASS: TestSkillsInstallRemovesTheWriteGuardEntryWithoutADeclaration (0.03s)
+=== CONT  TestDoctorReportsTheAuthoringWriteGuard/other
+--- PASS: TestBaselineUpdateReportsTheWriteGuardEntry (0.02s)
+=== CONT  TestDoctorReportsTheAuthoringWriteGuard/invalid
+--- PASS: TestHookAuthoringWriteLetsEveryOtherCallThrough (0.01s)
+    --- PASS: TestHookAuthoringWriteLetsEveryOtherCallThrough/malformed (0.00s)
+    --- PASS: TestHookAuthoringWriteLetsEveryOtherCallThrough/event (0.00s)
+    --- PASS: TestHookAuthoringWriteLetsEveryOtherCallThrough/artifact (0.00s)
+    --- PASS: TestHookAuthoringWriteLetsEveryOtherCallThrough/undeclared (0.00s)
+    --- PASS: TestHookAuthoringWriteLetsEveryOtherCallThrough/invalid (0.00s)
+=== CONT  TestDoctorReportsTheAuthoringWriteGuard/missing
+=== CONT  TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration/{}
+=== CONT  TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration/skills:___authoring:_____claude:_______research:_{model:_sonnet}_
+--- PASS: TestDoctorReportsTheAuthoringWriteGuard (0.00s)
+    --- PASS: TestDoctorReportsTheAuthoringWriteGuard/present (0.00s)
+    --- PASS: TestDoctorReportsTheAuthoringWriteGuard/invalid (0.00s)
+    --- PASS: TestDoctorReportsTheAuthoringWriteGuard/other (0.01s)
+    --- PASS: TestDoctorReportsTheAuthoringWriteGuard/missing (0.01s)
+--- PASS: TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration (0.00s)
+    --- PASS: TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration/{} (0.01s)
+    --- PASS: TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration/skills:___authoring:_____claude:_______research:_{model:_sonnet}_ (0.00s)
+PASS
+suiteguard: guard cost: measured 5421 paths; fingerprint took 531.566653ms before and 543.405964ms after
+ok  	roundfix/internal/cli	1.150s

@@ -1,0 +1,78 @@
+go test -count=1 -v ./internal/authoringguard -run '^(TestGuardSettingsStayWithinTheProject|TestGuardSettingsRejectStalePlans|TestGuardEntryUsesLocalIndentation|TestGuardSettingsRevalidateUndeclaredAndNoOpPlans)$'
+exit: 0
+=== RUN   TestGuardSettingsRejectStalePlans
+=== RUN   TestGuardSettingsRejectStalePlans/create
+=== RUN   TestGuardSettingsRejectStalePlans/remove
+=== RUN   TestGuardSettingsRejectStalePlans/replace
+=== RUN   TestGuardSettingsRejectStalePlans/mode
+=== RUN   TestGuardSettingsRejectStalePlans/content
+--- PASS: TestGuardSettingsRejectStalePlans (0.05s)
+    --- PASS: TestGuardSettingsRejectStalePlans/create (0.00s)
+    --- PASS: TestGuardSettingsRejectStalePlans/remove (0.00s)
+    --- PASS: TestGuardSettingsRejectStalePlans/replace (0.01s)
+    --- PASS: TestGuardSettingsRejectStalePlans/mode (0.01s)
+    --- PASS: TestGuardSettingsRejectStalePlans/content (0.01s)
+=== RUN   TestGuardSettingsStayWithinTheProject
+=== RUN   TestGuardSettingsStayWithinTheProject/parentfalse
+=== RUN   TestGuardSettingsStayWithinTheProject/leaffalse
+=== RUN   TestGuardSettingsStayWithinTheProject/parenttrue
+=== RUN   TestGuardSettingsStayWithinTheProject/leaftrue
+--- PASS: TestGuardSettingsStayWithinTheProject (0.00s)
+    --- PASS: TestGuardSettingsStayWithinTheProject/parentfalse (0.00s)
+    --- PASS: TestGuardSettingsStayWithinTheProject/leaffalse (0.00s)
+    --- PASS: TestGuardSettingsStayWithinTheProject/parenttrue (0.00s)
+    --- PASS: TestGuardSettingsStayWithinTheProject/leaftrue (0.00s)
+=== RUN   TestGuardEntryUsesLocalIndentation
+=== RUN   TestGuardEntryUsesLocalIndentation/split_root
+=== RUN   TestGuardEntryUsesLocalIndentation/split_nested
+=== RUN   TestGuardEntryUsesLocalIndentation/compact
+=== RUN   TestGuardEntryUsesLocalIndentation/tabs
+=== RUN   TestGuardEntryUsesLocalIndentation/four
+=== RUN   TestGuardEntryUsesLocalIndentation/mixed
+=== RUN   TestGuardEntryUsesLocalIndentation/compact-nested
+=== RUN   TestGuardEntryUsesLocalIndentation/crlf
+=== RUN   TestGuardEntryUsesLocalIndentation/empty-array
+=== RUN   TestGuardEntryUsesLocalIndentation/populated-array
+--- PASS: TestGuardEntryUsesLocalIndentation (0.01s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/split_root (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/split_nested (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/compact (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/tabs (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/four (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/mixed (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/compact-nested (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/crlf (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/empty-array (0.00s)
+    --- PASS: TestGuardEntryUsesLocalIndentation/populated-array (0.00s)
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falseparent-link
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falseparent-replaced
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falseleaf-directory
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falseleaf-link
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falsemode
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falsecontent
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falsesame-bytes
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/trueparent-link
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/trueparent-replaced
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/trueleaf-directory
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/trueleaf-link
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/truemode
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/truecontent
+=== RUN   TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/truesame-bytes
+--- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans (0.05s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falseparent-link (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falseparent-replaced (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falseleaf-directory (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falseleaf-link (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falsemode (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falsecontent (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/falsesame-bytes (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/trueparent-link (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/trueparent-replaced (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/trueleaf-directory (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/trueleaf-link (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/truemode (0.01s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/truecontent (0.00s)
+    --- PASS: TestGuardSettingsRevalidateUndeclaredAndNoOpPlans/truesame-bytes (0.00s)
+PASS
+ok  	roundfix/internal/authoringguard	0.120s

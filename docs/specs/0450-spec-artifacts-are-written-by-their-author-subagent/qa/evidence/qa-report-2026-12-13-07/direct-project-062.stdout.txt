@@ -1,0 +1,3 @@
+Installed Roundfix skill for project: /tmp/qa0450-lg0di5zw/direct-project-toggle/.agents/skills (43 file(s))
+Authoring Write Guard: .claude/settings.json entry removed
+Claude skill symlink skipped: /tmp/qa0450-lg0di5zw/direct-project-toggle/.claude/skills/roundfix already exists

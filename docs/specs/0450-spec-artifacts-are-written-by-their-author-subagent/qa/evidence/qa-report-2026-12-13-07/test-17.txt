@@ -1,0 +1,262 @@
+go test -count=1 -v ./skills -run '^(TestInstallOrdersGuardPublication|TestGuardInstallationGuidance|TestInstalledAuthorsHonorTheRequestedPhase|TestGeneratedSubagentsMatchTheirContract|TestSettleRoutesVerificationRepairByAuthorAvailability|TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase|TestTheAuthorBodyDelegatesItsSweepsByDefault)$'
+exit: 0
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase
+=== RUN   TestGeneratedSubagentsMatchTheirContract
+=== PAUSE TestGeneratedSubagentsMatchTheirContract
+=== RUN   TestTheAuthorBodyDelegatesItsSweepsByDefault
+=== PAUSE TestTheAuthorBodyDelegatesItsSweepsByDefault
+=== RUN   TestInstallOrdersGuardPublication
+=== PAUSE TestInstallOrdersGuardPublication
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase
+=== PAUSE TestInstalledAuthorsHonorTheRequestedPhase
+=== RUN   TestGuardInstallationGuidance
+=== PAUSE TestGuardInstallationGuidance
+=== RUN   TestSettleRoutesVerificationRepairByAuthorAvailability
+=== PAUSE TestSettleRoutesVerificationRepairByAuthorAvailability
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical
+=== CONT  TestInstalledAuthorsHonorTheRequestedPhase
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical
+=== CONT  TestInstallOrdersGuardPublication
+=== CONT  TestTheAuthorBodyDelegatesItsSweepsByDefault
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/0
+--- PASS: TestTheAuthorBodyDelegatesItsSweepsByDefault (0.00s)
+=== CONT  TestGeneratedSubagentsMatchTheirContract
+=== RUN   TestGeneratedSubagentsMatchTheirContract/idea/both
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded
+=== CONT  TestGuardInstallationGuidance
+=== RUN   TestGeneratedSubagentsMatchTheirContract/idea/model
+=== RUN   TestInstallOrdersGuardPublication/preflight
+=== RUN   TestGuardInstallationGuidance/canonical
+=== RUN   TestGeneratedSubagentsMatchTheirContract/idea/effort
+=== RUN   TestGeneratedSubagentsMatchTheirContract/idea/neither
+=== RUN   TestGeneratedSubagentsMatchTheirContract/prd/both
+=== RUN   TestGeneratedSubagentsMatchTheirContract/prd/model
+=== RUN   TestGuardInstallationGuidance/embedded
+=== RUN   TestGeneratedSubagentsMatchTheirContract/prd/effort
+=== RUN   TestGeneratedSubagentsMatchTheirContract/prd/neither
+--- PASS: TestGuardInstallationGuidance (0.00s)
+    --- PASS: TestGuardInstallationGuidance/canonical (0.00s)
+    --- PASS: TestGuardInstallationGuidance/embedded (0.00s)
+=== CONT  TestSettleRoutesVerificationRepairByAuthorAvailability
+=== RUN   TestGeneratedSubagentsMatchTheirContract/techspec/both
+=== RUN   TestInstallOrdersGuardPublication/cancelled
+=== RUN   TestGeneratedSubagentsMatchTheirContract/techspec/model
+=== RUN   TestGeneratedSubagentsMatchTheirContract/techspec/effort
+--- PASS: TestSettleRoutesVerificationRepairByAuthorAvailability (0.00s)
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical
+=== RUN   TestGeneratedSubagentsMatchTheirContract/techspec/neither
+=== RUN   TestGeneratedSubagentsMatchTheirContract/tasks/both
+=== RUN   TestGeneratedSubagentsMatchTheirContract/tasks/model
+=== RUN   TestGeneratedSubagentsMatchTheirContract/tasks/effort
+=== RUN   TestGeneratedSubagentsMatchTheirContract/tasks/neither
+=== RUN   TestGeneratedSubagentsMatchTheirContract/research/both
+=== RUN   TestGeneratedSubagentsMatchTheirContract/research/model
+=== RUN   TestGeneratedSubagentsMatchTheirContract/research/effort
+=== RUN   TestGeneratedSubagentsMatchTheirContract/research/neither
+=== RUN   TestGeneratedSubagentsMatchTheirContract/reader/both
+=== RUN   TestGeneratedSubagentsMatchTheirContract/reader/model
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/follow_up_gathers_in_step_3
+=== RUN   TestGeneratedSubagentsMatchTheirContract/reader/effort
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/follow_up_gathers_in_step_3
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/unattended_gathers_delegated_phases
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/unattended_gathers_delegated_phases
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/unattended_returns_questions
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/unattended_returns_questions
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_shows_both_commands
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_shows_both_commands
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_names_hidden_headers
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_names_hidden_headers
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_asks_once
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_asks_once
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_writes_outside
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_writes_outside
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_runs_only_approved
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_runs_only_approved
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_names_unapplied
+=== RUN   TestGeneratedSubagentsMatchTheirContract/reader/neither
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_names_unapplied
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_declares_models
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_declares_models
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_installation_writes
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_installation_writes
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_user_level_receives_nothing
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_user_level_receives_nothing
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_checks_warn
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_checks_warn
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_older_binary
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_older_binary
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/baseline_refresh_applies
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/baseline_refresh_applies
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/baseline_links_the_setup_reference
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/baseline_links_the_setup_reference
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded
+--- PASS: TestGeneratedSubagentsMatchTheirContract (0.01s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/idea/both (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/idea/model (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/idea/effort (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/idea/neither (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/prd/both (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/prd/model (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/prd/effort (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/prd/neither (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/techspec/both (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/techspec/model (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/techspec/effort (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/techspec/neither (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/tasks/both (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/tasks/model (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/tasks/effort (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/tasks/neither (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/research/both (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/research/model (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/research/effort (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/research/neither (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/reader/both (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/reader/model (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/reader/effort (0.00s)
+    --- PASS: TestGeneratedSubagentsMatchTheirContract/reader/neither (0.00s)
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/follow_up_gathers_in_step_3
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_declares_models
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/follow_up_gathers_in_step_3
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/follow_up_gathers_in_step_3
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/unattended_gathers_delegated_phases
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/unattended_gathers_delegated_phases
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/unattended_returns_questions
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/unattended_returns_questions
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_shows_both_commands
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_shows_both_commands
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_names_hidden_headers
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_names_hidden_headers
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_asks_once
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_asks_once
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_writes_outside
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_writes_outside
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_runs_only_approved
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_runs_only_approved
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_names_unapplied
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_names_unapplied
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_names_unapplied
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_declares_models
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_declares_models
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_runs_only_approved
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_installation_writes
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_installation_writes
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_user_level_receives_nothing
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_user_level_receives_nothing
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_writes_outside
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_asks_once
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_checks_warn
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_checks_warn
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_older_binary
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_older_binary
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_names_hidden_headers
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_shows_both_commands
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/baseline_refresh_applies
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/baseline_refresh_applies
+=== RUN   TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/baseline_links_the_setup_reference
+=== PAUSE TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/baseline_links_the_setup_reference
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/unattended_gathers_delegated_phases
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/unattended_returns_questions
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/baseline_links_the_setup_reference
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/baseline_refresh_applies
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_older_binary
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_user_level_receives_nothing
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_checks_warn
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_installation_writes
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/follow_up_gathers_in_step_3
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_names_unapplied
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/baseline_links_the_setup_reference
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/baseline_refresh_applies
+=== RUN   TestInstallOrdersGuardPublication/first
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_older_binary
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_checks_warn
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_user_level_receives_nothing
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_installation_writes
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_declares_models
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_names_hidden_headers
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_runs_only_approved
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_writes_outside
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_asks_once
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/unattended_returns_questions
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_shows_both_commands
+=== CONT  TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/unattended_gathers_delegated_phases
+--- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase (0.00s)
+    --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/follow_up_gathers_in_step_3 (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_declares_models (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_names_unapplied (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_runs_only_approved (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_writes_outside (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_asks_once (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_names_hidden_headers (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/update_shows_both_commands (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/unattended_returns_questions (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/unattended_gathers_delegated_phases (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/baseline_links_the_setup_reference (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_older_binary (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/baseline_refresh_applies (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_user_level_receives_nothing (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_checks_warn (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/canonical/setup_installation_writes (0.00s)
+    --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/follow_up_gathers_in_step_3 (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_names_unapplied (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/baseline_links_the_setup_reference (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/baseline_refresh_applies (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_older_binary (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_checks_warn (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_user_level_receives_nothing (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_installation_writes (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/setup_declares_models (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_names_hidden_headers (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_runs_only_approved (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_writes_outside (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_asks_once (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/update_shows_both_commands (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/unattended_gathers_delegated_phases (0.00s)
+        --- PASS: TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase/embedded/unattended_returns_questions (0.00s)
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/1
+=== RUN   TestInstallOrdersGuardPublication/replacement
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/2
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/3
+=== RUN   TestInstallOrdersGuardPublication/withdrawal
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/4
+--- PASS: TestInstallOrdersGuardPublication (0.19s)
+    --- PASS: TestInstallOrdersGuardPublication/preflight (0.00s)
+    --- PASS: TestInstallOrdersGuardPublication/cancelled (0.01s)
+    --- PASS: TestInstallOrdersGuardPublication/first (0.04s)
+    --- PASS: TestInstallOrdersGuardPublication/replacement (0.05s)
+    --- PASS: TestInstallOrdersGuardPublication/withdrawal (0.08s)
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/5
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/6
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/7
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/8
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/9
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/10
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/11
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/12
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/13
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/14
+=== RUN   TestInstalledAuthorsHonorTheRequestedPhase/15
+--- PASS: TestInstalledAuthorsHonorTheRequestedPhase (0.53s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/0 (0.04s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/1 (0.03s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/2 (0.03s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/3 (0.03s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/4 (0.06s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/5 (0.03s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/6 (0.03s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/7 (0.04s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/8 (0.03s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/9 (0.03s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/10 (0.02s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/11 (0.03s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/12 (0.03s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/13 (0.03s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/14 (0.04s)
+    --- PASS: TestInstalledAuthorsHonorTheRequestedPhase/15 (0.03s)
+PASS
+ok  	roundfix/skills	0.555s

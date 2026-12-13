@@ -1,0 +1,123 @@
+[
+  {
+    "task": 16,
+    "commit": "ddfff690",
+    "actual_paths": [
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/run-exemption-proof.md",
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_16.md",
+      "internal/agent/claude_hook_proof_test.go",
+      "internal/baseline/open_authoring_question_clauses_test.go"
+    ],
+    "paths_named_in_task": {
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/run-exemption-proof.md": true,
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_16.md": false,
+      "internal/agent/claude_hook_proof_test.go": true,
+      "internal/baseline/open_authoring_question_clauses_test.go": true
+    }
+  },
+  {
+    "task": 17,
+    "commit": "5019dd97",
+    "actual_paths": [
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_17.md",
+      "internal/authoringguard/entry.go",
+      "internal/authoringguard/entry_test.go",
+      "internal/cli/hook.go",
+      "internal/cli/hook_test.go",
+      "internal/flowpermissions/plan.go",
+      "internal/flowpermissions/plan_test.go"
+    ],
+    "paths_named_in_task": {
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_17.md": false,
+      "internal/authoringguard/entry.go": true,
+      "internal/authoringguard/entry_test.go": true,
+      "internal/cli/hook.go": true,
+      "internal/cli/hook_test.go": true,
+      "internal/flowpermissions/plan.go": true,
+      "internal/flowpermissions/plan_test.go": true
+    }
+  },
+  {
+    "task": 18,
+    "history": [
+      "081a2726a9614dc7a71e588c8292efe3ce4e8d2e feat: serialize Claude settings writers on Windows",
+      "37b88a71d7f6776374a3f8dffe51c09e1ff31719 docs: disambiguate task 18 API symbols and file paths",
+      "8b4337f7c32d7dfd5f9d12f622923c285ab9a8ae docs: keep the Windows lock task within its declared interfaces",
+      "963e73e300a05e7fc2797ace3823b51cff6f4032 docs: plan Windows coordination for the 0450 settings writers"
+    ]
+  },
+  {
+    "task": 19,
+    "commit": "79563739",
+    "actual_paths": [
+      ".roundfixrc.yml",
+      "docs/adr/0493-the-skills-installation-keeps-one-deny-only-hook-entry-in-a-projects-claude-code-settings-file.md",
+      "docs/adr/0501-a-project-may-defer-installation-of-its-authoring-write-guard.md",
+      "docs/agents/specific-repository.md",
+      "docs/references/behavior-surfaces.json",
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_19.md",
+      "docs/user-guide/commands/baseline.md",
+      "docs/user-guide/commands/skills.md",
+      "docs/user-guide/configuration.md",
+      "internal/cli/authoring_models.go",
+      "internal/cli/authoring_models_test.go",
+      "internal/cli/baseline_update.go",
+      "internal/cli/cli.go",
+      "internal/config/authoring.go",
+      "internal/config/authoring_test.go",
+      "skills/authoring_test.go",
+      "skills/skills.go"
+    ],
+    "paths_named_in_task": {
+      ".roundfixrc.yml": true,
+      "docs/adr/0493-the-skills-installation-keeps-one-deny-only-hook-entry-in-a-projects-claude-code-settings-file.md": true,
+      "docs/adr/0501-a-project-may-defer-installation-of-its-authoring-write-guard.md": true,
+      "docs/agents/specific-repository.md": true,
+      "docs/references/behavior-surfaces.json": true,
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_19.md": false,
+      "docs/user-guide/commands/baseline.md": true,
+      "docs/user-guide/commands/skills.md": true,
+      "docs/user-guide/configuration.md": true,
+      "internal/cli/authoring_models.go": true,
+      "internal/cli/authoring_models_test.go": true,
+      "internal/cli/baseline_update.go": true,
+      "internal/cli/cli.go": true,
+      "internal/config/authoring.go": true,
+      "internal/config/authoring_test.go": true,
+      "skills/authoring_test.go": true,
+      "skills/skills.go": true
+    }
+  },
+  {
+    "task": 20,
+    "commit": "90818279",
+    "actual_paths": [
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_20.md",
+      "internal/config/authoring.go",
+      "internal/config/authoring_test.go",
+      "internal/flowpermissions/plan.go",
+      "internal/flowpermissions/plan_test.go"
+    ],
+    "paths_named_in_task": {
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_20.md": false,
+      "internal/config/authoring.go": true,
+      "internal/config/authoring_test.go": true,
+      "internal/flowpermissions/plan.go": true,
+      "internal/flowpermissions/plan_test.go": true
+    }
+  },
+  {
+    "task": 21,
+    "commit": "98871c31",
+    "actual_paths": [
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/run-exemption-proof.md",
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_21.md",
+      "internal/agent/claude_hook_proof_test.go"
+    ],
+    "paths_named_in_task": {
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/references/run-exemption-proof.md": true,
+      "docs/specs/0450-spec-artifacts-are-written-by-their-author-subagent/task_21.md": true,
+      "internal/agent/claude_hook_proof_test.go": true
+    }
+  }
+]

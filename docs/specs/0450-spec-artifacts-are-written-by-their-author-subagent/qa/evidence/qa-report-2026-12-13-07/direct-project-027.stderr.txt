@@ -1,0 +1,1 @@
+roundfix: skills install failed: .claude/settings.json settings are not strict JSON; fix the file, then run roundfix skills install --target project again

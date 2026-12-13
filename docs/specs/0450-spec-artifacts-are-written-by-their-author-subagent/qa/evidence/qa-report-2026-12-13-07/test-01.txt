@@ -1,0 +1,56 @@
+go test -count=1 -v ./internal/flowpermissions -run '^(TestClaudeSettingsUseLockedRoot|TestPermissionPathBoundary)$'
+exit: 0
+=== RUN   TestPermissionPathBoundary
+=== PAUSE TestPermissionPathBoundary
+=== RUN   TestClaudeSettingsUseLockedRoot
+=== RUN   TestClaudeSettingsUseLockedRoot/read
+=== RUN   TestClaudeSettingsUseLockedRoot/read/false
+=== RUN   TestClaudeSettingsUseLockedRoot/read/true
+=== RUN   TestClaudeSettingsUseLockedRoot/apply
+=== RUN   TestClaudeSettingsUseLockedRoot/apply/false
+=== RUN   TestClaudeSettingsUseLockedRoot/apply/true
+=== RUN   TestClaudeSettingsUseLockedRoot/remove
+=== RUN   TestClaudeSettingsUseLockedRoot/remove/false
+=== RUN   TestClaudeSettingsUseLockedRoot/remove/true
+=== RUN   TestClaudeSettingsUseLockedRoot/absent
+=== RUN   TestClaudeSettingsUseLockedRoot/absent/false
+=== RUN   TestClaudeSettingsUseLockedRoot/absent/true
+=== RUN   TestClaudeSettingsUseLockedRoot/stale
+=== RUN   TestClaudeSettingsUseLockedRoot/stale/false
+=== RUN   TestClaudeSettingsUseLockedRoot/stale/true
+=== RUN   TestClaudeSettingsUseLockedRoot/stale_publication
+=== RUN   TestClaudeSettingsUseLockedRoot/stale_publication/before_publication/apply
+=== RUN   TestClaudeSettingsUseLockedRoot/stale_publication/before_publication/remove
+--- PASS: TestClaudeSettingsUseLockedRoot (0.18s)
+    --- PASS: TestClaudeSettingsUseLockedRoot/read (0.04s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/read/false (0.02s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/read/true (0.02s)
+    --- PASS: TestClaudeSettingsUseLockedRoot/apply (0.04s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/apply/false (0.02s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/apply/true (0.01s)
+    --- PASS: TestClaudeSettingsUseLockedRoot/remove (0.02s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/remove/false (0.01s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/remove/true (0.01s)
+    --- PASS: TestClaudeSettingsUseLockedRoot/absent (0.01s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/absent/false (0.00s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/absent/true (0.00s)
+    --- PASS: TestClaudeSettingsUseLockedRoot/stale (0.05s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/stale/false (0.02s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/stale/true (0.02s)
+    --- PASS: TestClaudeSettingsUseLockedRoot/stale_publication (0.03s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/stale_publication/before_publication/apply (0.02s)
+        --- PASS: TestClaudeSettingsUseLockedRoot/stale_publication/before_publication/remove (0.01s)
+=== CONT  TestPermissionPathBoundary
+=== RUN   TestPermissionPathBoundary/valid_preview_cannot_follow_replaced_target
+=== RUN   TestPermissionPathBoundary/codex_nested_directory_link_refused
+=== RUN   TestPermissionPathBoundary/in_repository_directory_link_allowed
+=== RUN   TestPermissionPathBoundary/in_repository_target_link_refused
+=== RUN   TestPermissionPathBoundary/opencode_outside_link_unreadable
+--- PASS: TestPermissionPathBoundary (0.01s)
+    --- PASS: TestPermissionPathBoundary/valid_preview_cannot_follow_replaced_target (0.00s)
+    --- PASS: TestPermissionPathBoundary/codex_nested_directory_link_refused (0.00s)
+    --- PASS: TestPermissionPathBoundary/in_repository_directory_link_allowed (0.00s)
+    --- PASS: TestPermissionPathBoundary/in_repository_target_link_refused (0.00s)
+    --- PASS: TestPermissionPathBoundary/opencode_outside_link_unreadable (0.00s)
+PASS
+ok  	roundfix/internal/flowpermissions	0.191s

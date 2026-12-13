@@ -1,0 +1,15 @@
+Baseline update: failed
+Category: documentation
+Result: read documentation configuration: parse config "Project Config proposal": skills.defer_claude_authoring_guard must be a boolean
+Prior catalog: sha256:4627fd612ef0f55d4b1128e9d0362ee8053638d6aa6f8f8ac8403b83fbe6d3a6
+Current catalog: sha256:4627fd612ef0f55d4b1128e9d0362ee8053638d6aa6f8f8ac8403b83fbe6d3a6
+File changes: 0
+Misplaced repository rules: 0
+Retention evidence: 0
+Declared decisions: 0
+Skills: not run
+Skills installed: 0
+Skills restored: 0
+Skills drifted: 0
+Plan Digest: sha256:07e1849b3126f90fb4b469f83c8be108b8c21d181bda08cb77af633d96f688f2
+Next action: restore .secondbrain-export and docs/adr with git restore, then rerun roundfix baseline update

@@ -1,0 +1,8 @@
+{
+  "transcripts": "pass",
+  "direct-project": "pass",
+  "baseline-text": "pass",
+  "baseline-json": "pass",
+  "roundtrip": "pass",
+  "doctor": "pass"
+}
