@@ -139,3 +139,20 @@ func TestInstallWritesEveryRoundfixReference(t *testing.T) {
 		}
 	}
 }
+
+func TestGuardInstallationGuidance(t *testing.T) {
+	t.Parallel()
+	for name, source := range roundfixLayoutSources() {
+		t.Run(name, func(t *testing.T) {
+			data, err := fs.ReadFile(source, "roundfix/references/setup.md")
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, phrase := range []string{"confined to the intended checkout", "preflight refusal", "after skills and authors succeed", "before authors", "settings change during installation", "Run a fresh", "file identity, contents and permissions", "first governing repository", "directory aliases", "not filesystem"} {
+				if !strings.Contains(string(data), phrase) {
+					t.Errorf("missing %q", phrase)
+				}
+			}
+		})
+	}
+}

@@ -444,7 +444,7 @@ func writeInstalledFile(path string, data []byte) error {
 	return nil
 }
 
-// WriteGuardError identifies a settings refusal before installation writes.
+// WriteGuardError identifies a settings refusal during preflight or publication.
 type WriteGuardError struct{ Reason error }
 
 func (e *WriteGuardError) Error() string {

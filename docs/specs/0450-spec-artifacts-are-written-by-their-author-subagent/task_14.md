@@ -1,7 +1,7 @@
 ---
 task: task_14
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: backend
 complexity: high
 verification: independent
@@ -84,3 +84,44 @@ Protect the shared settings a person maintains while installing or removing the 
 - `_prd.md` → User Stories 1–6, Core Features 7–21 and 24, Success Metric 2, Decisions on verification and activation.
 - `_techspec.md` → Interfaces, Data Models, API Contracts 1–3, Surface Transcripts 1–4, Testing Approach and Build Order 1–3.
 - ADR-0493 and ADR-0494. See Tasks 01–05 for the original contracts.
+
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, systematic-debugging, no-workarounds, golang-cli, golang-context, golang-concurrency, golang-error-handling, golang-structs-interfaces, golang-testing, testing-boss, tech-writer, evidence-gate, agentic-cli-design.
+
+Implemented the Task slice; status and settlement remain Daemon-owned. No declared Verification command, repository Verification, commit, push, PR, live hook proof or Claude Code session was run. All installations used disposable test-owned fixtures. `ROUNDFIX_LIVE_CLAUDE_HOOK_PROOF` remained unset.
+
+### Characterization and implementation evidence
+
+- F1/F2: Before repair, `go test ./internal/authoringguard -run '^TestGuardSettings'` rejected the new assertions: all five stale dimensions (creation, loss, same-byte replacement, mode, contents) were accepted, as were both declared and undeclared parent links. Planning now reads through `os.Root`, refuses linked/non-regular parents and leaves, and captures checkout, directory and file identity, bytes and permissions without writing. Apply checks its opened checkout and pathname identity, revalidates before work and immediately before publication, creates temporary files and renames/cleans through the anchored settings directory, and preserves the original mode. No-op apply revalidates and retains the file identity. Doctor uses the same confined read-only snapshot. `TestGuardSettingsStayWithinTheProject`, `TestGuardSettingsRejectStalePlans`, supplementary undeclared/no-op/non-regular cases, and the strengthened existing atomic/no-op test exercise these boundaries with inert bytes and ordered filesystem operations, including fresh retry and residue checks.
+- F3: All settings and generated-author preflight finishes before installer writes. A missing shared `.claude` directory is prepared and bound after preflight, before authors need it. New/replacement guard publication follows successful skill and author writes; withdrawal removes the guard before author deletion. Settings publication errors retain `WriteGuardError`, including late stale refusal. `TestInstallOrdersGuardPublication` covers first install, replacement, withdrawal, rejected preflight with an unchanged whole snapshot, cancellation, controlled author-write failure and controlled guard-removal failure after preflight, plus stable successful retry. `TestGuardSettingsRefusalStreams` compares complete stdout/stderr and exits 2 and 1 for skills install and Baseline skills-stage failure reporting. The earlier shared-parent diagnostic alone changed in `TestInstallNeverWritesOrRemovesThroughALinkOutOfTheRepository`; its preservation assertions and agents-only cases remain.
+- F4/F5: Target repository discovery and evaluation precede lazy session discovery. A governing denial or exact-author silent decision stops traversal; required resolution/configuration errors remain silent. Configured Spec Root and actual target parent resolve existing ancestors consistently and retain absent suffixes, without opening the target. `TestHookStopsAtTheGoverningRepository` explicitly refuses any session-project environment lookup for either governing outcome, with invalid lower-priority configuration also present. Alias, relative, absent-folder/file, archive and unrelated-path cases compare full output through `TestHookComparesResolvedSpecFolders`; session fallback/external root, required errors and no owner have supplementary coverage. The existing sibling-checkout test remains unchanged. The pure decision and its denial text remain unchanged.
+- F10: Missing members use direct sibling indentation and local line endings; compact objects stay compact and existing final-newline bytes stay intact. `TestGuardEntryUsesLocalIndentation` specifies complete expected bytes for compact, tab, four-space, mixed nesting, CRLF, empty/populated arrays and no-final-newline cases after add, reinstall, replacement and removal. `TestEditIsIdempotentAndRoundTrips` now asserts exact retained-container bytes, including the absent-file two-space default, beyond Inspect state. Existing strict parsing, duplicate ownership and unrelated-byte tests remain.
+- Guidance: The canonical setup reference and four affected guides explain confinement, preflight versus late refusal, ordering, fresh retry, the governing repository and equivalent folders. `TestGuardInstallationGuidance` checks both canonical and embedded mirror references. Entry-file edits contain only generated version changes.
+
+### Focused checks and remaining signal
+
+- Final whole-package run: `go test -count=1 ./internal/authoringguard ./skills ./internal/cli`. `internal/authoringguard` passed (0.045s), `skills` passed (6.559s). `internal/cli` ran whole and reported one failure (377.380s): unchanged bounded `TestBaselineMacroJourneysPublicCLI/cross-clone_apply`, `internal/cli/baseline_release_gate_test.go:467`, got exit 3 with `Baseline Plan preimage is stale at ".agents/skills/context7/SKILL.md"`. No Task regression reported a failure. The bounded test and Baseline implementation were left unchanged. This whole-package result is not a passing CLI gate.
+- `go test -count=1 -tags docscontract ./internal/docscontract`: passed (239.667s) against the final stable tree.
+- `GOOS=windows go build ./internal/authoringguard` and `GOOS=darwin go build ./internal/authoringguard`: both exit 0 after the final implementation edit.
+- Required generators ran successfully in order: `make skills-sync`; `go test ./skills -run '^TestEveryOwnedSkillVersionIsRecorded$' -record-skill-versions`; `make skills-sync`; `make baseline-digests`; `go test -count=1 -tags docscontract ./internal/docscontract -run '^TestTheSkillCoverageMapIsCurrent$' -record-skill-coverage`. Roundfix is recorded as 0.1.316. Baseline regeneration retained no final Baseline-file changes. The guide record was checked successfully with the same docscontract test without its record flag.
+- Early broad runs overlapped subsequent implementation edits and reported suiteguard boundary changes and intermediate stale-parent failures. Those are superseded by the final stable whole-package results above; no passing claim relies on those early runs.
+- Follow-up outside this slice: investigate the unchanged bounded cross-clone Baseline preimage failure named above. Its cause was not established here; repairing its fixture or implementation is separate work, and no bounded test was modified.
+
+### Writer coverage, residual race and scope
+
+Cooperating settings `PrepareDirectory` and `Apply` operations lock the stable checkout directory with nonblocking Unix flock. A contending writer refuses rather than waiting indefinitely. Windows has snapshot validation without that directory lock. Planning and Doctor remain read-only and do not lock or create a lock file. The lock covers settings operations, not the complete skill/author installation. An external editor can still change a name after final revalidation and before atomic rename; this implementation makes no filesystem compare-and-swap claim and promises no rollback of unrelated installation writes.
+
+The `speccheck.GovernedPath` overlay probe classified every Context path before editing and then classified the two added platform helpers. The only changed Governed Paths are `.agents/skills/roundfix/references/setup.md`, `.agents/skills/roundfix/SKILL.md` and `skills/roundfix/SKILL.md`, all within `_authorization.md`; the latter pair changed only for recorded versions. No additional grant was used. Settings, generated agents, permissions, profiles, models, fallbacks, releases, authority records, other Task files and `_tasks.md` remain unchanged. The pre-existing Daemon status transition from pending to in_progress was preserved.
+
+Changed ordinary implementation/test paths: `internal/authoringguard/entry.go`, `internal/authoringguard/entry_test.go`, `internal/authoringguard/settings_lock_unix.go`, `internal/authoringguard/settings_lock_windows.go`, `internal/cli/hook.go`, `internal/cli/hook_test.go`, `internal/cli/doctor.go`, `internal/cli/doctor_write_guard_test.go`, `internal/cli/authoring_write_guard_test.go`, `skills/skills.go`, `skills/authoring.go`, `skills/authoring_test.go`, `skills/roundfix_layout_test.go`. The two lock helpers are new ordinary source paths for Daemon path recording.
+
+Changed documentation/generated ordinary paths: `skills/roundfix/references/setup.md`, `skills/testdata/owned-skill-versions.json`, `docs/user-guide/commands/skills.md`, `docs/user-guide/commands/baseline.md`, `docs/user-guide/commands/hook.md`, `docs/user-guide/configuration.md`, `docs/references/behavior-surfaces.json`, and this Task's Result. The generated guide record changed only the four guide fingerprints. Temporary logs were kept outside the repository and automatically removed; the overlay probe and its fixtures were also removed. `git diff --check` reported no whitespace errors before handback.
+
+## Recorded paths
+
+The Daemon recorded these paths, which this Task changed without declaring them in `## Context`.
+
+- `internal/authoringguard/settings_lock_unix.go`
+- `internal/authoringguard/settings_lock_windows.go`

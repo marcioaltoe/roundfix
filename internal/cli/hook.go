@@ -113,14 +113,28 @@ func runHookCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 		}
 		ancestor = parent
 	}
-	session := deps.getenv("CLAUDE_PROJECT_DIR")
-	if session == "" {
-		session = cwd
+	targetParent, err := resolveHookDirectory(filepath.Dir(target))
+	if err != nil {
+		return 0
 	}
-	roots := []string{config.FindGitRoot(ancestor), config.FindGitRoot(session)}
-	var candidates []authoringguard.Repository
+	target = filepath.Join(targetParent, filepath.Base(target))
+	ancestor, err = resolveHookDirectory(ancestor)
+	if err != nil {
+		return 0
+	}
+	var decision authoringguard.Decision
 	seen := map[string]bool{}
-	for _, root := range roots {
+	for _, candidate := range []func() string{
+		func() string { return config.FindGitRoot(ancestor) },
+		func() string {
+			session := deps.getenv("CLAUDE_PROJECT_DIR")
+			if session == "" {
+				session = cwd
+			}
+			return config.FindGitRoot(session)
+		},
+	} {
+		root := candidate()
 		if root == "" || seen[root] {
 			continue
 		}
@@ -142,9 +156,19 @@ func runHookCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 				}
 			}
 		}
-		candidates = append(candidates, repo)
+		resolved, err := resolveHookDirectory(repo.SpecRoot)
+		if err != nil {
+			return 0
+		}
+		repo.SpecRoot = resolved
+		// A governing silent decision is terminal too: do not consult another
+		// checkout after an exact declared author has been accepted.
+		if len(repo.Authors) == 0 || filepath.Base(targetParent) == "_archived" || filepath.Dir(targetParent) != repo.SpecRoot {
+			continue
+		}
+		decision = authoringguard.Decide(authoringguard.Call{Event: input.Event, Tool: input.Tool, Path: target, Cwd: cwd, AgentType: input.Agent}, []authoringguard.Repository{repo})
+		break
 	}
-	decision := authoringguard.Decide(authoringguard.Call{Event: input.Event, Tool: input.Tool, Path: target, Cwd: cwd, AgentType: input.Agent}, candidates)
 	if decision.Deny {
 		output := struct {
 			Output struct {
@@ -159,4 +183,43 @@ func runHookCommand(ctx context.Context, args []string, stdout, stderr io.Writer
 		_ = json.NewEncoder(stdout).Encode(output)
 	}
 	return 0
+}
+
+// Resolve existing ancestors without opening the target file. Missing directory
+// suffixes are retained so creation has the same scope as editing.
+func resolveHookDirectory(path string) (string, error) {
+	if !filepath.IsAbs(path) {
+		return "", fmt.Errorf("directory is not absolute")
+	}
+	path = filepath.Clean(path)
+	var suffix []string
+	for {
+		info, err := os.Stat(path)
+		if err == nil {
+			if !info.IsDir() {
+				return "", fmt.Errorf("not a directory")
+			}
+			resolved, err := filepath.EvalSymlinks(path)
+			if err != nil {
+				return "", err
+			}
+			for i := len(suffix) - 1; i >= 0; i-- {
+				resolved = filepath.Join(resolved, suffix[i])
+			}
+			return resolved, nil
+		}
+		if !os.IsNotExist(err) {
+			return "", err
+		}
+		// A dangling alias is ambiguous, not an uncreated directory.
+		if _, err := os.Lstat(path); err == nil {
+			return "", fmt.Errorf("unresolved alias")
+		}
+		parent := filepath.Dir(path)
+		if parent == path {
+			return "", err
+		}
+		suffix = append(suffix, filepath.Base(path))
+		path = parent
+	}
 }

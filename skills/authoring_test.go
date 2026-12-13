@@ -2,7 +2,9 @@ package skills
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -478,7 +480,7 @@ func TestInstallNeverWritesOrRemovesThroughALinkOutOfTheRepository(t *testing.T)
 		declared            bool
 	}{
 		{"agents_directory_link", ".claude/agents", ".claude/agents is a symbolic link; symbolic links are not supported, so replace it with a directory, then run roundfix skills install --target project again", true},
-		{"claude_directory_link", ".claude", "inspect generated subagent directory .claude/agents: ", true},
+		{"claude_directory_link", ".claude", ".claude/settings.json settings parent .claude is not a regular directory; symbolic links refused", true},
 		{"undeclared_removal_through_link", ".claude/agents", "", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -592,5 +594,139 @@ func TestInstallWritesTheReaderSubagentOnlyWhenDeclared(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, path)); !os.IsNotExist(err) {
 		t.Fatalf("left-over reader: %v", err)
+	}
+}
+
+// Err runs an ordered fixture operation at the next cancellation boundary
+// after bundle installation. No scheduler, permissions or timing is involved.
+type authoringBoundaryContext struct {
+	context.Context
+	afterBundle func()
+}
+
+func (c *authoringBoundaryContext) Err() error { c.afterBundle(); return c.Context.Err() }
+
+func TestInstallOrdersGuardPublication(t *testing.T) {
+	t.Parallel()
+	t.Run("preflight", func(t *testing.T) {
+		root := t.TempDir()
+		writeAuthoringFixture(t, root, ".claude/settings.json", "{")
+		before := inspectAuthoringTreeSnapshot(t, root)
+		_, err := Install(t.Context(), InstallRequest{ProjectDir: root, Authoring: authoringFixtureDeclaration()})
+		var settingsErr *WriteGuardError
+		if !errors.As(err, &settingsErr) {
+			t.Fatalf("untyped refusal: %v", err)
+		}
+		if !reflect.DeepEqual(before, inspectAuthoringTreeSnapshot(t, root)) {
+			t.Fatal("preflight refusal wrote files")
+		}
+	})
+	t.Run("cancelled", func(t *testing.T) {
+		root := t.TempDir()
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		wrapped := &authoringBoundaryContext{Context: ctx, afterBundle: func() {
+			if _, err := os.Stat(filepath.Join(root, ".agents/skills/roundfix/SKILL.md")); err == nil {
+				cancel()
+			}
+		}}
+		_, err := Install(wrapped, InstallRequest{ProjectDir: root, Authoring: authoringFixtureDeclaration()})
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("error=%v", err)
+		}
+		if _, err := os.Stat(filepath.Join(root, ".claude/settings.json")); !os.IsNotExist(err) {
+			t.Fatalf("cancelled installation published a guard: %v", err)
+		}
+	})
+
+	for _, scenario := range []string{"first", "replacement", "withdrawal"} {
+		t.Run(scenario, func(t *testing.T) {
+			root := t.TempDir()
+			declaration := authoringFixtureDeclaration()
+			settings := filepath.Join(root, ".claude/settings.json")
+			author := filepath.Join(root, ".claude/agents/roundfix-prd-author.md")
+			if scenario != "first" {
+				if _, err := Install(t.Context(), InstallRequest{ProjectDir: root, Authoring: declaration}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if scenario == "replacement" {
+				data, err := os.ReadFile(settings)
+				if err != nil {
+					t.Fatal(err)
+				}
+				data = bytes.Replace(data, []byte("Write|Edit"), []byte("Write"), 1)
+				if err := os.WriteFile(settings, data, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if scenario == "withdrawal" {
+				declaration = nil
+			}
+			before, _ := os.ReadFile(settings)
+			savedAuthor, _ := os.ReadFile(author)
+			// Remove the bundle sentinel from an earlier successful installation so
+			// only this invocation's writes can trigger the controlled late failure.
+			sentinel := filepath.Join(root, ".agents/skills/roundfix/SKILL.md")
+			if err := os.Remove(sentinel); err != nil && !os.IsNotExist(err) {
+				t.Fatal(err)
+			}
+			fired := false
+			ctx := &authoringBoundaryContext{Context: t.Context(), afterBundle: func() {
+				if fired {
+					return
+				}
+				if _, err := os.Stat(sentinel); err != nil {
+					return
+				}
+				fired = true
+				if scenario == "withdrawal" {
+					if err := os.WriteFile(settings, append(bytes.Clone(before), ' '), 0600); err != nil {
+						t.Fatal(err)
+					}
+				} else {
+					if err := os.MkdirAll(filepath.Dir(author), 0755); err != nil {
+						t.Fatal(err)
+					}
+					if err := os.Remove(author); err != nil && !os.IsNotExist(err) {
+						t.Fatal(err)
+					}
+					if err := os.Mkdir(author, 0755); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}}
+			_, err := Install(ctx, InstallRequest{ProjectDir: root, Authoring: declaration})
+			if err == nil || !fired {
+				t.Fatalf("late failure not exercised: %v %v", err, fired)
+			}
+			after, _ := os.ReadFile(settings)
+			if scenario == "withdrawal" {
+				if !bytes.Equal(after, append(bytes.Clone(before), ' ')) {
+					t.Fatal("new settings lost")
+				}
+				got, _ := os.ReadFile(author)
+				if !bytes.Equal(got, savedAuthor) {
+					t.Fatal("authors deleted after guard removal failed")
+				}
+			} else {
+				if !bytes.Equal(before, after) {
+					t.Fatal("guard published before authors")
+				}
+				if err := os.Remove(author); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := Install(t.Context(), InstallRequest{ProjectDir: root, Authoring: declaration}); err != nil {
+				t.Fatal(err)
+			}
+			snapshot := inspectAuthoringTreeSnapshot(t, root)
+			if _, err := Install(t.Context(), InstallRequest{ProjectDir: root, Authoring: declaration}); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(snapshot, inspectAuthoringTreeSnapshot(t, root)) {
+				t.Fatal("reinstall changed tree")
+			}
+		})
 	}
 }

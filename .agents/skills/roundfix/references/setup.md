@@ -352,3 +352,27 @@ Claude Code invokes `roundfix hook authoring-write` before Write and Edit. It re
 With an authoring phase declared, skills installation manages the Authoring Write Guard in `.claude/settings.json`. The report line is `Authoring Write Guard: .claude/settings.json created`, `entry added`, `entry replaced`, `entry removed`, or `unchanged`. Remove the declaration and reinstall to remove the entry. An unsafe settings file stops installation before writes; fix it and reinstall.
 
 Doctor prints `authoring-write-guard` after `authoring-models` only for declared Claude authoring phases. It reads settings without writing: present entries require Claude Code 2.1.69 or newer; missing or older entries recommend `roundfix skills install --target project`; unreadable strict JSON requires fixing the file first.
+
+
+Settings access stays confined to the intended checkout: linked or non-regular
+settings paths and changed directory identities are refused. Doctor uses the
+same confinement for read-only inspection. All settings and generated-author
+preflight checks finish before installation writes. A preflight refusal writes
+no installation files. Installation publishes a new or replacement guard only
+after skills and authors succeed; withdrawal removes the guard before authors.
+
+If settings change during installation, publication is refused and the newer
+file is preserved. This late failure can leave skills or authors installed;
+it does not roll back unrelated writes. Run a fresh
+`roundfix skills install --target project` to replan and retry. Snapshot checks
+cover existence, file identity, contents and permissions. Cooperating Roundfix
+settings applies serialize on the checkout directory on Unix. External editors
+can still race the final check and atomic rename; this is not filesystem
+compare-and-swap.
+
+The first governing repository decides the hook call, including silent
+acceptance of an exact declared author. Session configuration is consulted only
+when the target checkout does not govern. Existing directory aliases resolve
+consistently for the Spec Root and target parent; uncreated directory suffixes
+remain valid. The guard still covers only Write/Edit on the five Authoring
+Artifact kinds directly inside a Spec folder, with archive paths excluded.

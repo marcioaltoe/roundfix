@@ -490,6 +490,14 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
 			return InstallResult{}, err
 		}
 	}
+	if project {
+		if err := ctx.Err(); err != nil {
+			return InstallResult{}, err
+		}
+		if err := guard.PrepareDirectory(); err != nil {
+			return InstallResult{}, &WriteGuardError{Reason: err}
+		}
+	}
 	result := InstallResult{Targets: make([]InstalledTarget, 0, len(targets))}
 	result.Authoring = authoring.result
 	if guard.Action != "" {
@@ -515,11 +523,24 @@ func Install(ctx context.Context, req InstallRequest) (InstallResult, error) {
 		})
 	}
 	if project {
-		if err := guard.Apply(); err != nil {
+		if err := ctx.Err(); err != nil {
 			return InstallResult{}, err
+		}
+		if guard.Action == "removed" {
+			if err := guard.Apply(); err != nil {
+				return InstallResult{}, &WriteGuardError{Reason: err}
+			}
 		}
 		if err := authoring.apply(ctx, req.ProjectDir); err != nil {
 			return InstallResult{}, err
+		}
+		if err := ctx.Err(); err != nil {
+			return InstallResult{}, err
+		}
+		if guard.Action != "removed" && guard.Action != "" {
+			if err := guard.Apply(); err != nil {
+				return InstallResult{}, &WriteGuardError{Reason: err}
+			}
 		}
 	}
 	return result, nil

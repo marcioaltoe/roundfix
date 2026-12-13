@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -117,4 +119,83 @@ func TestHookAuthoringWriteDecidesForASiblingCheckout(t *testing.T) {
 			}
 		})
 	})
+}
+
+func TestHookStopsAtTheGoverningRepository(t *testing.T) {
+	t.Parallel()
+	for _, agent := range []string{"", "roundfix-prd-author"} {
+		t.Run(agent, func(t *testing.T) {
+			session := hookFixture(t, "skills: [")
+			t.Run("target", func(t *testing.T) {
+				target := hookFixture(t, authoringCommandFixture)
+				path := "docs/specs/example/_prd.md"
+				got := hookCall(t, session, hookBody(session, agent, "PreToolUse", filepath.Join(target, path)), "", session, nil)
+				want := ""
+				if agent == "" {
+					want = hookRefusal(path)
+				}
+				if got != want {
+					t.Fatalf("got %q want %q", got, want)
+				}
+				updateCommandDependenciesForTest(t, func(d *commandDependencies) {
+					d.getenv = func(key string) string {
+						if key == "CLAUDE_PROJECT_DIR" {
+							t.Fatal("lower-priority session candidate consulted")
+						}
+						return ""
+					}
+				})
+				var out, diagnostic bytes.Buffer
+				if code := runCLI(t, []string{"hook", "authoring-write"}, &out, &diagnostic); code != 0 || diagnostic.Len() != 0 || out.String() != want {
+					t.Fatalf("exit=%d stdout=%q stderr=%q", code, out.String(), diagnostic.String())
+				}
+			})
+		})
+	}
+}
+
+func TestHookComparesResolvedSpecFolders(t *testing.T) {
+	t.Parallel()
+	root := hookFixture(t, authoringCommandFixture)
+	specs := filepath.Join(root, "docs/specs")
+	if err := os.MkdirAll(specs, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(specs, filepath.Join(root, "alias")); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"alias/example/_prd.md", "docs/specs/example/_prd.md"} {
+		got := hookCall(t, root, hookBody(root, "", "PreToolUse", path), "", "", nil)
+		if got != hookRefusal("docs/specs/example/_prd.md") {
+			t.Fatalf("%s: %q", path, got)
+		}
+	}
+	for _, path := range []string{"alias/_archived/_prd.md", "alias/example/references/_prd.md", "elsewhere/example/_prd.md"} {
+		if got := hookCall(t, root, hookBody(root, "", "PreToolUse", path), "", "", nil); got != "" {
+			t.Fatal(got)
+		}
+	}
+}
+
+func TestHookUsesTheSessionOnlyWhenNeeded(t *testing.T) {
+	t.Parallel()
+	root := hookFixture(t, authoringCommandFixture)
+	external := t.TempDir()
+	writeAuthoringCommandFile(t, root, ".roundfixrc.yml", authoringCommandFixture+"\nspecs:\n  root: "+strconv.Quote(external)+"\n")
+	path := filepath.Join(external, "example/_prd.md")
+	rel, err := filepath.Rel(root, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := hookCall(t, root, hookBody(root, "", "PreToolUse", path), "", root, nil)
+	if got != hookRefusal(filepath.ToSlash(rel)) {
+		t.Fatalf("fallback got %q", got)
+	}
+	writeAuthoringCommandFile(t, root, ".roundfixrc.yml", "skills: [")
+	if got := hookCall(t, root, hookBody(root, "", "PreToolUse", path), "", root, nil); got != "" {
+		t.Fatal(got)
+	}
+	if got := hookCall(t, root, hookBody(root, "", "PreToolUse", path), "", external, nil); got != "" {
+		t.Fatal(got)
+	}
 }

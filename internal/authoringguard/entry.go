@@ -2,9 +2,11 @@ package authoringguard
 
 import (
 	"bytes"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -132,29 +134,22 @@ func Edit(data []byte, declared bool) ([]byte, Action, error) {
 		action = "created"
 	}
 	if data == nil {
-		data = []byte("{}\n")
+		data = []byte("{\n}\n")
 		d, e = readEntry(data)
 		if e != nil {
 			return nil, "", e
 		}
 	}
-	nl := "\n"
-	if bytes.Contains(data, []byte("\r\n")) {
-		nl = "\r\n"
-	}
-	unit := "  "
-	for _, line := range strings.Split(string(data), "\n") {
-		trim := strings.TrimLeft(line, " \t")
-		if strings.HasPrefix(trim, `"`) && len(trim) < len(line) {
-			unit = line[:len(line)-len(trim)]
-			break
-		}
-	}
 	var edits []settingsEdit
 	if d.hooks.end == 0 {
-		edits = append(edits, insertMembers(d.root, d.fields, []string{`"hooks": {` + nl + unit + unit + `"PreToolUse": [` + currentEntry + `]` + nl + unit + `}`}, "", nl))
+		indent, unit, nl, compact := objectStyle(data, d.root, d.fields)
+		member := `"hooks": {"PreToolUse": [` + currentEntry + `]}`
+		if !compact {
+			member = `"hooks": {` + nl + indent + unit + unit + `"PreToolUse": [` + currentEntry + `]` + nl + indent + unit + `}`
+		}
+		edits = append(edits, insertMembers(data, d.root, d.fields, member))
 	} else if d.list.end == 0 {
-		edits = append(edits, insertMembers(d.hooks, d.hookFields, []string{`"PreToolUse": [` + currentEntry + `]`}, unit, nl))
+		edits = append(edits, insertMembers(data, d.hooks, d.hookFields, `"PreToolUse": [`+currentEntry+`]`))
 	} else {
 		remove := map[int]bool{}
 		for n, i := range d.owned {
@@ -207,49 +202,198 @@ func Edit(data []byte, declared bool) ([]byte, Action, error) {
 	return out, action, nil
 }
 
+// FilePlan binds a read-only snapshot to the checkout and settings identity.
 type FilePlan struct {
-	Path   string
-	Action Action
-	data   []byte
-	mode   os.FileMode
+	Path                           string
+	Action                         Action
+	data, original                 []byte
+	mode                           os.FileMode
+	rootInfo, parentInfo, fileInfo os.FileInfo
+	root                           string
+}
+
+func settingsSnapshot(root *os.Root) (parent, file os.FileInfo, data []byte, err error) {
+	parent, err = root.Lstat(".claude")
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil, nil, nil
+	}
+	if err != nil {
+		return
+	}
+	if !parent.IsDir() || parent.Mode()&os.ModeSymlink != 0 {
+		err = errors.New("settings parent .claude is not a regular directory; symbolic links refused")
+		return
+	}
+	dir, e := root.OpenRoot(".claude")
+	if e != nil {
+		err = e
+		return
+	}
+	defer dir.Close()
+	actual, e := dir.Stat(".")
+	if e != nil || !os.SameFile(parent, actual) {
+		err = errors.New("settings directory changed")
+		return
+	}
+	file, err = dir.Lstat("settings.json")
+	if errors.Is(err, os.ErrNotExist) {
+		return parent, nil, nil, nil
+	}
+	if err != nil {
+		return
+	}
+	if !file.Mode().IsRegular() {
+		err = errors.New("settings is not a regular file; symbolic links refused")
+		return
+	}
+	f, e := dir.Open("settings.json")
+	if e != nil {
+		err = e
+		return
+	}
+	defer f.Close()
+	opened, e := f.Stat()
+	if e != nil || !os.SameFile(file, opened) {
+		err = errors.New("settings identity changed")
+		return
+	}
+	data, err = io.ReadAll(f)
+	return
+}
+
+// ReadSettings confines Doctor's inspection without creating any path.
+func ReadSettings(repoRoot string) ([]byte, error) {
+	root, e := os.OpenRoot(repoRoot)
+	if e != nil {
+		return nil, e
+	}
+	defer root.Close()
+	_, _, data, e := settingsSnapshot(root)
+	return data, e
 }
 
 func PlanFile(repoRoot string, declared bool) (FilePlan, error) {
-	p := FilePlan{Path: filepath.Join(repoRoot, ".claude", "settings.json"), mode: 0644}
-	info, e := os.Lstat(p.Path)
-	var data []byte
-	if e == nil {
-		if info.Mode()&os.ModeSymlink != 0 {
-			return p, fmt.Errorf("settings symbolic link refused")
-		}
-		p.mode = info.Mode().Perm()
-		data, e = os.ReadFile(p.Path)
+	p := FilePlan{Path: filepath.Join(repoRoot, ".claude", "settings.json"), root: repoRoot, mode: 0644}
+	root, e := os.OpenRoot(repoRoot)
+	if e != nil {
+		return p, e
 	}
-	if e != nil && !errors.Is(e, os.ErrNotExist) {
-		return p, fmt.Errorf("read settings: %w", e)
+	defer root.Close()
+	p.rootInfo, e = root.Stat(".")
+	if e != nil {
+		return p, e
 	}
-	p.data, p.Action, e = Edit(data, declared)
+	p.parentInfo, p.fileInfo, p.original, e = settingsSnapshot(root)
+	if e != nil {
+		return p, e
+	}
+	if p.fileInfo != nil {
+		p.mode = p.fileInfo.Mode() & (os.ModePerm | os.ModeSetuid | os.ModeSetgid | os.ModeSticky)
+	}
+	p.data, p.Action, e = Edit(p.original, declared)
 	return p, e
 }
-func (p FilePlan) Apply() error {
-	if p.Action == "" || p.Action == "unchanged" {
-		return nil
+func sameSettingsInfo(a, b os.FileInfo) bool {
+	return a == nil && b == nil || a != nil && b != nil && os.SameFile(a, b) && a.Mode() == b.Mode()
+}
+func (p FilePlan) revalidate(root *os.Root, parent os.FileInfo) error {
+	opened, e := root.Stat(".")
+	if e != nil || !os.SameFile(p.rootInfo, opened) {
+		return errors.New("checkout identity changed; run a fresh roundfix skills install --target project")
 	}
-	if info, e := os.Lstat(p.Path); e == nil && info.Mode()&os.ModeSymlink != 0 {
-		return fmt.Errorf("settings symbolic link refused")
-	} else if e != nil && !errors.Is(e, os.ErrNotExist) {
-		return e
+	current, e := os.Stat(p.root)
+	if e != nil || !os.SameFile(p.rootInfo, current) {
+		return errors.New("checkout identity changed; run a fresh roundfix skills install --target project")
 	}
-	if e := os.MkdirAll(filepath.Dir(p.Path), 0755); e != nil {
-		return e
-	}
-	f, e := os.CreateTemp(filepath.Dir(p.Path), ".settings-*")
+	dir, file, data, e := settingsSnapshot(root)
 	if e != nil {
 		return e
 	}
-	defer os.Remove(f.Name())
-	if e = f.Chmod(p.mode); e == nil {
-		_, e = f.Write(p.data)
+	if !sameSettingsInfo(parent, dir) || !sameSettingsInfo(p.fileInfo, file) || !bytes.Equal(p.original, data) {
+		return errors.New("settings changed during installation; run a fresh roundfix skills install --target project")
+	}
+	return nil
+}
+
+// PrepareDirectory creates a missing settings parent after all installer
+// preflight has succeeded, before generated authors need that same parent.
+func (p *FilePlan) PrepareDirectory() error {
+	if p.root == "" || p.parentInfo != nil || p.Action == "" || p.Action == "unchanged" {
+		return nil
+	}
+	root, e := os.OpenRoot(p.root)
+	if e != nil {
+		return e
+	}
+	defer root.Close()
+	unlock, e := lockSettingsRoot(root)
+	if e != nil {
+		return e
+	}
+	defer unlock()
+	if e = p.revalidate(root, nil); e != nil {
+		return e
+	}
+	if e = root.Mkdir(".claude", 0755); e != nil {
+		return e
+	}
+	p.parentInfo, e = root.Lstat(".claude")
+	if e != nil {
+		return e
+	}
+	return p.revalidate(root, p.parentInfo)
+}
+func (p FilePlan) Apply() (returnErr error) {
+	if p.root == "" {
+		return nil
+	}
+	root, e := os.OpenRoot(p.root)
+	if e != nil {
+		return e
+	}
+	defer root.Close()
+	unlock, e := lockSettingsRoot(root)
+	if e != nil {
+		return e
+	}
+	defer unlock()
+	if e = p.revalidate(root, p.parentInfo); e != nil {
+		return e
+	}
+	if p.Action == "" || p.Action == "unchanged" {
+		return nil
+	}
+	parent := p.parentInfo
+	if parent == nil {
+		if e = root.Mkdir(".claude", 0755); e != nil {
+			return e
+		}
+		parent, e = root.Lstat(".claude")
+		if e != nil {
+			return e
+		}
+	}
+	dir, e := root.OpenRoot(".claude")
+	if e != nil {
+		return e
+	}
+	defer dir.Close()
+	actual, e := dir.Stat(".")
+	if e != nil || !os.SameFile(parent, actual) {
+		return errors.New("settings directory changed")
+	}
+	name := ".settings-" + rand.Text()
+	f, e := dir.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if e != nil {
+		return e
+	}
+	defer func() {
+		if err := dir.Remove(name); err != nil && !errors.Is(err, os.ErrNotExist) {
+			returnErr = errors.Join(returnErr, fmt.Errorf("clean settings temporary: %w", err))
+		}
+	}()
+	if _, e = f.Write(p.data); e == nil {
+		e = f.Chmod(p.mode)
 	}
 	closeErr := f.Close()
 	if e != nil {
@@ -258,7 +402,12 @@ func (p FilePlan) Apply() error {
 	if closeErr != nil {
 		return closeErr
 	}
-	return os.Rename(f.Name(), p.Path)
+	if e = p.revalidate(root, parent); e != nil {
+		return e
+	}
+	// Atomic visibility, not filesystem compare-and-swap: an external editor
+	// can still change the name between this final validation and Rename.
+	return dir.Rename(name, "settings.json")
 }
 func objectSpans(data []byte, offset int) (map[string]jsonSpan, error) {
 	if len(data) == 0 || data[0] != '{' {
@@ -309,20 +458,61 @@ func applySettingsEdits(data []byte, edits []settingsEdit) []byte {
 	return result
 }
 
-func insertMembers(object jsonSpan, fields map[string]jsonSpan, members []string, indent, nl string) settingsEdit {
+// objectStyle takes indentation from direct siblings, rather than a nested
+// object or an unrelated root member. Existing whitespace is never rewritten.
+func objectStyle(data []byte, object jsonSpan, fields map[string]jsonSpan) (indent, unit, nl string, compact bool) {
+	nl = "\n"
+	unit = "  "
+	body := string(data[object.start:object.end])
+	compact = !strings.Contains(body, "\n")
+	if strings.Contains(body, "\r\n") {
+		nl = "\r\n"
+	}
+	line := bytes.LastIndexByte(data[:object.start], '\n') + 1
+	for i := line; i < object.start && (data[i] == ' ' || data[i] == '\t'); i++ {
+		indent += string(data[i])
+	}
+	first := object.end
+	for _, span := range fields {
+		if span.start < first {
+			first = span.start
+		}
+	}
+	if first < object.end {
+		// Locate the key preceding the first value via the colon; keys cannot
+		// contain a literal newline in strict JSON.
+		keyLine := bytes.LastIndexByte(data[object.start:first], '\n')
+		if keyLine >= 0 {
+			start := object.start + keyLine + 1
+			end := start
+			for end < first && (data[end] == ' ' || data[end] == '\t') {
+				end++
+			}
+			sibling := string(data[start:end])
+			if strings.HasPrefix(sibling, indent) && len(sibling) > len(indent) {
+				unit = strings.TrimPrefix(sibling, indent)
+			}
+		}
+	}
+	return
+}
+func insertMembers(data []byte, object jsonSpan, fields map[string]jsonSpan, member string) settingsEdit {
 	last := object.start + 1
 	for _, span := range fields {
 		if span.end > last {
 			last = span.end
 		}
 	}
-	prefix := nl + indent + "  "
+	indent, unit, nl, compact := objectStyle(data, object, fields)
+	prefix := ""
 	if len(fields) > 0 {
-		prefix = "," + prefix
+		prefix = ","
 	}
-	text := prefix + strings.Join(members, ","+nl+indent+"  ")
-	// Existing whitespace before the closing brace stays exactly where it was.
-	if last == object.end-1 {
+	if !compact {
+		prefix += nl + indent + unit
+	}
+	text := prefix + member
+	if !compact && last == object.end-1 {
 		text += nl + indent
 	}
 	return settingsEdit{jsonSpan{last, last}, []byte(text)}

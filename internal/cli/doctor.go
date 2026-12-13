@@ -969,7 +969,7 @@ func doctorAuthoringWriteGuardResult(loaded roundconfig.Loaded) (CheckResult, bo
 		return CheckResult{}, false
 	}
 	result := CheckResult{Name: "authoring-write-guard", Status: CheckStatusWarn, NextAction: "roundfix skills install --target project"}
-	data, err := os.ReadFile(filepath.Join(loaded.GitRoot, ".claude/settings.json"))
+	data, err := authoringguard.ReadSettings(loaded.GitRoot)
 	state := authoringguard.State("missing")
 	if err == nil {
 		state, err = authoringguard.Inspect(data)

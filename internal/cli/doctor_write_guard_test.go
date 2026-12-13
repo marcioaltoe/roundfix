@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"roundfix/internal/authoringguard"
@@ -63,6 +64,47 @@ func TestDoctorOmitsTheAuthoringWriteGuardWithoutADeclaration(t *testing.T) {
 			}
 			if strings.Contains(out.String(), "authoring-write-guard:") {
 				t.Fatal(out.String())
+			}
+		})
+	}
+}
+
+func TestDoctorConfinesGuardInspection(t *testing.T) {
+	t.Parallel()
+	for _, parent := range []bool{false, true} {
+		t.Run(fmt.Sprint(parent), func(t *testing.T) {
+			_, root := withCLIWorkspace(t)
+			writeAuthoringCommandFile(t, root, ".roundfixrc.yml", authoringCommandFixture)
+			outside := t.TempDir()
+			data, _, err := authoringguard.Edit([]byte("{}"), true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(outside, "settings.json"), data, 0600); err != nil {
+				t.Fatal(err)
+			}
+			target, link := outside, filepath.Join(root, ".claude")
+			if !parent {
+				if err := os.Mkdir(link, 0755); err != nil {
+					t.Fatal(err)
+				}
+				target = filepath.Join(outside, "settings.json")
+				link = filepath.Join(link, "settings.json")
+			}
+			if err := os.Symlink(target, link); err != nil {
+				t.Fatal(err)
+			}
+			configureAuthoringDoctorFixture(t)
+			var out, diagnostic bytes.Buffer
+			if code := runCLI(t, []string{"doctor"}, &out, &diagnostic); code != 0 || diagnostic.Len() != 0 {
+				t.Fatalf("%d %s", code, &diagnostic)
+			}
+			if !strings.Contains(out.String(), "authoring-write-guard: warn (.claude/settings.json cannot be read as strict JSON;") {
+				t.Fatal(&out)
+			}
+			after, err := os.ReadFile(filepath.Join(outside, "settings.json"))
+			if err != nil || !bytes.Equal(after, data) {
+				t.Fatal("Doctor changed settings", err)
 			}
 		})
 	}
