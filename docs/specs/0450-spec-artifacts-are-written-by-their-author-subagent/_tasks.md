@@ -37,9 +37,15 @@ graph:
     - id: task_13
       file: task_13.md
       needs: [task_10]
+    - id: task_14
+      file: task_14.md
+      needs: [task_13]
+    - id: task_15
+      file: task_15.md
+      needs: [task_06, task_13, task_14]
     - id: task_12
       file: task_12.md
-      needs: [task_06, task_10, task_13]
+      needs: [task_06, task_10, task_13, task_14, task_15]
 ---
 
 # Tasks — Spec artifacts are written by their Author Subagent
@@ -57,8 +63,12 @@ graph:
 | task_09 | Route a Task's execution record and Verification fixes through an Author Subagent | docs | medium | task_08          |
 | task_10 | State the rule in the Baseline and refresh this repository's guides        | docs    | high       | task_09          |
 | task_13 | Correct who writes Authoring Artifacts in the skills and guides            | docs    | medium     | task_10          |
-| task_12 | Run the final QA gate                                                      | qa      | high       | task_06, task_10, task_13 |
+| task_14 | Keep the guard bound to the governing project and its current settings     | backend | high       | task_13 |
+| task_15 | Keep installed author instructions consistent with the activation prerequisites | backend | high | task_06, task_13, task_14 |
+| task_12 | Run the final QA gate                                                      | qa      | high       | task_06, task_10, task_13, task_14, task_15 |
 
-Waves: 1 → task_01 · 2 → task_02, task_03 · 3 → task_04, task_06 · 4 → task_05 · 5 → task_07 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_13 · 10 → task_12
+Waves: 1 → task_01 · 2 → task_02, task_03 · 3 → task_04, task_06 · 4 → task_05 · 5 → task_07 · 6 → task_08 · 7 → task_09 · 8 → task_10 · 9 → task_13 · 10 → task_14 · 11 → task_15 · 12 → task_12
+
+Codex review gZdT1M of 2026-12-13 remains open for F1–F5 and F10 in Task 14 and F6–F9 in Task 15. Both change the author installation sources, tests and owned skill records. Task 11 stays retired and reserved.
 
 [Repository activation](references/repository-activation.md) remains outside this graph. The Supervisor must obtain a successful live Run Exemption Proof before separately tracked activation can proceed.

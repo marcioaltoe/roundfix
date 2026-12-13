@@ -1,7 +1,7 @@
 ---
 task: task_12
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: completed
+status: pending
 type: qa
 complexity: high
 ---
@@ -24,7 +24,7 @@ Run the `qa-gate` skill after every implementation Task settles. Exercise the bu
 8. MUST run the glossary check of `docs/agents/domain.md` for the terms this Spec added or changed: **Authoring Artifact**, **Authoring Write Guard**, **Author Subagent**, **Harness Permission File** and **Declared Skill Header**.
 9. MUST keep the session's own `HOME` and `TMPDIR` for test suites. Run the built product under a fresh temporary `HOME`, passing through `GOMODCACHE` and `GOCACHE` read before the change. Those locations are the only exceptions to isolation from the real home directory.
 10. MUST compare this repository's `.claude/settings.json` byte for byte with the Delivery Base, the merge base of the audited head with the default branch. Use that base for every repository byte invariant. Keep all installation and removal writes in disposable fixtures.
-11. MUST check the indexed Run Exemption Proof record against Task 06's deferred status, command, candidate and owner. Confirm the hermetic checks pass and the opt-in test skips without opt-in. Reject any claim of live success or repository activation.
+11. MUST check the indexed Run Exemption Proof record against Task 06's deferred status, command and owner and Task 15's current candidate. Confirm the hermetic checks pass and the opt-in test skips without opt-in. Reject any claim of live success or repository activation.
 12. MUST audit the grant and changed paths and require every local row to pass. Apply normal QA settlement for a qualifying declared `partial` only. No failed, skipped or finding-blocked QA row qualifies. The expected opt-in test skip is evidence for the local check. Neither declaration excuses any other missing evidence. Use no QA Archive Override.
 
 ### Independent checks and evidence
@@ -33,7 +33,12 @@ After preconditions, record the Daemon's static result and supplied Pull Request
 
 Run the local audit independently of the build. Start both fixtures and the hook rows as soon as the binary is built. No row waits for focused tests. Continue independent checks after failures. During suites collect logs outside the checkout to keep the tree stable, then attach evidence to the dated report.
 
-Use fresh evidence from the repaired candidate for Rows 5–7, 9 and 11–13. Exercise installation, reinstall and exact restoration directly with the rebuilt binary and run all five Doctor cases in the separate fixture. Repeat the glossary and grant audits below, including Task 13's actual paths and sanctioned outputs against the original 33 Governed Paths. Keep the prior report separate.
+Preserve every seeded carry-forward disposition and its provenance. Leave carried rows intact and execute all re-run rows. Add fresh local evidence for each 2026-12-13 gZdT1M finding F1–F10 on the repaired candidate, even when a prior row is carried. Keep earlier reports separate. Record each finding's inputs, named test results, observations and disposition. A missing local proof blocks qualification.
+
+- F1–F3 and F10. Exercise installation, reinstall and exact restoration directly with the rebuilt binary as below and run all five Doctor cases separately. Compare actual guard bytes, mode, generated author presence and removal. Check confined operations, stale refusals and retry, both failure orders, error streams and independent formatting expectations against Task 14. Distinguish byte-exact restoration of the seeded array from retained empty containers under Entry invariant 5. Use only controlled disposable fixtures and inert data.
+- F4–F5. Check both decisions at the first governing checkout, required-error silence and equivalent, missing and excluded folders against Task 14. Repeat all four built-product transcripts. Keep the outside-evidence comparison.
+- F6. Compare the original indexed deferral in Git with the current record and hashes below. Require only the candidate digest to move. Inspect the dormant runner's use of captured events and the pending activation note. Check positive native Write and Edit fixtures for the exact prompted path, same tool call ID through successful completion and exact bytes before either probe outcome. Require inconclusive fixtures to fail the proof. Preserve the prior quota fact and all retry conditions.
+- F7–F9. Repeat the wording sweep across changed sources, guides, mirrors and rendered goldens. Check the conditional reinstall and project hold for real proof and separate authorization. Inspect actual disposable generated definitions with partial and full declarations against the four skill briefs, including the requested phase, matching-author precedence and unchanged role metadata. Check both Settle repair routes. Repeat the glossary and grant audits including Tasks 13–15, actual deltas and sanctioned outputs against the original 33 Governed Paths. Compare checked-in agents and settings with the Delivery Base and the working tree with HEAD.
 
 #### Checking environment
 
@@ -122,7 +127,17 @@ go test -count=1 -v ./internal/baseline -run '^(TestCatalogMutation|TestCatalogD
 go test -count=1 -v -tags docscontract ./internal/docscontract -run '^(TestTheDeliverGuideAndReferenceDescribeTheRecoveryLines|TestTheSkillCoverageMapIsCurrent)$'
 ```
 
-Require the Task 13 subtests for partial declarations in both copies of all four skills and for the guide amendment in the focused logs. Match probe-settings PASS, Run Marker PASS and opt-in SKIP to the indexed results. Finish every local row before applying Requirement 12. Keep only the declared gaps in Requirements 3 and 7, each with its own PRD reason and owner.
+In the same isolated batch run these additional candidate tests with the same per-name PASS and cleanup requirements.
+
+```bash
+go test -count=1 -v ./internal/authoringguard -run '^(TestGuardSettingsStayWithinTheProject|TestGuardSettingsRejectStalePlans|TestGuardEntryUsesLocalIndentation)$'
+go test -count=1 -v ./internal/cli -run '^(TestGuardSettingsRefusalStreams|TestDoctorConfinesGuardInspection|TestHookStopsAtTheGoverningRepository|TestHookComparesResolvedSpecFolders)$'
+go test -count=1 -v ./internal/agent -run '^TestHookProofRequiresNativeToolEvidence$'
+go test -count=1 -v ./skills -run '^(TestInstallOrdersGuardPublication|TestGuardInstallationGuidance|TestInstalledAuthorsHonorTheRequestedPhase|TestGeneratedSubagentsMatchTheirContract|TestSettleRoutesVerificationRepairByAuthorAvailability|TestTheRoundfixSkillGathersDecisionsBeforeADelegatedPhase|TestTheAuthorBodyDelegatesItsSweepsByDefault)$'
+go test -count=1 -v ./internal/baseline -run '^(TestGuardReinstallWaitsForActivationPrerequisites|TestTheSpecWorkflowRootBlockStatesHowAnAuthoringPhaseKeepsItsModel)$'
+```
+
+Require the Task 13 subtests for partial declarations in both copies of all four skills and for the guide amendment in the focused logs. Match probe-settings PASS, Run Marker PASS and opt-in SKIP to the indexed results. Finish every local row before applying Requirement 12. Preserve the supplied Pull Request fact and both declared gaps in Requirements 3 and 7, each with its own PRD reason and owner.
 
 ## Subtasks
 
@@ -144,3 +159,9 @@ Require the Task 13 subtests for partial declarations in both copies of all four
 
 - `_prd.md` → Goals 1 to 5, User Stories 1 to 6, Success Metrics 1, 2 and 3, Unreachable Acceptance, Open Question 6, `## Glossary`.
 - `_techspec.md` → Surface Transcripts 1 to 4, API Contracts 1, 2 and 3, Build Order 7, Testing Approach (Final QA in Task 12).
+
+## Invalidation
+
+- Date: `2026-12-13`
+- QA Report: `qa/qa-report-2026-12-13-02.md`
+- Dependencies not completed: `task_14`, `task_15`
