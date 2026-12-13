@@ -4,10 +4,10 @@ description: Execute one task file from docs/specs/<slug>/ end-to-end — ground
 metadata:
   category: implementation
   tags: [workflow, coding, agents, testing]
-  version: 0.0.11
+  version: 0.0.12
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/skills
-version: 0.0.11
+version: 0.0.12
 ---
 
 # Implement task
@@ -29,9 +29,9 @@ Standalone execution and a Roundfix Daemon-assigned turn share the same Task
 slice, Result, and evidence requirements, but they have different settlement
 owners.
 
-- In standalone execution, the Agent updates Task status, runs every command
+- In standalone execution, the Agent runs every command
   in `## Verification`, settles the Task from fresh evidence, and commits only
-  when the user has authorized a commit.
+  when the user has authorized a commit. A session that lists an Author Subagent hands the Task's record to an Author Subagent or sends the Task to a Run. The record comprises status, checked boxes, and `## Result`; a session without an Author Subagent writes it itself.
 - In a Roundfix Daemon-assigned turn, the Daemon is the sole Task-status
   writer. The Agent must not edit status, run the declared `## Verification`
   commands, claim a terminal verdict, or commit. It runs focused checks while
@@ -86,7 +86,7 @@ before changing the Task status to `in_progress` in standalone execution:
    work begins. They remain user-owned and cannot be counted as this Task's
    changes.
 
-After the preflight, standalone execution checks `status`:
+After the preflight, standalone execution checks `status`. Where an Author Subagent is listed, instructions below to write the Task record are carried out by that subagent:
 
 - `pending` → set `status: in_progress` and proceed.
 - `in_progress` → a previous session may have died mid-task. Inspect the

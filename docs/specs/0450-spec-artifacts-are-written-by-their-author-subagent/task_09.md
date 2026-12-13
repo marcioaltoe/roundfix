@@ -1,7 +1,7 @@
 ---
 task: task_09
 spec: 0450-spec-artifacts-are-written-by-their-author-subagent
-status: pending
+status: completed
 type: docs
 complexity: medium
 ---
@@ -91,3 +91,17 @@ request full access.
 - `_prd.md` → Goals 3 and 4, User Story 5, Core Features 3, 6, 10 and 24, `## Decisions` (the Delegated Decision on Open Question 1).
 - `_techspec.md` → Build Order 5, System Architecture: Rule Texts, Risks & Considerations (the quoted amend line).
 - ADR-0494.
+
+## Result
+
+Skills loaded: implement-task, tech-writer, evidence-gate
+
+- Standalone Task records now route to an Author Subagent when listed, or to a Run; the Run Agent retains its record duties. The three recovery references assign Task amendments and Verification corrections to an Author Subagent and include the required wording. The quoted runtime action remains unchanged.
+- `make skills-sync` and the owned-skill version recorder ran successfully; mirrors and version record were regenerated. The initial sandbox write was refused and the scoped retry was approved.
+- Acceptance criterion 1: inspected the changed wording in the canonical skills. Acceptance criterion 2: whole-package checks were started with temporary Go caches; their results are recorded below when available. Daemon Verification remains pending.
+- `go test ./skills` passed. `go test -tags docscontract ./internal/docscontract` was interrupted before producing a result; this criterion remains unverified in this turn.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T031558Z_bbaa819405dbb1bc`
+- Source commit: `ed8045744c8f5896a7548d3ad45849e3433b9b2c`

@@ -238,7 +238,7 @@ approval, recommendation or second question. Continue only after the
 maintainer answers through the explicit action the question names.
 
 The Supervisor never edits `_prd.md`, `_techspec.md` or `_tasks.md` of a Spec
-it delivers. Spec amendments are a maintainer decision outside this delivery.
+it delivers. Spec amendments are a maintainer decision outside this delivery. When a Task amendment or Verification correction is authorized, an Author Subagent writes it. The session gives the Author Subagent the exact text or the decision; the Author Subagent writes it.
 
 ### Recovering without breaking the loop
 
