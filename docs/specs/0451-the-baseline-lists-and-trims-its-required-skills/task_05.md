@@ -1,7 +1,7 @@
 ---
 task: task_05
 spec: 0451-the-baseline-lists-and-trims-its-required-skills
-status: pending
+status: completed
 type: docs
 complexity: medium
 ---
@@ -57,3 +57,19 @@ After the modules are trimmed, the glossary and the user guide still state the o
 - `_prd.md` → Goals (fourth), User Story 4, Core Features 10 and 12, Glossary, Decisions (the Delegated Decision of the PRD phase).
 - `_techspec.md` → Coverage Map (Core Features 10 and 12), Build Order 2 and 6, Risks & Considerations (Restore).
 - ADR-0495, ADR-0350, ADR-0380; the decision record numbered 0496 that task_04 writes.
+
+## Result
+
+Skills loaded: implement-task, domain-modeling, tech-writer, evidence-gate
+
+- Defined Required Skills List and distinguished skills leaving module requirements from Retired Skills; the glossary states the five of seven Inngest requirement and links the decisions.
+- Added the adopter passage listing all 22 skills by module, upgrade and update steps, Doctor and second-preview checks, and optional manual removal; corrected the retired-skills count.
+- Ran the required skill coverage record command successfully (`ok roundfix/internal/docscontract`); it updated the behavior surface fingerprint. Updated the coverage review rationale.
+- Attempted the whole `go test -count=1 -tags docscontract ./internal/docscontract` package; it did not return during the session and was interrupted, so its outcome remains unverified. The Daemon owns the declared Verification.
+
+Verification feedback repair: restored the Retired Skill entry's original `_Avoid_` line after the glossary contract identified it missing. After that edit, `go test -count=1 -tags docscontract ./internal/docscontract` passed (140.446s), including the glossary and Skill Coverage Map contracts.
+
+## Carry-forward provenance
+
+- Source Run: `run_20261213T010749Z_5770889e55e2cc19`
+- Source commit: `ce998afe81e6615130b93bac3338031f35c29947`
