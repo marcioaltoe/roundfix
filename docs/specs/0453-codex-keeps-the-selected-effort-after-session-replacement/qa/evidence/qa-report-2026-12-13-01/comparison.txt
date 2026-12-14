@@ -1,7 +1,0 @@
-measured_explicit_model_suppresses_effort_replay: explicit model => replacement gpt-6.1-sol / low; original resume failure retained
-replacement/high: new low -> model replay low -> effort replay high -> prompt replacement; final independent sessions show agrees
-replacement/high/custom: new low -> model replay low -> effort replay high -> prompt replacement; final independent sessions show agrees
-Independent acpx 0.23.0 prompt 01a26b19-e935-7b12-919b-9e6cf1f51b6e: own rollout gpt-6.1-sol / low
-Independent acpx 0.23.0 prompt 01a26b1a-c345-7022-99b9-a41b0ee1d1c2: own rollout gpt-6.1-sol / high
-Independent acpx 0.24.0: same record across three setup IDs; replacement 876c40fce2e8 starts low, remains low after model, high after effort, own rollout high. Fresh built-in/custom traces and both snapshots agree by role.
-PASS: both outside-evidence comparisons; low is explicit, never a host default

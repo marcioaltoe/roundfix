@@ -1,5 +1,0 @@
-0.23.0 explicit override: measured prompt 01a26b19-e935-7b12-919b-9e6cf1f51b6e -> gpt-6.1-sol/low; fresh harness replacement -> low, effort replay absent, original failure retained (PASS).
-TestCodexPromptSelection/replacement/high: replacement identity replacement; low at new and model replay, high only after effort replay; setup and both readbacks agree; exact strict request IDs 2/3/4/5 (PASS).
-TestCodexPromptSelection/replacement/high/custom: replacement identity replacement; low at new and model replay, high only after effort replay; setup and both readbacks agree; exact strict request IDs 2/3/4/5 (PASS).
-0.23.0 saved pair: measured prompt 01a26b1a-c345-7022-99b9-a41b0ee1d1c2 -> gpt-6.1-sol/high, matching independent turn_context and fresh saved-pair branch (PASS).
-0.24.0: measured record bc2d04ce-7d2b-4785-bb43-21dacfbc6142, setup IDs d07d3dc5a71d/91d7096353e8/dc9e8564b394; prompted 876c40fce2e8 -> gpt-6.1-sol/high in separate rollout. Low-to-low-to-high matches fresh built-in and custom harness; no machine default used (PASS).

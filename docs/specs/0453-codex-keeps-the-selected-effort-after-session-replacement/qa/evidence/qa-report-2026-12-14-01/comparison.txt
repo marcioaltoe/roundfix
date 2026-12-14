@@ -1,8 +1,0 @@
-replacement/high: same named record; setup and before/after readback agree; new and model reply=low; effort reply=high; requests 3/4/5 target prompted replacement; observed applied receipt; no prompt --model
-replacement/high/custom: same named record; setup and before/after readback agree; new and model reply=low; effort reply=high; requests 3/4/5 target prompted replacement; observed applied receipt; no prompt --model
-replacement/low: same named record; setup and before/after readback agree; new and model reply=high; effort reply=low; requests 3/4/5 target prompted replacement; observed applied receipt; no prompt --model
-replacement/low/custom: same named record; setup and before/after readback agree; new and model reply=high; effort reply=low; requests 3/4/5 target prompted replacement; observed applied receipt; no prompt --model
-Explicit override control: replacement model-only reply remains low, effort replay absent, unprepared resume failure retained; prepared silent-skip negative matrix also passes.
-Independent acpx 0.23.0 measurement: prompt 01a26b19-e935-7b12-919b-9e6cf1f51b6e directly paired to its rollout gpt-6.1-sol/low. Fresh harness roles agree.
-Independent acpx 0.23.0 measurement: prompt 01a26b1a-c345-7022-99b9-a41b0ee1d1c2 directly paired to its rollout gpt-6.1-sol/high. Fresh harness roles agree.
-Independent acpx 0.24.0 measurement: prompted 876c40fce2e8 has separate high rollout; setup dc9e8564b394 is distinct; record bc2d04ce-7d2b-4785-bb43-21dacfbc6142 retained. Fresh protocol and readback demonstrate the same role correlation from an explicit low starting state.
