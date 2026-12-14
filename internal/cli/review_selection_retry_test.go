@@ -124,6 +124,53 @@ func TestReviewTerminalOptionRejectionRetainsAttempt(t *testing.T) {
 	}
 }
 
+func TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong(t *testing.T) {
+	t.Parallel()
+	for _, method := range []string{"set_model", "set_config_option"} {
+		for _, code := range []int{3, 5} {
+			for _, overflow := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/exit-%d/overflow-%v", method, code, overflow), func(t *testing.T) {
+					result, failure := terminalReviewOptionFailure(method, code, true, false)
+					wantReason := "review runtime failure: " + failure.Error()
+					if overflow {
+						result.Message += "\nPrompt is too long"
+						wantReason = "review prompt too long: Prompt is too long"
+					}
+					r := newSessionReviewRunner()
+					r.results = []reviewCommandRunResult{{result: result, err: failure}}
+					fixture := retryReviewFixture(t, r)
+					updateCommandDependenciesForTest(t, func(d *commandDependencies) { d.phaseNow = func() time.Time { return phasePromptNow } })
+					exit, record, stderr := fixture.run(t)
+					assertBlockedReviewCommand(t, exit, record, stderr, wantReason)
+					fixture.assertCandidate(t, record)
+					if record.Reason != wantReason || record.PermissionRefused {
+						t.Errorf("classification changed: %+v", record)
+					}
+					wantStep := "session/" + method
+					wantMessage := "acpx selection rejection at " + wantStep + " JSON-RPC code -32001"
+					if record.FailedStep != wantStep || record.AdapterMessage != wantMessage {
+						t.Errorf("diagnostic = (%q, %q), want (%q, %q)", record.FailedStep, record.AdapterMessage, wantStep, wantMessage)
+					}
+					if r.preparedCalls != 1 || r.prepareCalls != 1 || len(record.SelectionRetries) != 0 || strings.Contains(stderr, "retrying selection") || strings.Contains(stderr, "activating fallback") || r.request.Runtime.Model != "preferred-model" {
+						t.Errorf("attempts=%d preparations=%d retries=%+v model=%q stderr=%q", r.preparedCalls, r.prepareCalls, record.SelectionRetries, r.request.Runtime.Model, stderr)
+					}
+					if record.Usage == nil || record.Usage.TotalTokens == nil || *record.Usage.TotalTokens != 42 || record.Usage.Prompts != 1 || record.Usage.ReportedPrompts != 1 {
+						t.Errorf("usage=%+v, want one reported prompt with 42 tokens", record.Usage)
+					}
+					rows := promptRecordRows(t, fixture.homeDir)
+					if len(rows) != 1 || rows[0]["session"] != "s-1" {
+						t.Errorf("attempt rows=%+v", rows)
+					}
+					answer, err := os.ReadFile(record.AnswerPath)
+					if err != nil || string(answer) != result.Message {
+						t.Errorf("work=%q err=%v, want %q", answer, err, result.Message)
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestReviewTerminalOptionRejectionDuringPreparation(t *testing.T) {
 	t.Parallel()
 	for _, resumed := range []bool{false, true} {

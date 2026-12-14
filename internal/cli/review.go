@@ -2299,6 +2299,12 @@ func classifyReviewCommandResult(record reviewRecord, result agent.ExecuteResult
 		return record, exitPreflight
 	case promptTooLong != "":
 		record.Reason = "review prompt too long: " + promptTooLong
+		var terminal *agent.TerminalPromptError
+		if errors.As(runErr, &terminal) {
+			if description, placed := agent.DescribeProtocolFailure(runErr); placed {
+				record.FailedStep, record.AdapterMessage = description.Step, description.Message
+			}
+		}
 		return record, exitPreflight
 	case runErr != nil:
 		record.Reason = "review runtime failure: " + runErr.Error()
