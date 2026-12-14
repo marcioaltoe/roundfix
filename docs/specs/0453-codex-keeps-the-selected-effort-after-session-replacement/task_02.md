@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0453-codex-keeps-the-selected-effort-after-session-replacement
-status: completed
+status: pending
 type: qa
 complexity: medium
 ---
@@ -91,3 +91,9 @@ None. The QA gate changes no Shared Contract.
 - Date: `2026-12-14`
 - QA Report: `qa/qa-report-2026-12-14.md`
 - Dependencies not completed: `task_05`
+
+## Invalidation
+
+- Date: `2026-12-14`
+- QA Report: `qa/qa-report-2026-12-14-01.md`
+- Dependencies not completed: `task_06`
