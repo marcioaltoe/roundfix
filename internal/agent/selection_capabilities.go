@@ -53,12 +53,13 @@ const (
 // configOptions response. Empty ModelCapability.ReasoningEffort is explicit
 // model-managed state; it is never inferred from a model's display name.
 type SelectionCapabilities struct {
-	CurrentModel    string
-	Models          []ModelCapability
-	Options         []SelectCapability
-	ReasoningOption *SelectCapability
-	Modes           *SelectCapability
-	Adapter         AdapterEvidence
+	recordID, sessionID string
+	CurrentModel        string
+	Models              []ModelCapability
+	Options             []SelectCapability
+	ReasoningOption     *SelectCapability
+	Modes               *SelectCapability
+	Adapter             AdapterEvidence
 }
 
 // ModelCapability maps one advertised adapter value to its canonical model
@@ -153,8 +154,10 @@ type acpxCapabilityResponse struct {
 }
 
 type acpxSessionCapabilityResponse struct {
-	Schema string `json:"schema"`
-	ACPX   *struct {
+	RecordID  string `json:"acpxRecordId"`
+	SessionID string `json:"acpSessionId"`
+	Schema    string `json:"schema"`
+	ACPX      *struct {
 		CurrentModelID string                    `json:"current_model_id"`
 		ConfigOptions  *[]acpSelectOptionPayload `json:"config_options"`
 	} `json:"acpx"`
@@ -353,7 +356,9 @@ func ParseSessionCapabilitySnapshot(payload []byte, adapter AdapterEvidence, ret
 		issues.add(CapabilityIssueMalformedResponse)
 		return SelectionCapabilities{}, issues.err()
 	}
-	return ParseSessionConfigOptions(projection, adapter, retention)
+	state, err := ParseSessionConfigOptions(projection, adapter, retention)
+	state.recordID, state.sessionID = snapshot.RecordID, snapshot.SessionID
+	return state, err
 }
 
 // AcquireSelectionCapabilities uses only ACPX's public strict-JSON command

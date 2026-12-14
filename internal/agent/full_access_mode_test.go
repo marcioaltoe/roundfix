@@ -164,10 +164,13 @@ func fullAccessSnapshotForTest(t *testing.T, runtime RuntimeSpec, modes []string
 		reasoningID = "effort"
 	}
 	var snapshot struct {
-		Schema string `json:"schema"`
-		ACPX   struct {
-			Model   string           `json:"current_model_id"`
-			Options []map[string]any `json:"config_options"`
+		Schema  string `json:"schema"`
+		Record  string `json:"acpxRecordId"`
+		Session string `json:"acpSessionId"`
+		ACPX    struct {
+			Model   string            `json:"current_model_id"`
+			Desired map[string]string `json:"desired_config_options"`
+			Options []map[string]any  `json:"config_options"`
 		} `json:"acpx"`
 	}
 	payload := sessionCapabilitySnapshotFixture(t, runtime.Model, []string{runtime.Model}, reasoningID, runtime.ReasoningEffort, []string{runtime.ReasoningEffort})
@@ -198,8 +201,13 @@ func assertFullAccessCalls(t *testing.T, harness *fakeACPXHarness, want []string
 	t.Helper()
 	var got []string
 	shows := make(map[string]int)
+	liveCodex := make(map[string]bool)
 	for _, call := range readJSONInvocations(t, harness.invocationsPath) {
 		switch fakeACPXCommandKey(call) {
+		case "prompt":
+			if containsArg(call, "codex") {
+				liveCodex[invocationValue(call, "-s")] = true
+			}
 		case "set-mode":
 			for i, arg := range call {
 				if arg == "set-mode" {
@@ -222,6 +230,12 @@ func assertFullAccessCalls(t *testing.T, harness *fakeACPXHarness, want []string
 		t.Fatalf("access calls = %#v, want %#v", got, want)
 	}
 	for session, count := range shows {
+		if liveCodex[session] {
+			if count != 3 {
+				t.Fatalf("Codex selection requires initial, pre-prompt and final readback for %s: %d", session, count)
+			}
+			continue
+		}
 		if count > 2 {
 			t.Fatalf("unexpected extra sessions show calls for %s: %d", session, count)
 		}
