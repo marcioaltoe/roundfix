@@ -1,0 +1,205 @@
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes
+=== PAUSE TestCodexSelectionThirdRecoveryOutcomes
+=== RUN   TestCodexSelectionThirdRecoveryRejections
+=== PAUSE TestCodexSelectionThirdRecoveryRejections
+=== RUN   TestCodexSelectionThirdRecoveryPermissionBoundaries
+=== PAUSE TestCodexSelectionThirdRecoveryPermissionBoundaries
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation
+=== PAUSE TestCodexSelectionThirdRecoveryContextCancellation
+=== CONT  TestCodexSelectionThirdRecoveryOutcomes
+=== CONT  TestCodexSelectionThirdRecoveryPermissionBoundaries
+=== RUN   TestCodexSelectionThirdRecoveryPermissionBoundaries/not-end-turn
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/fresh/readonly-false
+=== CONT  TestCodexSelectionThirdRecoveryRejections
+=== CONT  TestCodexSelectionThirdRecoveryContextCancellation
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_model/exit-0/work-false
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-3/fresh
+=== NAME  TestCodexSelectionThirdRecoveryRejections/set_model/exit-0/work-false
+    codex_effort_test.go:847: missing safe context: {Step: Message: PromptSent:false FromPrompt:false} / Agent Selection failed for runtime "codex": missing session/prompt stop reason: synthetic-private-rejection-marker
+    codex_effort_test.go:850: private marker exposed: Agent Selection failed for runtime "codex": missing session/prompt stop reason: synthetic-private-rejection-marker / {Step: Message: PromptSent:false FromPrompt:false}
+    codex_effort_test.go:868: log exposed marker
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_model/exit-0/work-true
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-3/error-then-result
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/fresh/readonly-true
+=== NAME  TestCodexSelectionThirdRecoveryPermissionBoundaries/not-end-turn
+    codex_effort_test.go:905: permission boundary accepted
+    codex_effort_test.go:910: receipts=1 want=0
+=== RUN   TestCodexSelectionThirdRecoveryPermissionBoundaries/invalid-proof
+=== NAME  TestCodexSelectionThirdRecoveryRejections/set_model/exit-0/work-true
+    codex_effort_test.go:847: missing safe context: {Step: Message: PromptSent:false FromPrompt:false} / Agent Batch failed: missing session/prompt stop reason: synthetic-private-rejection-marker
+    codex_effort_test.go:850: private marker exposed: Agent Batch failed: missing session/prompt stop reason: synthetic-private-rejection-marker / {Step: Message: PromptSent:false FromPrompt:false}
+    codex_effort_test.go:868: log exposed marker
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_model/exit-1/work-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/error-then-result/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-3/provider
+=== RUN   TestCodexSelectionThirdRecoveryPermissionBoundaries/inert
+    codex_effort_test.go:905: permission boundary accepted
+=== RUN   TestCodexSelectionThirdRecoveryPermissionBoundaries/missing-result
+=== NAME  TestCodexSelectionThirdRecoveryRejections/set_model/exit-1/work-false
+    codex_effort_test.go:847: missing safe context: {Step:session/set_model Message:synthetic-private-rejection-marker PromptSent:true FromPrompt:true} / Agent Selection failed for runtime "codex": agent/protocol error at session/set_model: synthetic-private-rejection-marker (JSON-RPC -32001): synthetic-private-rejection-marker
+    codex_effort_test.go:850: private marker exposed: Agent Selection failed for runtime "codex": agent/protocol error at session/set_model: synthetic-private-rejection-marker (JSON-RPC -32001): synthetic-private-rejection-marker / {Step:session/set_model Message:synthetic-private-rejection-marker PromptSent:true FromPrompt:true}
+    codex_effort_test.go:868: log exposed marker
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_model/exit-1/work-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/error-then-result/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-5/fresh
+--- FAIL: TestCodexSelectionThirdRecoveryPermissionBoundaries (0.46s)
+    --- FAIL: TestCodexSelectionThirdRecoveryPermissionBoundaries/not-end-turn (0.16s)
+    --- PASS: TestCodexSelectionThirdRecoveryPermissionBoundaries/invalid-proof (0.14s)
+    --- FAIL: TestCodexSelectionThirdRecoveryPermissionBoundaries/inert (0.03s)
+    --- PASS: TestCodexSelectionThirdRecoveryPermissionBoundaries/missing-result (0.13s)
+=== NAME  TestCodexSelectionThirdRecoveryRejections/set_model/exit-1/work-true
+    codex_effort_test.go:847: missing safe context: {Step:session/set_model Message:synthetic-private-rejection-marker PromptSent:true FromPrompt:true} / Agent Batch failed after acpx exited with code 1: agent/protocol error at session/set_model: synthetic-private-rejection-marker (JSON-RPC -32001): synthetic-private-rejection-marker
+    codex_effort_test.go:850: private marker exposed: Agent Batch failed after acpx exited with code 1: agent/protocol error at session/set_model: synthetic-private-rejection-marker (JSON-RPC -32001): synthetic-private-rejection-marker / {Step:session/set_model Message:synthetic-private-rejection-marker PromptSent:true FromPrompt:true}
+    codex_effort_test.go:868: log exposed marker
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-0/work-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/provider/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-5/error-then-result
+=== NAME  TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-0/work-false
+    codex_effort_test.go:847: missing safe context: {Step: Message: PromptSent:false FromPrompt:false} / Agent Selection failed for runtime "codex": missing session/prompt stop reason: synthetic-private-rejection-marker
+    codex_effort_test.go:850: private marker exposed: Agent Selection failed for runtime "codex": missing session/prompt stop reason: synthetic-private-rejection-marker / {Step: Message: PromptSent:false FromPrompt:false}
+    codex_effort_test.go:868: log exposed marker
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-0/work-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/provider/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-5/provider
+=== NAME  TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-0/work-true
+    codex_effort_test.go:847: missing safe context: {Step: Message: PromptSent:false FromPrompt:false} / Agent Batch failed: missing session/prompt stop reason: synthetic-private-rejection-marker
+    codex_effort_test.go:850: private marker exposed: Agent Batch failed: missing session/prompt stop reason: synthetic-private-rejection-marker / {Step: Message: PromptSent:false FromPrompt:false}
+    codex_effort_test.go:868: log exposed marker
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-1/work-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/fresh/readonly-false
+--- PASS: TestCodexSelectionThirdRecoveryContextCancellation (0.79s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-3/fresh (0.15s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-3/error-then-result (0.15s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-3/provider (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-5/fresh (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-5/error-then-result (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-5/provider (0.12s)
+=== NAME  TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-1/work-false
+    codex_effort_test.go:847: missing safe context: {Step:session/set_config_option Message:synthetic-private-rejection-marker PromptSent:true FromPrompt:true} / Agent Selection failed for runtime "codex": agent/protocol error at session/set_config_option: synthetic-private-rejection-marker (JSON-RPC -32001): synthetic-private-rejection-marker
+    codex_effort_test.go:850: private marker exposed: Agent Selection failed for runtime "codex": agent/protocol error at session/set_config_option: synthetic-private-rejection-marker (JSON-RPC -32001): synthetic-private-rejection-marker / {Step:session/set_config_option Message:synthetic-private-rejection-marker PromptSent:true FromPrompt:true}
+    codex_effort_test.go:868: log exposed marker
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-1/work-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/fresh/readonly-true
+=== NAME  TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-1/work-true
+    codex_effort_test.go:847: missing safe context: {Step:session/set_config_option Message:synthetic-private-rejection-marker PromptSent:true FromPrompt:true} / Agent Batch failed after acpx exited with code 1: agent/protocol error at session/set_config_option: synthetic-private-rejection-marker (JSON-RPC -32001): synthetic-private-rejection-marker
+    codex_effort_test.go:850: private marker exposed: Agent Batch failed after acpx exited with code 1: agent/protocol error at session/set_config_option: synthetic-private-rejection-marker (JSON-RPC -32001): synthetic-private-rejection-marker / {Step:session/set_config_option Message:synthetic-private-rejection-marker PromptSent:true FromPrompt:true}
+    codex_effort_test.go:868: log exposed marker
+--- FAIL: TestCodexSelectionThirdRecoveryRejections (0.93s)
+    --- FAIL: TestCodexSelectionThirdRecoveryRejections/set_model/exit-0/work-false (0.14s)
+    --- FAIL: TestCodexSelectionThirdRecoveryRejections/set_model/exit-0/work-true (0.13s)
+    --- FAIL: TestCodexSelectionThirdRecoveryRejections/set_model/exit-1/work-false (0.12s)
+    --- FAIL: TestCodexSelectionThirdRecoveryRejections/set_model/exit-1/work-true (0.13s)
+    --- FAIL: TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-0/work-false (0.11s)
+    --- FAIL: TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-0/work-true (0.11s)
+    --- FAIL: TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-1/work-false (0.10s)
+    --- FAIL: TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-1/work-true (0.10s)
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/error-then-result/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/error-then-result/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/provider/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/provider/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/fresh/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/fresh/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/error-then-result/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/error-then-result/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/provider/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/provider/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/fresh/readonly-false
+    codex_effort_test.go:738: success=false got <nil> <nil>
+    codex_effort_test.go:755: lost typed exit: <nil>
+    codex_effort_test.go:774: receipts=1 want=0
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/fresh/readonly-true
+    codex_effort_test.go:738: success=false got <nil> <nil>
+    codex_effort_test.go:755: lost typed exit: <nil>
+    codex_effort_test.go:774: receipts=1 want=0
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/error-then-result/readonly-false
+    codex_effort_test.go:755: lost typed exit: Agent Batch failed: acpx JSON-RPC error -1: correlated prompt diagnostic: original process diagnostic
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/error-then-result/readonly-true
+    codex_effort_test.go:755: lost typed exit: Agent Batch failed: acpx JSON-RPC error -1: correlated prompt diagnostic: original process diagnostic
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/provider/readonly-false
+    codex_effort_test.go:755: lost typed exit: Agent Batch failed: provider system error at session/prompt: retained work: original process diagnostic
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/provider/readonly-true
+    codex_effort_test.go:755: lost typed exit: Agent Batch failed: provider system error at session/prompt: retained work: original process diagnostic
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/fresh/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/fresh/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/error-then-result/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/error-then-result/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/provider/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/provider/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/fresh/readonly-false
+    codex_effort_test.go:738: success=false got <nil> <nil>
+    codex_effort_test.go:755: lost typed exit: <nil>
+    codex_effort_test.go:774: receipts=1 want=0
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/fresh/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/error-then-result/readonly-false
+    codex_effort_test.go:755: lost typed exit: Agent Batch failed: acpx JSON-RPC error -1: correlated prompt diagnostic: original process diagnostic
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/error-then-result/readonly-true
+    codex_effort_test.go:755: lost typed exit: Agent Batch failed: acpx JSON-RPC error -1: correlated prompt diagnostic: original process diagnostic
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/provider/readonly-false
+    codex_effort_test.go:755: lost typed exit: Agent Batch failed: provider system error at session/prompt: retained work: original process diagnostic
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/provider/readonly-true
+    codex_effort_test.go:755: lost typed exit: Agent Batch failed: provider system error at session/prompt: retained work: original process diagnostic
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/fresh/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/fresh/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/error-then-result/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/error-then-result/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/provider/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/provider/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/fresh/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/fresh/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/error-then-result/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/error-then-result/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/provider/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/provider/readonly-true
+--- FAIL: TestCodexSelectionThirdRecoveryOutcomes (5.72s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/fresh/readonly-false (0.15s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/fresh/readonly-true (0.15s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/error-then-result/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/error-then-result/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/provider/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/provider/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/fresh/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/fresh/readonly-true (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/error-then-result/readonly-false (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/error-then-result/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/provider/readonly-false (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/provider/readonly-true (0.09s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/fresh/readonly-false (0.09s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/fresh/readonly-true (0.09s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/error-then-result/readonly-false (0.09s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/error-then-result/readonly-true (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/provider/readonly-false (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/provider/readonly-true (0.10s)
+    --- FAIL: TestCodexSelectionThirdRecoveryOutcomes/exit-3/fresh/readonly-false (0.12s)
+    --- FAIL: TestCodexSelectionThirdRecoveryOutcomes/exit-3/fresh/readonly-true (0.12s)
+    --- FAIL: TestCodexSelectionThirdRecoveryOutcomes/exit-3/error-then-result/readonly-false (0.14s)
+    --- FAIL: TestCodexSelectionThirdRecoveryOutcomes/exit-3/error-then-result/readonly-true (0.16s)
+    --- FAIL: TestCodexSelectionThirdRecoveryOutcomes/exit-3/provider/readonly-false (0.15s)
+    --- FAIL: TestCodexSelectionThirdRecoveryOutcomes/exit-3/provider/readonly-true (0.15s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/fresh/readonly-false (0.15s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/fresh/readonly-true (0.14s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/error-then-result/readonly-false (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/error-then-result/readonly-true (0.14s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/provider/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/provider/readonly-true (0.12s)
+    --- FAIL: TestCodexSelectionThirdRecoveryOutcomes/exit-5/fresh/readonly-false (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-5/fresh/readonly-true (0.14s)
+    --- FAIL: TestCodexSelectionThirdRecoveryOutcomes/exit-5/error-then-result/readonly-false (0.11s)
+    --- FAIL: TestCodexSelectionThirdRecoveryOutcomes/exit-5/error-then-result/readonly-true (0.12s)
+    --- FAIL: TestCodexSelectionThirdRecoveryOutcomes/exit-5/provider/readonly-false (0.11s)
+    --- FAIL: TestCodexSelectionThirdRecoveryOutcomes/exit-5/provider/readonly-true (0.15s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/fresh/readonly-false (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/fresh/readonly-true (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/error-then-result/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/error-then-result/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/provider/readonly-false (0.14s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/provider/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/fresh/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/fresh/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/error-then-result/readonly-false (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/error-then-result/readonly-true (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/provider/readonly-false (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/provider/readonly-true (0.12s)
+FAIL
+suiteguard: guard cost: measured 3790 paths; fingerprint took 436.88934ms before and 410.116373ms after
+FAIL	roundfix/internal/agent	6.632s
+FAIL

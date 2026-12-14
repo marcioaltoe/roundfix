@@ -1,0 +1,485 @@
+=== RUN   TestCodexPromptSelection
+=== RUN   TestCodexPromptSelection/argument_scope
+=== RUN   TestCodexPromptSelection/argument_scope/empty_effort
+=== RUN   TestCodexPromptSelection/argument_scope/unprepared
+=== RUN   TestCodexPromptSelection/argument_scope/inert
+=== RUN   TestCodexPromptSelection/argument_scope/other_runtime
+=== RUN   TestCodexPromptSelection/argument_scope/disposable
+=== RUN   TestCodexPromptSelection/measured_explicit_model_suppresses_effort_replay
+=== RUN   TestCodexPromptSelection/replacement/high
+=== RUN   TestCodexPromptSelection/stable/high
+=== RUN   TestCodexPromptSelection/repair/high
+=== RUN   TestCodexPromptSelection/repair-drift/high
+=== RUN   TestCodexPromptSelection/split-pair/high
+=== RUN   TestCodexPromptSelection/record-change/high
+=== RUN   TestCodexPromptSelection/missing-id/high
+=== RUN   TestCodexPromptSelection/silent-skip/high
+=== RUN   TestCodexPromptSelection/wrong-model/high
+=== RUN   TestCodexPromptSelection/missing-response/high
+=== RUN   TestCodexPromptSelection/unrelated-id/high
+=== RUN   TestCodexPromptSelection/ambiguous/high
+=== RUN   TestCodexPromptSelection/rejected/high
+=== RUN   TestCodexPromptSelection/final-mismatch/high
+=== RUN   TestCodexPromptSelection/nonzero/high
+=== RUN   TestCodexPromptSelection/stale-after-rejection/high
+=== RUN   TestCodexPromptSelection/changed-set-record/high
+=== RUN   TestCodexPromptSelection/missing-set-id/high
+=== RUN   TestCodexPromptSelection/selection-drift/high
+=== RUN   TestCodexPromptSelection/no-prompt/high
+=== RUN   TestCodexPromptSelection/mismatch-nonzero/high
+=== RUN   TestCodexPromptSelection/readonly-mismatch/high
+=== RUN   TestCodexPromptSelection/readonly/high
+=== RUN   TestCodexPromptSelection/replacement/low
+=== RUN   TestCodexPromptSelection/stable/low
+=== RUN   TestCodexPromptSelection/repair/low
+=== RUN   TestCodexPromptSelection/repair-drift/low
+=== RUN   TestCodexPromptSelection/split-pair/low
+=== RUN   TestCodexPromptSelection/record-change/low
+=== RUN   TestCodexPromptSelection/missing-id/low
+=== RUN   TestCodexPromptSelection/silent-skip/low
+=== RUN   TestCodexPromptSelection/wrong-model/low
+=== RUN   TestCodexPromptSelection/missing-response/low
+=== RUN   TestCodexPromptSelection/unrelated-id/low
+=== RUN   TestCodexPromptSelection/ambiguous/low
+=== RUN   TestCodexPromptSelection/rejected/low
+=== RUN   TestCodexPromptSelection/final-mismatch/low
+=== RUN   TestCodexPromptSelection/nonzero/low
+=== RUN   TestCodexPromptSelection/stale-after-rejection/low
+=== RUN   TestCodexPromptSelection/changed-set-record/low
+=== RUN   TestCodexPromptSelection/missing-set-id/low
+=== RUN   TestCodexPromptSelection/selection-drift/low
+=== RUN   TestCodexPromptSelection/no-prompt/low
+=== RUN   TestCodexPromptSelection/mismatch-nonzero/low
+=== RUN   TestCodexPromptSelection/readonly-mismatch/low
+=== RUN   TestCodexPromptSelection/readonly/low
+=== RUN   TestCodexPromptSelection/replacement/high/custom
+=== RUN   TestCodexPromptSelection/stable/high/custom
+=== RUN   TestCodexPromptSelection/repair/high/custom
+=== RUN   TestCodexPromptSelection/repair-drift/high/custom
+=== RUN   TestCodexPromptSelection/split-pair/high/custom
+=== RUN   TestCodexPromptSelection/record-change/high/custom
+=== RUN   TestCodexPromptSelection/missing-id/high/custom
+=== RUN   TestCodexPromptSelection/silent-skip/high/custom
+=== RUN   TestCodexPromptSelection/wrong-model/high/custom
+=== RUN   TestCodexPromptSelection/missing-response/high/custom
+=== RUN   TestCodexPromptSelection/unrelated-id/high/custom
+=== RUN   TestCodexPromptSelection/ambiguous/high/custom
+=== RUN   TestCodexPromptSelection/rejected/high/custom
+=== RUN   TestCodexPromptSelection/final-mismatch/high/custom
+=== RUN   TestCodexPromptSelection/nonzero/high/custom
+=== RUN   TestCodexPromptSelection/stale-after-rejection/high/custom
+=== RUN   TestCodexPromptSelection/changed-set-record/high/custom
+=== RUN   TestCodexPromptSelection/missing-set-id/high/custom
+=== RUN   TestCodexPromptSelection/selection-drift/high/custom
+=== RUN   TestCodexPromptSelection/no-prompt/high/custom
+=== RUN   TestCodexPromptSelection/mismatch-nonzero/high/custom
+=== RUN   TestCodexPromptSelection/readonly-mismatch/high/custom
+=== RUN   TestCodexPromptSelection/readonly/high/custom
+=== RUN   TestCodexPromptSelection/replacement/low/custom
+=== RUN   TestCodexPromptSelection/stable/low/custom
+=== RUN   TestCodexPromptSelection/repair/low/custom
+=== RUN   TestCodexPromptSelection/repair-drift/low/custom
+=== RUN   TestCodexPromptSelection/split-pair/low/custom
+=== RUN   TestCodexPromptSelection/record-change/low/custom
+=== RUN   TestCodexPromptSelection/missing-id/low/custom
+=== RUN   TestCodexPromptSelection/silent-skip/low/custom
+=== RUN   TestCodexPromptSelection/wrong-model/low/custom
+=== RUN   TestCodexPromptSelection/missing-response/low/custom
+=== RUN   TestCodexPromptSelection/unrelated-id/low/custom
+=== RUN   TestCodexPromptSelection/ambiguous/low/custom
+=== RUN   TestCodexPromptSelection/rejected/low/custom
+=== RUN   TestCodexPromptSelection/final-mismatch/low/custom
+=== RUN   TestCodexPromptSelection/nonzero/low/custom
+=== RUN   TestCodexPromptSelection/stale-after-rejection/low/custom
+=== RUN   TestCodexPromptSelection/changed-set-record/low/custom
+=== RUN   TestCodexPromptSelection/missing-set-id/low/custom
+=== RUN   TestCodexPromptSelection/selection-drift/low/custom
+=== RUN   TestCodexPromptSelection/no-prompt/low/custom
+=== RUN   TestCodexPromptSelection/mismatch-nonzero/low/custom
+=== RUN   TestCodexPromptSelection/readonly-mismatch/low/custom
+=== RUN   TestCodexPromptSelection/readonly/low/custom
+--- PASS: TestCodexPromptSelection (12.64s)
+    --- PASS: TestCodexPromptSelection/argument_scope (0.28s)
+        --- PASS: TestCodexPromptSelection/argument_scope/empty_effort (0.06s)
+        --- PASS: TestCodexPromptSelection/argument_scope/unprepared (0.02s)
+        --- PASS: TestCodexPromptSelection/argument_scope/inert (0.02s)
+        --- PASS: TestCodexPromptSelection/argument_scope/other_runtime (0.07s)
+        --- PASS: TestCodexPromptSelection/argument_scope/disposable (0.11s)
+    --- PASS: TestCodexPromptSelection/measured_explicit_model_suppresses_effort_replay (0.09s)
+    --- PASS: TestCodexPromptSelection/replacement/high (0.12s)
+    --- PASS: TestCodexPromptSelection/stable/high (0.19s)
+    --- PASS: TestCodexPromptSelection/repair/high (0.17s)
+    --- PASS: TestCodexPromptSelection/repair-drift/high (0.13s)
+    --- PASS: TestCodexPromptSelection/split-pair/high (0.08s)
+    --- PASS: TestCodexPromptSelection/record-change/high (0.09s)
+    --- PASS: TestCodexPromptSelection/missing-id/high (0.09s)
+    --- PASS: TestCodexPromptSelection/silent-skip/high (0.10s)
+    --- PASS: TestCodexPromptSelection/wrong-model/high (0.10s)
+    --- PASS: TestCodexPromptSelection/missing-response/high (0.10s)
+    --- PASS: TestCodexPromptSelection/unrelated-id/high (0.10s)
+    --- PASS: TestCodexPromptSelection/ambiguous/high (0.10s)
+    --- PASS: TestCodexPromptSelection/rejected/high (0.14s)
+    --- PASS: TestCodexPromptSelection/final-mismatch/high (0.13s)
+    --- PASS: TestCodexPromptSelection/nonzero/high (0.13s)
+    --- PASS: TestCodexPromptSelection/stale-after-rejection/high (0.12s)
+    --- PASS: TestCodexPromptSelection/changed-set-record/high (0.09s)
+    --- PASS: TestCodexPromptSelection/missing-set-id/high (0.09s)
+    --- PASS: TestCodexPromptSelection/selection-drift/high (0.16s)
+    --- PASS: TestCodexPromptSelection/no-prompt/high (0.10s)
+    --- PASS: TestCodexPromptSelection/mismatch-nonzero/high (0.10s)
+    --- PASS: TestCodexPromptSelection/readonly-mismatch/high (0.09s)
+    --- PASS: TestCodexPromptSelection/readonly/high (0.17s)
+    --- PASS: TestCodexPromptSelection/replacement/low (0.22s)
+    --- PASS: TestCodexPromptSelection/stable/low (0.31s)
+    --- PASS: TestCodexPromptSelection/repair/low (0.33s)
+    --- PASS: TestCodexPromptSelection/repair-drift/low (0.29s)
+    --- PASS: TestCodexPromptSelection/split-pair/low (0.11s)
+    --- PASS: TestCodexPromptSelection/record-change/low (0.10s)
+    --- PASS: TestCodexPromptSelection/missing-id/low (0.09s)
+    --- PASS: TestCodexPromptSelection/silent-skip/low (0.11s)
+    --- PASS: TestCodexPromptSelection/wrong-model/low (0.13s)
+    --- PASS: TestCodexPromptSelection/missing-response/low (0.16s)
+    --- PASS: TestCodexPromptSelection/unrelated-id/low (0.20s)
+    --- PASS: TestCodexPromptSelection/ambiguous/low (0.18s)
+    --- PASS: TestCodexPromptSelection/rejected/low (0.22s)
+    --- PASS: TestCodexPromptSelection/final-mismatch/low (0.19s)
+    --- PASS: TestCodexPromptSelection/nonzero/low (0.15s)
+    --- PASS: TestCodexPromptSelection/stale-after-rejection/low (0.15s)
+    --- PASS: TestCodexPromptSelection/changed-set-record/low (0.09s)
+    --- PASS: TestCodexPromptSelection/missing-set-id/low (0.09s)
+    --- PASS: TestCodexPromptSelection/selection-drift/low (0.18s)
+    --- PASS: TestCodexPromptSelection/no-prompt/low (0.12s)
+    --- PASS: TestCodexPromptSelection/mismatch-nonzero/low (0.13s)
+    --- PASS: TestCodexPromptSelection/readonly-mismatch/low (0.12s)
+    --- PASS: TestCodexPromptSelection/readonly/low (0.13s)
+    --- PASS: TestCodexPromptSelection/replacement/high/custom (0.14s)
+    --- PASS: TestCodexPromptSelection/stable/high/custom (0.20s)
+    --- PASS: TestCodexPromptSelection/repair/high/custom (0.17s)
+    --- PASS: TestCodexPromptSelection/repair-drift/high/custom (0.16s)
+    --- PASS: TestCodexPromptSelection/split-pair/high/custom (0.11s)
+    --- PASS: TestCodexPromptSelection/record-change/high/custom (0.11s)
+    --- PASS: TestCodexPromptSelection/missing-id/high/custom (0.11s)
+    --- PASS: TestCodexPromptSelection/silent-skip/high/custom (0.13s)
+    --- PASS: TestCodexPromptSelection/wrong-model/high/custom (0.14s)
+    --- PASS: TestCodexPromptSelection/missing-response/high/custom (0.15s)
+    --- PASS: TestCodexPromptSelection/unrelated-id/high/custom (0.13s)
+    --- PASS: TestCodexPromptSelection/ambiguous/high/custom (0.13s)
+    --- PASS: TestCodexPromptSelection/rejected/high/custom (0.12s)
+    --- PASS: TestCodexPromptSelection/final-mismatch/high/custom (0.14s)
+    --- PASS: TestCodexPromptSelection/nonzero/high/custom (0.14s)
+    --- PASS: TestCodexPromptSelection/stale-after-rejection/high/custom (0.13s)
+    --- PASS: TestCodexPromptSelection/changed-set-record/high/custom (0.10s)
+    --- PASS: TestCodexPromptSelection/missing-set-id/high/custom (0.08s)
+    --- PASS: TestCodexPromptSelection/selection-drift/high/custom (0.18s)
+    --- PASS: TestCodexPromptSelection/no-prompt/high/custom (0.12s)
+    --- PASS: TestCodexPromptSelection/mismatch-nonzero/high/custom (0.11s)
+    --- PASS: TestCodexPromptSelection/readonly-mismatch/high/custom (0.10s)
+    --- PASS: TestCodexPromptSelection/readonly/high/custom (0.14s)
+    --- PASS: TestCodexPromptSelection/replacement/low/custom (0.15s)
+    --- PASS: TestCodexPromptSelection/stable/low/custom (0.18s)
+    --- PASS: TestCodexPromptSelection/repair/low/custom (0.19s)
+    --- PASS: TestCodexPromptSelection/repair-drift/low/custom (0.16s)
+    --- PASS: TestCodexPromptSelection/split-pair/low/custom (0.08s)
+    --- PASS: TestCodexPromptSelection/record-change/low/custom (0.09s)
+    --- PASS: TestCodexPromptSelection/missing-id/low/custom (0.09s)
+    --- PASS: TestCodexPromptSelection/silent-skip/low/custom (0.11s)
+    --- PASS: TestCodexPromptSelection/wrong-model/low/custom (0.10s)
+    --- PASS: TestCodexPromptSelection/missing-response/low/custom (0.10s)
+    --- PASS: TestCodexPromptSelection/unrelated-id/low/custom (0.10s)
+    --- PASS: TestCodexPromptSelection/ambiguous/low/custom (0.10s)
+    --- PASS: TestCodexPromptSelection/rejected/low/custom (0.11s)
+    --- PASS: TestCodexPromptSelection/final-mismatch/low/custom (0.12s)
+    --- PASS: TestCodexPromptSelection/nonzero/low/custom (0.15s)
+    --- PASS: TestCodexPromptSelection/stale-after-rejection/low/custom (0.13s)
+    --- PASS: TestCodexPromptSelection/changed-set-record/low/custom (0.07s)
+    --- PASS: TestCodexPromptSelection/missing-set-id/low/custom (0.08s)
+    --- PASS: TestCodexPromptSelection/selection-drift/low/custom (0.18s)
+    --- PASS: TestCodexPromptSelection/no-prompt/low/custom (0.10s)
+    --- PASS: TestCodexPromptSelection/mismatch-nonzero/low/custom (0.10s)
+    --- PASS: TestCodexPromptSelection/readonly-mismatch/low/custom (0.10s)
+    --- PASS: TestCodexPromptSelection/readonly/low/custom (0.12s)
+=== RUN   TestCodexSelectionProofCorrectionObserver
+=== PAUSE TestCodexSelectionProofCorrectionObserver
+=== RUN   TestCodexSelectionProofCorrectionProcess
+=== PAUSE TestCodexSelectionProofCorrectionProcess
+=== RUN   TestCodexSelectionSecondRecoveryObserver
+=== PAUSE TestCodexSelectionSecondRecoveryObserver
+=== RUN   TestCodexSelectionSecondRecoveryProcess
+=== PAUSE TestCodexSelectionSecondRecoveryProcess
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes
+=== PAUSE TestCodexSelectionThirdRecoveryOutcomes
+=== RUN   TestCodexSelectionThirdRecoveryRejections
+=== PAUSE TestCodexSelectionThirdRecoveryRejections
+=== RUN   TestCodexSelectionThirdRecoveryPermissionBoundaries
+=== PAUSE TestCodexSelectionThirdRecoveryPermissionBoundaries
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation
+=== PAUSE TestCodexSelectionThirdRecoveryContextCancellation
+=== CONT  TestCodexSelectionProofCorrectionObserver
+=== CONT  TestCodexSelectionThirdRecoveryOutcomes
+=== CONT  TestCodexSelectionSecondRecoveryObserver
+=== CONT  TestCodexSelectionThirdRecoveryPermissionBoundaries
+=== RUN   TestCodexSelectionThirdRecoveryPermissionBoundaries/not-end-turn
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/fresh/readonly-false
+=== RUN   TestCodexSelectionProofCorrectionObserver/unrelated
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-load-replacement
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-new-superseded
+=== RUN   TestCodexSelectionProofCorrectionObserver/prompt-error
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-new-replacement
+=== RUN   TestCodexSelectionProofCorrectionObserver/unknown
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-resume-replacement
+=== RUN   TestCodexSelectionProofCorrectionObserver/malformed-prompt
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-resume-superseded
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-load-superseded
+=== RUN   TestCodexSelectionProofCorrectionObserver/error-then-result
+--- PASS: TestCodexSelectionSecondRecoveryObserver (0.00s)
+    --- PASS: TestCodexSelectionSecondRecoveryObserver/stale-load-replacement (0.00s)
+    --- PASS: TestCodexSelectionSecondRecoveryObserver/stale-new-superseded (0.00s)
+    --- PASS: TestCodexSelectionSecondRecoveryObserver/stale-new-replacement (0.00s)
+    --- PASS: TestCodexSelectionSecondRecoveryObserver/stale-resume-replacement (0.00s)
+    --- PASS: TestCodexSelectionSecondRecoveryObserver/stale-resume-superseded (0.00s)
+    --- PASS: TestCodexSelectionSecondRecoveryObserver/stale-load-superseded (0.00s)
+=== CONT  TestCodexSelectionProofCorrectionProcess
+=== RUN   TestCodexSelectionProofCorrectionProcess/fresh
+=== RUN   TestCodexSelectionProofCorrectionObserver/stable
+=== RUN   TestCodexSelectionProofCorrectionObserver/malformed-resume-error
+=== RUN   TestCodexSelectionProofCorrectionObserver/fresh
+=== RUN   TestCodexSelectionProofCorrectionObserver/malformed-new
+=== RUN   TestCodexSelectionProofCorrectionObserver/before-establishment
+=== RUN   TestCodexSelectionProofCorrectionObserver/malformed-option
+=== RUN   TestCodexSelectionProofCorrectionObserver/malformed-resume
+=== RUN   TestCodexSelectionProofCorrectionObserver/null-resume
+=== RUN   TestCodexSelectionProofCorrectionObserver/malformed-reply
+=== RUN   TestCodexSelectionProofCorrectionObserver/provider
+=== RUN   TestCodexSelectionProofCorrectionObserver/load
+=== RUN   TestCodexSelectionProofCorrectionObserver/delayed
+--- PASS: TestCodexSelectionProofCorrectionObserver (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/unrelated (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/prompt-error (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/unknown (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/malformed-prompt (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/error-then-result (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/stable (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/malformed-resume-error (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/fresh (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/malformed-new (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/before-establishment (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/malformed-option (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/malformed-resume (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/null-resume (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/malformed-reply (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/provider (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/load (0.00s)
+    --- PASS: TestCodexSelectionProofCorrectionObserver/delayed (0.00s)
+=== CONT  TestCodexSelectionThirdRecoveryContextCancellation
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-3/fresh
+=== RUN   TestCodexSelectionThirdRecoveryPermissionBoundaries/invalid-proof
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/fresh/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-3/error-then-result
+=== RUN   TestCodexSelectionProofCorrectionProcess/stable
+=== RUN   TestCodexSelectionThirdRecoveryPermissionBoundaries/inert
+=== RUN   TestCodexSelectionThirdRecoveryPermissionBoundaries/missing-result
+=== RUN   TestCodexSelectionProofCorrectionProcess/load
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/error-then-result/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-3/provider
+--- PASS: TestCodexSelectionThirdRecoveryPermissionBoundaries (0.52s)
+    --- PASS: TestCodexSelectionThirdRecoveryPermissionBoundaries/not-end-turn (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryPermissionBoundaries/invalid-proof (0.16s)
+    --- PASS: TestCodexSelectionThirdRecoveryPermissionBoundaries/inert (0.03s)
+    --- PASS: TestCodexSelectionThirdRecoveryPermissionBoundaries/missing-result (0.20s)
+=== CONT  TestCodexSelectionThirdRecoveryRejections
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_model/exit-0/work-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/error-then-result/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-5/fresh
+=== RUN   TestCodexSelectionProofCorrectionProcess/unknown
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_model/exit-0/work-true
+=== RUN   TestCodexSelectionProofCorrectionProcess/before-establishment
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/provider/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-5/error-then-result
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_model/exit-1/work-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-0/provider/readonly-true
+=== RUN   TestCodexSelectionProofCorrectionProcess/delayed
+=== RUN   TestCodexSelectionThirdRecoveryContextCancellation/exit-5/provider
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_model/exit-1/work-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/fresh/readonly-false
+=== RUN   TestCodexSelectionProofCorrectionProcess/malformed-option
+--- PASS: TestCodexSelectionThirdRecoveryContextCancellation (0.94s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-3/fresh (0.15s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-3/error-then-result (0.21s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-3/provider (0.17s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-5/fresh (0.14s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-5/error-then-result (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryContextCancellation/exit-5/provider (0.15s)
+=== CONT  TestCodexSelectionSecondRecoveryProcess
+=== RUN   TestCodexSelectionSecondRecoveryProcess/stale-new-replacement
+=== RUN   TestCodexSelectionProofCorrectionProcess/malformed-prompt
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-0/work-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/fresh/readonly-true
+=== RUN   TestCodexSelectionSecondRecoveryProcess/stale-resume-replacement
+=== RUN   TestCodexSelectionProofCorrectionProcess/malformed-resume
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-0/work-true
+=== RUN   TestCodexSelectionSecondRecoveryProcess/stale-load-replacement
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/error-then-result/readonly-false
+=== RUN   TestCodexSelectionProofCorrectionProcess/malformed-new
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-1/work-false
+=== RUN   TestCodexSelectionSecondRecoveryProcess/infrastructure-protocol
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/error-then-result/readonly-true
+=== RUN   TestCodexSelectionProofCorrectionProcess/null-resume
+=== RUN   TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-1/work-true
+=== RUN   TestCodexSelectionSecondRecoveryProcess/infrastructure-provider
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/provider/readonly-false
+=== RUN   TestCodexSelectionProofCorrectionProcess/malformed-reply
+--- PASS: TestCodexSelectionThirdRecoveryRejections (1.07s)
+    --- PASS: TestCodexSelectionThirdRecoveryRejections/set_model/exit-0/work-false (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryRejections/set_model/exit-0/work-true (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryRejections/set_model/exit-1/work-false (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryRejections/set_model/exit-1/work-true (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-0/work-false (0.14s)
+    --- PASS: TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-0/work-true (0.15s)
+    --- PASS: TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-1/work-false (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryRejections/set_config_option/exit-1/work-true (0.14s)
+=== RUN   TestCodexSelectionSecondRecoveryProcess/infrastructure-parsed
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-1/provider/readonly-true
+=== RUN   TestCodexSelectionProofCorrectionProcess/unrelated
+=== RUN   TestCodexSelectionSecondRecoveryProcess/cancel-protocol
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/fresh/readonly-false
+=== RUN   TestCodexSelectionSecondRecoveryProcess/cancel-provider
+=== RUN   TestCodexSelectionProofCorrectionProcess/provider
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/fresh/readonly-true
+=== RUN   TestCodexSelectionProofCorrectionProcess/provider-nonzero
+=== RUN   TestCodexSelectionSecondRecoveryProcess/rejection-set_config_option
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/error-then-result/readonly-false
+=== RUN   TestCodexSelectionProofCorrectionProcess/prompt-error
+=== RUN   TestCodexSelectionSecondRecoveryProcess/rejection-set_model
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/error-then-result/readonly-true
+--- PASS: TestCodexSelectionSecondRecoveryProcess (1.19s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/stale-new-replacement (0.13s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/stale-resume-replacement (0.13s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/stale-load-replacement (0.14s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/infrastructure-protocol (0.12s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/infrastructure-provider (0.13s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/infrastructure-parsed (0.12s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/cancel-protocol (0.11s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/cancel-provider (0.11s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/rejection-set_config_option (0.10s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/rejection-set_model (0.11s)
+=== RUN   TestCodexSelectionProofCorrectionProcess/error-then-result
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/provider/readonly-false
+=== RUN   TestCodexSelectionProofCorrectionProcess/error-then-result-nonzero
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-2/provider/readonly-true
+=== RUN   TestCodexSelectionProofCorrectionProcess/malformed-resume-error
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/fresh/readonly-false
+=== RUN   TestCodexSelectionProofCorrectionProcess/authentication
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/fresh/readonly-true
+=== RUN   TestCodexSelectionProofCorrectionProcess/process
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/error-then-result/readonly-false
+=== RUN   TestCodexSelectionProofCorrectionProcess/cancel
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/error-then-result/readonly-true
+=== RUN   TestCodexSelectionProofCorrectionProcess/nonzero
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/provider/readonly-false
+=== RUN   TestCodexSelectionProofCorrectionProcess/readonly
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-3/provider/readonly-true
+=== RUN   TestCodexSelectionProofCorrectionProcess/nonzero-invalid
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/fresh/readonly-false
+=== RUN   TestCodexSelectionProofCorrectionProcess/readonly-invalid
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/fresh/readonly-true
+--- PASS: TestCodexSelectionProofCorrectionProcess (3.29s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/fresh (0.16s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/stable (0.18s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/load (0.19s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/unknown (0.13s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/before-establishment (0.13s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/delayed (0.13s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/malformed-option (0.12s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/malformed-prompt (0.12s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/malformed-resume (0.16s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/malformed-new (0.11s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/null-resume (0.13s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/malformed-reply (0.13s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/unrelated (0.12s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/provider (0.10s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/provider-nonzero (0.10s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/prompt-error (0.11s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/error-then-result (0.11s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/error-then-result-nonzero (0.11s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/malformed-resume-error (0.10s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/authentication (0.10s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/process (0.12s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/cancel (0.11s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/nonzero (0.13s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/readonly (0.13s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/nonzero-invalid (0.11s)
+    --- PASS: TestCodexSelectionProofCorrectionProcess/readonly-invalid (0.13s)
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/error-then-result/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/error-then-result/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/provider/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-4/provider/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/fresh/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/fresh/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/error-then-result/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/error-then-result/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/provider/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-5/provider/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/fresh/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/fresh/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/error-then-result/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/error-then-result/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/provider/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-7/provider/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/fresh/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/fresh/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/error-then-result/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/error-then-result/readonly-true
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/provider/readonly-false
+=== RUN   TestCodexSelectionThirdRecoveryOutcomes/exit-130/provider/readonly-true
+--- PASS: TestCodexSelectionThirdRecoveryOutcomes (5.77s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/fresh/readonly-false (0.14s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/fresh/readonly-true (0.20s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/error-then-result/readonly-false (0.18s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/error-then-result/readonly-true (0.14s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/provider/readonly-false (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-0/provider/readonly-true (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/fresh/readonly-false (0.15s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/fresh/readonly-true (0.16s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/error-then-result/readonly-false (0.16s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/error-then-result/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/provider/readonly-false (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-1/provider/readonly-true (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/fresh/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/fresh/readonly-true (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/error-then-result/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/error-then-result/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/provider/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-2/provider/readonly-true (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-3/fresh/readonly-false (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-3/fresh/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-3/error-then-result/readonly-false (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-3/error-then-result/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-3/provider/readonly-false (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-3/provider/readonly-true (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/fresh/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/fresh/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/error-then-result/readonly-false (0.14s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/error-then-result/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/provider/readonly-false (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-4/provider/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-5/fresh/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-5/fresh/readonly-true (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-5/error-then-result/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-5/error-then-result/readonly-true (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-5/provider/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-5/provider/readonly-true (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/fresh/readonly-false (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/fresh/readonly-true (0.10s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/error-then-result/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/error-then-result/readonly-true (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/provider/readonly-false (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-7/provider/readonly-true (0.13s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/fresh/readonly-false (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/fresh/readonly-true (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/error-then-result/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/error-then-result/readonly-true (0.12s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/provider/readonly-false (0.11s)
+    --- PASS: TestCodexSelectionThirdRecoveryOutcomes/exit-130/provider/readonly-true (0.11s)
+PASS
+suiteguard: guard cost: measured 3790 paths; fingerprint took 406.110599ms before and 482.551904ms after
+ok  	roundfix/internal/agent	19.366s

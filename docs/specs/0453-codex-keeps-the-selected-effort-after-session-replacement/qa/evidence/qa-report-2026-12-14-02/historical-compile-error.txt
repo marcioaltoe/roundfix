@@ -1,0 +1,6 @@
+# roundfix/internal/agent [roundfix/internal/agent.test]
+./docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa/evidence/qa-report-2026-12-14-02/historical-tests.go.txt:749:20: undefined: TerminalPromptError
+./docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa/evidence/qa-report-2026-12-14-02/historical-tests.go.txt:877:20: undefined: TerminalPromptError
+./docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa/evidence/qa-report-2026-12-14-02/historical-tests.go.txt:962:12: undefined: codexThirdRecoveryCancelSink
+./docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa/evidence/qa-report-2026-12-14-02/historical-tests.go.txt:985:43: undefined: codexThirdRecoveryCancelSink
+FAIL	roundfix/internal/agent [build failed]

@@ -1,0 +1,345 @@
+=== RUN   TestAgentSelectionProfilesMacro
+=== PAUSE TestAgentSelectionProfilesMacro
+=== RUN   TestReviewCommandNamesAPromptThatIsTooLong
+=== PAUSE TestReviewCommandNamesAPromptThatIsTooLong
+=== RUN   TestReviewPromptTooLongKeepsFailurePrecedence
+=== PAUSE TestReviewPromptTooLongKeepsFailurePrecedence
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt
+=== PAUSE TestReviewTerminalOptionRejectionRetainsAttempt
+=== RUN   TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong
+=== PAUSE TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong
+=== RUN   TestReviewTerminalOptionRejectionDuringPreparation
+=== PAUSE TestReviewTerminalOptionRejectionDuringPreparation
+=== RUN   TestReviewTerminalMetadataIsIndependentOfDiagnostics
+=== PAUSE TestReviewTerminalMetadataIsIndependentOfDiagnostics
+=== RUN   TestReviewRetriesASelectionFailureBeforeThePromptOnce
+=== PAUSE TestReviewRetriesASelectionFailureBeforeThePromptOnce
+=== RUN   TestReviewRetriesAPromptProcessThatFailedBeforeSessionPrompt
+=== PAUSE TestReviewRetriesAPromptProcessThatFailedBeforeSessionPrompt
+=== RUN   TestReviewNeverRetriesAfterSessionPromptWasSent
+=== PAUSE TestReviewNeverRetriesAfterSessionPromptWasSent
+=== RUN   TestReviewActivatesTheFallbackAfterTheRetryFails
+=== PAUSE TestReviewActivatesTheFallbackAfterTheRetryFails
+=== RUN   TestReviewBlocksAfterTheRetryFailsWithoutFallback
+=== PAUSE TestReviewBlocksAfterTheRetryFailsWithoutFallback
+=== RUN   TestReviewDoesNotRetryAGenericPreparationError
+=== PAUSE TestReviewDoesNotRetryAGenericPreparationError
+=== RUN   TestReviewRoundTwoRetriesAResumedPromptBeforeSessionPrompt
+=== PAUSE TestReviewRoundTwoRetriesAResumedPromptBeforeSessionPrompt
+=== RUN   TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure
+=== PAUSE TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure
+=== RUN   TestReviewSelectionRetryBudgetSpansPreparationAndPrompt
+=== PAUSE TestReviewSelectionRetryBudgetSpansPreparationAndPrompt
+=== RUN   TestReviewFailureAfterRetryDoesNotActivateFallbackAfterPrompt
+=== PAUSE TestReviewFailureAfterRetryDoesNotActivateFallbackAfterPrompt
+=== RUN   TestReviewPreviousSelectionRetryDoesNotSuffixUnretriedFallbackFailure
+=== PAUSE TestReviewPreviousSelectionRetryDoesNotSuffixUnretriedFallbackFailure
+=== CONT  TestAgentSelectionProfilesMacro
+=== CONT  TestReviewNeverRetriesAfterSessionPromptWasSent
+=== RUN   TestAgentSelectionProfilesMacro/mixed_profiles_configure_validate_fallback_persist_and_stream
+=== CONT  TestReviewTerminalOptionRejectionDuringPreparation
+=== RUN   TestReviewTerminalOptionRejectionDuringPreparation/resumed-false
+=== CONT  TestReviewRetriesASelectionFailureBeforeThePromptOnce
+--- PASS: TestReviewRetriesASelectionFailureBeforeThePromptOnce (0.15s)
+=== CONT  TestReviewRetriesAPromptProcessThatFailedBeforeSessionPrompt
+=== RUN   TestReviewTerminalOptionRejectionDuringPreparation/resumed-true
+--- PASS: TestReviewNeverRetriesAfterSessionPromptWasSent (0.16s)
+=== CONT  TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong
+=== RUN   TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_model/exit-3/overflow-false
+--- PASS: TestReviewRetriesAPromptProcessThatFailedBeforeSessionPrompt (0.17s)
+=== CONT  TestReviewTerminalOptionRejectionRetainsAttempt
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/fresh
+=== RUN   TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_model/exit-3/overflow-true
+--- PASS: TestReviewTerminalOptionRejectionDuringPreparation (0.51s)
+    --- PASS: TestReviewTerminalOptionRejectionDuringPreparation/resumed-false (0.16s)
+    --- PASS: TestReviewTerminalOptionRejectionDuringPreparation/resumed-true (0.36s)
+=== CONT  TestReviewPromptTooLongKeepsFailurePrecedence
+=== RUN   TestReviewPromptTooLongKeepsFailurePrecedence/admission
+=== RUN   TestReviewPromptTooLongKeepsFailurePrecedence/timeout
+=== RUN   TestReviewPromptTooLongKeepsFailurePrecedence/Spec_read
+--- PASS: TestReviewPromptTooLongKeepsFailurePrecedence (0.00s)
+    --- PASS: TestReviewPromptTooLongKeepsFailurePrecedence/admission (0.00s)
+    --- PASS: TestReviewPromptTooLongKeepsFailurePrecedence/timeout (0.00s)
+    --- PASS: TestReviewPromptTooLongKeepsFailurePrecedence/Spec_read (0.00s)
+=== CONT  TestReviewCommandNamesAPromptThatIsTooLong
+=== RUN   TestReviewCommandNamesAPromptThatIsTooLong/runtime_failure
+=== RUN   TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_model/exit-5/overflow-false
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/segment-first
+=== RUN   TestReviewCommandNamesAPromptThatIsTooLong/parsed_result
+=== RUN   TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_model/exit-5/overflow-true
+=== RUN   TestReviewCommandNamesAPromptThatIsTooLong/transport_anomaly
+=== RUN   TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_config_option/exit-3/overflow-false
+=== RUN   TestReviewCommandNamesAPromptThatIsTooLong/trimmed_later_line
+=== RUN   TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_config_option/exit-3/overflow-true
+=== RUN   TestReviewCommandNamesAPromptThatIsTooLong/rune_boundary
+=== RUN   TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_config_option/exit-5/overflow-false
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/segment-later
+=== RUN   TestReviewCommandNamesAPromptThatIsTooLong/final_message
+=== RUN   TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_config_option/exit-5/overflow-true
+=== RUN   TestReviewCommandNamesAPromptThatIsTooLong/refused_permission
+--- PASS: TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong (1.36s)
+    --- PASS: TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_model/exit-3/overflow-false (0.17s)
+    --- PASS: TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_model/exit-3/overflow-true (0.20s)
+    --- PASS: TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_model/exit-5/overflow-false (0.14s)
+    --- PASS: TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_model/exit-5/overflow-true (0.19s)
+    --- PASS: TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_config_option/exit-3/overflow-false (0.18s)
+    --- PASS: TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_config_option/exit-3/overflow-true (0.18s)
+    --- PASS: TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_config_option/exit-5/overflow-false (0.15s)
+    --- PASS: TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong/set_config_option/exit-5/overflow-true (0.14s)
+=== CONT  TestReviewTerminalMetadataIsIndependentOfDiagnostics
+=== RUN   TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-false/absent
+--- PASS: TestReviewCommandNamesAPromptThatIsTooLong (1.11s)
+    --- PASS: TestReviewCommandNamesAPromptThatIsTooLong/runtime_failure (0.16s)
+    --- PASS: TestReviewCommandNamesAPromptThatIsTooLong/parsed_result (0.17s)
+    --- PASS: TestReviewCommandNamesAPromptThatIsTooLong/transport_anomaly (0.20s)
+    --- PASS: TestReviewCommandNamesAPromptThatIsTooLong/trimmed_later_line (0.15s)
+    --- PASS: TestReviewCommandNamesAPromptThatIsTooLong/rune_boundary (0.16s)
+    --- PASS: TestReviewCommandNamesAPromptThatIsTooLong/final_message (0.13s)
+    --- PASS: TestReviewCommandNamesAPromptThatIsTooLong/refused_permission (0.14s)
+=== CONT  TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure
+=== RUN   TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure/canceled/preparation
+=== RUN   TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-false/empty
+=== RUN   TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure/canceled/prompt
+=== RUN   TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-false/text
+=== RUN   TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure/deadline/preparation
+=== RUN   TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-true/absent
+=== RUN   TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure/deadline/prompt
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/resumed
+=== RUN   TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-true/empty
+=== RUN   TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure/unplaced/prompt
+=== RUN   TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-true/text
+--- PASS: TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure (1.00s)
+    --- PASS: TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure/canceled/preparation (0.15s)
+    --- PASS: TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure/canceled/prompt (0.15s)
+    --- PASS: TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure/deadline/preparation (0.27s)
+    --- PASS: TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure/deadline/prompt (0.21s)
+    --- PASS: TestReviewSelectionRetryStopsOnCancellationOrUnplacedPromptFailure/unplaced/prompt (0.22s)
+=== CONT  TestReviewPreviousSelectionRetryDoesNotSuffixUnretriedFallbackFailure
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/resumed-fallback
+=== CONT  TestReviewFailureAfterRetryDoesNotActivateFallbackAfterPrompt
+--- PASS: TestReviewTerminalMetadataIsIndependentOfDiagnostics (1.13s)
+    --- PASS: TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-false/absent (0.14s)
+    --- PASS: TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-false/empty (0.17s)
+    --- PASS: TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-false/text (0.14s)
+    --- PASS: TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-true/absent (0.29s)
+    --- PASS: TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-true/empty (0.20s)
+    --- PASS: TestReviewTerminalMetadataIsIndependentOfDiagnostics/marked-true/text (0.19s)
+--- PASS: TestReviewPreviousSelectionRetryDoesNotSuffixUnretriedFallbackFailure (0.24s)
+=== CONT  TestReviewSelectionRetryBudgetSpansPreparationAndPrompt
+--- PASS: TestReviewFailureAfterRetryDoesNotActivateFallbackAfterPrompt (0.24s)
+=== CONT  TestReviewDoesNotRetryAGenericPreparationError
+--- PASS: TestReviewSelectionRetryBudgetSpansPreparationAndPrompt (0.25s)
+=== CONT  TestReviewRoundTwoRetriesAResumedPromptBeforeSessionPrompt
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/after-retry
+--- PASS: TestReviewDoesNotRetryAGenericPreparationError (0.26s)
+=== CONT  TestReviewBlocksAfterTheRetryFailsWithoutFallback
+=== RUN   TestReviewBlocksAfterTheRetryFailsWithoutFallback/preparation
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/fresh
+=== RUN   TestReviewBlocksAfterTheRetryFailsWithoutFallback/prompt
+--- PASS: TestReviewRoundTwoRetriesAResumedPromptBeforeSessionPrompt (0.36s)
+=== CONT  TestReviewActivatesTheFallbackAfterTheRetryFails
+=== RUN   TestReviewActivatesTheFallbackAfterTheRetryFails/preparation
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/segment-first
+--- PASS: TestReviewBlocksAfterTheRetryFailsWithoutFallback (0.39s)
+    --- PASS: TestReviewBlocksAfterTheRetryFailsWithoutFallback/preparation (0.22s)
+    --- PASS: TestReviewBlocksAfterTheRetryFailsWithoutFallback/prompt (0.17s)
+=== RUN   TestReviewActivatesTheFallbackAfterTheRetryFails/prompt
+--- PASS: TestReviewActivatesTheFallbackAfterTheRetryFails (0.40s)
+    --- PASS: TestReviewActivatesTheFallbackAfterTheRetryFails/preparation (0.20s)
+    --- PASS: TestReviewActivatesTheFallbackAfterTheRetryFails/prompt (0.19s)
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/resumed
+=== RUN   TestAgentSelectionProfilesMacro/invalid_task_type_blocks_every_proof_and_run_side_effect
+=== RUN   TestAgentSelectionProfilesMacro/a_selection_failure_activates_the_fallback_chain
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/after-retry
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/fresh
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/segment-first
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/segment-later
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/resumed
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/resumed-fallback
+=== RUN   TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/after-retry
+--- PASS: TestReviewTerminalOptionRejectionRetainsAttempt (35.30s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/fresh (0.22s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/segment-first (0.81s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/segment-later (0.84s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/resumed (0.45s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/resumed-fallback (0.49s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-false/after-retry (0.20s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/fresh (0.20s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/segment-first (0.96s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/segment-later (0.81s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/resumed (0.30s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/resumed-fallback (0.27s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-false/sent-true/after-retry (0.14s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/fresh (0.12s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/segment-first (0.78s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/segment-later (0.72s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/resumed (0.27s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/resumed-fallback (0.34s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-false/after-retry (0.18s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/fresh (0.18s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/segment-first (0.79s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/segment-later (0.69s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/resumed (0.29s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/resumed-fallback (0.31s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-3/work-true/sent-true/after-retry (0.14s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/fresh (0.13s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/segment-first (0.65s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/segment-later (0.60s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/resumed (0.23s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/resumed-fallback (0.24s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-false/after-retry (0.12s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/fresh (0.12s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/segment-first (0.60s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/segment-later (0.62s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/resumed (0.27s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/resumed-fallback (0.28s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-false/sent-true/after-retry (0.13s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/fresh (0.11s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/segment-first (0.61s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/segment-later (0.66s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/resumed (0.25s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/resumed-fallback (0.28s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-false/after-retry (0.14s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/fresh (0.12s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/segment-first (0.63s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/segment-later (0.68s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/resumed (0.25s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/resumed-fallback (0.25s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_model/exit-5/work-true/sent-true/after-retry (0.12s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/fresh (0.12s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/segment-first (0.95s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/segment-later (0.75s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/resumed (0.24s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/resumed-fallback (0.26s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-false/after-retry (0.14s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/fresh (0.13s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/segment-first (0.71s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/segment-later (0.63s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/resumed (0.26s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/resumed-fallback (0.25s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-false/sent-true/after-retry (0.11s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/fresh (0.11s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/segment-first (0.65s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/segment-later (0.61s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/resumed (0.27s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/resumed-fallback (0.27s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-false/after-retry (0.14s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/fresh (0.13s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/segment-first (0.61s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/segment-later (0.65s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/resumed (0.22s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/resumed-fallback (0.26s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-3/work-true/sent-true/after-retry (0.12s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/fresh (0.12s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/segment-first (0.57s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/segment-later (0.59s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/resumed (0.25s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/resumed-fallback (0.25s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-false/after-retry (0.12s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/fresh (0.11s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/segment-first (0.63s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/segment-later (0.62s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/resumed (0.25s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/resumed-fallback (0.26s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-false/sent-true/after-retry (0.16s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/fresh (0.18s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/segment-first (0.63s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/segment-later (0.63s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/resumed (0.24s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/resumed-fallback (0.24s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-false/after-retry (0.13s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/fresh (0.11s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/segment-first (0.72s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/segment-later (0.64s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/resumed (0.27s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/resumed-fallback (0.25s)
+    --- PASS: TestReviewTerminalOptionRejectionRetainsAttempt/set_config_option/exit-5/work-true/sent-true/after-retry (0.12s)
+=== RUN   TestAgentSelectionProfilesMacro/agent_output_before_failure_keeps_the_chain_ineligible
+--- PASS: TestAgentSelectionProfilesMacro (53.40s)
+    --- PASS: TestAgentSelectionProfilesMacro/mixed_profiles_configure_validate_fallback_persist_and_stream (28.88s)
+    --- PASS: TestAgentSelectionProfilesMacro/invalid_task_type_blocks_every_proof_and_run_side_effect (0.09s)
+    --- PASS: TestAgentSelectionProfilesMacro/a_selection_failure_activates_the_fallback_chain (12.23s)
+    --- PASS: TestAgentSelectionProfilesMacro/agent_output_before_failure_keeps_the_chain_ineligible (12.20s)
+PASS
+suiteguard: guard cost: measured 3790 paths; fingerprint took 465.368ms before and 399.14287ms after
+ok  	roundfix/internal/cli	54.308s

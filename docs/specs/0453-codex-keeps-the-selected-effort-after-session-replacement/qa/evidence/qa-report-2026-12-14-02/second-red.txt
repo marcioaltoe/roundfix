@@ -1,0 +1,70 @@
+=== RUN   TestCodexSelectionSecondRecoveryObserver
+=== PAUSE TestCodexSelectionSecondRecoveryObserver
+=== RUN   TestCodexSelectionSecondRecoveryProcess
+=== PAUSE TestCodexSelectionSecondRecoveryProcess
+=== CONT  TestCodexSelectionSecondRecoveryObserver
+=== CONT  TestCodexSelectionSecondRecoveryProcess
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-new-replacement
+=== RUN   TestCodexSelectionSecondRecoveryProcess/stale-new-replacement
+=== NAME  TestCodexSelectionSecondRecoveryObserver/stale-new-replacement
+    codex_effort_test.go:627: stale acknowledgement changed identity/generation: "replacement"/2 -> "replacement"/3
+    codex_effort_test.go:631: stale lifecycle acknowledgement proved prompt selection
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-resume-superseded
+    codex_effort_test.go:627: stale acknowledgement changed identity/generation: "replacement"/2 -> "superseded"/3
+    codex_effort_test.go:631: stale lifecycle acknowledgement proved prompt selection
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-load-replacement
+    codex_effort_test.go:627: stale acknowledgement changed identity/generation: "replacement"/2 -> "replacement"/3
+    codex_effort_test.go:631: stale lifecycle acknowledgement proved prompt selection
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-load-superseded
+    codex_effort_test.go:627: stale acknowledgement changed identity/generation: "replacement"/2 -> "superseded"/3
+    codex_effort_test.go:631: stale lifecycle acknowledgement proved prompt selection
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-new-superseded
+    codex_effort_test.go:627: stale acknowledgement changed identity/generation: "replacement"/2 -> "superseded"/3
+    codex_effort_test.go:631: stale lifecycle acknowledgement proved prompt selection
+=== RUN   TestCodexSelectionSecondRecoveryObserver/stale-resume-replacement
+    codex_effort_test.go:627: stale acknowledgement changed identity/generation: "replacement"/2 -> "replacement"/3
+    codex_effort_test.go:631: stale lifecycle acknowledgement proved prompt selection
+--- FAIL: TestCodexSelectionSecondRecoveryObserver (0.00s)
+    --- FAIL: TestCodexSelectionSecondRecoveryObserver/stale-new-replacement (0.00s)
+    --- FAIL: TestCodexSelectionSecondRecoveryObserver/stale-resume-superseded (0.00s)
+    --- FAIL: TestCodexSelectionSecondRecoveryObserver/stale-load-replacement (0.00s)
+    --- FAIL: TestCodexSelectionSecondRecoveryObserver/stale-load-superseded (0.00s)
+    --- FAIL: TestCodexSelectionSecondRecoveryObserver/stale-new-superseded (0.00s)
+    --- FAIL: TestCodexSelectionSecondRecoveryObserver/stale-resume-replacement (0.00s)
+=== NAME  TestCodexSelectionSecondRecoveryProcess/stale-new-replacement
+    codex_effort_test.go:664: failure was accepted
+    codex_effort_test.go:706: failure emitted receipt: {"event":"agent_selection_receipt","session":"second-recovery","runtime":"codex","model":"gpt-6.1-sol","requested_reasoning_effort":"high","reasoning_effort":"high","status":"applied"}
+=== RUN   TestCodexSelectionSecondRecoveryProcess/stale-resume-replacement
+    codex_effort_test.go:664: failure was accepted
+    codex_effort_test.go:706: failure emitted receipt: {"event":"agent_selection_receipt","session":"second-recovery","runtime":"codex","model":"gpt-6.1-sol","requested_reasoning_effort":"high","reasoning_effort":"high","status":"applied"}
+=== RUN   TestCodexSelectionSecondRecoveryProcess/stale-load-replacement
+    codex_effort_test.go:664: failure was accepted
+    codex_effort_test.go:706: failure emitted receipt: {"event":"agent_selection_receipt","session":"second-recovery","runtime":"codex","model":"gpt-6.1-sol","requested_reasoning_effort":"high","reasoning_effort":"high","status":"applied"}
+=== RUN   TestCodexSelectionSecondRecoveryProcess/infrastructure-protocol
+    codex_effort_test.go:668: lost typed infrastructure failure: *agent.BatchFailureError Agent Batch failed: acpx JSON-RPC error -1: correlated prompt diagnostic: original infrastructure diagnostic
+=== RUN   TestCodexSelectionSecondRecoveryProcess/infrastructure-provider
+    codex_effort_test.go:668: lost typed infrastructure failure: *agent.BatchFailureError Agent Batch failed: provider system error at session/prompt: retained work: original infrastructure diagnostic
+=== RUN   TestCodexSelectionSecondRecoveryProcess/infrastructure-parsed
+    codex_effort_test.go:664: failure was accepted
+    codex_effort_test.go:706: failure emitted receipt: {"event":"agent_selection_receipt","session":"second-recovery","runtime":"codex","model":"gpt-6.1-sol","requested_reasoning_effort":"high","reasoning_effort":"high","status":"applied"}
+=== RUN   TestCodexSelectionSecondRecoveryProcess/cancel-protocol
+=== RUN   TestCodexSelectionSecondRecoveryProcess/cancel-provider
+=== RUN   TestCodexSelectionSecondRecoveryProcess/rejection-set_config_option
+    codex_effort_test.go:688: raw rejection text exposed: Codex prompt selection could not be verified during prompt stream identity or effective pair: requested model "gpt-6.1-sol" effort "high", observed model "" effort "": acpx JSON-RPC error -32001: synthetic-private-rejection-marker
+=== RUN   TestCodexSelectionSecondRecoveryProcess/rejection-set_model
+    codex_effort_test.go:688: raw rejection text exposed: Codex prompt selection could not be verified during prompt stream identity or effective pair: requested model "gpt-6.1-sol" effort "high", observed model "" effort "": acpx JSON-RPC error -32001: synthetic-private-rejection-marker
+--- FAIL: TestCodexSelectionSecondRecoveryProcess (1.17s)
+    --- FAIL: TestCodexSelectionSecondRecoveryProcess/stale-new-replacement (0.13s)
+    --- FAIL: TestCodexSelectionSecondRecoveryProcess/stale-resume-replacement (0.14s)
+    --- FAIL: TestCodexSelectionSecondRecoveryProcess/stale-load-replacement (0.11s)
+    --- FAIL: TestCodexSelectionSecondRecoveryProcess/infrastructure-protocol (0.11s)
+    --- FAIL: TestCodexSelectionSecondRecoveryProcess/infrastructure-provider (0.12s)
+    --- FAIL: TestCodexSelectionSecondRecoveryProcess/infrastructure-parsed (0.12s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/cancel-protocol (0.12s)
+    --- PASS: TestCodexSelectionSecondRecoveryProcess/cancel-provider (0.11s)
+    --- FAIL: TestCodexSelectionSecondRecoveryProcess/rejection-set_config_option (0.10s)
+    --- FAIL: TestCodexSelectionSecondRecoveryProcess/rejection-set_model (0.11s)
+FAIL
+suiteguard: guard cost: measured 3790 paths; fingerprint took 403.381762ms before and 463.950516ms after
+FAIL	roundfix/internal/agent	2.106s
+FAIL

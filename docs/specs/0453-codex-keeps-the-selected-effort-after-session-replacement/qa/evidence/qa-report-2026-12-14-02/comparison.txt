@@ -1,0 +1,22 @@
+Explicit-model control: new ID = model ID = prompt ID replacement effective gpt-6.1-sol/low; no effort replay; retained error verified by test.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Explicit-model control: new ID = model ID = prompt ID replacement effective gpt-6.1-sol/low; no effort replay; retained error verified by test.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Saved pair: new ID = model ID = effort ID = prompt ID = final readback ID replacement low -> low -> high; model gpt-6.1-sol; no prompt --model.
+Independent source 0.23: override prompt e935...1b6e low matches its rollout; saved-pair prompt c345...d1c2 high matches its rollout.
+Independent source 0.24: same record across setup/show; dc9e8564b394 -> 876c40fce2e8; request 2 new, 3 model low, 4 effort high, 5 prompt, rollout same ID/high. Fresh fixture matches causal sequence and full-pair/setup/readback fields; machine default cannot provide high.
+Comparison PASS 17 saved-pair observations; 2 explicit-model controls. Existing assertions independently check returned ID, receipt, prompt count and second-turn persistence.

@@ -1,0 +1,14 @@
+All commands run from the audited Run Worktree. Go checks use the writable temporary GOCACHE; HOME and TMPDIR are retained. Logs are captured outside the checkout until command exit. No environment values are recorded.
+make build
+./bin/roundfix --version
+./bin/roundfix spec check 0453-codex-keeps-the-selected-effort-after-session-replacement --strict
+go test -count=1 -v ./internal/agent -o bin/qa-agent-current.test
+go test -count=1 -v -overlay docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa/evidence/qa-report-2026-12-14-02/observed-overlay.json.txt -run '^TestCodex(PromptSelection|SelectionProofCorrection|SelectionSecondRecovery|SelectionThirdRecovery)' -o bin/qa-observed-current.test ./internal/agent
+go test -count=1 -v -overlay docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa/evidence/qa-report-2026-12-14-02/cli-overlay.json.txt -o bin/qa-cli-current.test ./internal/cli -run '^(TestReviewTerminal|TestReviewRetries|TestReviewNeverRetries|TestReviewActivatesTheFallback|TestReviewBlocksAfterTheRetry|TestReviewDoesNotRetry|TestReviewRoundTwoRetries|TestReviewSelectionRetry|TestReviewFailureAfterRetry|TestReviewPreviousSelectionRetry|TestAgentSelectionProfilesMacro|TestReviewCommandNamesAPromptThatIsTooLong|TestReviewPromptTooLongKeepsFailurePrecedence)'
+go test -count=1 -v -overlay bin/qa-second-overlay.json.txt -run '^TestCodexSelectionSecondRecovery' -o bin/qa-second-red.test ./internal/agent
+go test -count=1 -v -overlay bin/qa-third-overlay.json.txt -run '^TestCodexSelectionThirdRecovery' -o bin/qa-third-red.test ./internal/agent
+go test -count=1 -v -overlay bin/qa-third-overlay.json.txt -run '^TestCodexSelectionSecondRecovery' -o bin/qa-task04-green.test ./internal/agent
+go test -count=1 -v -overlay bin/qa-task05-overlay.json.txt -run '^TestCodex(PromptSelection|SelectionProofCorrection|SelectionSecondRecovery|SelectionThirdRecovery)' -o bin/qa-task05-green.test ./internal/agent
+python3 docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa/evidence/qa-report-2026-12-14-02/compare.py.txt
+./bin/roundfix archive 0453-codex-keeps-the-selected-effort-after-session-replacement --plan --offline
+Historical production and test sources were freshly exported using git show. The *-executed-overlay.json.txt mappings preserve actual executed mappings. The *-overlay.json.txt equivalents point to the identical preserved sources for reproduction without the ignored bin source copies.
