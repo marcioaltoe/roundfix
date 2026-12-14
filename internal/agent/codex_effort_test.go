@@ -734,6 +734,10 @@ func TestCodexSelectionThirdRecoveryOutcomes(t *testing.T) {
 					sink := newCaptureSink("")
 					result, err := h.runner.Run(context.Background(), req, sink)
 					success := competing == "fresh" && (code == 0 || code == 1 || code == 5 && readonly)
+					var terminal *TerminalPromptError
+					if errors.As(err, &terminal) {
+						t.Errorf("ordinary parsed-result failure marked terminal: %v", err)
+					}
 					if (err == nil) != success {
 						t.Errorf("success=%v got %T %v", success, err, err)
 					}
@@ -857,6 +861,10 @@ func TestCodexSelectionThirdRecoveryRejections(t *testing.T) {
 					if batch != nil && batch.ExitCode != code {
 						t.Errorf("changed process exit: got %d want %d", batch.ExitCode, code)
 					}
+					var terminal *TerminalPromptError
+					if errors.As(err, &terminal) != (code == 3 || code == 5) {
+						t.Errorf("terminal metadata changed routing for exit %d: %v", code, err)
+					}
 					description, ok := DescribeProtocolFailure(err)
 					if !ok || !strings.Contains(description.Step, method) || !strings.Contains(description.Message, "-32001") {
 						t.Errorf("missing safe context: %+v / %v", description, err)
@@ -932,6 +940,106 @@ func TestCodexSelectionThirdRecoveryPermissionBoundaries(t *testing.T) {
 			}
 			assertCodexThirdRecoverySubmission(t, h, sink, req.Prompt, false)
 		})
+	}
+}
+
+func TestTerminalPromptErrorPreservesFailureChain(t *testing.T) {
+	t.Parallel()
+	cause := errors.New("original cause")
+	for _, failure := range []error{
+		&BatchFailureError{ExitCode: 3, Err: cause},
+		&SelectionFailureError{Runtime: "codex", Err: cause},
+	} {
+		t.Run(fmt.Sprintf("%T", failure), func(t *testing.T) {
+			terminal := &TerminalPromptError{Err: failure}
+			wrapped := fmt.Errorf("outer: %w", errors.Join(terminal, context.Canceled))
+			var found *TerminalPromptError
+			var batch *BatchFailureError
+			var selection *SelectionFailureError
+			if !errors.As(wrapped, &found) || found != terminal || !errors.Is(wrapped, failure) || !errors.Is(wrapped, cause) || !errors.Is(wrapped, context.Canceled) || terminal.Error() != failure.Error() {
+				t.Fatalf("lost original chain: %v", wrapped)
+			}
+			if errors.As(wrapped, &batch) != errors.As(failure, &batch) || errors.As(wrapped, &selection) != errors.As(failure, &selection) {
+				t.Fatalf("changed typed precedence: %v", wrapped)
+			}
+		})
+	}
+}
+
+func TestCodexTerminalOptionRejectionPromptFact(t *testing.T) {
+	t.Parallel()
+	for _, method := range []string{"set_model", "set_config_option"} {
+		for _, code := range []int{3, 5} {
+			for _, work := range []bool{false, true} {
+				for _, sessionAt := range []string{"absent", "early", "late"} {
+					for _, promptAt := range []string{"absent", "early", "late"} {
+						t.Run(fmt.Sprintf("%s/exit-%d/work-%v/session-%s/prompt-%s", method, code, work, sessionAt, promptAt), func(t *testing.T) {
+							h := newFakeACPXHarness(t)
+							parts := map[string]string{}
+							parts[sessionAt] += `{"id":2,"method":"session/new","params":{}}` + "\n" + `{"id":2,"result":{"sessionId":"replacement"}}` + "\n"
+							parts[promptAt] += `{"id":4,"method":"session/prompt","params":{"sessionId":"replacement"}}` + "\n"
+							params := `{"sessionId":"replacement","configId":"reasoning_effort","value":"high"}`
+							if method == "set_model" {
+								params = `{"sessionId":"replacement","modelId":"gpt-6.1-sol"}`
+							}
+							trace := parts["early"] + `{"id":3,"method":"session/` + method + `","params":` + params + `}` + "\n" + `{"id":3,"error":{"code":-32001,"message":"` + codexRejectionMarker + `","data":{"private":"` + codexRejectionMarker + `"}}}` + "\n" + parts["late"]
+							if work {
+								trace += acpxUpdateLine(`{"sessionId":"replacement","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"retained work"}}}`)
+							}
+							trace += acpxUpdateLine(`{"sessionId":"replacement","update":{"sessionUpdate":"usage_update","used":42,"size":100}}`)
+							h.setEnv(fakeCodexScenario, "high,replacement")
+							h.setEnv(fakeACPXStdoutBy, mustJSONForTest(t, map[string]string{"prompt": trace}))
+							h.setEnv(fakeACPXExitBy, mustJSONForTest(t, map[string]int{"prompt": code}))
+							h.setEnv(fakeACPXStderrBy, mustJSONForTest(t, map[string]string{"prompt": codexRejectionMarker}))
+							req := ExecuteRequest{Runtime: RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: "high"}, Session: SessionRef{Name: "terminal-rejection"}, GitRoot: h.gitRoot, LogPath: filepath.Join(t.TempDir(), "agent.log"), Prompt: "one submitted prompt", Access: SessionAccessReadOnly}
+							sink := newCaptureSink("")
+							result, err := h.runner.Run(context.Background(), req, sink)
+							var terminal *TerminalPromptError
+							if !errors.As(err, &terminal) || !errors.Is(fmt.Errorf("outer: %w", err), terminal.Err) {
+								t.Fatalf("lost terminal metadata or wrapped failure: %T %v", err, err)
+							}
+							var batch *BatchFailureError
+							var selection *SelectionFailureError
+							if work && (!errors.As(err, &batch) || batch.ExitCode != code) || !work && !errors.As(err, &selection) {
+								t.Fatalf("lost typed precedence: %T %v", err, err)
+							}
+							protocol := protocolFailureInChain(err)
+							want := ProtocolFailure{Step: "session/" + method, Code: -32001, Message: fmt.Sprintf("acpx selection rejection at session/%s JSON-RPC code -32001", method), PromptSent: promptAt != "absent"}
+							if protocol == nil || *protocol != want {
+								t.Errorf("protocol=%+v want=%+v", protocol, want)
+							}
+							if result.Usage.TotalTokens != 42 || work && !strings.Contains(result.Message, "retained work") || result.PermissionRefused {
+								t.Errorf("lost work/usage or accepted permission refusal: %+v", result)
+							}
+							log, readErr := os.ReadFile(req.LogPath)
+							if readErr != nil {
+								t.Fatal(readErr)
+							}
+							if strings.Contains(err.Error()+result.Output+string(log), codexRejectionMarker) {
+								t.Error("private diagnostic exposed")
+							}
+							permissions := 0
+							for _, event := range sink.Events() {
+								if strings.Contains(string(event.Payload), codexRejectionMarker) {
+									t.Error("private event exposed")
+								}
+								if strings.Contains(string(event.Payload), acpxPermissionDeniedStatus) {
+									permissions++
+								}
+							}
+							wantPermissions := 0
+							if code == 5 {
+								wantPermissions = 1
+							}
+							if permissions != wantPermissions {
+								t.Errorf("permission statuses=%d exit=%d", permissions, code)
+							}
+							assertCodexThirdRecoverySubmission(t, h, sink, req.Prompt, false)
+						})
+					}
+				}
+			}
+		}
 	}
 }
 

@@ -207,6 +207,15 @@ type ACPXPromptRequest struct {
 	savedCodexPair bool
 }
 
+// TerminalPromptError withholds retry and fallback independently of protocol
+// diagnostics. The wrapped failure retains its original classification.
+type TerminalPromptError struct {
+	Err error
+}
+
+func (err *TerminalPromptError) Error() string { return err.Err.Error() }
+func (err *TerminalPromptError) Unwrap() error { return err.Err }
+
 // BatchFailureError is returned when acpx reports an Agent/Batch-level
 // failure. Callers can settle the Batch and continue under ADR 0010.
 type BatchFailureError struct {
@@ -1614,6 +1623,7 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 			var batchFailure *BatchFailureError
 			if !stream.promptResultParsed && stream.optionFailure != nil && errors.As(mappedErr, &batchFailure) {
 				batchFailure.Protocol = stream.optionFailure
+				return result, &TerminalPromptError{Err: classifyFailure(stream.agentOutput, mappedErr)}
 			}
 			return result, classifyFailure(stream.agentOutput, mappedErr)
 		}
@@ -1755,6 +1765,10 @@ func (runner *ACPXRunner) readPromptStream(ctx context.Context, req ExecuteReque
 		}
 	}
 	messageList := messages.messages()
+	if optionFailure != nil {
+		// The diagnostic's placement is fixed, but a prompt can follow rejection.
+		optionFailure.PromptSent = protocol.promptSent
+	}
 	contract := adapterLineageContracts[strings.TrimSpace(req.Runtime.ID)]
 	return acpxStreamResult{backgroundTasks: backgroundTasks.tasks, providerSystemError: threadStatus.failure(), protocol: protocol.result(), optionFailure: optionFailure, acpSessionID: acpSessionID, usage: countTurnUsage(contract.LastRequestOnly, usage.reported, usage.readings, usage.cost), output: output.String(), message: strings.Join(messageList, "\n\n"), messages: messageList, stopReason: stopReason, promptResultParsed: promptResultParsed, agentOutput: agentOutput, err: streamErr}
 }
