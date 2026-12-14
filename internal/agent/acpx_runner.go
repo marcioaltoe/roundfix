@@ -1504,6 +1504,7 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 	if err != nil {
 		return result, err
 	}
+	permissionRefused := false
 	if selectionProof != nil {
 		req.savedCodexPair = true
 		defer func() {
@@ -1515,6 +1516,13 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 				return
 			}
 			result.ACPSessionID = selectionProof.prompted
+			if permissionRefused {
+				if statusErr := runner.publishStatus(ctx, req.ExecuteRequest, sink, acpxPermissionDeniedStatus); statusErr != nil {
+					err = statusErr
+					return
+				}
+				result.PermissionRefused = true
+			}
 			err = runner.publishSelectionReceipt(ctx, req.ExecuteRequest, sink, selectionProof.assignment, selectionProof.states[selectionProof.prompted].effort)
 		}()
 	}
@@ -1579,35 +1587,41 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 	if selectionProof != nil && selectionProof.prompts == 1 {
 		result.ACPSessionID = selectionProof.prompted
 	}
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return result, StopError{LogPath: req.LogPath, Output: result.Output, Err: ctxErr}
+	}
 	if waitErr != nil {
-		if ctxErr := ctx.Err(); ctxErr != nil {
-			return result, StopError{LogPath: req.LogPath, Output: result.Output, Err: ctxErr}
-		}
 		if exitCode, ok := commandExitCode(waitErr); ok && exitCode == 130 {
 			return result, StopError{LogPath: req.LogPath, Output: result.Output, Err: context.Canceled}
 		}
 	}
-	// Infrastructure exits remain failures even when a prompt result and a
-	// competing stream failure were both parsed. Cancellation above wins.
-	if selectionProof != nil && waitErr != nil {
-		if exitCode, ok := commandExitCode(waitErr); ok {
-			switch exitCode {
-			case 1, 3, 5, 130:
-				// Preserve the supported transport and permission outcomes.
-			default:
-				return result, runner.mapExitCode(ctx, req.ExecuteRequest, sink, exitCode, stderr.String(), result.Output)
-			}
+	stderrText := stderr.String()
+	if selectionProof != nil && selectionProof.optionError != nil && !stream.promptResultParsed {
+		// Selection adapter text is untrusted on every diagnostic surface.
+		stderrText = selectionProof.optionError.Error()
+	}
+	// Inert Codex setup cannot use the work-prompt permission exception.
+	preparedCodex := selectionProof != nil || req.Inert && explicitCodexEffort(req.Runtime)
+	permissionSuccess := stream.promptResultParsed && result.StopReason == "end_turn" && req.Access == SessionAccessReadOnly && !req.Inert
+	if preparedCodex {
+		permissionSuccess = permissionSuccess && stream.err == nil && stream.providerSystemError == nil
+	}
+	// Typed process failures precede both parsed results and stream failures.
+	if preparedCodex && waitErr != nil {
+		if exitCode, ok := commandExitCode(waitErr); ok && exitCode != 1 && !(exitCode == 5 && permissionSuccess) {
+			mappedErr := runner.mapExitCode(ctx, req.ExecuteRequest, sink, exitCode, stderrText, result.Output)
+			return result, classifyFailure(stream.agentOutput, mappedErr)
 		}
 	}
 	// A parsed result can tolerate a transport anomaly, but cannot erase
 	// a correlated protocol or provider failure earlier in the stream.
 	if selectionProof != nil && stream.promptResultParsed {
 		if stream.err != nil {
-			failure := &BatchFailureError{Reason: stream.err.Error(), Stderr: stderr.String()}
+			failure := &BatchFailureError{Reason: stream.err.Error(), Stderr: stderrText}
 			return result, classifyFailure(stream.agentOutput, failure)
 		}
 		if stream.providerSystemError != nil {
-			failure := &BatchFailureError{Reason: ProviderSystemErrorReason, Protocol: stream.providerSystemError, Stderr: stderr.String()}
+			failure := &BatchFailureError{Reason: ProviderSystemErrorReason, Protocol: stream.providerSystemError, Stderr: stderrText}
 			return result, classifyFailure(stream.agentOutput, failure)
 		}
 	}
@@ -1616,7 +1630,11 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 		if !ok {
 			return result, fmt.Errorf("wait for acpx prompt: %w", waitErr)
 		}
-		if exitCode == 5 && stream.promptResultParsed && result.StopReason == "end_turn" && req.Access == SessionAccessReadOnly && !req.Inert {
+		if exitCode == 5 && permissionSuccess {
+			if selectionProof != nil {
+				permissionRefused = true
+				return result, nil
+			}
 			if err := runner.publishStatus(ctx, req.ExecuteRequest, sink, acpxPermissionDeniedStatus); err != nil {
 				return result, err
 			}
@@ -1624,10 +1642,10 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 			return result, nil
 		}
 		if stream.promptResultParsed && exitCode != 130 {
-			result.TransportAnomaly = acpxTransportAnomaly(exitCode, stderr.String())
+			result.TransportAnomaly = acpxTransportAnomaly(exitCode, stderrText)
 			return result, nil
 		}
-		mappedErr := runner.mapExitCode(ctx, req.ExecuteRequest, sink, exitCode, stderr.String(), result.Output)
+		mappedErr := runner.mapExitCode(ctx, req.ExecuteRequest, sink, exitCode, stderrText, result.Output)
 		var batchFailure *BatchFailureError
 		if !stream.promptResultParsed && errors.As(mappedErr, &batchFailure) {
 			batchFailure.Protocol = stream.protocol
@@ -1635,15 +1653,18 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 		return result, classifyFailure(stream.agentOutput, mappedErr)
 	}
 	if stream.err != nil {
-		failure := &BatchFailureError{Reason: stream.err.Error(), Stderr: stderr.String()}
+		failure := &BatchFailureError{Reason: stream.err.Error(), Stderr: stderrText}
 		return result, classifyFailure(stream.agentOutput, failure)
 	}
 	if result.StopReason == "" {
-		failure := &BatchFailureError{Reason: "missing session/prompt stop reason", Stderr: stderr.String()}
+		failure := &BatchFailureError{Reason: "missing session/prompt stop reason", Stderr: stderrText}
+		if selectionProof != nil && selectionProof.optionError != nil {
+			failure.Protocol = stream.protocol
+		}
 		return result, classifyFailure(stream.agentOutput, failure)
 	}
 	if stream.promptResultParsed && stream.providerSystemError != nil {
-		failure := &BatchFailureError{Reason: ProviderSystemErrorReason, Protocol: stream.providerSystemError, Stderr: stderr.String()}
+		failure := &BatchFailureError{Reason: ProviderSystemErrorReason, Protocol: stream.providerSystemError, Stderr: stderrText}
 		return result, classifyFailure(stream.agentOutput, failure)
 	}
 	return result, nil
@@ -1666,6 +1687,17 @@ func (runner *ACPXRunner) readPromptStream(ctx context.Context, req ExecuteReque
 	for {
 		line, readErr := reader.ReadBytes('\n')
 		if len(line) > 0 {
+			if proof != nil {
+				var message acpxJSONRPCMessage
+				if json.Unmarshal(line, &message) == nil && message.Error != nil {
+					request, ok := proof.pending[string(message.ID)]
+					if ok && (request.method == "session/set_model" || request.method == "session/set_config_option") {
+						// Replace the entire response, including adapter error data,
+						// before any logger or diagnostic collector can retain it.
+						line = []byte(fmt.Sprintf(`{"id":%s,"error":{"code":%d,"message":%q}}`+"\n", message.ID, message.Error.Code, fmt.Sprintf("acpx selection rejection at %s JSON-RPC code %d", request.method, message.Error.Code)))
+					}
+				}
+			}
 			protocol.observe(line)
 			if _, err := logFile.Write(line); err != nil && streamErr == nil {
 				streamErr = fmt.Errorf("write Agent log: %w", err)

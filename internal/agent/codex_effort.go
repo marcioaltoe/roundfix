@@ -303,7 +303,7 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 	}
 	if m.Error != nil {
 		if request.method == "session/set_config_option" || request.method == "session/set_model" {
-			proof.optionError = fmt.Errorf("acpx selection rejection JSON-RPC code %d", m.Error.Code)
+			proof.optionError = fmt.Errorf("acpx selection rejection at %s JSON-RPC code %d", request.method, m.Error.Code)
 		}
 		if request.method != "session/resume" && request.method != "session/load" {
 			proof.invalid = true

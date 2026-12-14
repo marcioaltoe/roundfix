@@ -1,7 +1,7 @@
 ---
 task: task_05
 spec: 0453-codex-keeps-the-selected-effort-after-session-replacement
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -55,3 +55,30 @@ None. Existing runner and event contracts remain unchanged.
 - `_prd.md` → Goals 1 and 2, Core Features 1 and 2, Success Metrics 1 and 2
 - `_techspec.md` → Interfaces 3–7, Testing Approach, Build Order 4, API Contracts
 - [Measured replacement](measurement.md)
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, systematic-debugging, no-workarounds, golang-error-handling, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+Implemented the assigned outcome and diagnostic correction. Task status remains Daemon-owned. The task record already differed from HEAD at entry; no existing frontmatter or checklist was changed by this implementation.
+
+- Acceptance criterion 1: prepared prompts resolve cancellation first, then typed infrastructure, timeout and permission exits, before parsed results or competing stream failures. `TestCodexSelectionThirdRecoveryOutcomes` exercises 48 combinations of exits 0/1/2/3/4/5/7/130, clean/protocol/provider streams, and read-write/read-only access. Failure assertions check original typed exits and diagnostics, retained work and 42 tokens, exactly one submitted prompt and zero receipts. `TestCodexSelectionThirdRecoveryContextCancellation` adds six event-triggered context cancellations after parsed results, against exits 3 and 5 with each competing stream outcome; cancellation retains work and usage and emits no receipt.
+- Acceptance criterion 2: exit 5 can succeed only for non-inert read-only `end_turn` without competing stream failure. The existing permission-refused status and result now follow successful selection verification. `TestCodexSelectionThirdRecoveryPermissionBoundaries` rejects non-`end_turn`, inert, missing-result and invalid-proof cases; the outcome matrix covers read-write and both competing-failure boundaries, permitted exit-1 transport anomalies, zero-exit success and stream failures, infrastructure and ordinary failures. Earlier proof matrices retain zero-exit missing/malformed proof coverage. Inspection confirms non-exit wait errors still use `wait for acpx prompt: %w`; no test-only wait hook was introduced.
+- Acceptance criterion 3: correlated selection rejection responses are replaced with safe operation and numeric-code context before protocol collection, stdout capture, logging or event handling. Pre-result rejection stderr is replaced with that same safe context. Existing batch versus no-output selection failure routing is retained. `TestCodexSelectionThirdRecoveryRejections` covers both operations, exits 0 and 1, and work present/absent (eight cases), asserting safe step and code -32001, marker absence in public errors, protocol descriptions, event payloads and Agent logs, retained work and usage, one submitted prompt, no retry and no receipt. Ordinary authentication, prompt and provider diagnostics remain covered by the unchanged earlier matrices.
+- Acceptance criterion 4: tests use existing offline fake-acpx fixtures and contain no historical Git dependency. Earlier `TestCodexSelectionProofCorrection*`, `TestCodexSelectionSecondRecovery*` and `TestCodexPromptSelection` tests were left unchanged, including their prompted replacement model/effort and receipt controls. Implementation/test mutations are confined to `internal/agent/acpx_runner.go`, `internal/agent/codex_effort.go` and `internal/agent/codex_effort_test.go`; the fourth allowed path needed no edit. No configuration or protected path changed.
+
+Separate red evidence (2026-12-14):
+
+- Before production edits, `git diff afa5266e -- internal/agent/acpx_runner.go internal/agent/codex_effort.go` was empty. `go test ./internal/agent -run '^TestCodexSelectionThirdRecovery' -count=1` exited 1: clean parsed timeout and read-write permission results returned nil and emitted a receipt; protocol/provider competitors replaced timeout/permission classification; both option rejections exposed the synthetic marker. Output: `/tmp/task05-red.log`.
+- Independently exported both production files from `afa5266e` with `git show` into `/tmp/task05-red-runner.go` and `/tmp/task05-red-effort.go`. `/tmp/task05-red-overlay.json` maps only their absolute production paths to these files, retaining the new tests from this worktree. `go test -overlay /tmp/task05-red-overlay.json ./internal/agent -run '^TestCodexSelectionThirdRecovery(Outcomes|Rejections)$' -count=1` exited 1, independently reproducing the timeout, permission and both rejection defects. Output: `/tmp/task05-reviewed-red.log`.
+- The first added exit-zero/no-output rejection fixture inadvertently contained an empty protocol line; the whole-package check exposed that unrelated parse error. Removed that line from the fixture. With the final fixture, `go test -overlay /tmp/task05-red-overlay.json ./internal/agent -run '^TestCodexSelectionThirdRecoveryRejections$' -count=1` still exited 1 for both operations at exits 0 and 1: public diagnostics and logs exposed the marker, and safe structured context was absent or exposed the marker. Output: `/tmp/task05-reviewed-rejections-red.log`. This separate replay uses historical source only for red evidence; normal tests do not access Git.
+
+Green implementation checks:
+
+- `go test ./internal/agent -run '^TestCodexSelectionThirdRecovery' -count=1`: passed after outcome, cancellation and diagnostic correction (`/tmp/task05-third-final.log`).
+- `go test ./internal/agent -run '^TestCodexSelection(ThirdRecovery|SecondRecovery|ProofCorrection)|^TestCodexPromptSelection$' -count=1`: passed, including both identical earlier matrices and the original prompted-session selection matrix (`/tmp/task05-matrices.log`).
+- `go test ./internal/agent -run '^TestCodexSelectionThirdRecoveryRejections$' -count=1`: passed with all eight final rejection fixtures (`/tmp/task05-rejections-final.log`).
+- Final whole affected test unit, after the last source/test edit: `go test ./internal/agent -count=1`: passed, `ok roundfix/internal/agent 25.312s` (`/tmp/task05-package-final.log`). This includes every new and earlier test without a name filter.
+- `gofmt` applied to the three changed Go files; `git diff --check`: passed. Go checks required sandbox escalation to use the existing build cache; no cache configuration was changed. The first sandboxed attempt failed on the read-only cache before executing tests.
+
+The declared Verification command and repository Verification were not run; the Daemon owns those checks and settlement. No commit, push, pull request or cross-project message was made. No decision or follow-up outside this slice is required.

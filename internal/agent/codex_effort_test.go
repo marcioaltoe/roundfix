@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -708,5 +710,245 @@ func TestCodexSelectionSecondRecoveryProcess(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// These controls replay the reviewed boundary offline and never inspect Git.
+func TestCodexSelectionThirdRecoveryOutcomes(t *testing.T) {
+	t.Parallel()
+	traces := codexCorrectionTraces(t)
+	for _, code := range []int{0, 1, 2, 3, 4, 5, 7, 130} {
+		for _, competing := range []string{"fresh", "error-then-result", "provider"} {
+			for _, readonly := range []bool{false, true} {
+				name := fmt.Sprintf("exit-%d/%s/readonly-%v", code, competing, readonly)
+				t.Run(name, func(t *testing.T) {
+					h := newFakeACPXHarness(t)
+					h.setEnv(fakeCodexScenario, "high,replacement")
+					h.setEnv(fakeACPXStdoutBy, mustJSONForTest(t, map[string]string{"prompt": traces[competing]}))
+					h.setEnv(fakeACPXExitBy, mustJSONForTest(t, map[string]int{"prompt": code}))
+					h.setEnv(fakeACPXStderrBy, mustJSONForTest(t, map[string]string{"prompt": "original process diagnostic"}))
+					req := ExecuteRequest{Runtime: RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: "high"}, Session: SessionRef{Name: "third-recovery"}, GitRoot: h.gitRoot, Prompt: "one submitted prompt", Access: SessionAccessReadWrite}
+					if readonly {
+						req.Access = SessionAccessReadOnly
+					}
+					sink := newCaptureSink("")
+					result, err := h.runner.Run(context.Background(), req, sink)
+					success := competing == "fresh" && (code == 0 || code == 1 || code == 5 && readonly)
+					if (err == nil) != success {
+						t.Errorf("success=%v got %T %v", success, err, err)
+					}
+					if !success {
+						switch code {
+						case 130:
+							var stopped StopError
+							if !errors.As(err, &stopped) || !errors.Is(err, context.Canceled) {
+								t.Errorf("lost cancellation: %v", err)
+							}
+						case 2, 4, 7:
+							var infrastructure *InfrastructureError
+							if !errors.As(err, &infrastructure) || infrastructure.ExitCode != code || !strings.Contains(err.Error(), "original process diagnostic") {
+								t.Errorf("lost infrastructure: %v", err)
+							}
+						case 3, 5:
+							var batch *BatchFailureError
+							if !errors.As(err, &batch) || batch.ExitCode != code || !strings.Contains(err.Error(), "original process diagnostic") {
+								t.Errorf("lost typed exit: %v", err)
+							}
+						default:
+							var batch *BatchFailureError
+							if !errors.As(err, &batch) {
+								t.Errorf("lost stream failure: %v", err)
+							} else if competing == "provider" && batch.Reason != ProviderSystemErrorReason {
+								t.Errorf("lost provider: %v", err)
+							} else if competing == "error-then-result" && !strings.Contains(err.Error(), "correlated prompt diagnostic") {
+								t.Errorf("lost protocol: %v", err)
+							}
+						}
+					}
+					if success && (result.ACPSessionID != "replacement" || code == 1 && result.TransportAnomaly == "" || code == 5 && !result.PermissionRefused) {
+						t.Errorf("lost success outcome: %+v", result)
+					}
+					if !strings.Contains(result.Output, "retained work") || result.Usage.TotalTokens != 42 {
+						t.Errorf("lost work/usage: %+v", result)
+					}
+					assertCodexThirdRecoverySubmission(t, h, sink, req.Prompt, success)
+				})
+			}
+		}
+	}
+}
+
+func assertCodexThirdRecoverySubmission(t *testing.T, h *fakeACPXHarness, sink *captureSink, prompt string, success bool) {
+	t.Helper()
+	prompts, receipts := 0, 0
+	for _, args := range readJSONInvocations(t, h.invocationsPath) {
+		if fakeACPXCommandKey(args) == "prompt" {
+			prompts++
+		}
+	}
+	if prompts != 1 || !reflect.DeepEqual(readJSONStrings(t, h.promptsPath), []string{prompt}) {
+		t.Errorf("work repeated: prompts=%d", prompts)
+	}
+	for _, event := range sink.Events() {
+		if event.Kind == runevent.KindAgentSelectionReceipt {
+			receipts++
+			if !strings.Contains(string(event.Payload), `"reasoning_effort":"high"`) {
+				t.Error(string(event.Payload))
+			}
+		}
+	}
+	want := 0
+	if success {
+		want = 1
+	}
+	if receipts != want {
+		t.Errorf("receipts=%d want=%d", receipts, want)
+	}
+}
+
+func TestCodexSelectionThirdRecoveryRejections(t *testing.T) {
+	t.Parallel()
+	for _, method := range []string{"set_model", "set_config_option"} {
+		for _, code := range []int{0, 1} {
+			for _, work := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/exit-%d/work-%v", method, code, work), func(t *testing.T) {
+					h := newFakeACPXHarness(t)
+					trace := codexSecondRecoveryTraces(t)["rejection-"+method]
+					trace = trace[:strings.Index(trace, `{"id":4,"result"`)] + `{"id":3,"error":{"code":-32001,"message":"` + codexRejectionMarker + `"}}` + "\n"
+					if !work {
+						lines := strings.Split(trace, "\n")
+						kept := lines[:0]
+						for _, line := range lines {
+							if !strings.Contains(line, "retained work") {
+								kept = append(kept, line)
+							}
+						}
+						trace = strings.Join(kept, "\n")
+					}
+					// Usage can precede the missing result and must survive the rejection.
+					trace += acpxUpdateLine(`{"sessionId":"replacement","update":{"sessionUpdate":"usage_update","used":42,"size":100}}`)
+					h.setEnv(fakeCodexScenario, "high,replacement")
+					h.setEnv(fakeACPXStdoutBy, mustJSONForTest(t, map[string]string{"prompt": trace}))
+					h.setEnv(fakeACPXExitBy, mustJSONForTest(t, map[string]int{"prompt": code}))
+					h.setEnv(fakeACPXStderrBy, mustJSONForTest(t, map[string]string{"prompt": codexRejectionMarker}))
+					req := ExecuteRequest{Runtime: RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: "high"}, Session: SessionRef{Name: "rejection"}, GitRoot: h.gitRoot, LogPath: filepath.Join(t.TempDir(), "agent.log"), Prompt: "one submitted prompt", Access: SessionAccessReadWrite}
+					sink := newCaptureSink("")
+					result, err := h.runner.Run(context.Background(), req, sink)
+					if err == nil {
+						t.Fatal("rejection accepted")
+					}
+					var batch *BatchFailureError
+					var selection *SelectionFailureError
+					if work && !errors.As(err, &batch) || !work && !errors.As(err, &selection) {
+						t.Errorf("changed routing: %T %v", err, err)
+					}
+					description, ok := DescribeProtocolFailure(err)
+					if !ok || !strings.Contains(description.Step, method) || !strings.Contains(description.Message, "-32001") {
+						t.Errorf("missing safe context: %+v / %v", description, err)
+					}
+					if strings.Contains(err.Error(), codexRejectionMarker) || strings.Contains(fmt.Sprintf("%+v", description), codexRejectionMarker) {
+						t.Errorf("private marker exposed: %v / %+v", err, description)
+					}
+					for _, event := range sink.Events() {
+						if strings.Contains(string(event.Payload), codexRejectionMarker) {
+							t.Errorf("event exposed marker: %s", event.Payload)
+						}
+					}
+					if result.Usage.TotalTokens != 42 {
+						t.Errorf("lost usage: %+v", result.Usage)
+					}
+					if work && !strings.Contains(result.Output, "retained work") {
+						t.Error("lost work")
+					}
+					log, readErr := os.ReadFile(req.LogPath)
+					if readErr != nil {
+						t.Fatal(readErr)
+					}
+					if strings.Contains(string(log), codexRejectionMarker) {
+						t.Error("log exposed marker")
+					}
+					assertCodexThirdRecoverySubmission(t, h, sink, req.Prompt, false)
+				})
+			}
+		}
+	}
+}
+
+func TestCodexSelectionThirdRecoveryPermissionBoundaries(t *testing.T) {
+	t.Parallel()
+	for _, name := range []string{"not-end-turn", "invalid-proof", "inert", "missing-result"} {
+		t.Run(name, func(t *testing.T) {
+			h := newFakeACPXHarness(t)
+			traces := codexCorrectionTraces(t)
+			trace := traces["fresh"]
+			switch name {
+			case "not-end-turn":
+				trace = strings.ReplaceAll(trace, `"stopReason":"end_turn"`, `"stopReason":"max_tokens"`)
+			case "invalid-proof":
+				trace = traces["delayed"]
+			case "missing-result":
+				trace = trace[:strings.Index(trace, `{"id":4,"result"`)]
+			}
+			h.setEnv(fakeCodexScenario, "high,replacement")
+			h.setEnv(fakeACPXStdoutBy, mustJSONForTest(t, map[string]string{"prompt": trace}))
+			h.setEnv(fakeACPXExitBy, mustJSONForTest(t, map[string]int{"prompt": 5}))
+			req := ExecuteRequest{Runtime: RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: "high"}, Session: SessionRef{Name: "boundary"}, GitRoot: h.gitRoot, Prompt: "one submitted prompt", Access: SessionAccessReadOnly}
+			sink := newCaptureSink("")
+			var result ExecuteResult
+			var err error
+			if name == "inert" {
+				result, err = h.runner.RunPrompt(context.Background(), ACPXPromptRequest{ExecuteRequest: req, Session: req.Session.Name, Inert: true}, sink)
+			} else {
+				result, err = h.runner.Run(context.Background(), req, sink)
+			}
+			if err == nil {
+				t.Error("permission boundary accepted")
+			}
+			if !strings.Contains(result.Output, "retained work") {
+				t.Error("lost work")
+			}
+			assertCodexThirdRecoverySubmission(t, h, sink, req.Prompt, false)
+		})
+	}
+}
+
+type codexThirdRecoveryCancelSink struct {
+	*captureSink
+	cancel context.CancelFunc
+}
+
+func (sink codexThirdRecoveryCancelSink) Publish(ctx context.Context, event runevent.RunEvent) error {
+	err := sink.captureSink.Publish(ctx, event)
+	if strings.Contains(string(event.Payload), "cancel after parsed result") {
+		sink.cancel()
+	}
+	return err
+}
+
+func TestCodexSelectionThirdRecoveryContextCancellation(t *testing.T) {
+	t.Parallel()
+	for _, code := range []int{3, 5} {
+		for _, competing := range []string{"fresh", "error-then-result", "provider"} {
+			t.Run(fmt.Sprintf("exit-%d/%s", code, competing), func(t *testing.T) {
+				h := newFakeACPXHarness(t)
+				trace := codexCorrectionTraces(t)[competing] + acpxUpdateLine(`{"sessionId":"replacement","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"cancel after parsed result"}}}`)
+				h.setEnv(fakeCodexScenario, "high,replacement")
+				h.setEnv(fakeACPXStdoutBy, mustJSONForTest(t, map[string]string{"prompt": trace}))
+				h.setEnv(fakeACPXExitBy, mustJSONForTest(t, map[string]int{"prompt": code}))
+				req := ExecuteRequest{Runtime: RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: "high"}, Session: SessionRef{Name: "cancel"}, GitRoot: h.gitRoot, Prompt: "one submitted prompt", Access: SessionAccessReadOnly}
+				ctx, cancel := context.WithCancel(context.Background())
+				defer cancel()
+				sink := newCaptureSink("")
+				result, err := h.runner.Run(ctx, req, codexThirdRecoveryCancelSink{captureSink: sink, cancel: cancel})
+				var stopped StopError
+				if !errors.As(err, &stopped) || !errors.Is(err, context.Canceled) {
+					t.Errorf("cancellation lost to exit %d: %T %v", code, err, err)
+				}
+				if !strings.Contains(result.Output, "retained work") || result.Usage.TotalTokens != 42 {
+					t.Errorf("lost work/usage: %+v", result)
+				}
+				assertCodexThirdRecoverySubmission(t, h, sink, req.Prompt, false)
+			})
+		}
 	}
 }
