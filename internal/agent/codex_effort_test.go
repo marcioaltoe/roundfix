@@ -573,3 +573,140 @@ func TestCodexSelectionProofCorrectionProcess(t *testing.T) {
 		})
 	}
 }
+
+const codexRejectionMarker = "synthetic-private-rejection-marker"
+
+func codexSecondRecoveryTraces(t *testing.T) map[string]string {
+	t.Helper()
+	traces := codexCorrectionTraces(t)
+	pair := mustJSONForTest(t, codexTestOptions("gpt-6.1-sol", "high"))
+	newRequest := `{"id":2,"method":"session/new","params":{}}` + "\n"
+	for _, method := range []string{"new", "resume", "load"} {
+		for _, id := range []string{"replacement", "superseded"} {
+			request := `{"id":9,"method":"session/` + method + `","params":{"sessionId":"` + id + `"}}` + "\n"
+			reply := `{"id":9,"result":{"sessionId":"` + id + `","configOptions":` + pair + `}}` + "\n"
+			trace := strings.Replace(traces["fresh"], newRequest, request+newRequest, 1)
+			prompt := `{"id":4,"method":"session/prompt"`
+			index := strings.Index(trace, prompt)
+			trace = trace[:index] + reply + strings.ReplaceAll(trace[index:], "replacement", id)
+			traces["stale-"+method+"-"+id] = trace
+		}
+	}
+	for _, method := range []string{"set_config_option", "set_model"} {
+		trace := traces["fresh"]
+		if method == "set_model" {
+			trace = strings.Replace(trace, `"method":"session/set_config_option","params":{"sessionId":"replacement","configId":"reasoning_effort","value":"high"}`, `"method":"session/set_model","params":{"sessionId":"replacement","modelId":"gpt-6.1-sol"}`, 1)
+		}
+		reply := `{"id":3,"result":{"configOptions":` + pair + `}}` + "\n"
+		rejection := `{"id":3,"error":{"code":-32001,"message":"` + codexRejectionMarker + `"}}` + "\n"
+		// Rejection arrives after the prompt result; later success cannot erase it.
+		traces["rejection-"+method] = strings.Replace(trace, reply, "", 1) + rejection
+	}
+	return traces
+}
+
+func TestCodexSelectionSecondRecoveryObserver(t *testing.T) {
+	t.Parallel()
+	for name, trace := range codexSecondRecoveryTraces(t) {
+		if !strings.HasPrefix(name, "stale-") {
+			continue
+		}
+		t.Run(name, func(t *testing.T) {
+			initial := codexSelectionState{id: "setup-effort", model: "gpt-6.1-sol", effort: "high"}
+			proof := &codexPromptEvidence{initial: initial, assignment: SelectionAssignment{AdapterModel: initial.model, ReasoningValue: initial.effort}, pending: map[string]codexRPCRequest{}, states: map[string]codexSelectionState{initial.id: initial}}
+			for _, line := range strings.Split(strings.TrimSpace(trace), "\n") {
+				var message acpxJSONRPCMessage
+				if err := json.Unmarshal([]byte(line), &message); err != nil {
+					t.Fatal(err)
+				}
+				id, generation := proof.established, proof.generation
+				proof.observe(message)
+				if string(message.ID) == "9" && message.Method == "" && (proof.established != id || proof.generation != generation) {
+					t.Errorf("stale acknowledgement changed identity/generation: %q/%d -> %q/%d", id, generation, proof.established, proof.generation)
+				}
+			}
+			if proof.streamProven() {
+				t.Fatal("stale lifecycle acknowledgement proved prompt selection")
+			}
+		})
+	}
+}
+
+func TestCodexSelectionSecondRecoveryProcess(t *testing.T) {
+	t.Parallel()
+	traces := codexSecondRecoveryTraces(t)
+	for _, name := range []string{"stale-new-replacement", "stale-resume-replacement", "stale-load-replacement", "infrastructure-protocol", "infrastructure-provider", "infrastructure-parsed", "cancel-protocol", "cancel-provider", "rejection-set_config_option", "rejection-set_model"} {
+		t.Run(name, func(t *testing.T) {
+			h := newFakeACPXHarness(t)
+			trace, code := traces[name], 0
+			switch name {
+			case "infrastructure-protocol", "cancel-protocol":
+				trace, code = traces["error-then-result"], 4
+			case "infrastructure-provider", "cancel-provider":
+				trace, code = traces["provider"], 4
+			case "infrastructure-parsed":
+				trace, code = traces["fresh"], 4
+			}
+			if strings.HasPrefix(name, "cancel-") {
+				code = 130
+			}
+			h.setEnv(fakeCodexScenario, "high,replacement")
+			h.setEnv(fakeACPXStdoutBy, mustJSONForTest(t, map[string]string{"prompt": trace}))
+			h.setEnv(fakeACPXExitBy, mustJSONForTest(t, map[string]int{"prompt": code}))
+			h.setEnv(fakeACPXStderrBy, mustJSONForTest(t, map[string]string{"prompt": "original infrastructure diagnostic"}))
+			runtime := RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: "high"}
+			req := ExecuteRequest{Runtime: runtime, Session: SessionRef{Name: "second-recovery"}, GitRoot: h.gitRoot, Access: SessionAccessReadWrite, Prompt: "one submitted prompt"}
+			sink := newCaptureSink("")
+			result, err := h.runner.Run(context.Background(), req, sink)
+			if err == nil {
+				t.Error("failure was accepted")
+			} else if strings.HasPrefix(name, "infrastructure-") {
+				var infrastructure *InfrastructureError
+				if !errors.As(err, &infrastructure) || infrastructure.ExitCode != code || !strings.Contains(err.Error(), "original infrastructure diagnostic") {
+					t.Errorf("lost typed infrastructure failure: %T %v", err, err)
+				}
+			} else if strings.HasPrefix(name, "cancel-") {
+				var stopped StopError
+				if !errors.As(err, &stopped) || !errors.Is(err, context.Canceled) {
+					t.Errorf("lost cancellation: %v", err)
+				}
+			} else {
+				var selection *SelectionFailureError
+				var batch *BatchFailureError
+				if errors.As(err, &selection) || errors.As(err, &batch) {
+					t.Errorf("submitted failure became retry eligible: %v", err)
+				}
+				if strings.HasPrefix(name, "rejection-") {
+					for _, context := range []string{"prompt stream", "gpt-6.1-sol", "high", "-32001"} {
+						if !strings.Contains(err.Error(), context) {
+							t.Errorf("missing rejection context %q: %v", context, err)
+						}
+					}
+					if strings.Contains(err.Error(), codexRejectionMarker) {
+						t.Errorf("raw rejection text exposed: %v", err)
+					}
+				}
+			}
+			if !strings.Contains(result.Output, "retained work") || result.Usage.TotalTokens != 42 {
+				t.Errorf("lost work/usage: %+v", result)
+			}
+			prompts := 0
+			for _, args := range readJSONInvocations(t, h.invocationsPath) {
+				if fakeACPXCommandKey(args) == "prompt" {
+					prompts++
+				}
+			}
+			if prompts != 1 || !reflect.DeepEqual(readJSONStrings(t, h.promptsPath), []string{req.Prompt}) {
+				t.Errorf("work repeated: prompts=%d", prompts)
+			}
+			for _, event := range sink.Events() {
+				if event.Kind == runevent.KindAgentSelectionReceipt {
+					t.Errorf("failure emitted receipt: %s", event.Payload)
+					if strings.Contains(string(event.Payload), codexRejectionMarker) {
+						t.Error("receipt exposed rejection marker")
+					}
+				}
+			}
+		})
+	}
+}

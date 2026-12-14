@@ -292,9 +292,18 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 		proof.result = m.Error == nil && json.Unmarshal(m.Result, &result) == nil && result.Stop != "" && request.generation == proof.generation
 		return
 	}
+	// Lifecycle replies cannot reopen a generation superseded since their
+	// request was sent, even when the returned session ID is reused.
+	switch request.method {
+	case "session/new", "session/resume", "session/load":
+		if request.generation != proof.generation {
+			proof.invalid = true
+			return
+		}
+	}
 	if m.Error != nil {
 		if request.method == "session/set_config_option" || request.method == "session/set_model" {
-			proof.optionError = fmt.Errorf("acpx JSON-RPC error %d: %.256s", m.Error.Code, m.Error.Message)
+			proof.optionError = fmt.Errorf("acpx selection rejection JSON-RPC code %d", m.Error.Code)
 		}
 		if request.method != "session/resume" && request.method != "session/load" {
 			proof.invalid = true
@@ -324,7 +333,7 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 	}
 	switch request.method {
 	case "session/new", "session/resume", "session/load":
-		// Every acknowledgement starts a generation, even when new reuses
+		// Every eligible acknowledgement starts a generation, even when new reuses
 		// an ID. Only the first successful resume/load can reuse the live
 		// snapshot; subsequent lifecycle changes require fresh pair evidence.
 		stable := proof.generation == 0 && request.method != "session/new" && id == proof.initial.id
@@ -376,5 +385,13 @@ func (runner *ACPXRunner) verifyCodexPrompt(ctx context.Context, req ACPXPromptR
 }
 
 func codexPairMismatch(stage string, assignment SelectionAssignment, state codexSelectionState) error {
-	return fmt.Errorf("%w: requested model %q effort %q, observed model %q effort %q", codexSelectionError(stage), assignment.AdapterModel, assignment.ReasoningValue, state.model, state.effort)
+	return fmt.Errorf("%w: requested model %q effort %q, observed model %q effort %q", codexSelectionError(stage), codexDiagnosticValue(assignment.AdapterModel), codexDiagnosticValue(assignment.ReasoningValue), codexDiagnosticValue(state.model), codexDiagnosticValue(state.effort))
+}
+
+// Diagnostic context must come only from validated selection fields.
+func codexDiagnosticValue(value string) string {
+	if !boundedCapabilityValue(value) {
+		return "missing or invalid"
+	}
+	return value
 }

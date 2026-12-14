@@ -1,7 +1,7 @@
 ---
 task: task_04
 spec: 0453-codex-keeps-the-selected-effort-after-session-replacement
-status: pending
+status: completed
 type: backend
 complexity: high
 ---
@@ -54,3 +54,33 @@ None. Existing runner and event contracts remain unchanged.
 - `_prd.md` → Goals 1 and 2, Core Features 1 and 2, Success Metrics 1 and 2
 - `_techspec.md` → Interfaces 3–5, Testing Approach, Build Order 3, API Contracts
 - [Measured replacement](measurement.md)
+
+## Result
+
+Skills loaded: implement-task, coding-guidelines, systematic-debugging, no-workarounds, golang-error-handling, golang-testing, testing-boss, tech-writer, evidence-gate.
+
+Implemented the bounded correction for review `2536ece6`. Task status remains Daemon-owned. The only pre-existing changed path was this Task file; its existing status change was preserved. Implementation and tests change only `internal/agent/codex_effort.go`, `internal/agent/acpx_runner.go`, and `internal/agent/codex_effort_test.go`. No public contract, configuration, protected path, other Task, or Task Graph was changed.
+
+Acceptance evidence:
+
+- Lifecycle eligibility: before processing a lifecycle response, require its request generation to equal the current generation. A stale response invalidates proof without changing established identity, advancing generation, or restoring pair evidence. `TestCodexSelectionSecondRecoveryObserver` exercises delayed new/resume/load acknowledgements with both reused and superseded IDs, explicitly checking identity and generation at the response boundary. `TestCodexSelectionSecondRecoveryProcess` exercises all three reused-ID variants with apparently matching final readback available from the process fixture; each returns an error without a receipt.
+- Failure precedence: prepared Codex prompts classify infrastructure exits before competing parsed protocol/provider failures, after cancellation handling. Separate process controls for exit 4 with protocol failure, provider failure, and a parsed result alone assert `InfrastructureError`, exit code and original stderr. Additional controls preserve cancellation precedence over each competing error. Prior correction controls retain normal process/authentication errors, original protocol/provider failures, parsed exit-1 transport anomalies, and read-only outcomes.
+- Rejection diagnostics: retain only the decoded integer JSON-RPC error code, with the proof stage and validated bounded requested/observed selection fields; omit adapter message text. Separate late set_config_option and set_model rejection controls assert stage, model, effort and code -32001, and absence of `synthetic-private-rejection-marker` from the public error. Every process failure asserts exactly one command and exactly one submitted prompt, retained work and usage, and zero applied receipts; selection proof failures remain outside automatic retry classifications.
+- Prior controls: the existing `TestCodexSelectionProofCorrectionObserver`, `TestCodexSelectionProofCorrectionProcess`, and `TestCodexPromptSelection` remain unchanged and were exercised along with the new controls. They cover stable identity, valid resume/load, fresh replacement, delayed option replies/rejections, effective selection, receipts, cancellation and original failure outcomes.
+
+Separate red-control evidence, 2026-12-14:
+
+- Source: `0b4098be9caf72252fefce751a4972c818be3930` (`git rev-parse 0b4098be`). Extracted that revision's `internal/agent/codex_effort.go` and `internal/agent/acpx_runner.go` with `git show` into `/tmp/codex-second-red-l1i1qbt3/`, then mapped only those production files through a Go overlay. The checkout's new regression tests and existing process fixtures were used unchanged. No historical Git lookup is performed by any test.
+- Command: `go test -overlay /tmp/codex-second-red-l1i1qbt3/overlay.json -count=1 -run '^TestCodexSelectionSecondRecovery' -v ./internal/agent` — exited 1 as expected; output captured at `/tmp/codex-second-red-l1i1qbt3/red.log`.
+- All six stale lifecycle observer controls failed: generation advanced from 2 to 3, and superseded-ID cases also switched established identity. All three reused-ID process controls incorrectly accepted the failure and emitted an applied receipt despite stale acknowledgement evidence and matching readback.
+- Exit 4 with a competing protocol error returned `BatchFailureError` with the protocol diagnostic; exit 4 with a competing provider error returned `BatchFailureError` with the provider failure. Exit 4 with only a parsed result incorrectly succeeded and emitted a receipt. The two cancellation controls already passed on the source.
+- Both late selection rejection controls failed because the public error contained the synthetic raw marker alongside code -32001.
+
+Checks against the correction:
+
+- `go test -count=1 -run '^TestCodexSelectionSecondRecovery|^TestCodexSelectionProofCorrection|^TestCodexPromptSelection$' ./internal/agent` — exit 0, package passed (19.358s).
+- Final whole affected test unit: `go test -count=1 ./internal/agent` — exit 0, package passed (21.063s), after the last implementation/test edit.
+- `git diff --check` — exit 0.
+- The first sandboxed red-control attempt could not write the existing Go cache. Test runs then used approved access to that cache; no cache environment override or host configuration change was made. All behavior was exercised offline through the existing local process harness, without services or credentials.
+
+The Task's declared Verification command and repository gates were not run; the Daemon owns those checks and settlement. No commit, push, pull request, or cross-project message was made. No decision or follow-up is needed for this slice.

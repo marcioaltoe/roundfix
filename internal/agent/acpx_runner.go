@@ -1587,6 +1587,18 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 			return result, StopError{LogPath: req.LogPath, Output: result.Output, Err: context.Canceled}
 		}
 	}
+	// Infrastructure exits remain failures even when a prompt result and a
+	// competing stream failure were both parsed. Cancellation above wins.
+	if selectionProof != nil && waitErr != nil {
+		if exitCode, ok := commandExitCode(waitErr); ok {
+			switch exitCode {
+			case 1, 3, 5, 130:
+				// Preserve the supported transport and permission outcomes.
+			default:
+				return result, runner.mapExitCode(ctx, req.ExecuteRequest, sink, exitCode, stderr.String(), result.Output)
+			}
+		}
+	}
 	// A parsed result can tolerate a transport anomaly, but cannot erase
 	// a correlated protocol or provider failure earlier in the stream.
 	if selectionProof != nil && stream.promptResultParsed {
