@@ -1,0 +1,31 @@
+from pathlib import Path
+import json, subprocess
+root=Path.cwd()
+e=root/'docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa/evidence/qa-report-2026-12-14'
+s=(root/'internal/agent/codex_effort_test.go').read_text()
+s=s.replace('func fakeCodexScenarioOutput(args []string, path string) string {', 'func fakeCodexScenarioOutput(args []string, path string) (qaOutput string) {\n defer func() {\n  if qaOutput == "" { return }\n  f, err := os.OpenFile(path+".qa", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)\n  if err != nil { return }; defer f.Close()\n  _ = json.NewEncoder(f).Encode(map[string]any{"args":args,"output":qaOutput})\n }()')
+helper='\nfunc qaObserve(t *testing.T, h *fakeACPXHarness, result ExecuteResult, err error, sink *captureSink) {\n t.Helper()\n t.Logf("QA outcome id=%s usage=%d error_type=%T error=%v permission=%v anomaly=%s", result.ACPSessionID, result.Usage.TotalTokens, err, err, result.PermissionRefused, result.TransportAnomaly)\n if b, e := os.ReadFile(h.invocationsPath+".qa"); e == nil { t.Logf("QA process observations %s", b) }\n t.Logf("QA invocations %v", readJSONInvocations(t, h.invocationsPath))\n if _, e := os.Stat(h.promptsPath); e == nil { t.Logf("QA submitted prompts %q", readJSONStrings(t, h.promptsPath)) } else { t.Log("QA submitted prompts []") }\n if sink != nil { for _, event := range sink.Events() { if event.Kind == runevent.KindAgentSelectionReceipt { t.Logf("QA receipt %s", event.Payload) } } }\n}\n'
+# Avoid relying on the sink's concrete name: inline logging at each process boundary.
+helper=helper.replace('sink *captureSink', 'sink interface { Events() []runevent.RunEvent }')
+# Resolve event slice type from the checked-in sink declaration below if needed.
+s += helper
+s=s.replace('success := mode == "replacement"', 'qaObserve(t, h, result, err, sink)\n                    success := mode == "replacement"')
+s=s.replace('want := name == "fresh" || name == "stable" || name == "load" || name == "unrelated" || name == "nonzero"', 'qaObserve(t, h, result, err, sink)\n            want := name == "fresh" || name == "stable" || name == "load" || name == "unrelated" || name == "nonzero"')
+s=s.replace('result, err := h.runner.Run(context.Background(), req, sink)\n            if err == nil', 'result, err := h.runner.Run(context.Background(), req, sink)\n            qaObserve(t, h, result, err, sink)\n            if err == nil')
+# Whitespace-independent insertion for the second recovery.
+needle='result, err := h.runner.Run(context.Background(), req, sink)\n\t\t\tif err == nil'
+s=s.replace(needle, 'result, err := h.runner.Run(context.Background(), req, sink)\n\t\t\tqaObserve(t, h, result, err, sink)\n\t\t\tif err == nil')
+s=s.replace('calls := readJSONInvocations(t, h.invocationsPath)\n\t\targs := calls[len(calls)-1]', 'qaObserve(t, h, result, err, nil)\n\t\tcalls := readJSONInvocations(t, h.invocationsPath)\n\t\targs := calls[len(calls)-1]')
+out=e/'observed-test.go.txt'; out.write_text(s)
+green={str(root/'internal/agent/codex_effort_test.go'):str(out)}
+(e/'green-overlay.json.txt').write_text(json.dumps({'Replace':green},indent=2))
+red=dict(green)
+for name in ['codex_effort.go','acpx_runner.go']:
+    content=subprocess.check_output(['git','show','0b4098be:internal/agent/'+name],text=True)
+    target=e/('red-'+name+'.txt'); target.write_text(content)
+    red[str(root/'internal/agent'/name)]=str(target)
+(e/'red-overlay.json.txt').write_text(json.dumps({'Replace':red},indent=2))
+print('Generated fresh observation overlay and historical production controls.')
+
+s=out.read_text().replace("result, err := h.runner.Run(context.Background(), req, sink)", "t.Logf(\"QA supplied trace %s\", trace)\n\t\t\tresult, err := h.runner.Run(context.Background(), req, sink)")
+out.write_text(s)

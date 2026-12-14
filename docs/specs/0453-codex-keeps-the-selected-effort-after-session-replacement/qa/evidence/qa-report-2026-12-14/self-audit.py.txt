@@ -1,0 +1,40 @@
+from pathlib import Path
+import re,subprocess
+root=Path.cwd()
+base=root/'docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa'
+p=base/'qa-report-2026-12-14.md'; text=p.read_text(); e=base/'evidence/qa-report-2026-12-14'
+assert text.count('\n---\n')==1
+assert text.startswith('---\n')
+assert 'status: closed' in text and 'verdict: partial' in text
+block=text.split('## Results\n',1)[1].lstrip().split('\n\n',1)[0]
+rows=[line for line in block.splitlines() if re.match(r'\| [0-9]+ \|',line)]
+assert len(rows)==9
+assert sum(' | pass | ' in r for r in rows)==8
+assert sum('blocked (environment: no open Pull Request)' in r for r in rows)==1
+assert not any('pending' in r or ' | fail | ' in r for r in rows)
+for n in range(1,11): assert re.search(r'Requirement '+str(n)+r'(?:;| \|)',block)
+assert 'rows_blocked_environment: 1' in text
+assert 'rows_blocked_finding: 0' in text and 'rows_blocked_declared: 0' in text
+for target in re.findall(r'\]\(([^)]+)\)',text):
+    assert (p.parent/target).is_file(),target
+previous=subprocess.check_output(['git','ls-files',str(base.relative_to(root))],text=True).splitlines()
+for name in previous:
+    assert (root/name).read_bytes()==subprocess.check_output(['git','show','HEAD:'+name]),name
+print('PASS: '+str(len(previous))+' previous QA files byte-identical to audited HEAD.')
+print('PASS: one frontmatter, 9 contiguous rows, all 10 Requirements, exact counts, all links resolve.')
+green=(e/'observed-green.txt').read_text(); red=(e/'observed-red.txt').read_text()
+for test in ['TestCodexPromptSelection','TestCodexSelectionProofCorrectionObserver','TestCodexSelectionProofCorrectionProcess','TestCodexSelectionSecondRecoveryObserver','TestCodexSelectionSecondRecoveryProcess']:
+    assert '--- PASS: '+test+' ' in green,test
+assert '\nFAIL' not in green
+for case in ['stale-new-replacement','stale-resume-replacement','stale-load-replacement','infrastructure-protocol','infrastructure-provider','infrastructure-parsed','rejection-set_config_option','rejection-set_model']:
+    assert '--- FAIL: TestCodexSelectionSecondRecoveryProcess/'+case+' ' in red,case
+    assert '--- PASS: TestCodexSelectionSecondRecoveryProcess/'+case+' ' in green,case
+for case in ['cancel-protocol','cancel-provider']:
+    for output in [red,green]: assert '--- PASS: TestCodexSelectionSecondRecoveryProcess/'+case+' ' in output
+assert 'ok  \troundfix/internal/agent' in (e/'agent-tests-final.txt').read_text()
+for line in text.splitlines():
+    if line.startswith('  - '):
+        path=root/line[4:]
+        assert path.is_file(),str(path)
+print('PASS: full suite, all five green top-level controls, all eight historical negative process cases and both cancellation canaries.')
+print('PASS: all user_flow_executables reside in this Run Worktree; no earlier evidence or executable used.')

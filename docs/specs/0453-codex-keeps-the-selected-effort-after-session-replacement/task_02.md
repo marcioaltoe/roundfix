@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0453-codex-keeps-the-selected-effort-after-session-replacement
-status: pending
+status: completed
 type: qa
 complexity: medium
 ---

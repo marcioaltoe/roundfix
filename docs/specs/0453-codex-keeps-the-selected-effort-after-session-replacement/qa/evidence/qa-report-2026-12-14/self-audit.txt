@@ -1,0 +1,4 @@
+PASS: 23 previous QA files byte-identical to audited HEAD.
+PASS: one frontmatter, 9 contiguous rows, all 10 Requirements, exact counts, all links resolve.
+PASS: full suite, all five green top-level controls, all eight historical negative process cases and both cancellation canaries.
+PASS: all user_flow_executables reside in this Run Worktree; no earlier evidence or executable used.
