@@ -26,11 +26,17 @@ Execute the qa-gate skill after the runner settles. Check the observed replaceme
 9. MUST independently exercise the second-recovery red controls against `0b4098be` and green controls against the Task 04 corrective commit: stale lifecycle acknowledgement after replacement with matching readback; parsed prompt result with exit 4 and a competing protocol error, and separately a provider error; and selection rejection with a synthetic raw-message marker absent from the public error and receipt while typed code and safe context remain visible. Record evidence of each red-to-green transition, one submitted prompt and no receipt on failure. Recheck all prior PRD acceptance, the earlier reproduction matrix and outside-evidence rows, and all prior positive and negative controls offline.
 10. MUST record fresh evidence in a new dated report and evidence directory, preserving all previous reports and evidence. Identify the Task 04 commit and bind all three findings at `2536ece6` once as fixed by that commit after fresh QA acceptance and before the single official Correction Review under the unchanged `max_rounds: 2` ceiling. The normal delivery owns configured review, archive, repository gate and CI; a new review blocker requires recording its cause and stop condition before further action.
 
+11. MUST independently reproduce the third-recovery red controls on `afa5266e` and green controls on the Task 05 corrective commit: timeout and permission exits with parsed results and valid proof, including each competing protocol and provider failure and cancellation against each; the exact read-only `end_turn` exception and its non-read-only, inert, non-`end_turn` and competing-failure boundaries; and both selection option rejections before a parsed result with a synthetic marker in response and stderr. Verify existing type and routing, safe step and numeric code, and marker absence from public error, structured protocol failure description and emitted events. Check retained work and usage where present, one submitted prompt, no retry and no receipt on failures. Recheck infrastructure exit 4, parsed exit-1 anomaly, zero-exit success and failure, ordinary protocol and provider failures, and both independent earlier regression matrices and their positive and negative controls.
+12. MUST compare both independent measurements with the actually prompted replacement session and prove its effective model and effort, retain every PRD acceptance row, and audit the corrective commit's implementation and test scope against Task 05's four ordinary paths. Record the evidence and a single verdict in a fresh dated report and evidence directory; preserve all prior reports, evidence, settled task records and dispositions.
+13. MUST after fresh QA acceptance bind each of the two findings from review `afa5266e` exactly once as fixed by the Task 05 corrective commit. For this fresh run, the official Correction Review is already spent: the earlier requirement for a single official Correction Review describes the prior recovery and does not authorize another reviewer. Proceed only through normal `ceiling-closed` closure under the unchanged ceiling of 2, preserving archive, PR, repository gate and CI through merge under the existing grant. If closure is refused or another blocker arises, stop and return the cause and stop condition to Praetor; do not start another review or parallel Run.
+
 ## Subtasks
 
 - [ ] Compare both versions’ traces with the process harness.
 - [ ] Check failures, prompt counts and unaffected paths.
 - [ ] Exercise second-recovery red-to-green controls and retain prior controls and outside evidence.
+- [ ] Exercise the third-recovery outcome and diagnostic red-to-green matrix and both earlier matrices, including replacement model and effort proof.
+- [ ] Audit corrective commit scope and record fresh evidence, verdict and dispositions under the spent-review closure route.
 - [ ] Record evidence and the verdict.
 
 ## Acceptance Criteria
@@ -41,6 +47,9 @@ Execute the qa-gate skill after the runner settles. Check the observed replaceme
 - [ ] The fresh report identifies the corrective commit, records the three dispositions and the applicable pre-PR or open-PR evidence, and leaves earlier QA evidence unchanged; public review and dispositions remain required through merge.
 
 - [ ] Fresh QA records the three second-recovery red-to-green controls, their failure precedence and bounded diagnostics, and all earlier acceptance and evidence; it identifies the corrective commit and preserves report history.
+
+- [ ] Fresh independent red-to-green evidence covers all third-recovery outcome precedence and exact permission-exception boundaries, both pre-result selection rejections and every named public diagnostic surface, with preserved output, usage, prompt counts and receipts as applicable.
+- [ ] The fresh report proves the actually prompted replacement session's model and effort against both measurements, rechecks both earlier matrices and PRD acceptance, audits corrective commit scope, and binds the two `afa5266e` findings exactly once after acceptance; the spent-review ceiling closure retains archive, PR, repository gate and CI without another reviewer.
 
 ## Context
 
@@ -57,7 +66,7 @@ None. The QA gate changes no Shared Contract.
 ## References
 
 - `_prd.md` → Core Feature 1, Core Feature 2, Success Metric 1, Success Metric 2
-- `_techspec.md` → Build Order 2, Testing Approach, Risks & Considerations
+- `_techspec.md` → Interfaces 3–7, Build Order 2–5, Testing Approach, Risks & Considerations
 
 ## Invalidation
 
