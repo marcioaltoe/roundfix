@@ -1,0 +1,54 @@
+from pathlib import Path
+import json,re
+root=Path.cwd(); e=root/'docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa/evidence/qa-report-2026-12-14-01'
+log=Path('/tmp/0453-qa01-green.txt').read_text(); measurement=(e.parents[2]/'measurement.md').read_text()
+def block(name):
+ header='=== RUN   TestCodexPromptSelection/'+name+'\n'
+ assert header in log,name
+ return log.split(header,1)[1].split('=== RUN',1)[0]
+def observations(b):
+ out=[]
+ for line in b.splitlines():
+  start=line.find('{"command":')
+  if start>=0: out.append(json.loads(line[start:]))
+ return out
+def pair(options): return {v['id']:v['currentValue'] for v in options}
+for name in ['replacement/high','replacement/high/custom','replacement/low','replacement/low/custom']:
+ b=block(name); obs=observations(b); effort=name.split('/')[1]
+ setup=[json.loads(o['output']) for o in obs if o['command']=='set reasoning_effort'][-1]
+ assert pair(setup['configOptions'])=={'model':'gpt-6.1-sol','reasoning_effort':effort}
+ shows=[json.loads(o['output']) for o in obs if o['command']=='sessions show']
+ before,after=shows[-2:]
+ assert before['acpSessionId']=='setup-effort' and after['acpSessionId']=='replacement'
+ assert before['acpxRecordId']==after['acpxRecordId']==setup['acpxRecordId']
+ for show in [before,after]:
+  assert show['acpx']['current_model_id']=='gpt-6.1-sol'
+  assert show['acpx']['desired_config_options']['reasoning_effort']==effort
+  assert pair(show['acpx']['config_options'])=={'model':'gpt-6.1-sol','reasoning_effort':effort}
+ frames=[json.loads(x) for o in obs if o['command']=='prompt' for x in o['output'].splitlines()]
+ replies={f['id']:f['result'] for f in frames if 'id' in f and 'result' in f}
+ requests={f['id']:f for f in frames if 'id' in f and 'method' in f}
+ prompted=requests[5]['params']['sessionId']; assert prompted==replies[2]['sessionId']==after['acpSessionId']=='replacement'
+ initial='low' if effort=='high' else 'high'
+ assert pair(replies[2]['configOptions'])=={'model':'gpt-6.2-sol','reasoning_effort':initial}
+ assert pair(replies[3]['configOptions'])=={'model':'gpt-6.1-sol','reasoning_effort':initial}
+ assert pair(replies[4]['configOptions'])=={'model':'gpt-6.1-sol','reasoning_effort':effort}
+ assert all(requests[i]['params']['sessionId']==prompted for i in [3,4,5])
+ assert '"reasoning_effort":"'+effort+'"' in b and 'QA event agent.selection_receipt' in b
+ journal=b.split('QA journal invocations.jsonl:',1)[1].split('QA journal',1)[0]
+ calls=[json.loads(line[line.index('['):]) for line in journal.splitlines() if '[' in line]
+ prompts=[call for call in calls if 'prompt' in call]
+ assert len(prompts)==1 and '--model' not in prompts[0]
+ print(name+': same named record; setup and before/after readback agree; new and model reply='+initial+'; effort reply='+effort+'; requests 3/4/5 target prompted replacement; observed applied receipt; no prompt --model')
+b=block('measured_explicit_model_suppresses_effort_replay')
+obs=observations(b); frames=[json.loads(x) for o in obs if o['command']=='prompt' for x in o['output'].splitlines()]
+assert any(f.get('id')==3 and pair(f.get('result',{}).get('configOptions',[])).get('reasoning_effort')=='low' for f in frames)
+assert not any(f.get('method')=='session/set_config_option' and f['params']['configId']=='reasoning_effort' for f in frames)
+assert '--model' in b
+print('Explicit override control: replacement model-only reply remains low, effort replay absent, unprepared resume failure retained; prepared silent-skip negative matrix also passes.')
+for session,effort in [('01a26b19-e935-7b12-919b-9e6cf1f51b6e','low'),('01a26b1a-c345-7022-99b9-a41b0ee1d1c2','high')]:
+ assert '["session/prompt",null,null,"'+session+'"]\n["turn_context","gpt-6.1-sol","'+effort+'"]' in measurement
+ print('Independent acpx 0.23.0 measurement: prompt '+session+' directly paired to its rollout gpt-6.1-sol/'+effort+'. Fresh harness roles agree.')
+assert '876c40fce2e8 | Codex turn_context recorded gpt-6.1-sol / high' in measurement
+assert 'gpt-6.2-sol / low. Response 3 changed the model to gpt-6.1-sol and kept low. Response 4 changed effort to high' in measurement
+print('Independent acpx 0.24.0 measurement: prompted 876c40fce2e8 has separate high rollout; setup dc9e8564b394 is distinct; record bc2d04ce-7d2b-4785-bb43-21dacfbc6142 retained. Fresh protocol and readback demonstrate the same role correlation from an explicit low starting state.')

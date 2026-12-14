@@ -1,0 +1,6 @@
+archive plan for 0453-codex-keeps-the-selected-effort-after-session-replacement: removes 62 file(s) (4055894 bytes) and writes docs/history/specs/0453-codex-keeps-the-selected-effort-after-session-replacement.md
+core 13 file(s): _authorization.md, _prd.md, _tasks.md, _techspec.md, qa/qa-report-2026-12-13-01.md, qa/qa-report-2026-12-13.md, qa/qa-report-2026-12-14-01.md, qa/qa-report-2026-12-14.md, task_01.md, task_02.md, task_03.md, task_04.md, task_05.md
+evidence 48 file(s) (3928520 bytes) under qa/evidence/
+judge: skipped (offline)
+candidate measurement.md 4356 bytes: no advice (offline)
+promote with: roundfix archive 0453-codex-keeps-the-selected-effort-after-session-replacement --promote <path>

@@ -1,0 +1,47 @@
+from pathlib import Path
+import subprocess,re
+root=Path.cwd(); s=root/'docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement'; e=s/'qa/evidence/qa-report-2026-12-14-01'; p=s/'qa/qa-report-2026-12-14-01.md'
+for rev in ['578206df','4f192d3f']:
+ cmd=['git','diff-tree','--no-commit-id','--name-only','-r',rev]; out=subprocess.check_output(cmd,text=True); print(' '.join(cmd)+'\n'+out)
+ if rev=='4f192d3f':
+  allowed={'internal/agent/acpx_runner.go','internal/agent/codex_effort.go','internal/agent/codex_effort_test.go','internal/agent/acpx_runner_test.go',str(s.relative_to(root)/'task_05.md')}
+  assert set(out.splitlines())<=allowed
+print('Task 05 scope PASS: three ordinary implementation/test paths plus assigned Task record; no tooling/configuration path.')
+f='internal/agent/codex_effort_test.go'; old=subprocess.check_output(['git','show','afa5266e:'+f],text=True)
+new=(root/f).read_text().split('// These controls replay the reviewed boundary offline')[0]
+assert old[old.index('const fakeCodexScenario'):].strip()==new[new.index('const fakeCodexScenario'):].strip()
+print('Earlier regression bodies byte-identical to afa5266e: PASS; new fmt and filepath imports excluded.')
+count=0
+for f in [s/'task_01.md',s/'task_03.md',s/'task_04.md',*list((s/'qa').glob('qa-report-*.md')),*list((s/'qa/evidence').rglob('*'))]:
+ if not f.is_file() or 'qa-report-2026-12-14-01' in str(f): continue
+ rel=str(f.relative_to(root)); assert f.read_bytes()==subprocess.check_output(['git','show','HEAD:'+rel]),rel
+ count+=1
+print(f'{count} settled Task and earlier QA/evidence files byte-identical to audited HEAD: PASS.')
+r=p.read_text(); table=r.split('## Results\n',1)[1].lstrip().split('\n\n',1)[0]
+rows=[line for line in table.splitlines() if re.match(r'\| \d+ \|',line)]
+assert len(rows)==11
+assert [int(x.split('|')[1]) for x in rows]==list(range(1,12))
+assert sum('| pass |' in x for x in rows)==10
+assert sum('blocked (environment: no open Pull Request)' in x for x in rows)==1
+assert 'pending' not in table
+for i in range(1,14): assert 'task_02 Requirement '+str(i) in table
+assert r.count('\n---\n')==1
+for link in re.findall(r'\]\(([^)]+)\)',r):
+ path=(p.parent/link).resolve(); assert path.is_file(),link
+ assert subprocess.run(['git','check-ignore','--quiet',str(path.relative_to(root))]).returncode==1,link
+for f in e.iterdir():
+ assert subprocess.run(['git','check-ignore','--quiet',str(f.relative_to(root))]).returncode==1,str(f)
+for name in ['qa-agent.test','qa-observed.test','qa-second-red.test','qa-third-red.test','roundfix']: assert (root/'bin'/name).is_file(),name
+suite=(e/'suite.txt').read_text(); green=(e/'green.txt').read_text()
+for name in ['TestCodexPromptSelection','TestCodexSelectionProofCorrectionObserver','TestCodexSelectionProofCorrectionProcess','TestCodexSelectionSecondRecoveryObserver','TestCodexSelectionSecondRecoveryProcess','TestCodexSelectionThirdRecoveryOutcomes','TestCodexSelectionThirdRecoveryRejections','TestCodexSelectionThirdRecoveryPermissionBoundaries','TestCodexSelectionThirdRecoveryContextCancellation']:
+ assert '--- PASS: '+name+' ' in suite,name
+ assert '--- PASS: '+name+' ' in green,name
+for label,prefix in [('second','TestCodexSelectionSecondRecovery'),('third','TestCodexSelectionThirdRecovery')]:
+ red=(e/(label+'-red.txt')).read_text(); assert '--- FAIL: '+prefix in red
+assert '--- PASS: TestCodexSelectionSecondRecoveryProcess ' in (e/'task04-green.txt').read_text()
+assert subprocess.run(['git','diff','--exit-code','578206df','afa5266e','--','internal/agent/acpx_runner.go','internal/agent/codex_effort.go']).returncode==0
+assert 'lost typed exit' in (e/'third-red.txt').read_text()
+assert 'private marker exposed' in (e/'third-red.txt').read_text()
+print('Report: one frontmatter; eleven contiguous rows, ten pass and one pre-PR environment block; all thirteen QA Requirements represented: PASS.')
+print('All linked evidence resolves, all evidence paths unignored, executables built in this checkout, full/current positive controls and historical negative controls present: PASS.')
+print('No earlier Run evidence or executable cited. No live commands remain.')

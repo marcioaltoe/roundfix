@@ -1,0 +1,35 @@
+from pathlib import Path
+import re,json,subprocess
+root=Path.cwd(); e=root/'docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/qa/evidence/qa-report-2026-12-14-01'
+src=root/'internal/agent/codex_effort_test.go'
+s=src.read_text()
+s=s.replace('h := newFakeACPXHarness(t)', '''h := newFakeACPXHarness(t)
+ defer func() {
+  for _, path := range []string{h.invocationsPath,h.promptsPath,h.invocationsPath+".observed"} {
+   if b,err:=os.ReadFile(path); err==nil { t.Logf("QA journal %s: %s",filepath.Base(path),b) }
+  }
+ }()''')
+s=s.replace('sink := newCaptureSink("")','''sink := newCaptureSink("")
+ defer func(){ for _,event:=range sink.Events(){ t.Logf("QA event %s %s",event.Kind,event.Payload) } }()''')
+s=re.sub(r'(?m)^(\s*)(result, err (?::=|=) (?:h\.runner\.(?:Run|RunPrompt)|unprepared\.RunPrompt|h\.runWithSink)\([^\n]+\))$',r'\1\2\n\1t.Logf("QA outcome result=%+v error=%T %v",result,err,err)',s)
+# The multiline branches use separately assigned result/err; observe before assertions.
+s=s.replace('success := mode ==','t.Logf("QA outcome result=%+v error=%T %v",result,err,err)\n success := mode ==')
+a=e/'observed-selection.go.txt'; a.write_text(s)
+f=root/'internal/agent/acpx_runner_test.go'; t=f.read_text()
+old='if output := fakeCodexScenarioOutput(args, invocationsPath); output != "" {\n\t\treturn output'
+new='''if output := fakeCodexScenarioOutput(args, invocationsPath); output != "" {
+  if f,err:=os.OpenFile(invocationsPath+".observed",os.O_CREATE|os.O_WRONLY|os.O_APPEND,0600); err==nil {
+   b,_:=json.Marshal(map[string]any{"command":fakeACPXCommandKey(args),"output":output}); _,_=f.Write(append(b,'\\n')); _=f.Close()
+  }
+  return output'''
+assert old in t
+t=t.replace(old,new); b=e/'observed-harness.go.txt'; b.write_text(t)
+base={str(src):str(a),str(f):str(b)}
+(e/'green-overlay.json.txt').write_text(json.dumps({'Replace':base},indent=2))
+for label,revision in [('second','0b4098be'),('third','afa5266e')]:
+ m=dict(base)
+ for name in ['acpx_runner.go','codex_effort.go']:
+  path=root/'internal/agent'/name; out=e/(label+'-'+name+'.txt')
+  out.write_bytes(subprocess.check_output(['git','show',revision+':internal/agent/'+name])); m[str(path)]=str(out)
+ (e/(label+'-overlay.json.txt')).write_text(json.dumps({'Replace':m},indent=2))
+print('Created fresh logging-only test overlays and historical production controls; assertions unchanged.')

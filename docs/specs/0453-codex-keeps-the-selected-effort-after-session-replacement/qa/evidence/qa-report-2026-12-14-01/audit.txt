@@ -1,0 +1,18 @@
+git diff-tree --no-commit-id --name-only -r 578206df
+docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/task_04.md
+internal/agent/acpx_runner.go
+internal/agent/codex_effort.go
+internal/agent/codex_effort_test.go
+
+git diff-tree --no-commit-id --name-only -r 4f192d3f
+docs/specs/0453-codex-keeps-the-selected-effort-after-session-replacement/task_05.md
+internal/agent/acpx_runner.go
+internal/agent/codex_effort.go
+internal/agent/codex_effort_test.go
+
+Task 05 scope PASS: three ordinary implementation/test paths plus assigned Task record; no tooling/configuration path.
+Earlier regression bodies byte-identical to afa5266e: PASS; new fmt and filepath imports excluded.
+44 settled Task and earlier QA/evidence files byte-identical to audited HEAD: PASS.
+Report: one frontmatter; eleven contiguous rows, ten pass and one pre-PR environment block; all thirteen QA Requirements represented: PASS.
+All linked evidence resolves, all evidence paths unignored, executables built in this checkout, full/current positive controls and historical negative controls present: PASS.
+No earlier Run evidence or executable cited. No live commands remain.
