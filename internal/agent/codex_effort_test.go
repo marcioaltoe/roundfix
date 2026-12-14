@@ -808,13 +808,25 @@ func assertCodexThirdRecoverySubmission(t *testing.T, h *fakeACPXHarness, sink *
 
 func TestCodexSelectionThirdRecoveryRejections(t *testing.T) {
 	t.Parallel()
+	const independentMarker = "synthetic-independent-protocol-marker"
 	for _, method := range []string{"set_model", "set_config_option"} {
-		for _, code := range []int{0, 1} {
+		for _, outcome := range []struct {
+			code         int
+			earlierError bool
+		}{{code: 0}, {code: 1}, {code: 3}, {code: 5}, {code: 3, earlierError: true}, {code: 5, earlierError: true}} {
+			code := outcome.code
 			for _, work := range []bool{false, true} {
-				t.Run(fmt.Sprintf("%s/exit-%d/work-%v", method, code, work), func(t *testing.T) {
+				name := fmt.Sprintf("%s/exit-%d/work-%v", method, code, work)
+				if outcome.earlierError {
+					name += "/earlier-error"
+				}
+				t.Run(name, func(t *testing.T) {
 					h := newFakeACPXHarness(t)
 					trace := codexSecondRecoveryTraces(t)["rejection-"+method]
 					trace = trace[:strings.Index(trace, `{"id":4,"result"`)] + `{"id":3,"error":{"code":-32001,"message":"` + codexRejectionMarker + `"}}` + "\n"
+					if outcome.earlierError {
+						trace = `{"id":99,"method":"authenticate","params":{}}` + "\n" + `{"id":99,"error":{"code":-32603,"message":"` + independentMarker + `","data":{"details":"` + LostRolloutPhrase + ` ` + independentMarker + `"}}}` + "\n" + trace
+					}
 					if !work {
 						lines := strings.Split(trace, "\n")
 						kept := lines[:0]
@@ -842,9 +854,20 @@ func TestCodexSelectionThirdRecoveryRejections(t *testing.T) {
 					if work && !errors.As(err, &batch) || !work && !errors.As(err, &selection) {
 						t.Errorf("changed routing: %T %v", err, err)
 					}
+					if batch != nil && batch.ExitCode != code {
+						t.Errorf("changed process exit: got %d want %d", batch.ExitCode, code)
+					}
 					description, ok := DescribeProtocolFailure(err)
 					if !ok || !strings.Contains(description.Step, method) || !strings.Contains(description.Message, "-32001") {
 						t.Errorf("missing safe context: %+v / %v", description, err)
+					}
+					protocol := protocolFailureInChain(err)
+					wantProtocol := ProtocolFailure{Step: "session/" + method, Code: -32001, Message: fmt.Sprintf("acpx selection rejection at session/%s JSON-RPC code -32001", method), PromptSent: true}
+					if protocol == nil || *protocol != wantProtocol {
+						t.Errorf("unexpected rejection diagnostic: %+v want %+v", protocol, wantProtocol)
+					}
+					if strings.Contains(err.Error(), independentMarker) || strings.Contains(fmt.Sprintf("%+v", description), independentMarker) {
+						t.Errorf("independent marker exposed: %v / %+v", err, description)
 					}
 					if strings.Contains(err.Error(), codexRejectionMarker) || strings.Contains(fmt.Sprintf("%+v", description), codexRejectionMarker) {
 						t.Errorf("private marker exposed: %v / %+v", err, description)

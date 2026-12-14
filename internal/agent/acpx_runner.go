@@ -564,6 +564,7 @@ type acpxStreamResult struct {
 	backgroundTasks     []AgentBackgroundTask
 	providerSystemError *ProtocolFailure
 	protocol            *ProtocolFailure
+	optionFailure       *ProtocolFailure
 	acpSessionID        string
 	usage               TurnUsage
 	output              string
@@ -1610,6 +1611,10 @@ func (runner *ACPXRunner) RunPrompt(ctx context.Context, req ACPXPromptRequest, 
 	if preparedCodex && waitErr != nil {
 		if exitCode, ok := commandExitCode(waitErr); ok && exitCode != 1 && !(exitCode == 5 && permissionSuccess) {
 			mappedErr := runner.mapExitCode(ctx, req.ExecuteRequest, sink, exitCode, stderrText, result.Output)
+			var batchFailure *BatchFailureError
+			if !stream.promptResultParsed && stream.optionFailure != nil && errors.As(mappedErr, &batchFailure) {
+				batchFailure.Protocol = stream.optionFailure
+			}
 			return result, classifyFailure(stream.agentOutput, mappedErr)
 		}
 	}
@@ -1681,6 +1686,7 @@ func (runner *ACPXRunner) readPromptStream(ctx context.Context, req ExecuteReque
 	var agentOutput bool
 	var streamErr error
 	var protocol promptProtocolTrace
+	var optionFailure *ProtocolFailure
 	var threadStatus promptThreadStatus
 	var backgroundTasks promptBackgroundTasks
 	reader := bufio.NewReader(stdout)
@@ -1694,7 +1700,13 @@ func (runner *ACPXRunner) readPromptStream(ctx context.Context, req ExecuteReque
 					if ok && (request.method == "session/set_model" || request.method == "session/set_config_option") {
 						// Replace the entire response, including adapter error data,
 						// before any logger or diagnostic collector can retain it.
-						line = []byte(fmt.Sprintf(`{"id":%s,"error":{"code":%d,"message":%q}}`+"\n", message.ID, message.Error.Code, fmt.Sprintf("acpx selection rejection at %s JSON-RPC code %d", request.method, message.Error.Code)))
+						optionFailure = &ProtocolFailure{
+							Step:       request.method,
+							Code:       message.Error.Code,
+							Message:    fmt.Sprintf("acpx selection rejection at %s JSON-RPC code %d", request.method, message.Error.Code),
+							PromptSent: protocol.promptSent,
+						}
+						line = []byte(fmt.Sprintf(`{"id":%s,"error":{"code":%d,"message":%q}}`+"\n", message.ID, optionFailure.Code, optionFailure.Message))
 					}
 				}
 			}
@@ -1744,7 +1756,7 @@ func (runner *ACPXRunner) readPromptStream(ctx context.Context, req ExecuteReque
 	}
 	messageList := messages.messages()
 	contract := adapterLineageContracts[strings.TrimSpace(req.Runtime.ID)]
-	return acpxStreamResult{backgroundTasks: backgroundTasks.tasks, providerSystemError: threadStatus.failure(), protocol: protocol.result(), acpSessionID: acpSessionID, usage: countTurnUsage(contract.LastRequestOnly, usage.reported, usage.readings, usage.cost), output: output.String(), message: strings.Join(messageList, "\n\n"), messages: messageList, stopReason: stopReason, promptResultParsed: promptResultParsed, agentOutput: agentOutput, err: streamErr}
+	return acpxStreamResult{backgroundTasks: backgroundTasks.tasks, providerSystemError: threadStatus.failure(), protocol: protocol.result(), optionFailure: optionFailure, acpSessionID: acpSessionID, usage: countTurnUsage(contract.LastRequestOnly, usage.reported, usage.readings, usage.cost), output: output.String(), message: strings.Join(messageList, "\n\n"), messages: messageList, stopReason: stopReason, promptResultParsed: promptResultParsed, agentOutput: agentOutput, err: streamErr}
 }
 
 // promptBackgroundTasks retains sparse tool inputs and unique task starts for
