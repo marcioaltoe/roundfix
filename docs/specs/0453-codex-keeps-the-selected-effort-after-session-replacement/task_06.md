@@ -1,7 +1,7 @@
 ---
 task: task_06
 spec: 0453-codex-keeps-the-selected-effort-after-session-replacement
-status: pending
+status: completed
 type: docs
 complexity: medium
 ---
@@ -42,3 +42,29 @@ Run this single command from the repository root; it fails before the evidence s
 - `_prd.md` → Goals 1 and 2, Core Features 1 and 2, Success Metrics 1 and 2
 - `_techspec.md` → Interfaces 3–7, Testing Approach, Build Order 6–7, API Contracts
 - [Measured replacement](measurement.md)
+
+## Incorporation Evidence
+
+Commit d57d21194f925c9953e239e298531388df0d5b62
+Commit 195c9dc76d4b3015fbcaca27ba94b47896d36e70
+Commit 8b7b43952980c3615c6a739750f146f5b07c4bdf
+Commit c77d05611e6a4004bc8cdb68e196dd265fa5327b
+Commit c6366516c818f4f9396b8d53cc929e0590c35ef8
+
+Blob decd8d98421eceb476ac12607f06fe5ca632fe51 internal/agent/acpx_runner.go
+Blob 58a2d0fcc72546f40f2eb9c2cdb61529d5f593db internal/agent/codex_effort_test.go
+Blob 8e56fdfeed20efbac5b20796e1fbb04a96c52426 internal/cli/implement_test.go
+Blob 8f20c478220971c145e3a6150d4e6963b53ae3e5 internal/cli/review.go
+Blob bdb4c5df9fffe2ba0a1a084d15f0826f794db305 internal/cli/review_selection_retry_test.go
+
+`git rev-list --reverse --parents` showed exactly the four commits above after the base, each with the preceding commit as its sole parent. `git merge-base --is-ancestor` confirmed the imported head is an ancestor of HEAD. `git diff --name-only` across the base and imported head returned exactly the five paths above. For each path, `git rev-parse` at the imported head and `git hash-object` on the worktree returned the same blob ID.
+
+The focused versioned offline controls ran with `go test -count=1 -v` and the named test filters in Verification: all 11 agent tests and all 18 CLI tests reported top-level PASS, and both package invocations exited 0. These include the terminal, resumed and late prompt, P3 overflow, control, macro, and prompt size and precedence cases. No real provider was used.
+
+## Result
+
+Skills loaded: implement-task, evidence-gate, tech-writer
+
+- Lineage and scope: the direct-parent audit, ancestor check, changed-path comparison, and five worktree blob comparisons matched the required imported head, as recorded above.
+- Controls: the focused agent and CLI invocations with `-count=1` passed every named top-level test. Initial sandbox runs could not write the configured Go cache; the retry used access to that cache. An initial CLI run reported all named tests passing but failed the suite guard because this record changed during the run; the subsequent unchanged-worktree run exited 0.
+- The Daemon owns the declared Verification command and Task status.
