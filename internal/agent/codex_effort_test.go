@@ -436,6 +436,8 @@ func TestCodexPromptSelectionCorrelatesPermissionReplies(t *testing.T) {
 		{name: "malformed permission reply", reply: permission + strings.Replace(selected, `"optionId":"allow"`, `"optionId":null`, 1) + completion},
 		{name: "second permission-shaped response", reply: permission + selected + selected + completion},
 		{name: "without a prompt completion", reply: permission + selected},
+		{name: "unanswered permission request", reply: permission + completion},
+		{name: "mixed permission and prompt result", reply: permission + strings.Replace(selected, `"result":{`, `"result":{"stopReason":"end_turn",`, 1)},
 		{name: "genuine prompt error", reply: permission + selected + `{"id":4,"error":{"code":-1,"message":"original prompt diagnostic"}}` + "\n", promptErr: "original prompt diagnostic"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

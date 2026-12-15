@@ -344,7 +344,8 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 		}
 		delete(proof.pending, key)
 		var stop string
-		proof.result = valid && json.Unmarshal(result.Stop, &stop) == nil && stop != "" && request.generation == proof.generation
+		proof.result = valid && request.permissionOptions == nil && len(result.Outcome) == 0 &&
+			json.Unmarshal(result.Stop, &stop) == nil && stop != "" && request.generation == proof.generation
 		return
 	}
 	delete(proof.pending, key)
