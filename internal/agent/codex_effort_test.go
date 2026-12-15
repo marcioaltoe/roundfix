@@ -413,6 +413,9 @@ func TestCodexPromptSelectionCorrelatesPermissionReplies(t *testing.T) {
 	const cancelled = `{"id":4,"result":{"outcome":{"outcome":"cancelled"}}}` + "\n"
 	const work = `{"method":"session/update","params":{"sessionId":"setup-effort","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"retained work"}}}}` + "\n"
 	prefix, _, _ := strings.Cut(codexStableStream(session), `{"jsonrpc":"2.0","id":11,"method":"session/prompt"`)
+	opaqueOption := `" ` + strings.Repeat("any option ID ", 6) + `"`
+	permissionWithOpaqueOption := strings.Replace(permission, `"allow"`, opaqueOption, 1)
+	selectedOpaqueOption := strings.Replace(selected, `"allow"`, opaqueOption, 1)
 	for _, tc := range []struct {
 		name      string
 		reply     string
@@ -420,6 +423,7 @@ func TestCodexPromptSelectionCorrelatesPermissionReplies(t *testing.T) {
 		promptErr string
 	}{
 		{name: "selected", reply: permission + selected + completion, success: true},
+		{name: "selected opaque option ID", reply: permissionWithOpaqueOption + selectedOpaqueOption + completion, success: true},
 		{name: "cancelled", reply: permission + cancelled + completion, success: true},
 		{name: "without a permission request", reply: selected + completion},
 		{name: "different session", reply: strings.Replace(permission, session, "another-session", 1) + selected + completion},

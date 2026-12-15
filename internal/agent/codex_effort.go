@@ -296,17 +296,20 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 	if request.method == "session/prompt" {
 		var result struct {
 			Stop    json.RawMessage `json:"stopReason"`
-			Outcome struct {
-				Kind     string `json:"outcome"`
-				OptionID string `json:"optionId"`
-			} `json:"outcome"`
+			Outcome json.RawMessage `json:"outcome"`
 		}
 		valid := m.Error == nil && json.Unmarshal(m.Result, &result) == nil
-		if valid && request.permissionPending && len(result.Stop) == 0 &&
-			(result.Outcome.Kind == "cancelled" || result.Outcome.Kind == "selected" && boundedCapabilityID(result.Outcome.OptionID)) {
-			request.permissionPending = false
-			proof.pending[key] = request
-			return
+		if valid && request.permissionPending && len(result.Stop) == 0 {
+			var outcome struct {
+				Kind     string  `json:"outcome"`
+				OptionID *string `json:"optionId"`
+			}
+			if json.Unmarshal(result.Outcome, &outcome) == nil &&
+				(outcome.Kind == "cancelled" || outcome.Kind == "selected" && outcome.OptionID != nil) {
+				request.permissionPending = false
+				proof.pending[key] = request
+				return
+			}
 		}
 		delete(proof.pending, key)
 		var stop string
