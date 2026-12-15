@@ -85,7 +85,7 @@ func fakeCodexScenarioOutput(args []string, path string) string {
 			observed = initial
 			id = "setup-new"
 		}
-		if mode == "stable" || mode == "repair" {
+		if strings.HasPrefix(mode, "stable") || mode == "repair" {
 			id = "setup-effort"
 		} else if prompts > 0 {
 			id = "replacement"
@@ -103,6 +103,12 @@ func fakeCodexScenarioOutput(args []string, path string) string {
 		}
 		if mode == "selection-drift" && shows == 2 {
 			observed = initial
+		}
+		if mode == "stable-pair-repair" && shows >= 4 && prompts == 1 && sets == 1 {
+			observed = initial
+		}
+		if mode == "stable-final-record-change" && prompts == 2 {
+			record = "changed-record"
 		}
 		if mode == "record-change" && shows >= 2 {
 			record = "changed-record"
@@ -134,7 +140,7 @@ func fakeCodexScenarioOutput(args []string, path string) string {
 	if command != "prompt" {
 		return ""
 	}
-	if mode == "stable" || mode == "repair" {
+	if strings.HasPrefix(mode, "stable") || mode == "repair" {
 		return codexStableStream("setup-effort")
 	}
 	var lines []string
@@ -473,6 +479,8 @@ func TestCodexSelectionProvesSecondPromptOnLiveSession(t *testing.T) {
 	const failedResume = cold + `{"id":1,"error":{"code":-1,"message":"resume failed"}}` + "\n"
 	const replacedSession = `{"id":1,"method":"session/new","params":{}}` + "\n" +
 		`{"id":1,"result":{"sessionId":"setup-effort"}}` + "\n"
+	const config = `{"id":2,"method":"session/set_config_option","params":{"sessionId":"setup-effort","configId":"reasoning_effort","value":"high"}}` + "\n"
+	configAck := `{"id":2,"result":{"configOptions":` + mustJSONForTest(t, codexTestOptions(model, "high")) + `}}` + "\n"
 	for _, tc := range []struct {
 		name          string
 		access        SessionAccess
@@ -483,10 +491,15 @@ func TestCodexSelectionProvesSecondPromptOnLiveSession(t *testing.T) {
 		during        string
 		modelDrift    string
 		effortDrift   string
+		mode          string
 		want          bool
 	}{
 		{name: "review round two", access: SessionAccessReadOnly, effort: "low", promptID: 8, promptSession: session, want: true},
 		{name: "verification feedback", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, want: true},
+		{name: "pair repaired on same thread", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, mode: "stable-pair-repair", want: true},
+		{name: "pair confirmed in stream", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, prior: config + configAck, want: true},
+		{name: "incomplete pair in stream", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, prior: config + `{"id":2,"result":{}}` + "\n"},
+		{name: "final record diverges", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, mode: "stable-final-record-change"},
 		{name: "different thread", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: "other-thread"},
 		{name: "model drift", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, modelDrift: "gpt-6.2-sol", effortDrift: "high"},
 		{name: "effort drift", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, modelDrift: model, effortDrift: "low"},
@@ -496,7 +509,11 @@ func TestCodexSelectionProvesSecondPromptOnLiveSession(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := newFakeACPXHarness(t)
-			h.setEnv(fakeCodexScenario, tc.effort+",stable")
+			mode := tc.mode
+			if mode == "" {
+				mode = "stable"
+			}
+			h.setEnv(fakeCodexScenario, tc.effort+","+mode)
 			ctx := context.Background()
 			req := ExecuteRequest{
 				Runtime: RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: model, ReasoningEffort: tc.effort},

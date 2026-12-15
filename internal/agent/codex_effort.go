@@ -159,8 +159,8 @@ func (runner *ACPXRunner) prepareCodexPrompt(ctx context.Context, req ACPXPrompt
 	if state.record != saved.record {
 		return nil, codexSelectionError("changed named record")
 	}
-	liveSnapshot := state.id == saved.id && state.matches(a) && state.desired == a.ReasoningValue
-	if !liveSnapshot {
+	sameThread := state.id == saved.id
+	if !sameThread || !state.matches(a) || state.desired != a.ReasoningValue {
 		repaired, err := runner.saveCodexPair(ctx, req.Runtime, session, a, saved.record, env)
 		if err != nil {
 			return nil, err
@@ -174,7 +174,7 @@ func (runner *ACPXRunner) prepareCodexPrompt(ctx context.Context, req ACPXPrompt
 		}
 	}
 	return &codexPromptEvidence{
-		initial: state, assignment: a, liveSnapshot: liveSnapshot,
+		initial: state, assignment: a, liveSnapshot: sameThread && state.id == saved.id,
 		pending: map[string]codexRPCRequest{}, states: map[string]codexSelectionState{state.id: state},
 	}, nil
 }
@@ -231,6 +231,12 @@ type codexPromptEvidence struct {
 	proven, result    bool
 	optionError       error
 	invalid           bool
+}
+
+func (proof *codexPromptEvidence) matchesThread(id string) bool {
+	// An already live ACPX thread can send a prompt and acknowledge
+	// configuration without another lifecycle exchange.
+	return proof.established == id || proof.liveSnapshot && proof.initial.id == id
 }
 
 func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
@@ -326,11 +332,7 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 				proof.prompts++
 				proof.prompted = params.ID
 				state, ok := proof.states[params.ID]
-				// A live ACPX peer can send a second prompt without a
-				// lifecycle exchange. Bind it to the exact pre-prompt
-				// thread and let the final readback prove the same record.
-				sameThread := proof.established == params.ID || proof.liveSnapshot && proof.initial.id == params.ID
-				proof.proven = sameThread && ok && state.matches(proof.assignment) && boundedCapabilityID(params.ID) && len(proof.pending) == 1
+				proof.proven = proof.matchesThread(params.ID) && ok && state.matches(proof.assignment) && boundedCapabilityID(params.ID) && len(proof.pending) == 1
 				if proof.prompts != 1 {
 					proof.invalid = true
 				}
@@ -421,7 +423,7 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 			proof.invalid = true
 		}
 	default:
-		if proof.established != id || request.generation == 0 || request.generation != proof.generation {
+		if !proof.matchesThread(id) || request.generation != proof.generation {
 			proof.invalid = true
 			return
 		}
