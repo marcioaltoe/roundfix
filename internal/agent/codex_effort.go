@@ -159,7 +159,8 @@ func (runner *ACPXRunner) prepareCodexPrompt(ctx context.Context, req ACPXPrompt
 	if state.record != saved.record {
 		return nil, codexSelectionError("changed named record")
 	}
-	if state.id != saved.id || !state.matches(a) || state.desired != a.ReasoningValue {
+	sameThread := state.id == saved.id
+	if !sameThread || !state.matches(a) || state.desired != a.ReasoningValue {
 		repaired, err := runner.saveCodexPair(ctx, req.Runtime, session, a, saved.record, env)
 		if err != nil {
 			return nil, err
@@ -172,7 +173,10 @@ func (runner *ACPXRunner) prepareCodexPrompt(ctx context.Context, req ACPXPrompt
 			return nil, codexPairMismatch("repair readback identity or pair", a, state)
 		}
 	}
-	return &codexPromptEvidence{initial: state, assignment: a, pending: map[string]codexRPCRequest{}, states: map[string]codexSelectionState{state.id: state}}, nil
+	return &codexPromptEvidence{
+		initial: state, assignment: a, liveSnapshot: sameThread && state.id == saved.id,
+		pending: map[string]codexRPCRequest{}, states: map[string]codexSelectionState{state.id: state},
+	}, nil
 }
 
 type codexRPCRequest struct {
@@ -218,6 +222,7 @@ type codexPromptEvidence struct {
 	generation        int
 	initial           codexSelectionState
 	assignment        SelectionAssignment
+	liveSnapshot      bool
 	pending           map[string]codexRPCRequest
 	seen              map[string]bool
 	states            map[string]codexSelectionState
@@ -226,6 +231,12 @@ type codexPromptEvidence struct {
 	proven, result    bool
 	optionError       error
 	invalid           bool
+}
+
+func (proof *codexPromptEvidence) matchesThread(id string) bool {
+	// An already live ACPX thread can send a prompt and acknowledge
+	// configuration without another lifecycle exchange.
+	return proof.established == id || proof.liveSnapshot && proof.initial.id == id
 }
 
 func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
@@ -276,6 +287,15 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 				proof.pending[key] = request
 			}
 		case "session/new", "session/resume", "session/load", "session/set_config_option", "session/set_model", "session/prompt":
+			switch m.Method {
+			case "session/new", "session/resume", "session/load":
+				// Once ACPX attempts a lifecycle change, only the stream
+				// can establish the thread. This also covers a failed resume.
+				if proof.liveSnapshot && proof.prompts > 0 {
+					proof.invalid = true
+				}
+				proof.liveSnapshot = false
+			}
 			// Do not retain partially decoded identities: a malformed resume
 			// must not suppress its correlated error in readPromptStream.
 			if json.Unmarshal(m.Params, &params) != nil || strings.TrimSpace(string(m.Params)) == "null" ||
@@ -312,7 +332,7 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 				proof.prompts++
 				proof.prompted = params.ID
 				state, ok := proof.states[params.ID]
-				proof.proven = proof.established == params.ID && ok && state.matches(proof.assignment) && boundedCapabilityID(params.ID) && len(proof.pending) == 1
+				proof.proven = proof.matchesThread(params.ID) && ok && state.matches(proof.assignment) && boundedCapabilityID(params.ID) && len(proof.pending) == 1
 				if proof.prompts != 1 {
 					proof.invalid = true
 				}
@@ -403,7 +423,7 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 			proof.invalid = true
 		}
 	default:
-		if proof.established != id || request.generation == 0 || request.generation != proof.generation {
+		if !proof.matchesThread(id) || request.generation != proof.generation {
 			proof.invalid = true
 			return
 		}

@@ -85,7 +85,7 @@ func fakeCodexScenarioOutput(args []string, path string) string {
 			observed = initial
 			id = "setup-new"
 		}
-		if mode == "stable" || mode == "repair" {
+		if strings.HasPrefix(mode, "stable") || mode == "repair" {
 			id = "setup-effort"
 		} else if prompts > 0 {
 			id = "replacement"
@@ -103,6 +103,12 @@ func fakeCodexScenarioOutput(args []string, path string) string {
 		}
 		if mode == "selection-drift" && shows == 2 {
 			observed = initial
+		}
+		if mode == "stable-pair-repair" && shows >= 4 && prompts == 1 && sets == 1 {
+			observed = initial
+		}
+		if mode == "stable-final-record-change" && prompts == 2 {
+			record = "changed-record"
 		}
 		if mode == "record-change" && shows >= 2 {
 			record = "changed-record"
@@ -134,7 +140,7 @@ func fakeCodexScenarioOutput(args []string, path string) string {
 	if command != "prompt" {
 		return ""
 	}
-	if mode == "stable" || mode == "repair" {
+	if strings.HasPrefix(mode, "stable") || mode == "repair" {
 		return codexStableStream("setup-effort")
 	}
 	var lines []string
@@ -461,6 +467,101 @@ func TestCodexPromptSelectionCorrelatesPermissionReplies(t *testing.T) {
 				}
 			}
 			assertCodexThirdRecoverySubmission(t, h, sink, req.Prompt, tc.success)
+		})
+	}
+}
+
+func TestCodexSelectionProvesSecondPromptOnLiveSession(t *testing.T) {
+	t.Parallel()
+	const session = "setup-effort"
+	const model = "gpt-6.1-sol"
+	const cold = `{"id":1,"method":"session/resume","params":{"sessionId":"setup-effort"}}` + "\n"
+	const failedResume = cold + `{"id":1,"error":{"code":-1,"message":"resume failed"}}` + "\n"
+	const replacedSession = `{"id":1,"method":"session/new","params":{}}` + "\n" +
+		`{"id":1,"result":{"sessionId":"setup-effort"}}` + "\n"
+	const config = `{"id":2,"method":"session/set_config_option","params":{"sessionId":"setup-effort","configId":"reasoning_effort","value":"high"}}` + "\n"
+	configAck := `{"id":2,"result":{"configOptions":` + mustJSONForTest(t, codexTestOptions(model, "high")) + `}}` + "\n"
+	for _, tc := range []struct {
+		name          string
+		access        SessionAccess
+		effort        string
+		promptID      int
+		promptSession string
+		prior         string
+		during        string
+		modelDrift    string
+		effortDrift   string
+		mode          string
+		want          bool
+	}{
+		{name: "review round two", access: SessionAccessReadOnly, effort: "low", promptID: 8, promptSession: session, want: true},
+		{name: "verification feedback", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, want: true},
+		{name: "pair repaired on same thread", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, mode: "stable-pair-repair", want: true},
+		{name: "pair confirmed in stream", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, prior: config + configAck, want: true},
+		{name: "incomplete pair in stream", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, prior: config + `{"id":2,"result":{}}` + "\n"},
+		{name: "final record diverges", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, mode: "stable-final-record-change"},
+		{name: "different thread", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: "other-thread"},
+		{name: "model drift", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, modelDrift: "gpt-6.2-sol", effortDrift: "high"},
+		{name: "effort drift", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, modelDrift: model, effortDrift: "low"},
+		{name: "failed resume", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, prior: failedResume},
+		{name: "resume pending at completion", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, during: cold},
+		{name: "reused identity after new", access: SessionAccessReadWrite, effort: "high", promptID: 5, promptSession: session, prior: replacedSession},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newFakeACPXHarness(t)
+			mode := tc.mode
+			if mode == "" {
+				mode = "stable"
+			}
+			h.setEnv(fakeCodexScenario, tc.effort+","+mode)
+			ctx := context.Background()
+			req := ExecuteRequest{
+				Runtime: RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: model, ReasoningEffort: tc.effort},
+				Session: SessionRef{Name: "live-codex"}, GitRoot: h.gitRoot, Access: tc.access, Prompt: "first turn",
+			}
+			if first, err := h.runner.Run(ctx, req, newCaptureSink("")); err != nil || first.ACPSessionID != session {
+				t.Fatalf("first turn: session=%q error=%v", first.ACPSessionID, err)
+			}
+			// A new review invocation prepares the named session again, while
+			// Verification Feedback reuses the prepared runner. ACPX stays alive.
+			if tc.access == SessionAccessReadOnly {
+				h.runner.clearSessionState(req.Session.Name)
+				if err := h.runner.PrepareSession(ctx, req, newCaptureSink("")); err != nil {
+					t.Fatalf("prepare second review: %v", err)
+				}
+			}
+			request := fmt.Sprintf(`{"id":%d,"method":"session/prompt","params":{"sessionId":%q}}`+"\n", tc.promptID, tc.promptSession)
+			update := ""
+			if tc.modelDrift != "" {
+				update = acpxUpdateLine(`{"sessionId":"setup-effort","update":{"sessionUpdate":"config_option_update","configOptions":` +
+					mustJSONForTest(t, codexTestOptions(tc.modelDrift, tc.effortDrift)) + `}}`)
+			}
+			done := fmt.Sprintf(`{"id":%d,"result":{"stopReason":"end_turn","usage":{"totalTokens":42,"inputTokens":30,"outputTokens":12}}}`+"\n", tc.promptID)
+			h.setEnv(fakeACPXStdoutBy, mustJSONForTest(t, map[string]string{"prompt": tc.prior + request + tc.during + update + done}))
+			req.Prompt = "second turn"
+			sink := newCaptureSink("")
+			result, err := h.runner.RunPrepared(ctx, req, sink)
+			if (err == nil) != tc.want {
+				t.Fatalf("second turn: success=%v error=%v", tc.want, err)
+			}
+			if tc.want && (result.ACPSessionID != session || result.Usage.TotalTokens != 42) {
+				t.Fatalf("second turn lost its session or usage: %+v", result)
+			}
+			if submitted := readJSONStrings(t, h.promptsPath); !reflect.DeepEqual(submitted, []string{"first turn", "second turn"}) {
+				t.Fatalf("submitted prompts=%q", submitted)
+			}
+			receipts := 0
+			for _, event := range sink.Events() {
+				if event.Kind == runevent.KindAgentSelectionReceipt {
+					receipts++
+					if !strings.Contains(string(event.Payload), `"reasoning_effort":"`+tc.effort+`"`) {
+						t.Fatalf("unexpected receipt: %s", event.Payload)
+					}
+				}
+			}
+			if tc.want && receipts != 1 || !tc.want && receipts != 0 {
+				t.Fatalf("selection receipts on second turn=%d", receipts)
+			}
 		})
 	}
 }
