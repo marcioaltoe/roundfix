@@ -409,6 +409,7 @@ func TestCodexPromptSelectionCorrelatesPermissionReplies(t *testing.T) {
 	const prompt = `{"id":4,"method":"session/prompt","params":{"sessionId":"setup-effort"}}` + "\n"
 	const completion = `{"id":4,"result":{"stopReason":"end_turn","usage":{"totalTokens":42,"inputTokens":30,"outputTokens":12}}}` + "\n"
 	const permission = `{"id":4,"method":"session/request_permission","params":{"sessionId":"setup-effort","toolCall":{"toolCallId":"test-tool"},"options":[{"optionId":"allow","name":"Allow","kind":"allow_once"}]}}` + "\n"
+	const permissionWithoutOptions = `{"id":4,"method":"session/request_permission","params":{"sessionId":"setup-effort","toolCall":{"toolCallId":"test-tool"}}}` + "\n"
 	const selected = `{"id":4,"result":{"outcome":{"outcome":"selected","optionId":"allow"}}}` + "\n"
 	const cancelled = `{"id":4,"result":{"outcome":{"outcome":"cancelled"}}}` + "\n"
 	const work = `{"method":"session/update","params":{"sessionId":"setup-effort","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"retained work"}}}}` + "\n"
@@ -427,6 +428,9 @@ func TestCodexPromptSelectionCorrelatesPermissionReplies(t *testing.T) {
 		{name: "cancelled", reply: permission + cancelled + completion, success: true},
 		{name: "without a permission request", reply: selected + completion},
 		{name: "different session", reply: strings.Replace(permission, session, "another-session", 1) + selected + completion},
+		{name: "missing tool call", reply: strings.Replace(permission, `"toolCall":{"toolCallId":"test-tool"},`, "", 1) + selected + completion},
+		{name: "missing options", reply: permissionWithoutOptions + cancelled + completion},
+		{name: "selected option not offered", reply: permission + strings.Replace(selected, `"allow"`, `"unoffered"`, 1) + completion},
 		{name: "malformed permission reply", reply: permission + strings.Replace(selected, `"optionId":"allow"`, `"optionId":null`, 1) + completion},
 		{name: "second permission-shaped response", reply: permission + selected + selected + completion},
 		{name: "without a prompt completion", reply: permission + selected},

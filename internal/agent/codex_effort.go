@@ -178,7 +178,32 @@ func (runner *ACPXRunner) prepareCodexPrompt(ctx context.Context, req ACPXPrompt
 type codexRPCRequest struct {
 	method, id        string
 	generation        int
-	permissionPending bool
+	permissionOptions map[string]bool
+}
+
+func codexPermissionOptions(data json.RawMessage, sessionID string) map[string]bool {
+	var request struct {
+		SessionID string `json:"sessionId"`
+		ToolCall  struct {
+			ID *string `json:"toolCallId"`
+		} `json:"toolCall"`
+		Options []struct {
+			ID   *string `json:"optionId"`
+			Name *string `json:"name"`
+			Kind *string `json:"kind"`
+		} `json:"options"`
+	}
+	if json.Unmarshal(data, &request) != nil || request.SessionID != sessionID || request.ToolCall.ID == nil || request.Options == nil {
+		return nil
+	}
+	offered := make(map[string]bool, len(request.Options))
+	for _, option := range request.Options {
+		if option.ID == nil || option.Name == nil || option.Kind == nil {
+			return nil
+		}
+		offered[*option.ID] = true
+	}
+	return offered
 }
 
 type codexPromptEvidence struct {
@@ -239,9 +264,8 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 		case "session/request_permission":
 			// ACPX flattens both directions. An adapter permission request
 			// can use the same ID as the pending client prompt.
-			if request, ok := proof.pending[key]; ok && request.method == "session/prompt" &&
-				json.Unmarshal(m.Params, &params) == nil && params.ID == request.id {
-				request.permissionPending = true
+			if request, ok := proof.pending[key]; ok && request.method == "session/prompt" && request.permissionOptions == nil {
+				request.permissionOptions = codexPermissionOptions(m.Params, request.id)
 				proof.pending[key] = request
 			}
 		case "session/new", "session/resume", "session/load", "session/set_config_option", "session/set_model", "session/prompt":
@@ -299,14 +323,14 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 			Outcome json.RawMessage `json:"outcome"`
 		}
 		valid := m.Error == nil && json.Unmarshal(m.Result, &result) == nil
-		if valid && request.permissionPending && len(result.Stop) == 0 {
+		if valid && request.permissionOptions != nil && len(result.Stop) == 0 {
 			var outcome struct {
 				Kind     string  `json:"outcome"`
 				OptionID *string `json:"optionId"`
 			}
 			if json.Unmarshal(result.Outcome, &outcome) == nil &&
-				(outcome.Kind == "cancelled" || outcome.Kind == "selected" && outcome.OptionID != nil) {
-				request.permissionPending = false
+				(outcome.Kind == "cancelled" || outcome.Kind == "selected" && outcome.OptionID != nil && request.permissionOptions[*outcome.OptionID]) {
+				request.permissionOptions = nil
 				proof.pending[key] = request
 				return
 			}
