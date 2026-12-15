@@ -176,8 +176,9 @@ func (runner *ACPXRunner) prepareCodexPrompt(ctx context.Context, req ACPXPrompt
 }
 
 type codexRPCRequest struct {
-	method, id string
-	generation int
+	method, id        string
+	generation        int
+	permissionPending bool
 }
 
 type codexPromptEvidence struct {
@@ -235,6 +236,14 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 	}
 	if m.Method != "" {
 		switch m.Method {
+		case "session/request_permission":
+			// ACPX flattens both directions. An adapter permission request
+			// can use the same ID as the pending client prompt.
+			if request, ok := proof.pending[key]; ok && request.method == "session/prompt" &&
+				json.Unmarshal(m.Params, &params) == nil && params.ID == request.id {
+				request.permissionPending = true
+				proof.pending[key] = request
+			}
 		case "session/new", "session/resume", "session/load", "session/set_config_option", "session/set_model", "session/prompt":
 			// Do not retain partially decoded identities: a malformed resume
 			// must not suppress its correlated error in readPromptStream.
@@ -284,14 +293,27 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 	if !ok {
 		return
 	}
-	delete(proof.pending, key)
 	if request.method == "session/prompt" {
 		var result struct {
-			Stop string `json:"stopReason"`
+			Stop    json.RawMessage `json:"stopReason"`
+			Outcome struct {
+				Kind     string `json:"outcome"`
+				OptionID string `json:"optionId"`
+			} `json:"outcome"`
 		}
-		proof.result = m.Error == nil && json.Unmarshal(m.Result, &result) == nil && result.Stop != "" && request.generation == proof.generation
+		valid := m.Error == nil && json.Unmarshal(m.Result, &result) == nil
+		if valid && request.permissionPending && len(result.Stop) == 0 &&
+			(result.Outcome.Kind == "cancelled" || result.Outcome.Kind == "selected" && boundedCapabilityID(result.Outcome.OptionID)) {
+			request.permissionPending = false
+			proof.pending[key] = request
+			return
+		}
+		delete(proof.pending, key)
+		var stop string
+		proof.result = valid && json.Unmarshal(result.Stop, &stop) == nil && stop != "" && request.generation == proof.generation
 		return
 	}
+	delete(proof.pending, key)
 	// Lifecycle replies cannot reopen a generation superseded since their
 	// request was sent, even when the returned session ID is reused.
 	switch request.method {
