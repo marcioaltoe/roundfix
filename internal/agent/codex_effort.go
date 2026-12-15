@@ -176,8 +176,41 @@ func (runner *ACPXRunner) prepareCodexPrompt(ctx context.Context, req ACPXPrompt
 }
 
 type codexRPCRequest struct {
-	method, id string
-	generation int
+	method, id        string
+	generation        int
+	permissionOptions map[string]bool
+}
+
+func codexPermissionOptions(data json.RawMessage, sessionID string) map[string]bool {
+	var request struct {
+		SessionID *string         `json:"sessionId"`
+		ToolCall  json.RawMessage `json:"toolCall"`
+		Options   []struct {
+			ID   *string `json:"optionId"`
+			Name *string `json:"name"`
+			Kind *string `json:"kind"`
+		} `json:"options"`
+	}
+	var toolCall struct {
+		ID *string `json:"toolCallId"`
+	}
+	if json.Unmarshal(data, &request) != nil || request.SessionID == nil || *request.SessionID != sessionID || request.Options == nil ||
+		json.Unmarshal(request.ToolCall, &toolCall) != nil || toolCall.ID == nil {
+		return nil
+	}
+	offered := make(map[string]bool, len(request.Options))
+	for _, option := range request.Options {
+		if option.ID == nil || option.Name == nil || option.Kind == nil {
+			return nil
+		}
+		switch *option.Kind {
+		case "allow_once", "allow_always", "reject_once", "reject_always":
+			offered[*option.ID] = true
+		default:
+			return nil
+		}
+	}
+	return offered
 }
 
 type codexPromptEvidence struct {
@@ -235,6 +268,13 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 	}
 	if m.Method != "" {
 		switch m.Method {
+		case "session/request_permission":
+			// ACPX flattens both directions. An adapter permission request
+			// can use the same ID as the pending client prompt.
+			if request, ok := proof.pending[key]; ok && request.method == "session/prompt" && request.permissionOptions == nil {
+				request.permissionOptions = codexPermissionOptions(m.Params, request.id)
+				proof.pending[key] = request
+			}
 		case "session/new", "session/resume", "session/load", "session/set_config_option", "session/set_model", "session/prompt":
 			// Do not retain partially decoded identities: a malformed resume
 			// must not suppress its correlated error in readPromptStream.
@@ -284,14 +324,31 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 	if !ok {
 		return
 	}
-	delete(proof.pending, key)
 	if request.method == "session/prompt" {
 		var result struct {
-			Stop string `json:"stopReason"`
+			Stop    json.RawMessage `json:"stopReason"`
+			Outcome json.RawMessage `json:"outcome"`
 		}
-		proof.result = m.Error == nil && json.Unmarshal(m.Result, &result) == nil && result.Stop != "" && request.generation == proof.generation
+		valid := m.Error == nil && json.Unmarshal(m.Result, &result) == nil
+		if valid && request.permissionOptions != nil && len(result.Stop) == 0 {
+			var outcome struct {
+				Kind     *string `json:"outcome"`
+				OptionID *string `json:"optionId"`
+			}
+			if json.Unmarshal(result.Outcome, &outcome) == nil && outcome.Kind != nil &&
+				(*outcome.Kind == "cancelled" || *outcome.Kind == "selected" && outcome.OptionID != nil && request.permissionOptions[*outcome.OptionID]) {
+				request.permissionOptions = nil
+				proof.pending[key] = request
+				return
+			}
+		}
+		delete(proof.pending, key)
+		var stop string
+		proof.result = valid && request.permissionOptions == nil && len(result.Outcome) == 0 &&
+			json.Unmarshal(result.Stop, &stop) == nil && stop != "" && request.generation == proof.generation
 		return
 	}
+	delete(proof.pending, key)
 	// Lifecycle replies cannot reopen a generation superseded since their
 	// request was sent, even when the returned session ID is reused.
 	switch request.method {

@@ -401,6 +401,70 @@ func TestCodexPromptSelection(t *testing.T) {
 	}
 }
 
+func TestCodexPromptSelectionCorrelatesPermissionReplies(t *testing.T) {
+	t.Parallel()
+	// ACPX 0.26.0 emits both directions, and Codex can use the prompt ID
+	// for a request of its own. Replaying the collision needs no provider.
+	const session = "setup-effort"
+	const prompt = `{"id":4,"method":"session/prompt","params":{"sessionId":"setup-effort"}}` + "\n"
+	const completion = `{"id":4,"result":{"stopReason":"end_turn","usage":{"totalTokens":42,"inputTokens":30,"outputTokens":12}}}` + "\n"
+	const permission = `{"id":4,"method":"session/request_permission","params":{"sessionId":"setup-effort","toolCall":{"toolCallId":"test-tool"},"options":[{"optionId":"allow","name":"Allow","kind":"allow_once"}]}}` + "\n"
+	const permissionWithoutOptions = `{"id":4,"method":"session/request_permission","params":{"sessionId":"setup-effort","toolCall":{"toolCallId":"test-tool"}}}` + "\n"
+	const selected = `{"id":4,"result":{"outcome":{"outcome":"selected","optionId":"allow"}}}` + "\n"
+	const cancelled = `{"id":4,"result":{"outcome":{"outcome":"cancelled"}}}` + "\n"
+	const work = `{"method":"session/update","params":{"sessionId":"setup-effort","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"retained work"}}}}` + "\n"
+	prefix, _, _ := strings.Cut(codexStableStream(session), `{"jsonrpc":"2.0","id":11,"method":"session/prompt"`)
+	opaqueOption := `" ` + strings.Repeat("any option ID ", 6) + `"`
+	permissionWithOpaqueOption := strings.Replace(permission, `"allow"`, opaqueOption, 1)
+	selectedOpaqueOption := strings.Replace(selected, `"allow"`, opaqueOption, 1)
+	for _, tc := range []struct {
+		name      string
+		reply     string
+		success   bool
+		promptErr string
+	}{
+		{name: "selected", reply: permission + selected + completion, success: true},
+		{name: "selected opaque option ID", reply: permissionWithOpaqueOption + selectedOpaqueOption + completion, success: true},
+		{name: "cancelled", reply: permission + cancelled + completion, success: true},
+		{name: "without a permission request", reply: selected + completion},
+		{name: "different session", reply: strings.Replace(permission, session, "another-session", 1) + selected + completion},
+		{name: "missing tool call", reply: strings.Replace(permission, `"toolCall":{"toolCallId":"test-tool"},`, "", 1) + selected + completion},
+		{name: "missing options", reply: permissionWithoutOptions + cancelled + completion},
+		{name: "selected option not offered", reply: permission + strings.Replace(selected, `"allow"`, `"unoffered"`, 1) + completion},
+		{name: "invalid option kind", reply: strings.Replace(permission, `"allow_once"`, `"unsupported_kind"`, 1) + selected + completion},
+		{name: "null option kind", reply: strings.Replace(permission, `"kind":"allow_once"`, `"kind":"allow_once","kind":null`, 1) + selected + completion},
+		{name: "malformed permission reply", reply: permission + strings.Replace(selected, `"optionId":"allow"`, `"optionId":null`, 1) + completion},
+		{name: "second permission-shaped response", reply: permission + selected + selected + completion},
+		{name: "without a prompt completion", reply: permission + selected},
+		{name: "unanswered permission request", reply: permission + completion},
+		{name: "mixed permission and prompt result", reply: permission + strings.Replace(selected, `"result":{`, `"result":{"stopReason":"end_turn",`, 1)},
+		{name: "genuine prompt error", reply: permission + selected + `{"id":4,"error":{"code":-1,"message":"original prompt diagnostic"}}` + "\n", promptErr: "original prompt diagnostic"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newFakeACPXHarness(t)
+			h.setEnv(fakeCodexScenario, "high,stable")
+			h.setEnv(fakeACPXStdoutBy, mustJSONForTest(t, map[string]string{"prompt": prefix + prompt + work + tc.reply}))
+			runtime := RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: "high"}
+			req := ExecuteRequest{Runtime: runtime, Session: SessionRef{Name: "permission-collision"}, GitRoot: h.gitRoot, Access: SessionAccessReadWrite, Prompt: "one work prompt"}
+			sink := newCaptureSink("")
+			result, err := h.runner.Run(context.Background(), req, sink)
+			if (err == nil) != tc.success {
+				t.Fatalf("success=%v error=%v", tc.success, err)
+			}
+			if tc.success && (result.ACPSessionID != session || result.Usage.TotalTokens != 42 || !strings.Contains(result.Output, "retained work")) {
+				t.Errorf("lost prompt identity, usage, or work: %+v", result)
+			}
+			if tc.promptErr != "" {
+				var failure *BatchFailureError
+				if !errors.As(err, &failure) || !strings.Contains(err.Error(), tc.promptErr) {
+					t.Errorf("lost prompt error: %v", err)
+				}
+			}
+			assertCodexThirdRecoverySubmission(t, h, sink, req.Prompt, tc.success)
+		})
+	}
+}
+
 // These traces are standalone protocol fixtures; no historical checkout is needed.
 func codexCorrectionTraces(t *testing.T) map[string]string {
 	t.Helper()
