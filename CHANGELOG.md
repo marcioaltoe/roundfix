@@ -2,6 +2,12 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.159.1] - 2026-12-15
+
+### Fixes
+
+- Codex prompt verification distinguishes permission replies from the final prompt response when they reuse the same JSON-RPC ID.
+
 ## [0.159.0] - 2026-12-14
 
 ### Baseline and authoring
