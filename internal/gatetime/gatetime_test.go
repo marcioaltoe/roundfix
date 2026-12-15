@@ -121,7 +121,7 @@ func TestSurfaceTranscriptTheGateTimeReportOfTheCompleteSuiteRun(t *testing.T) {
 }
 func TestSurfaceTranscriptTheGateTimeReportOfAVerificationJob(t *testing.T) {
 	t.Parallel()
-	reportTranscript(t, []string{"-gate", "pull-request", "-job", "cli-2", "-seconds", "412"}, "gate time: pull request, job cli-2 412s (target: median 480s, p95 600s)")
+	reportTranscript(t, []string{"-gate", "pull-request", "-job", "cli-2", "-seconds", "412"}, "gate time: pull request, job cli-2 412s (target: median 700s, p95 700s)")
 }
 func TestSurfaceTranscriptTheGateTimeReportOnceARuleIsRecorded(t *testing.T) {
 	t.Parallel()

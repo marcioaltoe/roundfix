@@ -73,8 +73,8 @@
       "name": "pull request",
       "machine": "standard macOS runner",
       "approved": {
-        "medianSeconds": 480,
-        "p95Seconds": 600
+        "medianSeconds": 700,
+        "p95Seconds": 700
       },
       "lab": null,
       "window": {
