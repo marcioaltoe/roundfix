@@ -2,6 +2,18 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.159.0] - 2026-12-14
+
+### Baseline and authoring
+
+- `roundfix baseline skills list --format json` prints the skills each Baseline module requires. The release includes the same list as `baseline-required-skills.json`.
+- The Baseline removes 22 unused skill requirements across the backend, frontend, Go, Python, Rust, TUI and TypeScript modules.
+- Repositories that declare Author Subagents route Spec authoring writes through them. Claude Code can enforce this with the Authoring Write Guard, and projects can defer its installation with `skills.defer_claude_authoring_guard`.
+
+### Fixes
+
+- Codex preserves the selected reasoning effort when Roundfix replaces a session after a failed resume.
+
 ## [0.158.0] - 2026-12-12
 
 ### Delivery and token usage
