@@ -2,6 +2,12 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.159.2] - 2026-12-15
+
+### Fixes
+
+- Codex selection verification accepts subsequent prompts on a live ACPX session when the session identity and assigned model and reasoning effort are proven.
+
 ## [0.159.1] - 2026-12-15
 
 ### Fixes
