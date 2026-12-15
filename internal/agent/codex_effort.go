@@ -183,25 +183,27 @@ type codexRPCRequest struct {
 
 func codexPermissionOptions(data json.RawMessage, sessionID string) map[string]bool {
 	var request struct {
-		SessionID string `json:"sessionId"`
-		ToolCall  struct {
-			ID *string `json:"toolCallId"`
-		} `json:"toolCall"`
-		Options []struct {
+		SessionID *string         `json:"sessionId"`
+		ToolCall  json.RawMessage `json:"toolCall"`
+		Options   []struct {
 			ID   *string `json:"optionId"`
 			Name *string `json:"name"`
-			Kind string  `json:"kind"`
+			Kind *string `json:"kind"`
 		} `json:"options"`
 	}
-	if json.Unmarshal(data, &request) != nil || request.SessionID != sessionID || request.ToolCall.ID == nil || request.Options == nil {
+	var toolCall struct {
+		ID *string `json:"toolCallId"`
+	}
+	if json.Unmarshal(data, &request) != nil || request.SessionID == nil || *request.SessionID != sessionID || request.Options == nil ||
+		json.Unmarshal(request.ToolCall, &toolCall) != nil || toolCall.ID == nil {
 		return nil
 	}
 	offered := make(map[string]bool, len(request.Options))
 	for _, option := range request.Options {
-		if option.ID == nil || option.Name == nil {
+		if option.ID == nil || option.Name == nil || option.Kind == nil {
 			return nil
 		}
-		switch option.Kind {
+		switch *option.Kind {
 		case "allow_once", "allow_always", "reject_once", "reject_always":
 			offered[*option.ID] = true
 		default:
@@ -330,11 +332,11 @@ func (proof *codexPromptEvidence) observe(m acpxJSONRPCMessage) {
 		valid := m.Error == nil && json.Unmarshal(m.Result, &result) == nil
 		if valid && request.permissionOptions != nil && len(result.Stop) == 0 {
 			var outcome struct {
-				Kind     string  `json:"outcome"`
+				Kind     *string `json:"outcome"`
 				OptionID *string `json:"optionId"`
 			}
-			if json.Unmarshal(result.Outcome, &outcome) == nil &&
-				(outcome.Kind == "cancelled" || outcome.Kind == "selected" && outcome.OptionID != nil && request.permissionOptions[*outcome.OptionID]) {
+			if json.Unmarshal(result.Outcome, &outcome) == nil && outcome.Kind != nil &&
+				(*outcome.Kind == "cancelled" || *outcome.Kind == "selected" && outcome.OptionID != nil && request.permissionOptions[*outcome.OptionID]) {
 				request.permissionOptions = nil
 				proof.pending[key] = request
 				return

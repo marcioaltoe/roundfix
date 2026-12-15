@@ -432,6 +432,7 @@ func TestCodexPromptSelectionCorrelatesPermissionReplies(t *testing.T) {
 		{name: "missing options", reply: permissionWithoutOptions + cancelled + completion},
 		{name: "selected option not offered", reply: permission + strings.Replace(selected, `"allow"`, `"unoffered"`, 1) + completion},
 		{name: "invalid option kind", reply: strings.Replace(permission, `"allow_once"`, `"unsupported_kind"`, 1) + selected + completion},
+		{name: "null option kind", reply: strings.Replace(permission, `"kind":"allow_once"`, `"kind":"allow_once","kind":null`, 1) + selected + completion},
 		{name: "malformed permission reply", reply: permission + strings.Replace(selected, `"optionId":"allow"`, `"optionId":null`, 1) + completion},
 		{name: "second permission-shaped response", reply: permission + selected + selected + completion},
 		{name: "without a prompt completion", reply: permission + selected},
