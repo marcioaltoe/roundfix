@@ -190,7 +190,7 @@ func codexPermissionOptions(data json.RawMessage, sessionID string) map[string]b
 		Options []struct {
 			ID   *string `json:"optionId"`
 			Name *string `json:"name"`
-			Kind *string `json:"kind"`
+			Kind string  `json:"kind"`
 		} `json:"options"`
 	}
 	if json.Unmarshal(data, &request) != nil || request.SessionID != sessionID || request.ToolCall.ID == nil || request.Options == nil {
@@ -198,10 +198,15 @@ func codexPermissionOptions(data json.RawMessage, sessionID string) map[string]b
 	}
 	offered := make(map[string]bool, len(request.Options))
 	for _, option := range request.Options {
-		if option.ID == nil || option.Name == nil || option.Kind == nil {
+		if option.ID == nil || option.Name == nil {
 			return nil
 		}
-		offered[*option.ID] = true
+		switch option.Kind {
+		case "allow_once", "allow_always", "reject_once", "reject_always":
+			offered[*option.ID] = true
+		default:
+			return nil
+		}
 	}
 	return offered
 }
