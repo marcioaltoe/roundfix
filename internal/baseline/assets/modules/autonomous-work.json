@@ -1,7 +1,7 @@
 {
   "schemaVersion": "setup-context-driven/module-v3",
   "id": "autonomous-work",
-  "version": 22,
+  "version": 23,
   "kind": "workflow",
   "title": "Autonomous Supervisor and ACP Runtime model",
   "dependsOn": [
@@ -67,7 +67,7 @@
         {
           "id": "clause.autonomous.delegate-through-roundfix",
           "enforcement": "mandatory",
-          "guidance": "The Supervisor authors Specs, starts and monitors Runs, and orchestrates outcomes. A Supervisor with Author Subagents hands every Authoring Artifact to them. Delegate implementation to the selected ACP Runtime through a Roundfix Run. When the client supports background commands, the Supervisor follows a Delivery Queue with `roundfix deliver wait` or a Run with `roundfix events <run-id> --follow` in the background. The command uses no model or timer and the session acts on an exception or the outcome. When the client cannot run commands in the background, use one blocking command. The Supervisor saves long logs, output and diffs to a file for a Reader Subagent to summarize, passing no model or effort. The Supervisor never starts a subagent with the whole conversation, runs each Authoring Phase in its Author Subagent with its declared model, and gives repair or review subagents a short brief."
+          "guidance": "The Supervisor authors Specs, starts and monitors Runs, and orchestrates outcomes. A Supervisor with Author Subagents hands every Authoring Artifact to them. Delegate implementation to the selected ACP Runtime through a Roundfix Run. When the client can run commands in the background and notify the session on completion, the Supervisor follows a Delivery Queue with `roundfix deliver wait` or a Run with `roundfix events <run-id> --follow` in the background. Use no model or timer watcher. The session acts only on an exception or the outcome. When the client lacks background commands or completion notification, use one blocking command. The Supervisor saves long logs, output and diffs to a file for a Reader Subagent to summarize, passing no model or effort. The Supervisor never starts a subagent with the whole conversation, runs each Authoring Phase in its Author Subagent with its declared model, and gives repair or review subagents a short brief."
         },
         {
           "id": "clause.autonomous.supervisor-prohibition",
