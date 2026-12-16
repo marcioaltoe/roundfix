@@ -5,10 +5,10 @@ metadata:
   category: code-review
   opencode/slash: "true"
   tags: [code-review, coderabbit, roundfix, doctor, gc, retention, github, qa, agents]
-  version: 0.1.318
+  version: 0.1.324
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/roundfix
-version: 0.1.318
+version: 0.1.324
 ---
 
 # Roundfix
@@ -21,7 +21,7 @@ scripts use the Run Event Stream for JSONL progress on one explicit Run.
 
 ## Supervising sessions
 
-Use `roundfix deliver wait` or one Run follow command, without timer watchers. Save long output to a file for a Reader Subagent. Give no subagent the full conversation; use the Author Subagent for each phase and brief repair and review agents. See [spec delivery](references/spec-delivery.md); this ends or restarts no session, Reader callers pass no model or effort, and Authors keep their declared models.
+Supervise with `roundfix deliver wait` or `roundfix events <run-id> --follow`. Use background execution with completion notification, or one blocking command, without model or timer watchers. Act on exceptions or outcomes. Save long output for a Reader Subagent. Use the declared Author Subagent for each phase. See [spec delivery](references/spec-delivery.md) for subagent context and model rules.
 
 ## Modes
 

@@ -2,6 +2,13 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.159.3] - 2026-12-15
+
+### Guidance
+
+- Supervisors follow Runs and Delivery Queues in the background on clients that can notify the session on completion, with one blocking command as the fallback.
+- Daemon-assigned Agents record the message ID, sender, and exact inbox reply owed in the Task Result or QA Report for the Supervisor to send after the Run.
+
 ## [0.159.2] - 2026-12-15
 
 ### Fixes

@@ -43,7 +43,7 @@ payload, command-runner, and event-stream evidence.
    the child's stderr and exit code with no stdout report — fix the reported
    Preflight Validation failure and start again.
 
-3. **Monitor without owning.** Use one blocking `roundfix events <run-id> --follow` command to the outcome; for a Delivery Queue use one blocking `roundfix deliver wait`. See `Supervising sessions` in `SKILL.md`. Open the read-only Live Run View with
+3. **Monitor without owning.** Follow a Run with `roundfix events <run-id> --follow` or a Delivery Queue with `roundfix deliver wait`. Use the background or blocking procedure in `Supervising sessions` in `SKILL.md`. Open the read-only Live Run View with
    `roundfix attach <run-id>` when a human needs progress detail. From a fresh
    terminal, discover the Run with the bounded `roundfix runs list` or open
    the Run Browser with `roundfix attach`. Attach replays the Run Event
@@ -260,4 +260,4 @@ it delivers. Spec amendments are a maintainer decision outside this delivery. Wh
 
 ## Supervising sessions
 
-Wait without polling, sleeping or arming timer watchers. Save long logs, command output and diffs to a file and ask the Reader Subagent to summarize it, passing neither model nor effort. Never start a subagent with the whole conversation: run each Authoring Phase in its Author Subagent with its declared model, and give repair and review subagents a short brief. This guidance ends and restarts no session.
+When the client supports background commands and can notify the session on completion, follow the Run or queue in the background with no model or timer watcher. The session acts only on an exception or the outcome. On a client without background commands or completion notification, use one blocking follow or wait command. A Daemon-assigned Agent leaves a message with a reply owed pending and records its ai-memory ID, sender workspace and project, and exact reply in the Task's `## Result` or the QA Report for a QA Task. A turn without either artifact leaves the message for the Supervisor. After the Run ends, the Supervisor checks the inbox and handles the original message under the normal protocol. For a pending message owed a reply, reconcile records with the same message ID and preserve the reply and any work or notice request in the project record before claiming the original by ID. Only the Supervisor whose memory_message_pop returns that message sends the reply through ai-memory. Record the outbound message ID on success. If delivery is uncertain, leave the reply unresolved in the record and confirm receipt before retrying. Save long logs, command output and diffs to a file and ask the Reader Subagent to summarize it, passing neither model nor effort. Never start a subagent with the whole conversation: run each Authoring Phase in its Author Subagent with its declared model, and give repair and review subagents a short brief. This guidance ends and restarts no session.
