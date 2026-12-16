@@ -41,6 +41,10 @@
       {
         "version": 21,
         "digest": "sha256:899f4f2e37ec384948990fa6a3095fba93305d79e1e9808adf5ab1808bc6ed1e"
+      },
+      {
+        "version": 22,
+        "digest": "sha256:e6bd6f0fa5a63b9496ddd9f0ea2de9a8346bf98d182ad3a90ca4abd60f36a8fc"
       }
     ],
     "backend": [
@@ -199,6 +203,10 @@
       {
         "version": 37,
         "digest": "sha256:edf1d964ef15bf1e0178b6ffbaf00a70e32dbbd0456cf617bd44a2facbd86dfe"
+      },
+      {
+        "version": 38,
+        "digest": "sha256:4654032d30b80c5322dc4db3245c4f95c70a160bea9e27b513ae1f733c7dbe69"
       }
     ],
     "external-triage": [
