@@ -8,7 +8,7 @@
   },
   "profile": "go-cli-tui",
   "profileDigest": "sha256:6867b0c395c609d594fef82c9909705090cef44c7235d95c17cf91b494f9a2c5",
-  "catalogDigest": "sha256:e5c8e0fdf43e7eda5a25bf7d54ab4ad588b26c649977309a51a109161e8f6176",
+  "catalogDigest": "sha256:885f85fa075db26bfb0d77eb5c8175ac41bd31ed51d3b750e5068c1d0ab5da60",
   "modules": [
     "core",
     "context-workflow",
@@ -159,7 +159,7 @@
       "module": "core",
       "template": "template.guide.agent-instructions",
       "version": "0.0.1",
-      "digest": "e45791d4418a616e49cbbb811ee01d52c83840ea41ba94defb4f3f74ae65d49d"
+      "digest": "dc39d37b50bf0f4fb3315dbd4cdfd25d2c4b62a6e0b89e3e316ece111a65876e"
     },
     {
       "id": "root.cli-surface",
