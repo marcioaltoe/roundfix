@@ -989,10 +989,14 @@ A sign is named as `finding F<n>@<7 hex>`, `commit <7 hex> "<subject>"` or `Corr
 
 ### Queue Wait
 
-`roundfix deliver wait [--json]` waits silently for a parked or merged item,
-a journaled Decision Needed Line, or a changed Pending Question. Task progress,
-stage changes and capacity waits do not wake it. Start it as one background
-command and let its result wake the Supervisor.
+`roundfix deliver wait [--json]` waits silently for a parked or merged item, a
+journaled Decision Needed Line, or a changed Pending Question. Task progress,
+stage changes and capacity waits do not wake it. Start one background wait when
+the client can notify the Supervisor on completion. Clients without completion
+notification use one blocking wait per result. Handle the returned event and
+start one new wait if the result reports `Queue: live` or JSON `queue: "live"`.
+A result of `ended`, `owner-gone`, or `none`, or a command error, ends automatic
+rearming. Follow the reported next action.
 
 Text output lists events, then the queue state, then every item not merged:
 
