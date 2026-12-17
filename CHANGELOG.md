@@ -2,6 +2,13 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.159.4] - 2026-12-17
+
+### Guidance
+
+- Daemon-assigned Agents defer affected full-unit test commands that the Daemon owns and record the reason and any focused evidence at handback.
+- Supervisors start another Delivery Queue wait after handling a returned event while the queue is still live.
+
 ## [0.159.3] - 2026-12-15
 
 ### Guidance
