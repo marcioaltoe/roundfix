@@ -4,10 +4,10 @@ description: Execute one task file from docs/specs/<slug>/ end-to-end — ground
 metadata:
   category: implementation
   tags: [workflow, coding, agents, testing]
-  version: 0.0.13
+  version: 0.0.14
   author: Marcio Altoé
   source: https://github.com/marcioaltoe/skills
-version: 0.0.13
+version: 0.0.14
 ---
 
 # Implement task
@@ -40,11 +40,11 @@ owners.
   verbatim before settlement.
 - A Daemon Verification command failure releases Verification Capacity before
   one Verification Feedback repair turn in the same Agent Session. After the
-  last implementation edit, apply section 7 to the test units implicated by the
-  failure. Defer a full-unit invocation reserved for the Daemon and record that
-  decision in `## Result` with the outcome of any distinct focused check. Hand
-  back the evidence after the last edit. The Daemon runs Verification and
-  settles the Task.
+  last implementation edit, the Agent reruns whole the test unit of each failed
+  command when section 7 assigns that invocation to the Agent. Defer a full-unit
+  invocation reserved for the Daemon and record that decision in `## Result`
+  with the outcome of any distinct focused check. Hand back the evidence after
+  the last edit. The Daemon runs Verification and settles the Task.
 
 For a Daemon-assigned Task that arrives `in_progress`, start the Task fresh.
 The work-target lock proves that no live Agent owns it. Do not ask how to
@@ -188,18 +188,18 @@ Never touch `_tasks.md` — it owns graph topology, not progress.
    file, and never change a Governed Path outside an authorized tooling grant.
    Change the ordinary paths the Task's requirements name; the Daemon records
    an undeclared one under `## Recorded paths`.
-3. Run focused checks while working when useful. After the last implementation
-   edit and before handing back, run each affected test unit in full, including
-   a unit whose tests pin a changed text, name, or value. A test unit is what
-   the repository's runner runs whole, such as a Go package or a test file. The
-   Daemon exclusively runs commands from the Task's `## Verification`, the
-   repository's selected or incremental Verification, and the full test suite.
-   When the full-unit invocation matches one of those commands, defer it to the
-   Daemon. Record completed test units and their outcomes in `## Result`. For
-   each deferred unit, record the matching Daemon command, the reason for the
-   deferral, and the outcome of any distinct focused check performed. A
-   test-name filter is an iteration aid. Full-unit checks that remain the
-   Agent's responsibility use the complete unit. Apply this rule to test units
+3. Run focused checks while working when useful. Before handing back, run each
+   test unit affected by the change in full after the last implementation edit,
+   including a unit whose tests pin a changed text, name, or value. A test unit
+   is what the repository's runner runs whole, such as a Go package or a test
+   file. The Daemon exclusively runs commands from the Task's `## Verification`,
+   the repository's selected or incremental Verification, and the full test
+   suite. When the full-unit invocation matches one of those commands, defer it
+   to the Daemon. Record completed test units and their outcomes in `## Result`.
+   For each deferred unit, record the matching Daemon command, the reason for
+   the deferral, and the outcome of any distinct focused check performed. A
+   test-name filter helps iteration on a full-unit check that remains the
+   Agent's responsibility, but never closes it. Apply this rule to test units
    implicated by Verification Feedback as well.
 
 4. Append or update `## Result` with the implementation and focused-check
