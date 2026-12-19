@@ -1,6 +1,6 @@
 ---
 status: accepted
-amended_by: [ADR-0452]
+amended_by: [ADR-0452, ADR-0502]
 knowledge: true
 created_at: 2026-11-10T23:30:00Z
 updated_at: 2026-11-24T23:35:15Z
@@ -29,6 +29,8 @@ integer, `1` by default, and `0` turns the bound off, as `runs.max_active: 0`
 does. Only User Config sets it; a Project Config value is ignored with the
 warning of the other operator-only keys. `roundfix init --scope user` and
 `roundfix setup` write it into the User Config they create.
+
+**Amended by [ADR-0502](0502-the-machine-verification-capacity-default-uses-host-cpu-and-memory.md) (2026-12-19).** The host-derived default and commented template replace the original default and template rule.
 
 **It wraps the per-Run capacity and gates exactly the Daemon's and the
 queue's Verifications.** Every Verification attempt the Daemon starts takes
