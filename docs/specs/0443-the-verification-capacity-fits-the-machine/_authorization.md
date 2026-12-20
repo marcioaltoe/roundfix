@@ -10,6 +10,7 @@ paths:
   - skills/roundfix/SKILL.md
 operations:
   - implement
+  - commit
   - release
 release_ceiling: minor
 release_paths:
