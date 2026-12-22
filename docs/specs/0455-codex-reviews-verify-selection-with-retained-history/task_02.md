@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0455-codex-reviews-verify-selection-with-retained-history
-status: pending
+status: completed
 type: qa
 complexity: low
 ---

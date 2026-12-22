@@ -1,0 +1,2 @@
+gocache: warning: GOCACHE set with go env (/Volumes/Brain-SSD/cache/go-build) is not a writable directory; using /var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/roundfix-go-build-501 with a 2048 MiB default bound
+go build -buildvcs=false -ldflags "-X 'roundfix/internal/app.BuildCommit=1e0b091e-dirty' -X 'roundfix/internal/app.BuildTime=2026-12-21 21:28:30 -0300'" -o bin/roundfix ./cmd/roundfix
