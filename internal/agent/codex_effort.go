@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -61,32 +62,102 @@ func (s codexSelectionState) matches(a SelectionAssignment) bool {
 	return s.model == a.AdapterModel && s.effort == a.ReasoningValue
 }
 
-// codexJSONArraySize measures a value without copying or decoding its contents.
-// encoding/json validates the complete document before invoking UnmarshalJSON.
-type codexJSONArraySize int
-
-func (size *codexJSONArraySize) UnmarshalJSON(value []byte) error {
-	*size = 0
-	if len(value) > 0 && value[0] == '[' {
-		*size = codexJSONArraySize(len(value))
-	}
-	return nil
-}
-
 // codexSessionBudget excludes only the encoded top-level messages array. Every
 // other byte, including keys, separators and exterior whitespace, costs budget.
 func codexSessionBudget(payload []byte) error {
 	if len(payload) <= maxCapabilityResponseBytes {
 		return nil // The typed reader still validates the whole JSON document.
 	}
-	var fields map[string]codexJSONArraySize
-	if json.Unmarshal(payload, &fields) != nil {
+	if !json.Valid(payload) {
 		return newCapabilityEvidenceError(CapabilityIssueMalformedResponse)
 	}
-	if len(payload)-int(fields["messages"]) > maxCapabilityResponseBytes {
+	// Validate first, then walk only offsets in the existing buffer. No key or
+	// value is retained, and nesting needs only a depth counter, not a stack.
+	document := bytes.TrimSpace(payload)
+	historySize := 0
+	if document[0] == '{' {
+		fields := bytes.TrimSpace(document[1:])
+		for fields[0] != '}' {
+			keyEnd := codexJSONValueEnd(fields)
+			key := fields[:keyEnd]
+			fields = bytes.TrimSpace(fields[keyEnd:])
+			fields = bytes.TrimSpace(fields[1:]) // colon
+			valueEnd := codexJSONValueEnd(fields)
+			if codexMessagesKey(key) {
+				// Match encoding/json's last duplicate key wins behavior.
+				historySize = 0
+				if fields[0] == '[' {
+					historySize = valueEnd
+				}
+			}
+			fields = bytes.TrimSpace(fields[valueEnd:])
+			if fields[0] == ',' {
+				fields = bytes.TrimSpace(fields[1:])
+			}
+		}
+	} else if !bytes.Equal(document, []byte("null")) {
+		return newCapabilityEvidenceError(CapabilityIssueMalformedResponse)
+	}
+	if len(payload)-historySize > maxCapabilityResponseBytes {
 		return newCapabilityEvidenceError(CapabilityIssueResponseTooLarge)
 	}
 	return nil
+}
+
+// codexJSONValueEnd returns the encoded value's end in already validated JSON.
+func codexJSONValueEnd(value []byte) int {
+	depth := 0
+	for i := 0; i < len(value); i++ {
+		switch value[i] {
+		case '"':
+			for i++; value[i] != '"'; i++ {
+				if value[i] == '\\' {
+					i++
+				}
+			}
+			if depth == 0 {
+				return i + 1
+			}
+		case '[', '{':
+			depth++
+		case ']', '}':
+			if depth == 0 {
+				return i
+			}
+			depth--
+			if depth == 0 {
+				return i + 1
+			}
+		case ',', ' ', '\t', '\r', '\n':
+			if depth == 0 {
+				return i
+			}
+		}
+	}
+	return len(value)
+}
+
+// Only ASCII letters (literal or Unicode-escaped) can spell the exact key.
+// Compare in place so even escaped unrelated keys allocate nothing.
+func codexMessagesKey(key []byte) bool {
+	const name = "messages"
+	const hex = "0123456789abcdef"
+	i := 1 // opening quote
+	for j := 0; j < len(name); j++ {
+		if i >= len(key)-1 {
+			return false
+		}
+		if key[i] == name[j] {
+			i++
+		} else if key[i] == '\\' && i+6 < len(key) && key[i+1] == 'u' &&
+			key[i+2] == '0' && key[i+3] == '0' &&
+			key[i+4] == hex[name[j]>>4] && key[i+5]|0x20 == hex[name[j]&15] {
+			i += 6
+		} else {
+			return false
+		}
+	}
+	return i == len(key)-1
 }
 
 func (runner *ACPXRunner) readCodexSelection(ctx context.Context, runtime RuntimeSpec, session SessionRef, env []string) (codexSelectionState, error) {

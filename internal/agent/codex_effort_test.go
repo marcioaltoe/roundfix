@@ -1371,6 +1371,54 @@ func TestCodexReviewSelectionWithLargeHistory(t *testing.T) {
 	}
 }
 
+// Sequential: testing.AllocsPerRun changes process-wide GOMAXPROCS.
+func TestCodexSessionEvidenceBudgetDoesNotRetainOtherKeys(t *testing.T) {
+	history := `["` + strings.Repeat("h", maxCapabilityResponseBytes) + `"]`
+	build := func(keys, budget int) []byte {
+		var response strings.Builder
+		response.WriteString(`{"messages":`)
+		response.WriteString(history)
+		for i := 0; i < keys; i++ {
+			fmt.Fprintf(&response, `,"field%05d\u0061":{"nested":["quote\" slash\\",null]}`, i)
+		}
+		response.WriteByte('}')
+		padding := budget - (response.Len() - len(history))
+		if padding < 0 {
+			t.Fatal("fixture metadata exceeds requested budget")
+		}
+		response.WriteString(strings.Repeat(" ", padding))
+		return []byte(response.String())
+	}
+	// Build every deterministic input before measuring the budget check alone.
+	type fixture struct {
+		budget    int
+		few, many []byte
+	}
+	var fixtures []fixture
+	for _, budget := range []int{maxCapabilityResponseBytes - 1, maxCapabilityResponseBytes, maxCapabilityResponseBytes + 1} {
+		fixtures = append(fixtures, fixture{budget, build(4, budget), build(16000, budget)})
+	}
+	for _, fixture := range fixtures {
+		measure := func(payload []byte) float64 {
+			var err error
+			allocs := testing.AllocsPerRun(5, func() { err = codexSessionBudget(payload) })
+			if fixture.budget <= maxCapabilityResponseBytes {
+				if err != nil {
+					t.Fatalf("budget=%d: %v", fixture.budget, err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), string(CapabilityIssueResponseTooLarge)) {
+				t.Fatalf("budget=%d: expected size refusal, got %v", fixture.budget, err)
+			}
+			return allocs
+		}
+		few, many := measure(fixture.few), measure(fixture.many)
+		t.Logf("budget=%d: 4 keys=%.0f allocations, 16000 keys=%.0f allocations", fixture.budget, few, many)
+		if many > few+1 {
+			t.Errorf("allocations grow with unrelated keys: few=%.0f many=%.0f", few, many)
+		}
+	}
+}
+
 func TestCodexSessionEvidenceBudget(t *testing.T) {
 	t.Parallel()
 	history := `["` + strings.Repeat("h", maxCapabilityResponseBytes) + `"]`
@@ -1380,6 +1428,10 @@ func TestCodexSessionEvidenceBudget(t *testing.T) {
 		want          bool
 	}{
 		{"array", envelope, true},
+		{"escaped exact history key", `{"\u006d\u0065\u0073\u0073\u0061\u0067\u0065\u0073":` + history + `}`, true},
+		{"escaped wrong-case history key", `{"m\u0045ssages":` + history + `}`, false},
+		{"escaped history contents", `{"before":{"text":"\"}],[\\","array":[true,false,null,1.2]},"messages":["\"\\\u0061` + strings.Repeat("h", maxCapabilityResponseBytes) + `"],"after":42}`, true},
+		{"quoted unrelated key", `{"mess\"ages":` + history + `}`, false},
 		{"exact non-history budget", envelope + strings.Repeat(" ", maxCapabilityResponseBytes-len(`{"messages":}`)), true},
 		{"one exterior byte over", envelope + strings.Repeat(" ", maxCapabilityResponseBytes-len(`{"messages":}`)+1), false},
 		{"metadata before history", `{"extra":"` + strings.Repeat("m", maxCapabilityResponseBytes) + `","messages":` + history + `}`, false},
@@ -1389,7 +1441,12 @@ func TestCodexSessionEvidenceBudget(t *testing.T) {
 		{"nested history", `{"nested":` + envelope + `}`, false},
 		{"case-sensitive history key", `{"Messages":` + history + `}`, false},
 		{"duplicate history counts earlier bytes", `{"messages":` + history + `,"messages":[]}`, false},
+		{"duplicate history last array", `{"messages":[],"mess\u0061ges":` + history + `}`, true},
+		{"duplicate history last non-array", `{"messages":` + history + `,"messages":null}`, false},
 		{"malformed array", `{"messages":` + history[:len(history)-1] + `,]}`, false},
+		{"malformed string escape", `{"messages":["\q` + strings.Repeat("h", maxCapabilityResponseBytes) + `"]}`, false},
+		{"top-level array", `[` + history + `]`, false},
+		{"top-level null", `null` + strings.Repeat(" ", maxCapabilityResponseBytes), false},
 		{"trailing document", envelope + `{}`, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
