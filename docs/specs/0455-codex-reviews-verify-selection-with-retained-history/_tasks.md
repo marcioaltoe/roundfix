@@ -7,9 +7,12 @@ graph:
     - id: task_01
       file: task_01.md
       needs: []
+    - id: task_03
+      file: task_03.md
+      needs: [task_01]
     - id: task_02
       file: task_02.md
-      needs: [task_01]
+      needs: [task_03]
 ---
 
 # Tasks — Codex reviews verify selection with retained history
@@ -17,9 +20,10 @@ graph:
 | id | title | type | complexity | needs |
 | --- | --- | --- | --- | --- |
 | task_01 | Verify Codex selection with retained review history | backend | medium | — |
-| task_02 | Run the final QA gate | qa | low | task_01 |
+| task_03 | Bound the memory used to find history | backend | medium | task_01 |
+| task_02 | Run the final QA gate | qa | low | task_03 |
 
-Waves: 1 → task_01 · 2 → task_02
+Waves: 1 → task_01 · 2 → task_03 · 3 → task_02
 
 ## Outside-evidence acceptance
 

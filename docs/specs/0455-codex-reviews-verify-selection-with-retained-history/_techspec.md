@@ -25,7 +25,7 @@ ACPX `sessions show` returns a full, valid record including complete message his
 
 ### Interfaces
 
-1. A private budget check reads the byte length of the top-level `messages` JSON array without retaining its contents. Count the braces, field name, separators, whitespace outside the value and every other field against the existing cap. When the document exceeds the cap, malformed JSON still fails and only an actual array is eligible to be excluded. Decode typed selection metadata only once the budget is satisfied. Preserve whole-document validation, including trailing content.
+1. A private budget check reads the byte length of the top-level `messages` JSON array without retaining its contents or building a map of unrelated keys. Count the braces, field name, separators, whitespace outside the value and every other field against the existing cap. When the document exceeds the cap, malformed JSON still fails and only an actual array under the exact key is eligible to be excluded. Decode typed selection metadata only once the budget is satisfied. Preserve whole-document validation, including trailing content.
 2. Apply this budget in `readCodexSelection` and in the explicit-effort Codex call to `observeSelectionCapabilities`. Reuse the same existing typed validation even after a large response. The exported generic parser retains its strict full-response limit, other runtimes retain their existing path, and `set` replies are still bounded by their full size.
 
 ### Data Models
@@ -70,7 +70,8 @@ The [ACPX named session JSON reference](../../references/acpx-named-session-json
 ## Build Order
 
 1. Repair and verify the two Codex named-session readers in one implementation Task.
-2. Run the authored QA gate over the completed Task and outside evidence (depends on: 1).
+2. Correct the memory use identified by pre-PR review and prove that unrelated top-level keys do not incur per-key allocation (depends on: 1).
+3. Run the authored QA gate over the completed Tasks and outside evidence (depends on: 2).
 
 ## Risks & Considerations
 

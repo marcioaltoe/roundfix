@@ -1,7 +1,7 @@
 ---
 task: task_02
 spec: 0455-codex-reviews-verify-selection-with-retained-history
-status: completed
+status: pending
 type: qa
 complexity: low
 ---
@@ -18,6 +18,7 @@ Verify the implementation against the reported failure and audit the receipt and
 2. MUST inspect the three negative controls in the implementation and correlate each with its actual result. Record any mismatch between the fixture and the asserted failure as a finding.
 3. MUST verify the independent outside-evidence row in the Tasks manifest using the ACPX named session JSON reference.
 4. MUST check bounded scope, glossary and the repository Verification result per the QA gate. Record each criterion in the QA Report, with a verdict and literal evidence.
+5. MUST verify the corrective Task's allocation regression and large-history behavior, including unrelated keys before and after history. Record the distinction between the existing process buffer and allocations made by the budget check.
 
 ## Subtasks
 
@@ -45,3 +46,9 @@ Verify the implementation against the reported failure and audit the receipt and
 - [_prd.md](./_prd.md) → Success Metric 1, Success Metric 2.
 - [_techspec.md](./_techspec.md) → Testing Approach and Risks & Considerations.
 - [_tasks.md](./_tasks.md) → Outside-evidence acceptance.
+
+## Invalidation
+
+- Date: `2026-12-22`
+- QA Report: `qa/qa-report-2026-12-21.md`
+- Dependencies not completed: `task_03`
