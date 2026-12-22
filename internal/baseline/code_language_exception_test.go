@@ -2,6 +2,8 @@ package baseline
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -173,16 +175,33 @@ func TestTheCatalogRefusesADefaultForACodeLanguageException(t *testing.T) {
 	}
 }
 
+func TestWorkingTreeSnapshotSkipsGitAdministrationFiles(t *testing.T) {
+	t.Parallel()
+
+	repository := t.TempDir()
+	admin := filepath.Join(repository, ".git", "objects")
+	if err := os.MkdirAll(admin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(admin, "removed-lock"), filepath.Join(admin, "maintenance.lock")); err != nil {
+		t.Skipf("create dangling Git fixture link: %v", err)
+	}
+	const name = "project.json"
+	const content = "{}\n"
+	if err := os.WriteFile(filepath.Join(repository, name), []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	snapshot := snapshotWorkingTree(t, repository)
+	if len(snapshot) != 1 || string(snapshot[name].Data) != content {
+		t.Fatalf("working tree snapshot = %v, want only %s with its contents", snapshot, name)
+	}
+}
+
 // snapshotWorkingTree records every file of the repository outside .git. A plan
 // may run git status, which can rewrite .git/index when a file's timestamp is
 // racily clean; that refresh is no write of the repository's files.
 func snapshotWorkingTree(t *testing.T, repository string) map[string]manifestInputFileSnapshot {
 	t.Helper()
-	snapshot := snapshotManifestInputRepository(t, repository)
-	for path := range snapshot {
-		if strings.HasPrefix(path, ".git/") {
-			delete(snapshot, path)
-		}
-	}
-	return snapshot
+	return snapshotFixtureRepository(t, repository, false)
 }
