@@ -1,5 +1,0 @@
-Source: current QA assignment; supplied Daemon result, not executed by this Agent.
-Command: make verify-changed
-Verdict: pass
-Exit: 0
-Diagnostics: removed on success

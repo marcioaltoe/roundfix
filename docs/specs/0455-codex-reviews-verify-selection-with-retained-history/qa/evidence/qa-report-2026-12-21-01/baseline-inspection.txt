@@ -1,5 +1,0 @@
-Fresh QA inspection of committed Task Results at 1e0b091e3fd7ccbb461b4576eec713153369ebe4.
-This file records the inspection; no prior QA evidence file or executable was reused.
-Task 01 Result records old positive regression exiting 1 on first final readback with malformed sessions show, before the production correction. The current regression exercises that same stage successfully.
-Task 03 Result records old allocation growth from 22 to 48154 below/at the limit, and 24 to 48156 above, when unrelated fields grow from 4 to 16000; named regression exited 1. Fresh current measurements in regression.txt are 0/0 below and at the cap, 2/2 above.
-Historical baseline records were inspected rather than re-executed; current-head tests are the execution evidence for this pass.

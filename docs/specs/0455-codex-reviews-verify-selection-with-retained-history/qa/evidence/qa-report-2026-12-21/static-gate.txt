@@ -1,7 +1,0 @@
-Supplied Daemon observation for audited head a2d720d543de49387b821801e6f15e760eb1b8f8:
-command: make verify-changed
-verdict: pass
-exit: 0
-diagnostics: removed on success
-This QA pass records the Daemon-owned static gate. It did not rerun repository Verification.
-Local precondition observations: make build exited 0; ./bin/roundfix spec check 0455-codex-reviews-verify-selection-with-retained-history --strict exited 0 and reported no findings. Authored Verification commands were not executed by spec check.
