@@ -116,10 +116,27 @@ func fakeCodexScenarioOutput(args []string, path string) string {
 		if mode == "missing-id" && shows >= 2 {
 			id = ""
 		}
-		if mode == "final-mismatch" && prompts > 0 {
+		if (mode == "final-mismatch" || mode == "stable-large-mismatch") && prompts > 0 {
 			observed = initial
 		}
-		return marshal(map[string]any{"schema": "acpx.session.v1", "acpxRecordId": record, "acpSessionId": id, "acpx": map[string]any{"current_model_id": "gpt-6.1-sol", "desired_config_options": map[string]string{"reasoning_effort": effort}, "config_options": codexTestOptions("gpt-6.1-sol", observed)}})
+		response := marshal(map[string]any{"schema": "acpx.session.v1", "acpxRecordId": record, "acpSessionId": id, "acpx": map[string]any{"current_model_id": "gpt-6.1-sol", "desired_config_options": map[string]string{"reasoning_effort": effort}, "config_options": codexTestOptions("gpt-6.1-sol", observed)}})
+		if strings.HasPrefix(mode, "stable-large") && prompts > 0 {
+			// Synthetic full-record envelope from docs/references/acpx-named-session-json.md.
+			history := `[{"role":"assistant","content":"` + strings.Repeat("synthetic history ", maxCapabilityResponseBytes/16+1) + `"}]`
+			response = strings.TrimSuffix(response, "}") + `,"messages":` + history + `}`
+			if err := os.WriteFile(path+".response-size", []byte(fmt.Sprintf("%d %d", len(response), len(history))), 0o600); err != nil {
+				panic(err)
+			}
+			switch mode {
+			case "stable-large-malformed":
+				response = strings.TrimSuffix(response, "]}") + `,]}`
+			case "stable-large-trailing":
+				response += `{}`
+			case "stable-large-metadata":
+				response = strings.TrimSuffix(response, "}") + `,"extra":"` + strings.Repeat("x", maxCapabilityResponseBytes) + `"}`
+			}
+		}
+		return response
 	}
 	if command == "set model" {
 		return marshal(map[string]any{"action": "model_set", "modelId": "gpt-6.1-sol", "acpxRecordId": record, "acpxSessionId": "setup-model"})
@@ -1245,6 +1262,147 @@ func TestCodexSelectionThirdRecoveryContextCancellation(t *testing.T) {
 				}
 				assertCodexThirdRecoverySubmission(t, h, sink, req.Prompt, false)
 			})
+		}
+	}
+}
+
+// TestCodexReviewSelectionWithLargeHistory exercises the subprocess boundary,
+// including fresh preparation of the retained named session for review round two.
+func TestCodexReviewSelectionWithLargeHistory(t *testing.T) {
+	t.Parallel()
+	for _, mode := range []string{"stable-large", "stable-large-malformed", "stable-large-trailing", "stable-large-metadata", "stable-large-mismatch"} {
+		t.Run(mode, func(t *testing.T) {
+			h := newFakeACPXHarness(t)
+			h.setEnv(fakeCodexScenario, "high,"+mode)
+			req := ExecuteRequest{Runtime: RuntimeSpec{ID: "codex", Protocol: ProtocolACP, Model: "gpt-6.1-sol", ReasoningEffort: "high"}, Session: SessionRef{Name: "large-review"}, GitRoot: h.gitRoot, Access: SessionAccessReadOnly, Prompt: "first review"}
+			sink := newCaptureSink("")
+			result, err := h.runner.Run(context.Background(), req, sink)
+			size, readErr := os.ReadFile(h.invocationsPath + ".response-size")
+			if readErr != nil {
+				t.Fatal(readErr)
+			}
+			var total, history int
+			if _, scanErr := fmt.Sscanf(string(size), "%d %d", &total, &history); scanErr != nil {
+				t.Fatal(scanErr)
+			}
+			if total <= maxCapabilityResponseBytes || history <= maxCapabilityResponseBytes {
+				t.Fatalf("fixture too small: response=%d history=%d", total, history)
+			}
+			t.Logf("synthetic response=%d history=%d bytes", total, history)
+			want := mode == "stable-large"
+			if (err == nil) != want {
+				t.Fatalf("first review: success=%v error=%v", want, err)
+			}
+			checkReceipt := func(sink *captureSink, wantCount int) {
+				t.Helper()
+				count := 0
+				for _, event := range sink.Events() {
+					if event.Kind != runevent.KindAgentSelectionReceipt {
+						continue
+					}
+					count++
+					var receipt runevent.SelectionReceiptPayload
+					if err := json.Unmarshal(event.Payload, &receipt); err != nil {
+						t.Fatal(err)
+					}
+					if receipt != (runevent.SelectionReceiptPayload{Event: runevent.SelectionReceiptEventApplied, Session: req.Session.Name, Runtime: "codex", Model: req.Runtime.Model, RequestedReasoningEffort: "high", ReasoningEffort: "high", Status: runevent.SelectionReceiptStatusApplied}) {
+						t.Fatalf("wrong receipt: %+v", receipt)
+					}
+				}
+				if count != wantCount {
+					t.Fatalf("receipts=%d want=%d", count, wantCount)
+				}
+			}
+			if want {
+				if result.ACPSessionID != "setup-effort" {
+					t.Fatalf("session=%q", result.ACPSessionID)
+				}
+				checkReceipt(sink, 1)
+				h.runner.clearSessionState(req.Session.Name)
+				if err := h.runner.PrepareSession(context.Background(), req, newCaptureSink("")); err != nil {
+					t.Fatalf("continued preparation: %v", err)
+				}
+				sink = newCaptureSink("")
+				req.Prompt = "continued review"
+				result, err = h.runner.RunPrepared(context.Background(), req, sink)
+				if err != nil || result.ACPSessionID != "setup-effort" {
+					t.Fatalf("continued review: session=%q error=%v", result.ACPSessionID, err)
+				}
+				checkReceipt(sink, 1)
+				for _, runtime := range []RuntimeSpec{{ID: "opencode", Protocol: ProtocolACP, Model: req.Runtime.Model, ReasoningEffort: "high"}, {ID: "codex", Protocol: ProtocolACP, Model: req.Runtime.Model}} {
+					_, err := h.runner.observeSelectionCapabilities(context.Background(), runtime, SessionRef{Name: req.Session.Name, WorkDir: h.gitRoot}, AdapterEvidence{Command: "adapter"}, nil)
+					if err == nil || !strings.Contains(err.Error(), string(CapabilityIssueResponseTooLarge)) {
+						t.Fatalf("runtime %q effort %q lost full-response limit: %v", runtime.ID, runtime.ReasoningEffort, err)
+					}
+				}
+			} else {
+				stage := "malformed sessions show"
+				if mode == "stable-large-mismatch" {
+					stage = "final sessions show"
+				}
+				if !strings.Contains(err.Error(), stage) {
+					t.Fatalf("unexpected final refusal: %v", err)
+				}
+				checkReceipt(sink, 0)
+				var selection *SelectionFailureError
+				var batch *BatchFailureError
+				if errors.As(err, &selection) || errors.As(err, &batch) {
+					t.Fatalf("final refusal eligible for retry: %T", err)
+				}
+			}
+			prompts := readJSONStrings(t, h.promptsPath)
+			expected := []string{"first review"}
+			if want {
+				expected = append(expected, "continued review")
+			}
+			if !reflect.DeepEqual(prompts, expected) {
+				t.Fatalf("prompts=%q want=%q", prompts, expected)
+			}
+			promptCalls := 0
+			for _, args := range readJSONInvocations(t, h.invocationsPath) {
+				if fakeACPXCommandKey(args) == "prompt" {
+					promptCalls++
+				}
+			}
+			if promptCalls != len(expected) {
+				t.Fatalf("prompt calls=%d want=%d", promptCalls, len(expected))
+			}
+		})
+	}
+}
+
+func TestCodexSessionEvidenceBudget(t *testing.T) {
+	t.Parallel()
+	history := `["` + strings.Repeat("h", maxCapabilityResponseBytes) + `"]`
+	envelope := `{"messages":` + history + `}`
+	for _, tc := range []struct {
+		name, payload string
+		want          bool
+	}{
+		{"array", envelope, true},
+		{"exact non-history budget", envelope + strings.Repeat(" ", maxCapabilityResponseBytes-len(`{"messages":}`)), true},
+		{"one exterior byte over", envelope + strings.Repeat(" ", maxCapabilityResponseBytes-len(`{"messages":}`)+1), false},
+		{"metadata before history", `{"extra":"` + strings.Repeat("m", maxCapabilityResponseBytes) + `","messages":` + history + `}`, false},
+		{"metadata after history", `{"messages":` + history + `,"extra":"` + strings.Repeat("m", maxCapabilityResponseBytes) + `"}`, false},
+		{"string is not history", `{"messages":"` + strings.Repeat("h", maxCapabilityResponseBytes) + `"}`, false},
+		{"object is not history", `{"messages":{"text":"` + strings.Repeat("h", maxCapabilityResponseBytes) + `"}}`, false},
+		{"nested history", `{"nested":` + envelope + `}`, false},
+		{"case-sensitive history key", `{"Messages":` + history + `}`, false},
+		{"duplicate history counts earlier bytes", `{"messages":` + history + `,"messages":[]}`, false},
+		{"malformed array", `{"messages":` + history[:len(history)-1] + `,]}`, false},
+		{"trailing document", envelope + `{}`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := codexSessionBudget([]byte(tc.payload)); (err == nil) != tc.want {
+				t.Fatalf("budget accepted=%v want=%v error=%v", err == nil, tc.want, err)
+			}
+		})
+	}
+	adapter := AdapterEvidence{Command: "adapter"}
+	for _, parse := range []func([]byte, AdapterEvidence, SelectionRetention) (SelectionCapabilities, error){ParseSessionCapabilitySnapshot, ParseSessionConfigOptions} {
+		_, err := parse([]byte(envelope), adapter, SelectionRetention{})
+		if err == nil || !strings.Contains(err.Error(), string(CapabilityIssueResponseTooLarge)) {
+			t.Fatalf("generic full-response limit changed: %v", err)
 		}
 	}
 }

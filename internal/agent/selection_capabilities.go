@@ -336,6 +336,11 @@ func ParseSessionCapabilitySnapshot(payload []byte, adapter AdapterEvidence, ret
 		return SelectionCapabilities{}, issues.err()
 	}
 
+	return parseSessionCapabilitySnapshot(payload, adapter, retention)
+}
+
+func parseSessionCapabilitySnapshot(payload []byte, adapter AdapterEvidence, retention SelectionRetention) (SelectionCapabilities, error) {
+	issues := newCapabilityIssueSet()
 	var snapshot acpxSessionCapabilityResponse
 	if err := json.Unmarshal(payload, &snapshot); err != nil || snapshot.Schema != "acpx.session.v1" || snapshot.ACPX == nil || !boundedCapabilityValue(snapshot.ACPX.CurrentModelID) {
 		issues.add(CapabilityIssueMalformedResponse)
@@ -433,7 +438,14 @@ func (runner *ACPXRunner) observeSelectionCapabilities(ctx context.Context, runt
 		}
 		return SelectionCapabilities{}, &CapabilityAcquisitionError{Err: err}
 	}
-	return ParseSessionCapabilitySnapshot([]byte(output), adapter, RetentionFor(runtime))
+	payload := []byte(output)
+	if explicitCodexEffort(runtime) {
+		if err := codexSessionBudget(payload); err != nil {
+			return SelectionCapabilities{}, err
+		}
+		return parseSessionCapabilitySnapshot(payload, adapter, RetentionFor(runtime))
+	}
+	return ParseSessionCapabilitySnapshot(payload, adapter, RetentionFor(runtime))
 }
 
 func exactACPXModelSetResponse(payload []byte, expectedModel string) bool {

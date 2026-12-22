@@ -61,6 +61,34 @@ func (s codexSelectionState) matches(a SelectionAssignment) bool {
 	return s.model == a.AdapterModel && s.effort == a.ReasoningValue
 }
 
+// codexJSONArraySize measures a value without copying or decoding its contents.
+// encoding/json validates the complete document before invoking UnmarshalJSON.
+type codexJSONArraySize int
+
+func (size *codexJSONArraySize) UnmarshalJSON(value []byte) error {
+	*size = 0
+	if len(value) > 0 && value[0] == '[' {
+		*size = codexJSONArraySize(len(value))
+	}
+	return nil
+}
+
+// codexSessionBudget excludes only the encoded top-level messages array. Every
+// other byte, including keys, separators and exterior whitespace, costs budget.
+func codexSessionBudget(payload []byte) error {
+	if len(payload) <= maxCapabilityResponseBytes {
+		return nil // The typed reader still validates the whole JSON document.
+	}
+	var fields map[string]codexJSONArraySize
+	if json.Unmarshal(payload, &fields) != nil {
+		return newCapabilityEvidenceError(CapabilityIssueMalformedResponse)
+	}
+	if len(payload)-int(fields["messages"]) > maxCapabilityResponseBytes {
+		return newCapabilityEvidenceError(CapabilityIssueResponseTooLarge)
+	}
+	return nil
+}
+
 func (runner *ACPXRunner) readCodexSelection(ctx context.Context, runtime RuntimeSpec, session SessionRef, env []string) (codexSelectionState, error) {
 	args, err := acpxSessionCapabilityArgs(runtime, session)
 	if err != nil {
@@ -83,7 +111,8 @@ func (runner *ACPXRunner) readCodexSelection(ctx context.Context, runtime Runtim
 			Desired map[string]string        `json:"desired_config_options"`
 		} `json:"acpx"`
 	}
-	if len(output) > maxCapabilityResponseBytes || json.Unmarshal([]byte(output), &raw) != nil {
+	payload := []byte(output)
+	if codexSessionBudget(payload) != nil || json.Unmarshal(payload, &raw) != nil {
 		return codexSelectionState{}, codexSelectionError("malformed sessions show")
 	}
 	model, effort, ok := codexPair(raw.ACPX.Options)
