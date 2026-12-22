@@ -1,0 +1,11 @@
+Command: git -c core.fsmonitor=false diff-tree --no-commit-id --name-only -r a2d720d543de49387b821801e6f15e760eb1b8f8
+Exit: 0
+docs/specs/0455-codex-reviews-verify-selection-with-retained-history/task_01.md
+internal/agent/codex_effort.go
+internal/agent/codex_effort_test.go
+internal/agent/selection_capabilities.go
+
+Compared against task_01 Context and Result: three declared adapter/test sources plus the required Task Result. No governed tooling path. Authorization predates Task commit (42b512e2 then a2d720d5); paths: [] correctly grants no protected tooling mutation. No prerequisite or consequent tooling fix is present or claimed. No extra Task commit exists in 42b512e2..a2d720d5. The seed's missing-Task-commits skip is retained, with this direct command audit supplying the missing scope observation.
+Glossary: CONTEXT.md defines Agent Selection and Agent Session. No new domain concept or changed definition is introduced; the new names codexJSONArraySize and codexSessionBudget are private implementation details. Existing receipt event/schema is preserved. No user-visible vocabulary changes. No flags or user messages changed.
+Baseline inspection: task_01 Result records the pre-fix stable-large test exiting 1 at first final readback with: Codex prompt selection could not be verified during malformed sessions show. This is the implementation Task's recorded baseline, not a fresh QA replay of old code. Its described failure matches the old whole-response check visible in the parent-to-Task diff. No earlier Run evidence file was imported.
+Current tracked worktree delta: empty. QA additions only under this Spec's qa/; binaries are ignored local build outputs. git diff --check exited 0.

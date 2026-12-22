@@ -1,0 +1,52 @@
+=== RUN   TestCodexReviewSelectionWithLargeHistory
+=== PAUSE TestCodexReviewSelectionWithLargeHistory
+=== RUN   TestCodexSessionEvidenceBudget
+=== PAUSE TestCodexSessionEvidenceBudget
+=== CONT  TestCodexReviewSelectionWithLargeHistory
+=== CONT  TestCodexSessionEvidenceBudget
+=== RUN   TestCodexReviewSelectionWithLargeHistory/stable-large
+=== RUN   TestCodexSessionEvidenceBudget/array
+=== RUN   TestCodexSessionEvidenceBudget/exact_non-history_budget
+=== RUN   TestCodexSessionEvidenceBudget/one_exterior_byte_over
+=== RUN   TestCodexSessionEvidenceBudget/metadata_before_history
+=== RUN   TestCodexSessionEvidenceBudget/metadata_after_history
+=== RUN   TestCodexSessionEvidenceBudget/string_is_not_history
+=== RUN   TestCodexSessionEvidenceBudget/object_is_not_history
+=== RUN   TestCodexSessionEvidenceBudget/nested_history
+=== RUN   TestCodexSessionEvidenceBudget/case-sensitive_history_key
+=== RUN   TestCodexSessionEvidenceBudget/duplicate_history_counts_earlier_bytes
+=== RUN   TestCodexSessionEvidenceBudget/malformed_array
+=== RUN   TestCodexSessionEvidenceBudget/trailing_document
+--- PASS: TestCodexSessionEvidenceBudget (0.05s)
+    --- PASS: TestCodexSessionEvidenceBudget/array (0.00s)
+    --- PASS: TestCodexSessionEvidenceBudget/exact_non-history_budget (0.01s)
+    --- PASS: TestCodexSessionEvidenceBudget/one_exterior_byte_over (0.01s)
+    --- PASS: TestCodexSessionEvidenceBudget/metadata_before_history (0.01s)
+    --- PASS: TestCodexSessionEvidenceBudget/metadata_after_history (0.01s)
+    --- PASS: TestCodexSessionEvidenceBudget/string_is_not_history (0.00s)
+    --- PASS: TestCodexSessionEvidenceBudget/object_is_not_history (0.00s)
+    --- PASS: TestCodexSessionEvidenceBudget/nested_history (0.00s)
+    --- PASS: TestCodexSessionEvidenceBudget/case-sensitive_history_key (0.00s)
+    --- PASS: TestCodexSessionEvidenceBudget/duplicate_history_counts_earlier_bytes (0.00s)
+    --- PASS: TestCodexSessionEvidenceBudget/malformed_array (0.00s)
+    --- PASS: TestCodexSessionEvidenceBudget/trailing_document (0.00s)
+=== NAME  TestCodexReviewSelectionWithLargeHistory/stable-large
+    codex_effort_test.go:1291: synthetic response=1180166 history=1179701 bytes
+=== RUN   TestCodexReviewSelectionWithLargeHistory/stable-large-malformed
+    codex_effort_test.go:1291: synthetic response=1180166 history=1179701 bytes
+=== RUN   TestCodexReviewSelectionWithLargeHistory/stable-large-trailing
+    codex_effort_test.go:1291: synthetic response=1180166 history=1179701 bytes
+=== RUN   TestCodexReviewSelectionWithLargeHistory/stable-large-metadata
+    codex_effort_test.go:1291: synthetic response=1180166 history=1179701 bytes
+=== RUN   TestCodexReviewSelectionWithLargeHistory/stable-large-mismatch
+    codex_effort_test.go:1291: synthetic response=1180165 history=1179701 bytes
+--- PASS: TestCodexReviewSelectionWithLargeHistory (0.34s)
+    --- PASS: TestCodexReviewSelectionWithLargeHistory/stable-large (0.15s)
+    --- PASS: TestCodexReviewSelectionWithLargeHistory/stable-large-malformed (0.05s)
+    --- PASS: TestCodexReviewSelectionWithLargeHistory/stable-large-trailing (0.05s)
+    --- PASS: TestCodexReviewSelectionWithLargeHistory/stable-large-metadata (0.05s)
+    --- PASS: TestCodexReviewSelectionWithLargeHistory/stable-large-mismatch (0.05s)
+PASS
+suiteguard: helper residue check unavailable: read process table: operation not permitted
+suiteguard: guard cost: measured 3710 paths; fingerprint took 177.814416ms before and 176.035583ms after
+ok  	roundfix/internal/agent	0.861s

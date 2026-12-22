@@ -1,0 +1,7 @@
+Outside-evidence comparison, performed in this QA pass.
+Source: docs/references/acpx-named-session-json.md (independent read-only observation, ACPX 0.27.1; no private session data retained).
+Published link recorded there: https://github.com/openclaw/acpx/blob/main/docs/CLI.md#sessionsquery-command-output-behavior
+Observed outside Roundfix: valid full record, exit 0, 1,375,799 response bytes; compact messages 1,328,962 bytes; acpx 44,775 bytes. Both response and history exceed 1,048,576.
+Fresh synthetic subprocess result: stable-large 1,180,166 response bytes; encoded messages 1,179,701 bytes; non-history remainder 465 bytes. Both response and history exceed 1,048,576.
+Envelope correspondence: schema acpx.session.v1; top-level acpxRecordId, acpSessionId, acpx, messages array. ACPX metadata supplies current_model_id, config_options and desired_config_options. Selection and identifiers are validated independently of history in production and asserted in the process test.
+The source history uses its measured compact size; the synthetic test measures its actual encoded array. Exact sizes and private content are deliberately not reproduced. This comparison establishes the declared shape and boundary, not a live provider review or production deployment. No upstream fetch or real session replay was needed for the declared reference-based criterion.
