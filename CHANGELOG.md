@@ -2,6 +2,12 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.159.5] - 2026-12-21
+
+### Fixes
+
+- Codex pre-PR reviews verify the assigned session, model, and reasoning effort even when the ACPX record contains a long message history.
+
 ## [0.159.4] - 2026-12-17
 
 ### Guidance
