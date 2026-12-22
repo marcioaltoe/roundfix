@@ -17,6 +17,7 @@ sources:
   - 2026-12-21-codex-review-session-history-exceeds-the-selection-response-limit.md
 regeneration: []
 promoted: []
+pull_request: "1115"
 type: fix
 ---
 
