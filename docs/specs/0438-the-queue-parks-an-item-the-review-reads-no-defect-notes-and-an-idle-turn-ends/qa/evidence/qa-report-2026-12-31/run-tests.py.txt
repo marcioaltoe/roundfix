@@ -1,0 +1,16 @@
+from pathlib import Path
+import subprocess,os,tempfile,sys
+p=next(Path('docs/specs').glob('0438*'))/'qa/evidence/qa-report-2026-12-31'
+e=os.environ.copy()
+# Use make's writable fallback because the configured cache is sandbox read-only.
+e['GOCACHE']=str(Path(tempfile.gettempdir())/'roundfix-go-build-501')
+mode=sys.argv[1]
+pattern = '^Test(QAReviewCases|QAOrderedSegmentNotes|ReviewRecordsANoDefectEntryAsANote|ReviewRecordsNotesAfterALeadingNoFindingsVerdict|ReviewBlocksALocatedLineAfterALeadingNoFindingsVerdict|ReviewBlocksEveryPreambleBesideNoFindings|ReviewBlocksContentBesideANoFindingsVerdict|ReviewNeverReusesACleanVerdict|ReviewRecordRoundTripsEachOutcome|ReviewDispose.*|ReviewLineage.*|ReviewRoundTwo.*|CorrectionReview.*|BlockedCorrectionReview.*)$' if mode=='head' else '^TestQABaseControl$'
+cmd=['go','test','-count=1','-v','-overlay='+str(p/(mode+'-overlay.json.txt')),'-o','bin/qa-review-'+mode+'.test','./internal/cli','-run',pattern]
+with tempfile.TemporaryFile(mode='w+') as log:
+ r=subprocess.run(cmd,env=e,stdout=log,stderr=subprocess.STDOUT,text=True)
+ log.seek(0); out=log.read()
+(p/(mode+'-tests.txt')).write_text('command: '+' '.join(cmd)+'\nexit: '+str(r.returncode)+'\n'+out)
+print(mode,'exit',r.returncode)
+print(out[-5500:])
+sys.exit(r.returncode)

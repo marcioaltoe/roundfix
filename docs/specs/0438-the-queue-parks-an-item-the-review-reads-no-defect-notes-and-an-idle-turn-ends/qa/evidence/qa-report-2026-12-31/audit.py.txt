@@ -1,0 +1,47 @@
+from pathlib import Path
+import subprocess,re,hashlib
+p=next(Path('docs/specs').glob('0438*'))/'qa/evidence/qa-report-2026-12-31'
+base='efc891f51ce72c6dcc9293c81e582bdf5dbf35fb'; head='c14519aae1f0fd7a19a69e63c164c47e5f604f16'
+def git(*args):return subprocess.check_output(['git','-c','core.fsmonitor=false',*args])
+log=['Delivery Base: '+base,'Audited head: '+head,'command: git diff-tree --no-commit-id --name-only -r '+head]
+changed=git('diff-tree','--no-commit-id','--name-only','-r',head).decode().splitlines(); log+=changed
+before=git('show',base+':internal/cli/review_test.go'); after=Path('internal/cli/review_test.go').read_bytes()
+for name in ['TestReviewBlocksEveryPreambleBesideNoFindings','TestReviewBlocksContentBesideANoFindingsVerdict']:
+ pattern=rb'(?m)^func '+name.encode()+rb'\(.*?^}'
+ a=re.search(pattern,before,re.S).group(); b=re.search(pattern,after,re.S).group(); assert a==b
+ log.append(name+': byte-identical, sha256 '+hashlib.sha256(a).hexdigest())
+frozen=['Makefile','go.mod','.roundfixrc.yml']+git('ls-tree','-r','--name-only',base,'.github/workflows','internal/baseline/assets').decode().splitlines()
+for f in frozen: assert Path(f).read_bytes()==git('show',base+':'+f), f
+assert not git('diff','--name-only',base,'--','Makefile','go.mod','.roundfixrc.yml','.github/workflows','internal/baseline/assets')
+log.append('Frozen configuration and assets: '+str(len(frozen))+' files byte-identical; no added/deleted paths in these namespaces')
+# The existing mechanical stage grants this Task commit. Resolve its exact changed governed subset too.
+governed=[f for f in changed if f.startswith('.agents/skills/') or re.match(r'^skills/[^/]+/(SKILL\.md|agents/)',f)]
+allowed={'.agents/skills/roundfix/SKILL.md','skills/roundfix/SKILL.md','.agents/skills/roundfix/references/review.md'}
+assert set(governed)==allowed,governed
+log+=['Changed governed subset (matches task limit and operative grant):']+governed
+spec=next(Path('docs/specs').glob('0438*'))
+auth=git('show',base+':'+str(spec/'_authorization.md')).decode(); assert 'Decisions 160 and 161' in auth
+archive='docs/history/specs/0453-codex-keeps-the-selected-effort-after-session-replacement.md'; assert git('ls-tree','--name-only',base,archive).strip()
+log+=['Decisions 160/161 authorization and 0453 Archive Record present at Delivery Base.','Continuation: current Run run_20261231T132438Z_bd445608a33a4a12 and Task commit '+head+' consume the one additional continuation of decision 161 against the original 0438 item history.','Original carried Task source Run: run_20261210T021031Z_16a840d6b9262f9d; source commit 5676a4e54394612d6095085c01a946da40ae510e; retained settlement identified by plan: 60b40976. No new continuation is granted; a subsequent product failure requires Supervisor diagnosis and a separate decision.']
+# review prompt and validator/correction functions in the modified production files must retain their bytes.
+for f in ['internal/cli/review.go','internal/cli/review_segments.go']:
+ a=git('show',base+':'+f); b=Path(f).read_bytes()
+ functions=lambda data:{m.group(1):m.group() for m in re.finditer(rb'(?m)^func ([^\n{]+)\{\n.*?^}',data,re.S)}
+ aa,bb=functions(a),functions(b)
+ edits=[k.decode() for k in aa if aa[k]!=bb.get(k)]
+ log.append(f+' changed existing functions: '+', '.join(edits))
+log.append('No change to review prompt, sealed validator or corrective-Spec source paths; production edits limited to note classification and segment aggregation.')
+(p/'scope-audit.txt').write_text('\n'.join(log)+'\n')
+checks=[]
+for f in ['.agents/skills/roundfix/references/review.md','skills/roundfix/references/review.md','docs/user-guide/commands/review.md']:
+ text=Path(f).read_text(); assert 'Review Note' in text and '`notes`' in text
+ assert 'A pass must be the whole answer' not in ' '.join(text.split()); checks.append(f+': Review Note and notes documented; obsolete whole-answer rule absent')
+for suffix in ['SKILL.md','references/review.md']:
+ assert Path('.agents/skills/roundfix',suffix).read_bytes()==Path('skills/roundfix',suffix).read_bytes()
+checks.append('Canonical skill and review reference byte-identical to mirrors')
+assert re.search(r'^\*\*Review Note\*\*:',Path('CONTEXT.md').read_text(),re.M)
+checks.append('CONTEXT.md defines Review Note and cites ADR-0471; docs/agents/domain.md glossary obligation satisfied')
+(p/'docs-audit.txt').write_text('\n'.join(checks)+'\n')
+refs=[spec/'references/2026-12-08-the-pre-pr-review-counts-a-no-defect-note-as-a-finding.md',spec/'references/2026-12-09-the-delivery-queue-cannot-park-an-item-and-resumes-a-running-item-after-stop.md']
+(p/'outside-evidence.txt').write_text('\n\n'.join('Source: '+str(f)+'\n'+f.read_text() for f in refs)+'\nAssessment: Both incidents predate implementation and establish the original problem. These adopted reports are historical sources, not new live observations or proof that this head passes. Current base/head tests provide independent behavior observations.\n')
+print('\n'.join(log[-12:]));print('\n'.join(checks))

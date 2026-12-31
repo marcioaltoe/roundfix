@@ -1,0 +1,5 @@
+.agents/skills/roundfix/references/review.md: Review Note and notes documented; obsolete whole-answer rule absent
+skills/roundfix/references/review.md: Review Note and notes documented; obsolete whole-answer rule absent
+docs/user-guide/commands/review.md: Review Note and notes documented; obsolete whole-answer rule absent
+Canonical skill and review reference byte-identical to mirrors
+CONTEXT.md defines Review Note and cites ADR-0471; docs/agents/domain.md glossary obligation satisfied

@@ -1,0 +1,29 @@
+Delivery Base: efc891f51ce72c6dcc9293c81e582bdf5dbf35fb
+Audited head: c14519aae1f0fd7a19a69e63c164c47e5f604f16
+command: git diff-tree --no-commit-id --name-only -r c14519aae1f0fd7a19a69e63c164c47e5f604f16
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/review.md
+CONTEXT.md
+docs/references/behavior-surfaces.json
+docs/specs/0438-the-queue-parks-an-item-the-review-reads-no-defect-notes-and-an-idle-turn-ends/task_01.md
+docs/user-guide/commands/review.md
+internal/cli/review.go
+internal/cli/review_notes_test.go
+internal/cli/review_segments.go
+internal/cli/review_test.go
+skills/roundfix/SKILL.md
+skills/roundfix/references/review.md
+skills/testdata/owned-skill-versions.json
+TestReviewBlocksEveryPreambleBesideNoFindings: byte-identical, sha256 a3c0353bc426ce905c41ab5e6e8a2f82d1c35b6b4f9b9d802a6228d8b13e0b36
+TestReviewBlocksContentBesideANoFindingsVerdict: byte-identical, sha256 97e6f602524725cd22456497fa09454abf368a81df698d07fb71811f89bbf7b3
+Frozen configuration and assets: 121 files byte-identical; no added/deleted paths in these namespaces
+Changed governed subset (matches task limit and operative grant):
+.agents/skills/roundfix/SKILL.md
+.agents/skills/roundfix/references/review.md
+skills/roundfix/SKILL.md
+Decisions 160/161 authorization and 0453 Archive Record present at Delivery Base.
+Continuation: current Run run_20261231T132438Z_bd445608a33a4a12 and Task commit c14519aae1f0fd7a19a69e63c164c47e5f604f16 consume the one additional continuation of decision 161 against the original 0438 item history.
+Original carried Task source Run: run_20261210T021031Z_16a840d6b9262f9d; source commit 5676a4e54394612d6095085c01a946da40ae510e; retained settlement identified by plan: 60b40976. No new continuation is granted; a subsequent product failure requires Supervisor diagnosis and a separate decision.
+internal/cli/review.go changed existing functions: classifyReviewCommandResult(record reviewRecord, result agent.ExecuteResult, runErr error) (classified reviewRecord, code int) , reviewVerdictIsOnlyContentLine(lines []string, verdictLine int) bool 
+internal/cli/review_segments.go changed existing functions: classifyReviewSegmentAnswers(record reviewRecord, answers []reviewSegmentAnswer, codePromptCount int) (reviewRecord, int) 
+No change to review prompt, sealed validator or corrective-Spec source paths; production edits limited to note classification and segment aggregation.

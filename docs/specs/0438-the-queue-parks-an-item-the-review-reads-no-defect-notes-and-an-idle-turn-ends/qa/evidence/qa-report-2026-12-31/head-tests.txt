@@ -1,0 +1,732 @@
+command: go test -count=1 -v -overlay=docs/specs/0438-the-queue-parks-an-item-the-review-reads-no-defect-notes-and-an-idle-turn-ends/qa/evidence/qa-report-2026-12-31/head-overlay.json.txt -o bin/qa-review-head.test ./internal/cli -run ^Test(QAReviewCases|QAOrderedSegmentNotes|ReviewRecordsANoDefectEntryAsANote|ReviewRecordsNotesAfterALeadingNoFindingsVerdict|ReviewBlocksALocatedLineAfterALeadingNoFindingsVerdict|ReviewBlocksEveryPreambleBesideNoFindings|ReviewBlocksContentBesideANoFindingsVerdict|ReviewNeverReusesACleanVerdict|ReviewRecordRoundTripsEachOutcome|ReviewDispose.*|ReviewLineage.*|ReviewRoundTwo.*|CorrectionReview.*|BlockedCorrectionReview.*)$
+exit: 0
+=== RUN   TestReviewLineageNoticeIsAdvisory
+=== PAUSE TestReviewLineageNoticeIsAdvisory
+=== RUN   TestQAReviewCases
+=== PAUSE TestQAReviewCases
+=== RUN   TestQAOrderedSegmentNotes
+=== PAUSE TestQAOrderedSegmentNotes
+=== RUN   TestReviewDisposeRefusesAConventionDismissal
+=== PAUSE TestReviewDisposeRefusesAConventionDismissal
+=== RUN   TestCorrectionReviewReviewsTheFixOnce
+=== PAUSE TestCorrectionReviewReviewsTheFixOnce
+=== RUN   TestCorrectionReviewFindingsReachTheCeiling
+=== PAUSE TestCorrectionReviewFindingsReachTheCeiling
+=== RUN   TestBlockedCorrectionReviewRepeatsItsDelta
+=== PAUSE TestBlockedCorrectionReviewRepeatsItsDelta
+=== RUN   TestCorrectionReviewRequiresEveryFixedDisposition
+=== PAUSE TestCorrectionReviewRequiresEveryFixedDisposition
+=== RUN   TestCorrectionReviewBlocksAnOversizedDeltaBeforeTheReviewer
+=== PAUSE TestCorrectionReviewBlocksAnOversizedDeltaBeforeTheReviewer
+=== RUN   TestReviewDisposeReproducesTheDismissalAfterAFixTranscript
+=== PAUSE TestReviewDisposeReproducesTheDismissalAfterAFixTranscript
+=== RUN   TestReviewDisposeReproducesTheChangedAnchorTranscript
+=== PAUSE TestReviewDisposeReproducesTheChangedAnchorTranscript
+=== RUN   TestReviewDisposeRefusesADismissalWhenTheAnchorMoved
+=== PAUSE TestReviewDisposeRefusesADismissalWhenTheAnchorMoved
+=== RUN   TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone
+=== PAUSE TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone
+=== RUN   TestReviewDisposeRefusesADismissalWithoutARecordedAnchor
+=== PAUSE TestReviewDisposeRefusesADismissalWithoutARecordedAnchor
+=== RUN   TestReviewDisposeRefusesADismissalAtAHeadThatDoesNotDescend
+=== PAUSE TestReviewDisposeRefusesADismissalAtAHeadThatDoesNotDescend
+=== RUN   TestReviewDisposeComparesTheWholeFileForALineZeroAnchor
+=== PAUSE TestReviewDisposeComparesTheWholeFileForALineZeroAnchor
+=== RUN   TestReviewDisposeAtTheReviewedHeadWritesNoCurrentHead
+=== PAUSE TestReviewDisposeAtTheReviewedHeadWritesNoCurrentHead
+=== RUN   TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits
+=== PAUSE TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits
+=== RUN   TestReviewDisposeReportsAncestryFailureWithoutAppending
+=== PAUSE TestReviewDisposeReportsAncestryFailureWithoutAppending
+=== RUN   TestReviewDisposeSurfaceTranscript8
+=== PAUSE TestReviewDisposeSurfaceTranscript8
+=== RUN   TestReviewDisposeRecordsACorrectionWithTheFix
+=== PAUSE TestReviewDisposeRecordsACorrectionWithTheFix
+=== RUN   TestReviewDisposeWithoutADeclarationKeepsItsBytes
+=== PAUSE TestReviewDisposeWithoutADeclarationKeepsItsBytes
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord
+=== PAUSE TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord
+=== RUN   TestReviewDisposeHelpPrintsUsage
+=== PAUSE TestReviewDisposeHelpPrintsUsage
+=== RUN   TestReviewDisposeDismissesAFindingWithEvidence
+=== PAUSE TestReviewDisposeDismissesAFindingWithEvidence
+=== RUN   TestReviewDisposeRecordsAFixingCommit
+=== PAUSE TestReviewDisposeRecordsAFixingCommit
+=== RUN   TestReviewDisposeRefusesWithoutAFindingsRecord
+=== PAUSE TestReviewDisposeRefusesWithoutAFindingsRecord
+=== RUN   TestReviewDisposeRefusesAnUnknownFinding
+=== PAUSE TestReviewDisposeRefusesAnUnknownFinding
+=== RUN   TestReviewDisposeRefusesBothForms
+=== PAUSE TestReviewDisposeRefusesBothForms
+=== RUN   TestReviewDisposeRefusesNeitherForm
+=== PAUSE TestReviewDisposeRefusesNeitherForm
+=== RUN   TestReviewDisposeRefusesBlankEvidence
+=== PAUSE TestReviewDisposeRefusesBlankEvidence
+=== RUN   TestReviewDisposeRefusesADismissalAtAMovedHead
+=== PAUSE TestReviewDisposeRefusesADismissalAtAMovedHead
+=== RUN   TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead
+=== PAUSE TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead
+=== RUN   TestReviewDisposeRefusesASecondDisposition
+=== PAUSE TestReviewDisposeRefusesASecondDisposition
+=== RUN   TestReviewNeverReusesACleanVerdict
+=== PAUSE TestReviewNeverReusesACleanVerdict
+=== RUN   TestReviewLineageDecidesEachRound
+=== PAUSE TestReviewLineageDecidesEachRound
+=== RUN   TestReviewRoundTwoPromptCarriesTheDeltaAndRoundOneFindings
+=== PAUSE TestReviewRoundTwoPromptCarriesTheDeltaAndRoundOneFindings
+=== RUN   TestReviewRoundTwoAnchorsAgainstTheFullCandidateDiff
+=== PAUSE TestReviewRoundTwoAnchorsAgainstTheFullCandidateDiff
+=== RUN   TestReviewLineageContinuesAcrossAConflictFreeMergeOfTheDefaultBranch
+=== PAUSE TestReviewLineageContinuesAcrossAConflictFreeMergeOfTheDefaultBranch
+=== RUN   TestCorrectionReviewAfterAMergeOfTheDefaultBranchReadsOnlyTheFix
+=== PAUSE TestCorrectionReviewAfterAMergeOfTheDefaultBranchReadsOnlyTheFix
+=== RUN   TestReviewLineageRestartNamesItsReason
+=== PAUSE TestReviewLineageRestartNamesItsReason
+=== RUN   TestReviewRoundTwoOpensANewSessionWhenTheConfiguredModelChanged
+=== PAUSE TestReviewRoundTwoOpensANewSessionWhenTheConfiguredModelChanged
+=== RUN   TestReviewRoundTwoOpensANewSessionWhenTheRecordHoldsNoModel
+=== PAUSE TestReviewRoundTwoOpensANewSessionWhenTheRecordHoldsNoModel
+=== RUN   TestReviewRoundTwoContinuesTheSessionWhenTheRecordedModelDiffersOnlyByWhitespace
+=== PAUSE TestReviewRoundTwoContinuesTheSessionWhenTheRecordedModelDiffersOnlyByWhitespace
+=== RUN   TestReviewRecordsANoDefectEntryAsANote
+=== PAUSE TestReviewRecordsANoDefectEntryAsANote
+=== RUN   TestReviewRecordsNotesAfterALeadingNoFindingsVerdict
+=== PAUSE TestReviewRecordsNotesAfterALeadingNoFindingsVerdict
+=== RUN   TestReviewBlocksALocatedLineAfterALeadingNoFindingsVerdict
+=== PAUSE TestReviewBlocksALocatedLineAfterALeadingNoFindingsVerdict
+=== RUN   TestReviewDisposeReadsOnlyItsCheckoutsRecord
+=== PAUSE TestReviewDisposeReadsOnlyItsCheckoutsRecord
+=== RUN   TestReviewDisposeRefusesAReviewedHeadThatIsGone
+=== PAUSE TestReviewDisposeRefusesAReviewedHeadThatIsGone
+=== RUN   TestReviewRoundTwoRetriesAResumedPromptBeforeSessionPrompt
+=== PAUSE TestReviewRoundTwoRetriesAResumedPromptBeforeSessionPrompt
+=== RUN   TestReviewRoundTwoContinuesTheRecordedSession
+=== PAUSE TestReviewRoundTwoContinuesTheRecordedSession
+=== RUN   TestReviewRoundTwoDifferentIDsDoesNotReportContinued
+=== PAUSE TestReviewRoundTwoDifferentIDsDoesNotReportContinued
+=== RUN   TestReviewRoundTwoEmptyIDsDoesNotReportContinued
+=== PAUSE TestReviewRoundTwoEmptyIDsDoesNotReportContinued
+=== RUN   TestReviewRoundTwoFallsBackToAFreshSessionWhenPreparationFails
+=== PAUSE TestReviewRoundTwoFallsBackToAFreshSessionWhenPreparationFails
+=== RUN   TestReviewLineageChangeEndsTheOpenSession
+=== PAUSE TestReviewLineageChangeEndsTheOpenSession
+=== RUN   TestReviewRoundTwoFindingsEndsItsSession
+=== PAUSE TestReviewRoundTwoFindingsEndsItsSession
+=== RUN   TestReviewRoundTwoContinuesTheRecordedFallbackSelection
+=== PAUSE TestReviewRoundTwoContinuesTheRecordedFallbackSelection
+=== RUN   TestReviewRoundTwoPromptFailureEndsWithoutFallback
+=== PAUSE TestReviewRoundTwoPromptFailureEndsWithoutFallback
+=== RUN   TestReviewRecordRoundTripsEachOutcome
+=== PAUSE TestReviewRecordRoundTripsEachOutcome
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings
+=== PAUSE TestReviewBlocksEveryPreambleBesideNoFindings
+=== RUN   TestReviewBlocksContentBesideANoFindingsVerdict
+=== PAUSE TestReviewBlocksContentBesideANoFindingsVerdict
+=== RUN   TestReviewDisposeRefusesAFindingDismissedByValidation
+=== PAUSE TestReviewDisposeRefusesAFindingDismissedByValidation
+=== CONT  TestReviewLineageNoticeIsAdvisory
+=== CONT  TestReviewDisposeRefusesADismissalAtAMovedHead
+=== RUN   TestReviewLineageNoticeIsAdvisory/codex
+=== PAUSE TestReviewLineageNoticeIsAdvisory/codex
+=== RUN   TestReviewLineageNoticeIsAdvisory/claude
+=== PAUSE TestReviewLineageNoticeIsAdvisory/claude
+=== RUN   TestReviewLineageNoticeIsAdvisory/none
+=== PAUSE TestReviewLineageNoticeIsAdvisory/none
+=== RUN   TestReviewLineageNoticeIsAdvisory/coderabbit
+=== PAUSE TestReviewLineageNoticeIsAdvisory/coderabbit
+=== RUN   TestReviewLineageNoticeIsAdvisory/same_head
+=== PAUSE TestReviewLineageNoticeIsAdvisory/same_head
+=== RUN   TestReviewLineageNoticeIsAdvisory/no_worktree
+=== PAUSE TestReviewLineageNoticeIsAdvisory/no_worktree
+=== RUN   TestReviewLineageNoticeIsAdvisory/not_a_repository
+=== PAUSE TestReviewLineageNoticeIsAdvisory/not_a_repository
+=== RUN   TestReviewLineageNoticeIsAdvisory/missing_artifacts
+=== PAUSE TestReviewLineageNoticeIsAdvisory/missing_artifacts
+=== RUN   TestReviewLineageNoticeIsAdvisory/missing_record
+=== PAUSE TestReviewLineageNoticeIsAdvisory/missing_record
+=== RUN   TestReviewLineageNoticeIsAdvisory/malformed_record
+=== PAUSE TestReviewLineageNoticeIsAdvisory/malformed_record
+=== RUN   TestReviewLineageNoticeIsAdvisory/Git_failure
+=== PAUSE TestReviewLineageNoticeIsAdvisory/Git_failure
+=== CONT  TestReviewLineageNoticeIsAdvisory/codex
+--- PASS: TestReviewDisposeRefusesADismissalAtAMovedHead (0.12s)
+=== CONT  TestReviewDisposeRefusesAFindingDismissedByValidation
+=== CONT  TestReviewBlocksContentBesideANoFindingsVerdict
+=== RUN   TestReviewBlocksContentBesideANoFindingsVerdict/findings_under_a_Findings_heading
+--- PASS: TestReviewDisposeRefusesAFindingDismissedByValidation (0.18s)
+=== CONT  TestReviewBlocksEveryPreambleBesideNoFindings
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings/blockquoted_list
+=== RUN   TestReviewBlocksContentBesideANoFindingsVerdict/findings_under_a_topic_heading
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings/table
+=== RUN   TestReviewBlocksContentBesideANoFindingsVerdict/finding_after_the_verdict
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings/setext_heading
+--- PASS: TestReviewBlocksContentBesideANoFindingsVerdict (0.43s)
+    --- PASS: TestReviewBlocksContentBesideANoFindingsVerdict/findings_under_a_Findings_heading (0.14s)
+    --- PASS: TestReviewBlocksContentBesideANoFindingsVerdict/findings_under_a_topic_heading (0.15s)
+    --- PASS: TestReviewBlocksContentBesideANoFindingsVerdict/finding_after_the_verdict (0.14s)
+=== CONT  TestReviewRecordRoundTripsEachOutcome
+=== RUN   TestReviewRecordRoundTripsEachOutcome/reviewed
+=== PAUSE TestReviewRecordRoundTripsEachOutcome/reviewed
+=== RUN   TestReviewRecordRoundTripsEachOutcome/findings
+=== PAUSE TestReviewRecordRoundTripsEachOutcome/findings
+=== RUN   TestReviewRecordRoundTripsEachOutcome/blocked
+=== PAUSE TestReviewRecordRoundTripsEachOutcome/blocked
+=== RUN   TestReviewRecordRoundTripsEachOutcome/omitted
+=== PAUSE TestReviewRecordRoundTripsEachOutcome/omitted
+=== CONT  TestReviewRoundTwoPromptFailureEndsWithoutFallback
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings/linked_path_line
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings/line_range
+--- PASS: TestReviewRoundTwoPromptFailureEndsWithoutFallback (0.27s)
+=== CONT  TestReviewRoundTwoContinuesTheRecordedFallbackSelection
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings/unicode_bullet
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings/html
+--- PASS: TestReviewRoundTwoContinuesTheRecordedFallbackSelection (0.27s)
+=== CONT  TestReviewRoundTwoFindingsEndsItsSession
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings/fenced_code
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings/plain_prose
+--- PASS: TestReviewRoundTwoFindingsEndsItsSession (0.26s)
+=== CONT  TestReviewLineageChangeEndsTheOpenSession
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings/unrecognised_warning
+=== RUN   TestReviewBlocksEveryPreambleBesideNoFindings/prose_after_a_recognised_codex_warning
+--- PASS: TestReviewLineageChangeEndsTheOpenSession (0.26s)
+=== CONT  TestReviewRoundTwoFallsBackToAFreshSessionWhenPreparationFails
+--- PASS: TestReviewBlocksEveryPreambleBesideNoFindings (1.49s)
+    --- PASS: TestReviewBlocksEveryPreambleBesideNoFindings/blockquoted_list (0.15s)
+    --- PASS: TestReviewBlocksEveryPreambleBesideNoFindings/table (0.14s)
+    --- PASS: TestReviewBlocksEveryPreambleBesideNoFindings/setext_heading (0.13s)
+    --- PASS: TestReviewBlocksEveryPreambleBesideNoFindings/linked_path_line (0.14s)
+    --- PASS: TestReviewBlocksEveryPreambleBesideNoFindings/line_range (0.13s)
+    --- PASS: TestReviewBlocksEveryPreambleBesideNoFindings/unicode_bullet (0.13s)
+    --- PASS: TestReviewBlocksEveryPreambleBesideNoFindings/html (0.13s)
+    --- PASS: TestReviewBlocksEveryPreambleBesideNoFindings/fenced_code (0.13s)
+    --- PASS: TestReviewBlocksEveryPreambleBesideNoFindings/plain_prose (0.13s)
+    --- PASS: TestReviewBlocksEveryPreambleBesideNoFindings/unrecognised_warning (0.13s)
+    --- PASS: TestReviewBlocksEveryPreambleBesideNoFindings/prose_after_a_recognised_codex_warning (0.13s)
+=== CONT  TestReviewRoundTwoEmptyIDsDoesNotReportContinued
+--- PASS: TestReviewRoundTwoFallsBackToAFreshSessionWhenPreparationFails (0.27s)
+=== CONT  TestReviewRoundTwoDifferentIDsDoesNotReportContinued
+--- PASS: TestReviewRoundTwoEmptyIDsDoesNotReportContinued (0.26s)
+=== CONT  TestReviewRoundTwoContinuesTheRecordedSession
+--- PASS: TestReviewRoundTwoDifferentIDsDoesNotReportContinued (0.26s)
+=== CONT  TestReviewRoundTwoRetriesAResumedPromptBeforeSessionPrompt
+--- PASS: TestReviewRoundTwoContinuesTheRecordedSession (0.30s)
+=== CONT  TestReviewDisposeRefusesAReviewedHeadThatIsGone
+=== RUN   TestReviewDisposeRefusesAReviewedHeadThatIsGone/dismiss
+=== PAUSE TestReviewDisposeRefusesAReviewedHeadThatIsGone/dismiss
+=== RUN   TestReviewDisposeRefusesAReviewedHeadThatIsGone/fixed-by
+=== PAUSE TestReviewDisposeRefusesAReviewedHeadThatIsGone/fixed-by
+=== CONT  TestReviewDisposeReadsOnlyItsCheckoutsRecord
+--- PASS: TestReviewRoundTwoRetriesAResumedPromptBeforeSessionPrompt (0.26s)
+=== CONT  TestReviewBlocksALocatedLineAfterALeadingNoFindingsVerdict
+--- PASS: TestReviewBlocksALocatedLineAfterALeadingNoFindingsVerdict (0.00s)
+=== CONT  TestReviewRecordsNotesAfterALeadingNoFindingsVerdict
+--- PASS: TestReviewRecordsNotesAfterALeadingNoFindingsVerdict (0.00s)
+=== CONT  TestReviewRecordsANoDefectEntryAsANote
+--- PASS: TestReviewRecordsANoDefectEntryAsANote (0.00s)
+=== CONT  TestReviewRoundTwoContinuesTheSessionWhenTheRecordedModelDiffersOnlyByWhitespace
+--- PASS: TestReviewDisposeReadsOnlyItsCheckoutsRecord (0.18s)
+=== CONT  TestReviewRoundTwoOpensANewSessionWhenTheRecordHoldsNoModel
+--- PASS: TestReviewRoundTwoContinuesTheSessionWhenTheRecordedModelDiffersOnlyByWhitespace (0.27s)
+=== CONT  TestReviewRoundTwoOpensANewSessionWhenTheConfiguredModelChanged
+--- PASS: TestReviewRoundTwoOpensANewSessionWhenTheRecordHoldsNoModel (0.27s)
+=== CONT  TestReviewLineageRestartNamesItsReason
+=== RUN   TestReviewLineageRestartNamesItsReason/clean_merge
+=== PAUSE TestReviewLineageRestartNamesItsReason/clean_merge
+=== RUN   TestReviewLineageRestartNamesItsReason/provider
+=== PAUSE TestReviewLineageRestartNamesItsReason/provider
+=== RUN   TestReviewLineageRestartNamesItsReason/rewritten_head
+=== PAUSE TestReviewLineageRestartNamesItsReason/rewritten_head
+=== RUN   TestReviewLineageRestartNamesItsReason/same_head
+=== PAUSE TestReviewLineageRestartNamesItsReason/same_head
+=== RUN   TestReviewLineageRestartNamesItsReason/base_not_descending
+=== PAUSE TestReviewLineageRestartNamesItsReason/base_not_descending
+=== RUN   TestReviewLineageRestartNamesItsReason/merge_of_another_branch
+=== PAUSE TestReviewLineageRestartNamesItsReason/merge_of_another_branch
+=== RUN   TestReviewLineageRestartNamesItsReason/conflict
+=== PAUSE TestReviewLineageRestartNamesItsReason/conflict
+=== RUN   TestReviewLineageRestartNamesItsReason/git_failures_stay_errors
+=== PAUSE TestReviewLineageRestartNamesItsReason/git_failures_stay_errors
+=== CONT  TestCorrectionReviewAfterAMergeOfTheDefaultBranchReadsOnlyTheFix
+=== RUN   TestReviewRoundTwoOpensANewSessionWhenTheConfiguredModelChanged/the_classifier_accepts_the_reported_answer_after_codex_warnings
+=== RUN   TestReviewRoundTwoOpensANewSessionWhenTheConfiguredModelChanged/the_findings_text_leaves_out_the_codex_warnings
+--- PASS: TestReviewRoundTwoOpensANewSessionWhenTheConfiguredModelChanged (0.57s)
+    --- PASS: TestReviewRoundTwoOpensANewSessionWhenTheConfiguredModelChanged/the_classifier_accepts_the_reported_answer_after_codex_warnings (0.13s)
+    --- PASS: TestReviewRoundTwoOpensANewSessionWhenTheConfiguredModelChanged/the_findings_text_leaves_out_the_codex_warnings (0.13s)
+=== CONT  TestReviewLineageContinuesAcrossAConflictFreeMergeOfTheDefaultBranch
+--- PASS: TestCorrectionReviewAfterAMergeOfTheDefaultBranchReadsOnlyTheFix (0.59s)
+=== CONT  TestReviewRoundTwoAnchorsAgainstTheFullCandidateDiff
+--- PASS: TestReviewRoundTwoAnchorsAgainstTheFullCandidateDiff (0.26s)
+=== CONT  TestReviewRoundTwoPromptCarriesTheDeltaAndRoundOneFindings
+=== RUN   TestReviewLineageContinuesAcrossAConflictFreeMergeOfTheDefaultBranch/oversized_carried_delta
+=== PAUSE TestReviewLineageContinuesAcrossAConflictFreeMergeOfTheDefaultBranch/oversized_carried_delta
+=== CONT  TestReviewLineageDecidesEachRound
+=== RUN   TestReviewLineageDecidesEachRound/absent
+=== RUN   TestReviewLineageDecidesEachRound/another_provider
+=== RUN   TestReviewLineageDecidesEachRound/moved_merge_base_after_rebase
+=== RUN   TestReviewLineageDecidesEachRound/head_does_not_descend
+=== RUN   TestReviewLineageDecidesEachRound/same_head_reuse
+=== RUN   TestReviewLineageDecidesEachRound/same_head_blocked_repeats
+=== RUN   TestReviewLineageDecidesEachRound/ancestor_blocked_legacy_repeats
+=== RUN   TestReviewLineageDecidesEachRound/ancestor_blocked_round_two_repeats
+=== RUN   TestReviewLineageDecidesEachRound/legacy_reviewed
+=== RUN   TestReviewLineageDecidesEachRound/round_one_reviewed
+=== RUN   TestReviewLineageDecidesEachRound/another_checkout
+=== RUN   TestReviewLineageDecidesEachRound/same_head_closed_reuse
+=== RUN   TestReviewLineageDecidesEachRound/round_one_findings
+=== RUN   TestReviewLineageDecidesEachRound/round_one_findings_dismissed
+=== RUN   TestReviewLineageDecidesEachRound/round_two_ceiling
+=== RUN   TestReviewLineageDecidesEachRound/closed_ceiling
+--- PASS: TestReviewLineageDecidesEachRound (0.19s)
+    --- PASS: TestReviewLineageDecidesEachRound/absent (0.00s)
+    --- PASS: TestReviewLineageDecidesEachRound/another_provider (0.00s)
+    --- PASS: TestReviewLineageDecidesEachRound/moved_merge_base_after_rebase (0.01s)
+    --- PASS: TestReviewLineageDecidesEachRound/head_does_not_descend (0.01s)
+    --- PASS: TestReviewLineageDecidesEachRound/same_head_reuse (0.00s)
+    --- PASS: TestReviewLineageDecidesEachRound/same_head_blocked_repeats (0.00s)
+    --- PASS: TestReviewLineageDecidesEachRound/ancestor_blocked_legacy_repeats (0.01s)
+    --- PASS: TestReviewLineageDecidesEachRound/ancestor_blocked_round_two_repeats (0.01s)
+    --- PASS: TestReviewLineageDecidesEachRound/legacy_reviewed (0.00s)
+    --- PASS: TestReviewLineageDecidesEachRound/round_one_reviewed (0.00s)
+    --- PASS: TestReviewLineageDecidesEachRound/another_checkout (0.00s)
+    --- PASS: TestReviewLineageDecidesEachRound/same_head_closed_reuse (0.00s)
+    --- PASS: TestReviewLineageDecidesEachRound/round_one_findings (0.00s)
+    --- PASS: TestReviewLineageDecidesEachRound/round_one_findings_dismissed (0.00s)
+    --- PASS: TestReviewLineageDecidesEachRound/round_two_ceiling (0.00s)
+    --- PASS: TestReviewLineageDecidesEachRound/closed_ceiling (0.00s)
+=== CONT  TestReviewNeverReusesACleanVerdict
+--- PASS: TestReviewRoundTwoPromptCarriesTheDeltaAndRoundOneFindings (0.35s)
+=== CONT  TestReviewDisposeRefusesASecondDisposition
+--- PASS: TestReviewNeverReusesACleanVerdict (0.20s)
+=== CONT  TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead
+=== RUN   TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead/commit_does_not_resolve
+--- PASS: TestReviewDisposeRefusesASecondDisposition (0.13s)
+=== CONT  TestReviewDisposeRefusesADismissalWhenTheAnchorMoved
+=== RUN   TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead/commit_is_the_reviewed_head
+--- PASS: TestReviewDisposeRefusesADismissalWhenTheAnchorMoved (0.16s)
+=== CONT  TestReviewDisposeRefusesBlankEvidence
+=== RUN   TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead/commit_predates_the_reviewed_head
+--- PASS: TestReviewDisposeRefusesBlankEvidence (0.06s)
+=== CONT  TestReviewDisposeRefusesNeitherForm
+=== RUN   TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead/commit_is_not_reachable_from_current_head
+--- PASS: TestReviewDisposeRefusesNeitherForm (0.06s)
+=== CONT  TestReviewDisposeRefusesBothForms
+--- PASS: TestReviewDisposeRefusesBothForms (0.06s)
+=== CONT  TestReviewDisposeRefusesAnUnknownFinding
+--- PASS: TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead (0.43s)
+    --- PASS: TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead/commit_does_not_resolve (0.09s)
+    --- PASS: TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead/commit_is_the_reviewed_head (0.09s)
+    --- PASS: TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead/commit_predates_the_reviewed_head (0.11s)
+    --- PASS: TestReviewDisposeRefusesAFixThatDoesNotDescendFromTheReviewedHead/commit_is_not_reachable_from_current_head (0.13s)
+=== CONT  TestReviewDisposeRefusesWithoutAFindingsRecord
+=== RUN   TestReviewDisposeRefusesWithoutAFindingsRecord/record_is_absent
+--- PASS: TestReviewDisposeRefusesAnUnknownFinding (0.09s)
+=== CONT  TestReviewDisposeRecordsAFixingCommit
+=== RUN   TestReviewDisposeRefusesWithoutAFindingsRecord/record_belongs_to_another_repository
+--- PASS: TestReviewDisposeRecordsAFixingCommit (0.13s)
+=== CONT  TestReviewDisposeDismissesAFindingWithEvidence
+=== RUN   TestReviewDisposeRefusesWithoutAFindingsRecord/record_has_another_outcome
+--- PASS: TestReviewDisposeDismissesAFindingWithEvidence (0.09s)
+=== CONT  TestReviewDisposeHelpPrintsUsage
+--- PASS: TestReviewDisposeHelpPrintsUsage (0.00s)
+=== CONT  TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/class_without_reason
+--- PASS: TestReviewDisposeRefusesWithoutAFindingsRecord (0.27s)
+    --- PASS: TestReviewDisposeRefusesWithoutAFindingsRecord/record_is_absent (0.09s)
+    --- PASS: TestReviewDisposeRefusesWithoutAFindingsRecord/record_belongs_to_another_repository (0.09s)
+    --- PASS: TestReviewDisposeRefusesWithoutAFindingsRecord/record_has_another_outcome (0.09s)
+=== CONT  TestReviewDisposeWithoutADeclarationKeepsItsBytes
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/reason_without_class
+--- PASS: TestReviewDisposeWithoutADeclarationKeepsItsBytes (0.12s)
+=== CONT  TestReviewDisposeRecordsACorrectionWithTheFix
+=== RUN   TestReviewDisposeRecordsACorrectionWithTheFix/inferred_spec
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/correction_with_class
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/correction_with_reason
+=== RUN   TestReviewDisposeRecordsACorrectionWithTheFix/explicit_spec
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/correction_with_artifact
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/spec_alone
+=== RUN   TestReviewDisposeRecordsACorrectionWithTheFix/existing_correction
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/artifact_alone
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/plan_without_artifact
+=== RUN   TestReviewDisposeRecordsACorrectionWithTheFix/not_a_correction
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/unknown_artifact
+=== RUN   TestReviewDisposeRecordsACorrectionWithTheFix/plan
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/unknown_class
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/artifact_on_implementation
+=== RUN   TestReviewDisposeRecordsACorrectionWithTheFix/Correction_write_after_disposition_fails
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/artifact_on_not_correction
+=== RUN   TestReviewDisposeRecordsACorrectionWithTheFix/ambiguous_finding_and_explicit_head
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/blank_reason
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/long_reason
+--- PASS: TestReviewDisposeRecordsACorrectionWithTheFix (1.16s)
+    --- PASS: TestReviewDisposeRecordsACorrectionWithTheFix/inferred_spec (0.17s)
+    --- PASS: TestReviewDisposeRecordsACorrectionWithTheFix/explicit_spec (0.17s)
+    --- PASS: TestReviewDisposeRecordsACorrectionWithTheFix/existing_correction (0.19s)
+    --- PASS: TestReviewDisposeRecordsACorrectionWithTheFix/not_a_correction (0.18s)
+    --- PASS: TestReviewDisposeRecordsACorrectionWithTheFix/plan (0.18s)
+    --- PASS: TestReviewDisposeRecordsACorrectionWithTheFix/Correction_write_after_disposition_fails (0.15s)
+    --- PASS: TestReviewDisposeRecordsACorrectionWithTheFix/ambiguous_finding_and_explicit_head (0.13s)
+=== CONT  TestReviewDisposeSurfaceTranscript8
+--- PASS: TestReviewDisposeSurfaceTranscript8 (0.03s)
+=== CONT  TestReviewDisposeReportsAncestryFailureWithoutAppending
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/newline_reason
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/unknown_correction
+--- PASS: TestReviewDisposeReportsAncestryFailureWithoutAppending (0.15s)
+=== CONT  TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits
+=== RUN   TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/final_newline
+=== PAUSE TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/final_newline
+=== RUN   TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/empty_final_line_in_whole_blob
+=== PAUSE TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/empty_final_line_in_whole_blob
+=== RUN   TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/carriage_return
+=== PAUSE TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/carriage_return
+=== RUN   TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/trailing_space
+=== PAUSE TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/trailing_space
+=== RUN   TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/missing_range_end_at_current_head
+=== PAUSE TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/missing_range_end_at_current_head
+=== RUN   TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/missing_range_end_at_reviewed_head
+=== PAUSE TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/missing_range_end_at_reviewed_head
+=== RUN   TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/empty_file_at_current_head
+=== PAUSE TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/empty_file_at_current_head
+=== RUN   TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/trailing_newline_is_not_another_line
+=== PAUSE TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/trailing_newline_is_not_another_line
+=== CONT  TestReviewDisposeAtTheReviewedHeadWritesNoCurrentHead
+--- PASS: TestReviewDisposeAtTheReviewedHeadWritesNoCurrentHead (0.13s)
+=== CONT  TestReviewDisposeComparesTheWholeFileForALineZeroAnchor
+=== RUN   TestReviewDisposeComparesTheWholeFileForALineZeroAnchor/changed=false
+=== PAUSE TestReviewDisposeComparesTheWholeFileForALineZeroAnchor/changed=false
+=== RUN   TestReviewDisposeComparesTheWholeFileForALineZeroAnchor/changed=true
+=== PAUSE TestReviewDisposeComparesTheWholeFileForALineZeroAnchor/changed=true
+=== CONT  TestReviewDisposeRefusesADismissalAtAHeadThatDoesNotDescend
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/no_specs
+--- PASS: TestReviewDisposeRefusesADismissalAtAHeadThatDoesNotDescend (0.14s)
+=== CONT  TestReviewDisposeRefusesADismissalWithoutARecordedAnchor
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/several_specs
+--- PASS: TestReviewDisposeRefusesADismissalWithoutARecordedAnchor (0.14s)
+=== CONT  TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone
+=== RUN   TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone/current_head
+=== PAUSE TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone/current_head
+=== RUN   TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone/reviewed_head
+=== PAUSE TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone/reviewed_head
+=== CONT  TestQAReviewCases
+=== RUN   TestQAReviewCases/no_defect
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/absent_spec
+=== NAME  TestQAReviewCases/no_defect
+    qa_review_probe_test.go:43: command: review --base f78cb5383805ddecb495a4540848975e7284f743
+        exit: 0
+        stdout:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesno_defect694569135/002","baseCommit":"f78cb5383805ddecb495a4540848975e7284f743","baseTipCommit":"f78cb5383805ddecb495a4540848975e7284f743","headCommit":"30bf277f99e03d708454966eaeaead6947c397e9","provider":"codex","source":"project","outcome":"reviewed","notes":["No defect here"],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesno_defect694569135/003/artifacts/pre-pr-review/8afd66537b5b3801/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-30bf277f99e0-dzndukpqagdl5nxg6ng2er4zeb","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        stderr:
+        
+        persisted record:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesno_defect694569135/002","baseCommit":"f78cb5383805ddecb495a4540848975e7284f743","baseTipCommit":"f78cb5383805ddecb495a4540848975e7284f743","headCommit":"30bf277f99e03d708454966eaeaead6947c397e9","provider":"codex","source":"project","outcome":"reviewed","notes":["No defect here"],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesno_defect694569135/003/artifacts/pre-pr-review/8afd66537b5b3801/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-30bf277f99e0-dzndukpqagdl5nxg6ng2er4zeb","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        raw answer:
+        Findings:
+        - No defect here
+    qa_review_probe_test.go:44: controlled reviewer input: "Findings:\n- No defect here"
+=== RUN   TestQAReviewCases/benign_prose
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismissal_names_the_first_actual_flag
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismiss_class
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismiss_reason
+=== NAME  TestQAReviewCases/benign_prose
+    qa_review_probe_test.go:43: command: review --base f78cb5383805ddecb495a4540848975e7284f743
+        exit: 0
+        stdout:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesbenign_prose767693021/002","baseCommit":"f78cb5383805ddecb495a4540848975e7284f743","baseTipCommit":"f78cb5383805ddecb495a4540848975e7284f743","headCommit":"30bf277f99e03d708454966eaeaead6947c397e9","provider":"codex","source":"project","outcome":"reviewed","notes":["Everything looks consistent."],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesbenign_prose767693021/003/artifacts/pre-pr-review/02e85d7a552854a4/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-30bf277f99e0-dytzoiio45wtuyshjsuehqmqpn","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        stderr:
+        
+        persisted record:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesbenign_prose767693021/002","baseCommit":"f78cb5383805ddecb495a4540848975e7284f743","baseTipCommit":"f78cb5383805ddecb495a4540848975e7284f743","headCommit":"30bf277f99e03d708454966eaeaead6947c397e9","provider":"codex","source":"project","outcome":"reviewed","notes":["Everything looks consistent."],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesbenign_prose767693021/003/artifacts/pre-pr-review/02e85d7a552854a4/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-30bf277f99e0-dytzoiio45wtuyshjsuehqmqpn","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        raw answer:
+        No findings.
+        Everything looks consistent.
+    qa_review_probe_test.go:44: controlled reviewer input: "No findings.\nEverything looks consistent."
+=== RUN   TestQAReviewCases/none_with_prose
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismiss_artifact
+=== NAME  TestQAReviewCases/none_with_prose
+    qa_review_probe_test.go:43: command: review --base f78cb5383805ddecb495a4540848975e7284f743
+        exit: 0
+        stdout:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesnone_with_prose3123908317/002","baseCommit":"f78cb5383805ddecb495a4540848975e7284f743","baseTipCommit":"f78cb5383805ddecb495a4540848975e7284f743","headCommit":"30bf277f99e03d708454966eaeaead6947c397e9","provider":"codex","source":"project","outcome":"reviewed","notes":["Everything looks consistent."],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesnone_with_prose3123908317/003/artifacts/pre-pr-review/7e74254be8e150db/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-30bf277f99e0-tno24qbthwo5nuxj3v4khyvwhg","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        stderr:
+        
+        persisted record:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesnone_with_prose3123908317/002","baseCommit":"f78cb5383805ddecb495a4540848975e7284f743","baseTipCommit":"f78cb5383805ddecb495a4540848975e7284f743","headCommit":"30bf277f99e03d708454966eaeaead6947c397e9","provider":"codex","source":"project","outcome":"reviewed","notes":["Everything looks consistent."],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesnone_with_prose3123908317/003/artifacts/pre-pr-review/7e74254be8e150db/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-30bf277f99e0-tno24qbthwo5nuxj3v4khyvwhg","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        raw answer:
+        Findings: none
+        Everything looks consistent.
+    qa_review_probe_test.go:44: controlled reviewer input: "Findings: none\nEverything looks consistent."
+=== RUN   TestQAReviewCases/located_note
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismiss_correction
+=== RUN   TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismiss_spec
+=== NAME  TestQAReviewCases/located_note
+    qa_review_probe_test.go:43: command: review --base f78cb5383805ddecb495a4540848975e7284f743
+        exit: 0
+        stdout:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCaseslocated_note2622397545/002","baseCommit":"f78cb5383805ddecb495a4540848975e7284f743","baseTipCommit":"f78cb5383805ddecb495a4540848975e7284f743","headCommit":"30bf277f99e03d708454966eaeaead6947c397e9","provider":"codex","source":"project","outcome":"reviewed","notes":["internal/cli/review.go:42: No defect here"],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCaseslocated_note2622397545/003/artifacts/pre-pr-review/7237ef5df12d1068/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-30bf277f99e0-jfew6qitjckb5tlowj2f3om2n2","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        stderr:
+        
+        persisted record:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCaseslocated_note2622397545/002","baseCommit":"f78cb5383805ddecb495a4540848975e7284f743","baseTipCommit":"f78cb5383805ddecb495a4540848975e7284f743","headCommit":"30bf277f99e03d708454966eaeaead6947c397e9","provider":"codex","source":"project","outcome":"reviewed","notes":["internal/cli/review.go:42: No defect here"],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCaseslocated_note2622397545/003/artifacts/pre-pr-review/7237ef5df12d1068/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-30bf277f99e0-jfew6qitjckb5tlowj2f3om2n2","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        raw answer:
+        No findings
+        internal/cli/review.go:42: No defect here
+    qa_review_probe_test.go:44: controlled reviewer input: "No findings\ninternal/cli/review.go:42: No defect here"
+=== RUN   TestQAReviewCases/mixed
+--- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord (2.52s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/class_without_reason (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/reason_without_class (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/correction_with_class (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/correction_with_reason (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/correction_with_artifact (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/spec_alone (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/artifact_alone (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/plan_without_artifact (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/unknown_artifact (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/unknown_class (0.11s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/artifact_on_implementation (0.11s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/artifact_on_not_correction (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/blank_reason (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/long_reason (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/newline_reason (0.10s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/unknown_correction (0.15s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/no_specs (0.14s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/several_specs (0.14s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/absent_spec (0.14s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismissal_names_the_first_actual_flag (0.04s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismiss_class (0.09s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismiss_reason (0.09s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismiss_artifact (0.09s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismiss_correction (0.08s)
+    --- PASS: TestReviewDisposeRefusalLeavesTheLedgerAndTheRecord/dismiss_spec (0.09s)
+=== CONT  TestReviewDisposeReproducesTheChangedAnchorTranscript
+=== NAME  TestQAReviewCases/mixed
+    qa_review_probe_test.go:43: command: review --base 4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5
+        exit: 1
+        stdout:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesmixed3923051137/002","baseCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","baseTipCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","headCommit":"94fa6c1546a79113c0d05804517f4d0f527a50a2","provider":"codex","source":"project","outcome":"findings","notes":["No defect here"],"findings":"- review.txt:2 Failure: candidate breaks correctness.","findingItems":[{"id":"F1","text":"review.txt:2 Failure: candidate breaks correctness.","anchor":{"path":"review.txt","startLine":2,"endLine":2},"validation":{"status":"stands","reason":"anchored in the candidate diff"}}],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesmixed3923051137/003/artifacts/pre-pr-review/5fdc90edb6756c7f/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-94fa6c1546a7-76u7q4vkgcgt7vbmwlano5tqyj","selection":0,"model":"gpt-6.2-sol","sessionOpen":true,"acpSessionIds":[""],"continued":false}}
+        
+        stderr:
+        
+        persisted record:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesmixed3923051137/002","baseCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","baseTipCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","headCommit":"94fa6c1546a79113c0d05804517f4d0f527a50a2","provider":"codex","source":"project","outcome":"findings","notes":["No defect here"],"findings":"- review.txt:2 Failure: candidate breaks correctness.","findingItems":[{"id":"F1","text":"review.txt:2 Failure: candidate breaks correctness.","anchor":{"path":"review.txt","startLine":2,"endLine":2},"validation":{"status":"stands","reason":"anchored in the candidate diff"}}],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasesmixed3923051137/003/artifacts/pre-pr-review/5fdc90edb6756c7f/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-94fa6c1546a7-76u7q4vkgcgt7vbmwlano5tqyj","selection":0,"model":"gpt-6.2-sol","sessionOpen":true,"acpSessionIds":[""],"continued":false}}
+        
+        raw answer:
+        Findings:
+        - No defect here
+        - review.txt:2 Failure: candidate breaks correctness.
+    qa_review_probe_test.go:44: controlled reviewer input: "Findings:\n- No defect here\n- review.txt:2 Failure: candidate breaks correctness."
+=== RUN   TestQAReviewCases/located_defect
+--- PASS: TestReviewDisposeReproducesTheChangedAnchorTranscript (0.16s)
+=== CONT  TestReviewDisposeReproducesTheDismissalAfterAFixTranscript
+=== NAME  TestQAReviewCases/located_defect
+    qa_review_probe_test.go:43: command: review --base 4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5
+        exit: 2
+        stdout:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCaseslocated_defect3793778100/002","baseCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","baseTipCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","headCommit":"94fa6c1546a79113c0d05804517f4d0f527a50a2","provider":"codex","source":"project","outcome":"blocked","reason":"unclassifiable agent output: no-findings verdict does not account for other content","answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCaseslocated_defect3793778100/003/artifacts/pre-pr-review/f8aa55da59066976/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"lineage":{"round":1,"session":"roundfix-pre-pr-review-94fa6c1546a7-psdetsgah6f23wxd3uqgugp2ib","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        stderr:
+        roundfix: review blocked: unclassifiable agent output: no-findings verdict does not account for other content
+        
+        persisted record:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCaseslocated_defect3793778100/002","baseCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","baseTipCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","headCommit":"94fa6c1546a79113c0d05804517f4d0f527a50a2","provider":"codex","source":"project","outcome":"blocked","reason":"unclassifiable agent output: no-findings verdict does not account for other content","answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCaseslocated_defect3793778100/003/artifacts/pre-pr-review/f8aa55da59066976/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"lineage":{"round":1,"session":"roundfix-pre-pr-review-94fa6c1546a7-psdetsgah6f23wxd3uqgugp2ib","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        raw answer:
+        No findings.
+        internal/cli/review.go:42: classifier ignores trailing findings
+    qa_review_probe_test.go:44: controlled reviewer input: "No findings.\ninternal/cli/review.go:42: classifier ignores trailing findings"
+=== RUN   TestQAReviewCases/preamble
+    qa_review_probe_test.go:43: command: review --base 4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5
+        exit: 2
+        stdout:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasespreamble3376554526/002","baseCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","baseTipCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","headCommit":"94fa6c1546a79113c0d05804517f4d0f527a50a2","provider":"codex","source":"project","outcome":"blocked","reason":"unclassifiable agent output: no-findings verdict does not account for other content","answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasespreamble3376554526/003/artifacts/pre-pr-review/c188f70cecb00d25/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"lineage":{"round":1,"session":"roundfix-pre-pr-review-94fa6c1546a7-vdv6ntwgt74k3wbfx7yv2uz657","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        stderr:
+        roundfix: review blocked: unclassifiable agent output: no-findings verdict does not account for other content
+        
+        persisted record:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasespreamble3376554526/002","baseCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","baseTipCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","headCommit":"94fa6c1546a79113c0d05804517f4d0f527a50a2","provider":"codex","source":"project","outcome":"blocked","reason":"unclassifiable agent output: no-findings verdict does not account for other content","answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasespreamble3376554526/003/artifacts/pre-pr-review/c188f70cecb00d25/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"lineage":{"round":1,"session":"roundfix-pre-pr-review-94fa6c1546a7-vdv6ntwgt74k3wbfx7yv2uz657","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        raw answer:
+        Context before verdict.
+        No findings
+    qa_review_probe_test.go:44: controlled reviewer input: "Context before verdict.\nNo findings"
+=== RUN   TestQAReviewCases/second_verdict
+--- PASS: TestReviewDisposeReproducesTheDismissalAfterAFixTranscript (0.19s)
+=== CONT  TestCorrectionReviewBlocksAnOversizedDeltaBeforeTheReviewer
+=== RUN   TestCorrectionReviewBlocksAnOversizedDeltaBeforeTheReviewer/codex
+=== NAME  TestQAReviewCases/second_verdict
+    qa_review_probe_test.go:43: command: review --base 4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5
+        exit: 2
+        stdout:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasessecond_verdict2819813352/002","baseCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","baseTipCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","headCommit":"94fa6c1546a79113c0d05804517f4d0f527a50a2","provider":"codex","source":"project","outcome":"blocked","reason":"unclassifiable agent output: both no-findings and findings verdicts are present","answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasessecond_verdict2819813352/003/artifacts/pre-pr-review/42359e88ae3a3480/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"lineage":{"round":1,"session":"roundfix-pre-pr-review-94fa6c1546a7-e6k4qv54phe35b4eoxocsphxkt","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        stderr:
+        roundfix: review blocked: unclassifiable agent output: both no-findings and findings verdicts are present
+        
+        persisted record:
+        {"usage":{"basis":"unreported","prompts":1,"reported_prompts":0,"readings":0},"diffBytes":170,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasessecond_verdict2819813352/002","baseCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","baseTipCommit":"4db37aa48ee77bbcf8a7ea739ce6eaaca2ecbaa5","headCommit":"94fa6c1546a79113c0d05804517f4d0f527a50a2","provider":"codex","source":"project","outcome":"blocked","reason":"unclassifiable agent output: both no-findings and findings verdicts are present","answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAReviewCasessecond_verdict2819813352/003/artifacts/pre-pr-review/42359e88ae3a3480/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"lineage":{"round":1,"session":"roundfix-pre-pr-review-94fa6c1546a7-e6k4qv54phe35b4eoxocsphxkt","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        raw answer:
+        No findings
+        Findings: none
+    qa_review_probe_test.go:44: controlled reviewer input: "No findings\nFindings: none"
+--- PASS: TestQAReviewCases (1.07s)
+    --- PASS: TestQAReviewCases/no_defect (0.13s)
+    --- PASS: TestQAReviewCases/benign_prose (0.14s)
+    --- PASS: TestQAReviewCases/none_with_prose (0.13s)
+    --- PASS: TestQAReviewCases/located_note (0.13s)
+    --- PASS: TestQAReviewCases/mixed (0.13s)
+    --- PASS: TestQAReviewCases/located_defect (0.13s)
+    --- PASS: TestQAReviewCases/preamble (0.13s)
+    --- PASS: TestQAReviewCases/second_verdict (0.13s)
+=== CONT  TestCorrectionReviewRequiresEveryFixedDisposition
+=== RUN   TestCorrectionReviewRequiresEveryFixedDisposition/missing
+=== RUN   TestCorrectionReviewRequiresEveryFixedDisposition/duplicate
+=== RUN   TestCorrectionReviewBlocksAnOversizedDeltaBeforeTheReviewer/claude
+=== RUN   TestCorrectionReviewRequiresEveryFixedDisposition/wrong_text
+=== RUN   TestCorrectionReviewRequiresEveryFixedDisposition/fix_before_round_two
+=== RUN   TestCorrectionReviewRequiresEveryFixedDisposition/unavailable_fixing_commit
+--- PASS: TestCorrectionReviewBlocksAnOversizedDeltaBeforeTheReviewer (0.75s)
+    --- PASS: TestCorrectionReviewBlocksAnOversizedDeltaBeforeTheReviewer/codex (0.36s)
+    --- PASS: TestCorrectionReviewBlocksAnOversizedDeltaBeforeTheReviewer/claude (0.39s)
+=== CONT  TestBlockedCorrectionReviewRepeatsItsDelta
+--- PASS: TestCorrectionReviewRequiresEveryFixedDisposition (0.72s)
+    --- PASS: TestCorrectionReviewRequiresEveryFixedDisposition/missing (0.13s)
+    --- PASS: TestCorrectionReviewRequiresEveryFixedDisposition/duplicate (0.16s)
+    --- PASS: TestCorrectionReviewRequiresEveryFixedDisposition/wrong_text (0.14s)
+    --- PASS: TestCorrectionReviewRequiresEveryFixedDisposition/fix_before_round_two (0.15s)
+    --- PASS: TestCorrectionReviewRequiresEveryFixedDisposition/unavailable_fixing_commit (0.15s)
+=== CONT  TestCorrectionReviewFindingsReachTheCeiling
+--- PASS: TestBlockedCorrectionReviewRepeatsItsDelta (0.65s)
+=== CONT  TestCorrectionReviewReviewsTheFixOnce
+=== RUN   TestCorrectionReviewReviewsTheFixOnce/No_findings.
+--- PASS: TestCorrectionReviewFindingsReachTheCeiling (0.66s)
+=== CONT  TestReviewDisposeRefusesAConventionDismissal
+--- PASS: TestReviewDisposeRefusesAConventionDismissal (0.20s)
+=== CONT  TestQAOrderedSegmentNotes
+=== RUN   TestCorrectionReviewReviewsTheFixOnce/Findings:_-_outside.txt:9_Failure:_unanchored
+=== NAME  TestQAOrderedSegmentNotes
+    qa_review_probe_test.go:77: command: review --base 1170d469cf5599ac38a5db1a75b3e75b2ff75726
+        exit: 0
+        stdout:
+        {"usage":{"basis":"unreported","prompts":2,"reported_prompts":0,"readings":0},"segments":[{"base":"1170d469cf5599ac38a5db1a75b3e75b2ff75726","head":"35400d71c422326d47bd7b840147ec3db3cf58cf","diffBytes":611973},{"base":"35400d71c422326d47bd7b840147ec3db3cf58cf","head":"c194593c8173ae3b93f3fb168d2b05fb7bbcb31c","diffBytes":611802}],"diffBytes":1223775,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAOrderedSegmentNotes3349747764/002","baseCommit":"1170d469cf5599ac38a5db1a75b3e75b2ff75726","baseTipCommit":"1170d469cf5599ac38a5db1a75b3e75b2ff75726","headCommit":"c194593c8173ae3b93f3fb168d2b05fb7bbcb31c","provider":"codex","source":"project","outcome":"reviewed","notes":["No defect in first segment","Second segment consistent."],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAOrderedSegmentNotes3349747764/003/artifacts/pre-pr-review/bddd47e5a01093bc/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-c194593c8173-7hzt7jn7kgis75logcw3finm5v","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        stderr:
+        
+        persisted record:
+        {"usage":{"basis":"unreported","prompts":2,"reported_prompts":0,"readings":0},"segments":[{"base":"1170d469cf5599ac38a5db1a75b3e75b2ff75726","head":"35400d71c422326d47bd7b840147ec3db3cf58cf","diffBytes":611973},{"base":"35400d71c422326d47bd7b840147ec3db3cf58cf","head":"c194593c8173ae3b93f3fb168d2b05fb7bbcb31c","diffBytes":611802}],"diffBytes":1223775,"omittedPaths":[],"repository":"/private/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAOrderedSegmentNotes3349747764/002","baseCommit":"1170d469cf5599ac38a5db1a75b3e75b2ff75726","baseTipCommit":"1170d469cf5599ac38a5db1a75b3e75b2ff75726","headCommit":"c194593c8173ae3b93f3fb168d2b05fb7bbcb31c","provider":"codex","source":"project","outcome":"reviewed","notes":["No defect in first segment","Second segment consistent."],"answerPath":"/var/folders/_7/68y3l_1s55jcsdmmcmmm4dhh0000gn/T/TestQAOrderedSegmentNotes3349747764/003/artifacts/pre-pr-review/bddd47e5a01093bc/pre-pr-review-answer.txt","specs":[],"skippedSpecs":[],"archivedSpecs":[],"specContextTruncated":false,"validation":{"conventions":"roundfix/delivery-conventions/v4","validator":"not-needed"},"lineage":{"round":1,"session":"roundfix-pre-pr-review-c194593c8173-7hzt7jn7kgis75logcw3finm5v","selection":0,"model":"gpt-6.2-sol","sessionOpen":false,"acpSessionIds":[""],"continued":false}}
+        
+        raw answer:
+        --- Review Segment 1 of 2 ---
+        Findings:
+        - No defect in first segment
+        --- Review Segment 2 of 2 ---
+        No findings.
+        Second segment consistent.
+--- PASS: TestQAOrderedSegmentNotes (0.54s)
+=== CONT  TestReviewLineageNoticeIsAdvisory/not_a_repository
+=== CONT  TestReviewLineageNoticeIsAdvisory/Git_failure
+=== CONT  TestReviewLineageNoticeIsAdvisory/malformed_record
+--- PASS: TestCorrectionReviewReviewsTheFixOnce (1.24s)
+    --- PASS: TestCorrectionReviewReviewsTheFixOnce/No_findings. (0.61s)
+    --- PASS: TestCorrectionReviewReviewsTheFixOnce/Findings:_-_outside.txt:9_Failure:_unanchored (0.63s)
+=== CONT  TestReviewLineageNoticeIsAdvisory/missing_record
+=== CONT  TestReviewLineageNoticeIsAdvisory/missing_artifacts
+=== CONT  TestReviewLineageNoticeIsAdvisory/coderabbit
+=== CONT  TestReviewLineageNoticeIsAdvisory/no_worktree
+=== CONT  TestReviewLineageNoticeIsAdvisory/same_head
+=== CONT  TestReviewLineageNoticeIsAdvisory/none
+=== CONT  TestReviewLineageNoticeIsAdvisory/claude
+=== CONT  TestReviewRecordRoundTripsEachOutcome/reviewed
+=== CONT  TestReviewRecordRoundTripsEachOutcome/blocked
+=== CONT  TestReviewRecordRoundTripsEachOutcome/omitted
+=== CONT  TestReviewRecordRoundTripsEachOutcome/findings
+--- PASS: TestReviewRecordRoundTripsEachOutcome (0.00s)
+    --- PASS: TestReviewRecordRoundTripsEachOutcome/reviewed (0.00s)
+    --- PASS: TestReviewRecordRoundTripsEachOutcome/blocked (0.00s)
+    --- PASS: TestReviewRecordRoundTripsEachOutcome/omitted (0.00s)
+    --- PASS: TestReviewRecordRoundTripsEachOutcome/findings (0.00s)
+=== CONT  TestReviewDisposeRefusesAReviewedHeadThatIsGone/dismiss
+--- PASS: TestReviewLineageNoticeIsAdvisory (0.00s)
+    --- PASS: TestReviewLineageNoticeIsAdvisory/codex (0.21s)
+    --- PASS: TestReviewLineageNoticeIsAdvisory/not_a_repository (0.15s)
+    --- PASS: TestReviewLineageNoticeIsAdvisory/Git_failure (0.21s)
+    --- PASS: TestReviewLineageNoticeIsAdvisory/malformed_record (0.17s)
+    --- PASS: TestReviewLineageNoticeIsAdvisory/missing_record (0.17s)
+    --- PASS: TestReviewLineageNoticeIsAdvisory/missing_artifacts (0.17s)
+    --- PASS: TestReviewLineageNoticeIsAdvisory/coderabbit (0.14s)
+    --- PASS: TestReviewLineageNoticeIsAdvisory/no_worktree (0.15s)
+    --- PASS: TestReviewLineageNoticeIsAdvisory/same_head (0.17s)
+    --- PASS: TestReviewLineageNoticeIsAdvisory/none (0.15s)
+    --- PASS: TestReviewLineageNoticeIsAdvisory/claude (0.20s)
+=== CONT  TestReviewDisposeRefusesAReviewedHeadThatIsGone/fixed-by
+=== CONT  TestReviewLineageRestartNamesItsReason/clean_merge
+--- PASS: TestReviewDisposeRefusesAReviewedHeadThatIsGone (0.00s)
+    --- PASS: TestReviewDisposeRefusesAReviewedHeadThatIsGone/dismiss (0.14s)
+    --- PASS: TestReviewDisposeRefusesAReviewedHeadThatIsGone/fixed-by (0.14s)
+=== CONT  TestReviewLineageRestartNamesItsReason/git_failures_stay_errors
+=== CONT  TestReviewLineageRestartNamesItsReason/conflict
+=== RUN   TestReviewLineageRestartNamesItsReason/git_failures_stay_errors/head_ancestry
+=== RUN   TestReviewLineageRestartNamesItsReason/git_failures_stay_errors/base_ancestry
+=== RUN   TestReviewLineageRestartNamesItsReason/git_failures_stay_errors/merge_list
+=== RUN   TestReviewLineageRestartNamesItsReason/git_failures_stay_errors/parent_ancestry
+=== RUN   TestReviewLineageRestartNamesItsReason/git_failures_stay_errors/carry
+=== CONT  TestReviewLineageRestartNamesItsReason/merge_of_another_branch
+=== CONT  TestReviewLineageRestartNamesItsReason/base_not_descending
+=== CONT  TestReviewLineageRestartNamesItsReason/same_head
+=== CONT  TestReviewLineageRestartNamesItsReason/rewritten_head
+=== CONT  TestReviewLineageRestartNamesItsReason/provider
+=== CONT  TestReviewLineageContinuesAcrossAConflictFreeMergeOfTheDefaultBranch/oversized_carried_delta
+--- PASS: TestReviewLineageRestartNamesItsReason (0.00s)
+    --- PASS: TestReviewLineageRestartNamesItsReason/clean_merge (0.15s)
+    --- PASS: TestReviewLineageRestartNamesItsReason/conflict (0.15s)
+    --- PASS: TestReviewLineageRestartNamesItsReason/git_failures_stay_errors (0.23s)
+        --- PASS: TestReviewLineageRestartNamesItsReason/git_failures_stay_errors/head_ancestry (0.02s)
+        --- PASS: TestReviewLineageRestartNamesItsReason/git_failures_stay_errors/base_ancestry (0.02s)
+        --- PASS: TestReviewLineageRestartNamesItsReason/git_failures_stay_errors/merge_list (0.01s)
+        --- PASS: TestReviewLineageRestartNamesItsReason/git_failures_stay_errors/parent_ancestry (0.01s)
+        --- PASS: TestReviewLineageRestartNamesItsReason/git_failures_stay_errors/carry (0.03s)
+    --- PASS: TestReviewLineageRestartNamesItsReason/base_not_descending (0.18s)
+    --- PASS: TestReviewLineageRestartNamesItsReason/merge_of_another_branch (0.24s)
+    --- PASS: TestReviewLineageRestartNamesItsReason/same_head (0.10s)
+    --- PASS: TestReviewLineageRestartNamesItsReason/rewritten_head (0.12s)
+    --- PASS: TestReviewLineageRestartNamesItsReason/provider (0.12s)
+=== CONT  TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/final_newline
+=== CONT  TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/missing_range_end_at_current_head
+=== CONT  TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/trailing_newline_is_not_another_line
+=== CONT  TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/empty_file_at_current_head
+--- PASS: TestReviewLineageContinuesAcrossAConflictFreeMergeOfTheDefaultBranch (0.40s)
+    --- PASS: TestReviewLineageContinuesAcrossAConflictFreeMergeOfTheDefaultBranch/oversized_carried_delta (0.43s)
+=== CONT  TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/missing_range_end_at_reviewed_head
+=== CONT  TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/carriage_return
+=== CONT  TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/trailing_space
+=== CONT  TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/empty_final_line_in_whole_blob
+=== CONT  TestReviewDisposeComparesTheWholeFileForALineZeroAnchor/changed=false
+--- PASS: TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits (0.00s)
+    --- PASS: TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/final_newline (0.16s)
+    --- PASS: TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/missing_range_end_at_current_head (0.16s)
+    --- PASS: TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/trailing_newline_is_not_another_line (0.15s)
+    --- PASS: TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/empty_file_at_current_head (0.17s)
+    --- PASS: TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/missing_range_end_at_reviewed_head (0.15s)
+    --- PASS: TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/carriage_return (0.16s)
+    --- PASS: TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/trailing_space (0.16s)
+    --- PASS: TestReviewDisposeRequiresEveryAnchoredByteAtBothCommits/empty_final_line_in_whole_blob (0.16s)
+=== CONT  TestReviewDisposeComparesTheWholeFileForALineZeroAnchor/changed=true
+=== CONT  TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone/current_head
+--- PASS: TestReviewDisposeComparesTheWholeFileForALineZeroAnchor (0.00s)
+    --- PASS: TestReviewDisposeComparesTheWholeFileForALineZeroAnchor/changed=false (0.19s)
+    --- PASS: TestReviewDisposeComparesTheWholeFileForALineZeroAnchor/changed=true (0.17s)
+=== CONT  TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone/reviewed_head
+--- PASS: TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone (0.00s)
+    --- PASS: TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone/current_head (0.16s)
+    --- PASS: TestReviewDisposeRefusesADismissalWhenTheAnchoredFileIsGone/reviewed_head (0.14s)
+PASS
+suiteguard: guard cost: measured 3710 paths; fingerprint took 522.591708ms before and 163.246375ms after
+ok  	roundfix/internal/cli	13.619s
