@@ -2626,7 +2626,9 @@ func printReviewCommandFailure(err error, stderr io.Writer) {
 	fmt.Fprintf(stderr, "roundfix: review blocked: %v\n", err)
 }
 
-var reviewNoteLocation = regexp.MustCompile(`[^\s]+\.[a-zA-Z0-9]+(?::[0-9]+(?:-[0-9]+)?|#L[0-9]+)`)
+// reviewNoteLocation accepts any extension, such as c++, and either case of
+// #L because isReviewNote folds case before matching.
+var reviewNoteLocation = regexp.MustCompile(`[^\s]+\.[^\s.:/]+(?::[0-9]+(?:-[0-9]+)?|#[lL][0-9]+)`)
 
 func isReviewNote(text string) bool {
 	text = strings.ToLower(strings.TrimSpace(strings.NewReplacer("*", "", "_", "", "`", "").Replace(text)))
@@ -2642,7 +2644,7 @@ func isReviewNote(text string) bool {
 		return true
 	}
 	for _, separator := range []string{": ", " — ", " – ", " - "} {
-		if location, rest, ok := strings.Cut(text, separator); ok && !strings.ContainsAny(location, " \t") && begins(strings.TrimSpace(rest)) {
+		if location, rest, ok := strings.Cut(text, separator); ok && !strings.ContainsAny(location, " \t") && reviewNoteLocation.MatchString(location) && begins(strings.TrimSpace(rest)) {
 			return true
 		}
 	}

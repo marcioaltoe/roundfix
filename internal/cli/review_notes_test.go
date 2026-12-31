@@ -11,18 +11,33 @@ import (
 
 func TestReviewRecordsANoDefectEntryAsANote(t *testing.T) {
 	t.Parallel()
-	for _, answer := range []string{"Findings:\n- No defect here", "Findings:\n- No defect here\n- internal/cli/review.go:42: real defect"} {
-		record, code := classifyReviewCommandResult(reviewRecord{}, agent.ExecuteResult{Message: answer, StopReason: "end_turn"}, nil)
-		if len(record.Notes) != 1 {
-			t.Fatalf("record = %+v", record)
-		}
-		if len(record.FindingItems) == 0 {
-			if code != exitOK || record.Outcome != reviewOutcomeReviewed {
+	for _, tc := range []struct {
+		name     string
+		answer   string
+		notes    int
+		findings int
+	}{
+		{"note alone", "Findings:\n- No defect here", 1, 0},
+		{"note after a line location", "Findings:\n- internal/cli/review.go:42: no defect here", 1, 0},
+		{"note after an anchor location", "Findings:\n- internal/cli/review.go#L42 - no defect here", 1, 0},
+		{"note after a symbol extension", "Findings:\n- parser.c++:42: no defect here", 1, 0},
+		{"note beside a real finding", "Findings:\n- No defect here\n- internal/cli/review.go:42: real defect", 1, 1},
+		{"label is not a location", "Findings:\n- Security: no issue is logged when auth.go:42 accepts an expired token", 0, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			record, code := classifyReviewCommandResult(reviewRecord{}, agent.ExecuteResult{Message: tc.answer, StopReason: "end_turn"}, nil)
+			wantCode, wantOutcome := exitOK, reviewOutcomeReviewed
+			if tc.findings > 0 {
+				wantCode, wantOutcome = exitRunFailed, reviewOutcomeFindings
+			}
+			if code != wantCode || record.Outcome != wantOutcome || len(record.Notes) != tc.notes || len(record.FindingItems) != tc.findings {
 				t.Fatalf("record=%+v code=%d", record, code)
 			}
-		} else if code != exitRunFailed || len(record.FindingItems) != 1 || record.FindingItems[0].ID != "F1" {
-			t.Fatalf("record=%+v code=%d", record, code)
-		}
+			if tc.findings > 0 && record.FindingItems[0].ID != "F1" {
+				t.Fatalf("finding ID = %q, want F1", record.FindingItems[0].ID)
+			}
+		})
 	}
 }
 func TestReviewRecordsNotesAfterALeadingNoFindingsVerdict(t *testing.T) {
@@ -36,8 +51,14 @@ func TestReviewRecordsNotesAfterALeadingNoFindingsVerdict(t *testing.T) {
 }
 func TestReviewBlocksALocatedLineAfterALeadingNoFindingsVerdict(t *testing.T) {
 	t.Parallel()
-	record, code := classifyReviewCommandResult(reviewRecord{}, agent.ExecuteResult{Message: "No findings\ninternal/cli/review.go:42: classifier ignores trailing findings", StopReason: "end_turn"}, nil)
-	if code != exitPreflight || record.Reason != "unclassifiable agent output: no-findings verdict does not account for other content" {
-		t.Fatalf("record=%+v code=%d", record, code)
+	for _, line := range []string{
+		"internal/cli/review.go:42: classifier ignores trailing findings",
+		"parser.c++:42: buffer overflow on empty input",
+		"Security: no issue is logged when auth.go:42 accepts an expired token",
+	} {
+		record, code := classifyReviewCommandResult(reviewRecord{}, agent.ExecuteResult{Message: "No findings\n" + line, StopReason: "end_turn"}, nil)
+		if code != exitPreflight || record.Reason != "unclassifiable agent output: no-findings verdict does not account for other content" {
+			t.Fatalf("line=%q record=%+v code=%d", line, record, code)
+		}
 	}
 }
