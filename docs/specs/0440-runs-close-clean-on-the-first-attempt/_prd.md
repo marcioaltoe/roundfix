@@ -72,7 +72,7 @@ A failing integrated tree. When the last implementation Task has integrated, the
 
 - The other two Specs of Idea 0440. Naming the owner of every failure and changing what a repeated repair does belong to the first Spec of the Idea, which is delivered later. The plan checks of `roundfix spec check` and the authoring requirements for what QA checks belong to its third Spec.
 - What the Specs of Idea 0439 own: the Run Time Ledger and the Delivery Report, the stop at a second identical failure, and the reuse of a repository Verification already proven on an identical tree. This Spec skips no Verification on the strength of an earlier Run.
-- What Specs 0436, 0437 and 0438 own: the QA verdict and its environment rows, the whole test units of a Task turn, and the Idle Turn, the Review Notes and the decision lines of the QA Report.
+- What Specs 0436, 0437 and 0438 own: the QA verdict and its environment rows, the whole test units of a Task turn, and the Idle Turn and the Review Notes. The decision lines of the QA Report stay out of scope too: the maintainer's decision 160 of 2026-12-13 (ai-memory 01a2704b-20f9) deferred them from Spec 0438.
 - A repair turn for a failing Integrated Repository Verification inside the same Run. ADR-0038 gives a Task one repair in the Agent Session that did the work. See Open Question 2.
 - More than one repair turn for a Task, and any change to what the repair turn of a failed command receives.
 - Reading the prose of a Result, a checkbox, or any text outside `## Result` for gaps, and any model that judges a Result.
@@ -154,7 +154,7 @@ The decisions those sources settle:
 2. The Idea's Open Questions 2 and 4 are answered by the maintainer's decisions above. Its Open Questions 5, 6 and 8 belong to the other two Specs. Its Open Question 7 is reserved and stays with the Praetor; this Spec does not need it.
 3. Checking the integrated tree before QA and returning a failure to a Task is F6 of the approved Idea and is asked by the brief. ADR-0482 therefore amends ADR-0342 and ADR-0096 with no new Rule Challenge.
 4. The touched test units of a turn are the rule of Spec 0437. This Spec adds only the declared command, and lands after 0437 in the same section of the `implement-task` skill.
-5. The decision line of a Result Gap is printed where Spec 0426 already prints the Decision Needed Lines. Spec 0438 adds the QA Report's lines there and is delivered first.
+5. The decision line of a Result Gap is printed where Spec 0426 already prints the Decision Needed Lines. The Decision Needed Lines of Tasks already print there. The QA Report's lines do not: the maintainer's decision 160 of 2026-12-13 (ai-memory 01a2704b-20f9) deferred them from Spec 0438, and this Spec does not need them.
 6. No open Backlog Entry and no unresolved Finding shares this context. The two Backlog Entries the Idea names concern the plan checks and stay for the Idea's third Spec.
 7. This project's ai-memory inbox held no pending message when the phase began.
 8. See ADR-0480, ADR-0481, ADR-0482 and ADR-0483.
