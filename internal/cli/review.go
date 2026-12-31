@@ -2626,9 +2626,13 @@ func printReviewCommandFailure(err error, stderr io.Writer) {
 	fmt.Fprintf(stderr, "roundfix: review blocked: %v\n", err)
 }
 
-// reviewNoteLocation accepts any extension, such as c++, and either case of
-// #L because isReviewNote folds case before matching.
-var reviewNoteLocation = regexp.MustCompile(`[^\s]+\.[^\s.:/]+(?::[0-9]+(?:-[0-9]+)?|#[lL][0-9]+)`)
+// reviewNoteLocation finds a source location anywhere in a line. It accepts any
+// extension, such as c++.
+var reviewNoteLocation = regexp.MustCompile(`[^\s]+\.[^\s.:/]+(?::[0-9]+(?:-[0-9]+)?|#L[0-9]+)`)
+
+// reviewNoteLeadingLocation matches a whole case-folded token that ends in a
+// line, so Dockerfile:12 is a location and a label such as Security is not.
+var reviewNoteLeadingLocation = regexp.MustCompile(`^[^\s]+(?::[0-9]+(?:[:-][0-9]+)*|#l[0-9]+(?:-l?[0-9]+)?)[)\]]*$`)
 
 func isReviewNote(text string) bool {
 	text = strings.ToLower(strings.TrimSpace(strings.NewReplacer("*", "", "_", "", "`", "").Replace(text)))
@@ -2644,7 +2648,7 @@ func isReviewNote(text string) bool {
 		return true
 	}
 	for _, separator := range []string{": ", " — ", " – ", " - "} {
-		if location, rest, ok := strings.Cut(text, separator); ok && !strings.ContainsAny(location, " \t") && reviewNoteLocation.MatchString(location) && begins(strings.TrimSpace(rest)) {
+		if location, rest, ok := strings.Cut(text, separator); ok && reviewNoteLeadingLocation.MatchString(location) && begins(strings.TrimSpace(rest)) {
 			return true
 		}
 	}

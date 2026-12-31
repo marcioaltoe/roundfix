@@ -21,6 +21,8 @@ func TestReviewRecordsANoDefectEntryAsANote(t *testing.T) {
 		{"note after a line location", "Findings:\n- internal/cli/review.go:42: no defect here", 1, 0},
 		{"note after an anchor location", "Findings:\n- internal/cli/review.go#L42 - no defect here", 1, 0},
 		{"note after a symbol extension", "Findings:\n- parser.c++:42: no defect here", 1, 0},
+		{"note after a file without an extension", "Findings:\n- Dockerfile:12: no defect here", 1, 0},
+		{"note after a line range", "Findings:\n- internal/cli/review.go:42-48: no defect here", 1, 0},
 		{"note beside a real finding", "Findings:\n- No defect here\n- internal/cli/review.go:42: real defect", 1, 1},
 		{"label is not a location", "Findings:\n- Security: no issue is logged when auth.go:42 accepts an expired token", 0, 1},
 	} {
