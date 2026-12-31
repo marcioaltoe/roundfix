@@ -365,6 +365,7 @@ docs/adr/0494-a-session-that-has-author-subagents-writes-none-of-a-specs-authori
 docs/adr/0495-the-baseline-publishes-the-skills-each-module-requires-as-one-list-that-a-command-prints-and-each-release-ships.md
 docs/adr/0496-the-baseline-stops-requiring-twenty-two-unused-skills-without-retiring-them.md
 docs/adr/0498-the-pre-pr-review-records-the-token-usage-its-provider-reports-outside-the-runs-total.md
+docs/adr/0502-the-machine-verification-capacity-default-uses-host-cpu-and-memory.md
 # roundfix:standard-export:end
 
 # This repository publishes its README, its user guide and its lessons (maintainer, 2026-11-18).

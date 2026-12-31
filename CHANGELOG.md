@@ -2,6 +2,50 @@
 
 All notable changes to Roundfix are documented in this file.
 
+## [0.159.5] - 2026-12-21
+
+### Fixes
+
+- Codex pre-PR reviews verify the assigned session, model, and reasoning effort even when the ACPX record contains a long message history.
+
+## [0.159.4] - 2026-12-17
+
+### Guidance
+
+- Daemon-assigned Agents defer affected full-unit test commands that the Daemon owns and record the reason and any focused evidence at handback.
+- Supervisors start another Delivery Queue wait after handling a returned event while the queue is still live.
+
+## [0.159.3] - 2026-12-15
+
+### Guidance
+
+- Supervisors follow Runs and Delivery Queues in the background on clients that can notify the session on completion, with one blocking command as the fallback.
+- Daemon-assigned Agents record the message ID, sender, and exact inbox reply owed in the Task Result or QA Report for the Supervisor to send after the Run.
+
+## [0.159.2] - 2026-12-15
+
+### Fixes
+
+- Codex selection verification accepts subsequent prompts on a live ACPX session when the session identity and assigned model and reasoning effort are proven.
+
+## [0.159.1] - 2026-12-15
+
+### Fixes
+
+- Codex prompt verification distinguishes permission replies from the final prompt response when they reuse the same JSON-RPC ID.
+
+## [0.159.0] - 2026-12-14
+
+### Baseline and authoring
+
+- `roundfix baseline skills list --format json` prints the skills each Baseline module requires. The release includes the same list as `baseline-required-skills.json`.
+- The Baseline removes 22 unused skill requirements across the backend, frontend, Go, Python, Rust, TUI and TypeScript modules.
+- Repositories that declare Author Subagents route Spec authoring writes through them. Claude Code can enforce this with the Authoring Write Guard, and projects can defer its installation with `skills.defer_claude_authoring_guard`.
+
+### Fixes
+
+- Codex preserves the selected reasoning effort when Roundfix replaces a session after a failed resume.
+
 ## [0.158.0] - 2026-12-12
 
 ### Delivery and token usage

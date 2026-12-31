@@ -23,7 +23,7 @@ func TestTheGateTimeTargetsHoldTheApprovedTargets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	approved := map[string]gatetime.Limits{"task-settlement": {MedianSeconds: 120, P95Seconds: 240}, "complete-suite-run": {Seconds: 360}, "before-pull-request": {Seconds: 90}, "pull-request": {MedianSeconds: 480, P95Seconds: 600}, "test-binary": {Seconds: 300}}
+	approved := map[string]gatetime.Limits{"task-settlement": {MedianSeconds: 120, P95Seconds: 240}, "complete-suite-run": {Seconds: 360}, "before-pull-request": {Seconds: 90}, "pull-request": {MedianSeconds: 700, P95Seconds: 700}, "test-binary": {Seconds: 300}}
 	if len(doc.Gates) > 0 {
 		lab := doc.Gates[0].Lab
 		if lab == nil || lab.Seconds != 45 || lab.RegenerationSeconds != 150 {
@@ -37,7 +37,7 @@ func TestTheGateTimeTargetsHoldTheApprovedTargets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, row := range []string{"| Task settlement | the mini | median 120 s, p95 240 s |", "| Task settlement lab | the mini | 45 s, 150 s with regeneration |", "| Complete suite run | the mini | 360 s |", "| Before pull request | the mini | 90 s |", "| Pull request | standard macOS runner | median 480 s, p95 600 s |", "| Test binary | standard macOS runner | 300 s |"} {
+	for _, row := range []string{"| Task settlement | the mini | median 120 s, p95 240 s |", "| Task settlement lab | the mini | 45 s, 150 s with regeneration |", "| Complete suite run | the mini | 360 s |", "| Before pull request | the mini | 90 s |", "| Pull request | standard macOS runner | median 700 s, p95 700 s |", "| Test binary | standard macOS runner | 300 s |"} {
 		if !strings.Contains(string(data), row) {
 			t.Errorf("missing target row %s", row)
 		}

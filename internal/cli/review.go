@@ -1656,7 +1656,9 @@ func runConfiguredReviewSession(
 	recorder := phaserecord.New(homeDir, now)
 	recordPrompt := func(started time.Time, result agent.ExecuteResult, runErr error) {
 		// A plain runner can fail during preparation as well as in its prompt process.
-		if failure, placed := agent.DescribeProtocolFailure(runErr); placed && !failure.PromptSent {
+		// A terminal prompt attempt still owns its usage and attempt record.
+		var terminal *agent.TerminalPromptError
+		if failure, placed := agent.DescribeProtocolFailure(runErr); placed && !failure.PromptSent && !errors.As(runErr, &terminal) {
 			return
 		}
 		if specContext.usage == nil {
@@ -1759,7 +1761,7 @@ func runConfiguredReviewSession(
 		return last, nil
 	}
 	fallback := func(index int, err error) bool {
-		if ctx.Err() != nil || !retried[index] || index+1 >= len(selections) {
+		if ctx.Err() != nil || reviewFailureIsTerminal(err) || !retried[index] || index+1 >= len(selections) {
 			return false
 		}
 		fmt.Fprintf(stderr, "roundfix: review Agent Selection failed before prompt (%v); activating fallback %d.\n", err, index+1)
@@ -1789,7 +1791,7 @@ func runConfiguredReviewSession(
 				}
 				firstSelection = selection + 1
 				specContext.resumed = false
-			} else if errors.Is(prepareErr, context.Canceled) || errors.Is(prepareErr, context.DeadlineExceeded) || ctx.Err() != nil {
+			} else if reviewFailureIsTerminal(prepareErr) || ctx.Err() != nil {
 				return agent.ExecuteResult{}, specContext, false, prepareErr
 			}
 		}
@@ -2226,8 +2228,13 @@ func reviewSessionRef(headCommit string, gitRoot string, selectionIndex int) age
 	return agent.SessionRef{Name: name, WorkDir: gitRoot}
 }
 
+func reviewFailureIsTerminal(err error) bool {
+	var terminal *agent.TerminalPromptError
+	return errors.As(err, &terminal) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)
+}
+
 func reviewSelectionCanFallback(err error) bool {
-	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+	if reviewFailureIsTerminal(err) {
 		return false
 	}
 	var selectionFailure *agent.SelectionFailureError
@@ -2243,7 +2250,7 @@ func reviewSelectionCanFallback(err error) bool {
 }
 
 func reviewPromptFailedBeforePrompt(err error) bool {
-	if err == nil || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+	if err == nil || reviewFailureIsTerminal(err) {
 		return false
 	}
 	description, placed := agent.DescribeProtocolFailure(err)
@@ -2292,6 +2299,12 @@ func classifyReviewCommandResult(record reviewRecord, result agent.ExecuteResult
 		return record, exitPreflight
 	case promptTooLong != "":
 		record.Reason = "review prompt too long: " + promptTooLong
+		var terminal *agent.TerminalPromptError
+		if errors.As(runErr, &terminal) {
+			if description, placed := agent.DescribeProtocolFailure(runErr); placed {
+				record.FailedStep, record.AdapterMessage = description.Step, description.Message
+			}
+		}
 		return record, exitPreflight
 	case runErr != nil:
 		record.Reason = "review runtime failure: " + runErr.Error()

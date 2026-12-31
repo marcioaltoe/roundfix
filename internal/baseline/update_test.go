@@ -611,11 +611,23 @@ type manifestInputFileSnapshot struct {
 
 func snapshotManifestInputRepository(t *testing.T, repository string) map[string]manifestInputFileSnapshot {
 	t.Helper()
+	return snapshotFixtureRepository(t, repository, true)
+}
 
+func snapshotFixtureRepository(t *testing.T, repository string, includeGit bool) map[string]manifestInputFileSnapshot {
+	t.Helper()
+
+	gitPath := filepath.Join(repository, ".git")
 	snapshot := make(map[string]manifestInputFileSnapshot)
 	err := filepath.WalkDir(repository, func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
+		}
+		if !includeGit && path == gitPath {
+			if entry.IsDir() {
+				return fs.SkipDir
+			}
+			return nil
 		}
 		if entry.IsDir() {
 			return nil

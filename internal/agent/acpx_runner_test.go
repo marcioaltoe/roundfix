@@ -1539,7 +1539,7 @@ func TestApplySessionSelectionDisposableAndLiveOrder(t *testing.T) {
 	if got := selectionCallKeys(disposableInvocations); !reflect.DeepEqual(got, wantDisposable) {
 		t.Fatalf("disposable calls = %#v, want %#v", got, wantDisposable)
 	}
-	want := []string{"sessions ensure model=gpt-5.6-sol", "set reasoning_effort value=high"}
+	want := []string{"sessions ensure model=gpt-5.6-sol", "set model value=gpt-5.6-sol", "set reasoning_effort value=high"}
 	if got := selectionCallKeys(readJSONInvocations(t, live.invocationsPath)); !reflect.DeepEqual(got, want) {
 		t.Fatalf("live calls = %#v, want %#v", got, want)
 	}
@@ -2633,7 +2633,7 @@ func TestACPXRunCodexUsesConfiguredCleanPathOnDarwin(t *testing.T) {
 		t.Fatalf("run acpx with configured clean codex: %v", err)
 	}
 
-	wantEnv := []string{"/configured/clean/codex", "/configured/clean/codex", "/configured/clean/codex", "/configured/clean/codex"}
+	wantEnv := []string{"/configured/clean/codex", "/configured/clean/codex", "/configured/clean/codex", "/configured/clean/codex", "/configured/clean/codex", "/configured/clean/codex", "/configured/clean/codex"}
 	if got := readJSONStrings(t, envPath); !reflect.DeepEqual(got, wantEnv) {
 		t.Fatalf("unexpected CODEX_PATH values\nwant: %#v\ngot:  %#v", wantEnv, got)
 	}
@@ -2669,7 +2669,7 @@ func TestACPXRunCodexFallsBackToCleanPathWhenConfiguredPathIsQuarantined(t *test
 		t.Fatalf("run acpx with fallback clean codex: %v", err)
 	}
 
-	wantEnv := []string{"/path/clean/codex", "/path/clean/codex", "/path/clean/codex", "/path/clean/codex"}
+	wantEnv := []string{"/path/clean/codex", "/path/clean/codex", "/path/clean/codex", "/path/clean/codex", "/path/clean/codex", "/path/clean/codex", "/path/clean/codex"}
 	if got := readJSONStrings(t, envPath); !reflect.DeepEqual(got, wantEnv) {
 		t.Fatalf("unexpected CODEX_PATH values\nwant: %#v\ngot:  %#v", wantEnv, got)
 	}
@@ -3928,7 +3928,6 @@ func newFakeACPXHarness(t *testing.T) *fakeACPXHarness {
 				fakeACPXEnv+"=1",
 				fakeACPXInvokes+"="+invocationsPath,
 				fakeACPXPrompts+"="+promptsPath,
-				fakeACPXStdoutBy+"="+mustJSONForTest(t, map[string]string{"prompt": acpxPromptResponseLine("end_turn")}),
 			),
 			Now: func() time.Time {
 				return time.Date(2026, 7, 5, 12, 0, 0, 0, time.UTC)
@@ -4877,6 +4876,8 @@ func selectionStateFixture(t *testing.T, configID string, value string, currentM
 		})
 	}
 	return mustJSONForTest(t, map[string]any{
+		"acpxRecordId":  "fake-record",
+		"acpxSessionId": "fake-thread",
 		"action":        "config_set",
 		"configId":      configID,
 		"value":         value,
@@ -4904,10 +4905,13 @@ func sessionCapabilitySnapshotFixture(t *testing.T, currentModel string, models 
 	}
 
 	return mustJSONForTest(t, map[string]any{
-		"schema": "acpx.session.v1",
+		"schema":       "acpx.session.v1",
+		"acpxRecordId": "fake-record",
+		"acpSessionId": "fake-thread",
 		"acpx": map[string]any{
-			"current_model_id": currentModel,
-			"config_options":   response.ConfigOptions,
+			"current_model_id":       currentModel,
+			"config_options":         response.ConfigOptions,
+			"desired_config_options": map[string]string{"reasoning_effort": currentReasoning},
 		},
 	})
 }
@@ -4947,33 +4951,69 @@ func assertLastInvocationClosesDisposable(t *testing.T, harness *fakeACPXHarness
 }
 
 func exactSelectionInvocations(legacy [][]string) [][]string {
-	updated := make([][]string, 0, len(legacy)+2)
+	updated := make([][]string, 0, len(legacy)+5)
+	models := map[string]string{}
+	prepared := map[string]bool{}
+	cancelled := false
+	for _, args := range legacy {
+		if fakeACPXCommandKey(args) == "cancel" {
+			cancelled = true
+		}
+	}
 	for _, invocation := range legacy {
 		command := fakeACPXCommandKey(invocation)
+		cwd := invocationValue(invocation, "--cwd")
+		codex := containsArg(invocation, "codex")
+		show := func(session string) []string {
+			return []string{"--cwd", cwd, "--format", "json", "--json-strict", "codex", "sessions", "show", session}
+		}
+		if command == "set reasoning_effort" && codex {
+			session := invocationValue(invocation, "-s")
+			updated = append(updated, []string{"--cwd", cwd, "--format", "json", "--json-strict", "codex", "set", "model", models[session], "-s", session})
+			prepared[session] = true
+		}
 		if command == "set reasoning_effort" || command == "set effort" {
-			strict := []string{"--cwd", invocationValue(invocation, "--cwd"), "--format", "json", "--json-strict"}
+			strict := []string{"--cwd", cwd, "--format", "json", "--json-strict"}
 			strict = append(strict, invocation[2:]...)
 			updated = append(updated, strict)
+			continue
+		}
+		if command == "prompt" && codex && prepared[invocationValue(invocation, "-s")] {
+			updated = append(updated, show(invocationValue(invocation, "-s")))
+			prompt := []string{}
+			for i := 0; i < len(invocation); i++ {
+				if invocation[i] == "--model" {
+					i++
+					continue
+				}
+				prompt = append(prompt, invocation[i])
+			}
+			updated = append(updated, prompt)
+			if !cancelled {
+				updated = append(updated, show(invocationValue(invocation, "-s")))
+			}
 			continue
 		}
 		updated = append(updated, invocation)
 		if command != "sessions ensure" {
 			continue
 		}
+		session := invocationValue(invocation, "--name")
+		models[session] = invocationValue(invocation, "--model")
 		agentArgs := []string{}
-		if commandOverride := invocationValue(invocation, "--agent"); commandOverride != "" {
-			agentArgs = []string{"--agent", commandOverride}
+		if override := invocationValue(invocation, "--agent"); override != "" {
+			agentArgs = []string{"--agent", override}
 		} else {
-			for index, value := range invocation {
-				if value == "sessions" && index > 0 {
-					agentArgs = []string{invocation[index-1]}
+			for i, v := range invocation {
+				if v == "sessions" && i > 0 {
+					agentArgs = []string{invocation[i-1]}
 					break
 				}
 			}
 		}
-		sessionShow := []string{"--cwd", invocationValue(invocation, "--cwd"), "--format", "json", "--json-strict"}
+		sessionShow := []string{"--cwd", cwd, "--format", "json", "--json-strict"}
 		sessionShow = append(sessionShow, agentArgs...)
-		sessionShow = append(sessionShow, "sessions", "show", invocationValue(invocation, "--name"))
+		sessionShow = append(sessionShow, "sessions", "show", session)
 		updated = append(updated, sessionShow)
 	}
 	return updated
@@ -5327,8 +5367,21 @@ func fakeAccessConfigOptions(claude bool) []any {
 
 func fakeSelectionStateOutput(args []string, invocationsPath string) string {
 	command := fakeACPXCommandKey(args)
+	if output := fakeCodexScenarioOutput(args, invocationsPath); output != "" {
+		return output
+	}
 	if !containsArg(args, "--json-strict") {
 		return ""
+	}
+	if command == "prompt" {
+		if invocationsPath == "" {
+			return ""
+		}
+		model := fakeSessionModel(invocationsPath, invocationValue(args, "-s"))
+		if model == "" {
+			return acpxPromptResponseLine("end_turn")
+		}
+		return codexStableStream("fake-thread")
 	}
 	if command == "sessions show" {
 		model := fakeSessionModel(invocationsPath, args[len(args)-1])
@@ -5340,12 +5393,15 @@ func fakeSelectionStateOutput(args []string, invocationsPath string) string {
 			reasoningID = "effort"
 		}
 		response := map[string]any{
-			"schema": "acpx.session.v1",
+			"schema":       "acpx.session.v1",
+			"acpxRecordId": "fake-record",
+			"acpSessionId": "fake-thread",
 			"acpx": map[string]any{
-				"current_model_id": model,
+				"current_model_id":       model,
+				"desired_config_options": map[string]string{"reasoning_effort": fakeSessionEffort(invocationsPath)},
 				"config_options": []any{
 					map[string]any{"id": "model", "category": "model", "type": "select", "currentValue": model, "options": []any{map[string]string{"value": model}}},
-					map[string]any{"id": reasoningID, "type": "select", "currentValue": "medium", "options": []any{
+					map[string]any{"id": reasoningID, "type": "select", "currentValue": fakeSessionEffort(invocationsPath), "options": []any{
 						map[string]string{"value": "low"}, map[string]string{"value": "medium"}, map[string]string{"value": "high"}, map[string]string{"value": "xhigh"}, map[string]string{"value": "maximum"}, map[string]string{"value": "max"}, map[string]string{"value": "ultra"},
 					}},
 				},
@@ -5388,9 +5444,11 @@ func fakeSelectionStateOutput(args []string, invocationsPath string) string {
 		currentReasoning = "medium"
 	}
 	response := map[string]any{
-		"action":   "config_set",
-		"configId": configID,
-		"value":    value,
+		"acpxRecordId":  "fake-record",
+		"acpxSessionId": "fake-thread",
+		"action":        "config_set",
+		"configId":      configID,
+		"value":         value,
 		"configOptions": []any{
 			map[string]any{"id": "model", "category": "model", "type": "select", "currentValue": model, "options": []any{map[string]string{"value": model}}},
 			map[string]any{"id": reasoningID, "type": "select", "currentValue": currentReasoning, "options": []any{

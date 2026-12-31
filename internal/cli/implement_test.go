@@ -6712,13 +6712,20 @@ func TestAgentSelectionProfilesMacro(t *testing.T) {
 			!strings.Contains(stdout, "Unresolved: 0 completed, 1 failed, 0 skipped, 0 pending.") {
 			t.Fatalf("expected task failure report without fallback recovery, got stdout:\n%s", stdout)
 		}
+		workPrompts := 0
 		for _, invocation := range readMacroACPXLog(t, fake.logPath) {
 			if strings.HasPrefix(invocation.Session, "roundfix-preflight-") {
 				continue
 			}
+			if invocation.Command == "prompt" {
+				workPrompts++
+			}
 			if invocation.Model == "macro-backend-fallback" || strings.Contains(invocation.Session, "fallback") {
 				t.Fatalf("post-start failure must not activate fallback, got invocation %#v", invocation)
 			}
+		}
+		if workPrompts != 1 {
+			t.Fatalf("post-output failure must not retry work, got %d prompts", workPrompts)
 		}
 		sawAgentOutput := false
 		for _, entry := range runEventsForRun(t, homeDir, runID) {
@@ -6909,6 +6916,7 @@ func assertMacroCodexExecutableHygiene(t *testing.T, path string) {
 }
 
 const macroFakeACPXScript = `#!/usr/bin/env python3
+import hashlib
 import json
 import os
 import re
@@ -6990,17 +6998,30 @@ def log(event):
     with open(path, "a", encoding="utf-8") as handle:
         handle.write(json.dumps(event, sort_keys=True) + "\n")
 
-def session_model(session):
+def session_selection(event):
+    # Replay successful commands for this named record, including prepared prompts
+    # whose argv intentionally omits --model.
+    model = CATALOGUES[event["agent"]][0]
+    effort = "medium"
     path = os.environ.get("ROUNDFIX_FAKE_ACPX_LOG", "")
     if not path or not os.path.exists(path):
-        return ""
+        return model, effort
     with open(path, "r", encoding="utf-8") as handle:
         records = handle.readlines()
-    for raw in reversed(records):
+    for raw in records:
         record = json.loads(raw)
-        if record.get("session") == session and record.get("model"):
-            return record["model"]
-    return ""
+        if any(record.get(key) != event.get(key) for key in ["agent", "cwd", "session"]) or record.get("outcome") != "ok":
+            continue
+        if record.get("model"):
+            model = record["model"]
+        if record.get("command") == "set" and record.get("config_id") in {"reasoning_effort", "effort"}:
+            effort = record["config_value"]
+    return model, effort
+
+def session_identity(event):
+    key = json.dumps([event["agent"], event["cwd"], event["session"]])
+    identity = hashlib.sha256(key.encode("utf-8")).hexdigest()[:24]
+    return "macro-record-" + identity, "macro-acp-" + identity
 
 def configured_exit(event):
     call_key = event.get("command", "")
@@ -7110,6 +7131,8 @@ if event["command"] == "version":
 
 stdin_data = ""
 if event["command"] == "prompt":
+    if not event["model"]:
+        event["model"], _ = session_selection(event)
     stdin_data = sys.stdin.read()
     task = prompt_field(stdin_data, "Task")
     event["prompt_task"] = task
@@ -7130,20 +7153,22 @@ if event["command"] == "sessions show":
         sys.stderr.write(f"no model catalogue for agent {agent!r}\n")
         sys.exit(2)
     models = CATALOGUES[agent]
-    model = session_model(event.get("session", ""))
-    if not model:
-        model = models[0]
+    model, effort = session_selection(event)
+    record_id, acp_id = session_identity(event)
     reasoning_id = "reasoning_effort" if event.get("agent") == "codex" else "effort"
     event["model"] = model
     event["outcome"] = "ok"
     log(event)
     print(json.dumps({
         "schema": "acpx.session.v1",
+        "acpxRecordId": record_id,
+        "acpSessionId": acp_id,
         "acpx": {
             "current_model_id": model,
+            "desired_config_options": {reasoning_id: effort},
             "config_options": [
                 {"id": "model", "category": "model", "type": "select", "currentValue": model, "options": [{"value": value} for value in models]},
-                {"id": reasoning_id, "type": "select", "currentValue": "medium", "options": [{"value": value} for value in ["low", "medium", "high", "xhigh", "max", "maximum", "ultra"]]},
+                {"id": reasoning_id, "type": "select", "currentValue": effort, "options": [{"value": value} for value in ["low", "medium", "high", "xhigh", "max", "maximum", "ultra"]]},
             ],
         },
     }, sort_keys=True))
@@ -7152,9 +7177,13 @@ if event["command"] == "sessions show":
 if event["command"] == "set":
     config_id = event.get("config_id", "")
     config_value = event.get("config_value", "")
-    model = config_value if config_id == "model" else session_model(event.get("session", ""))
+    model, current_reasoning = session_selection(event)
+    record_id, acp_id = session_identity(event)
+    if config_id == "model":
+        model = config_value
     reasoning_id = config_id if config_id in {"reasoning_effort", "effort"} else ("reasoning_effort" if event.get("agent") == "codex" else "effort")
-    current_reasoning = config_value if config_id == reasoning_id else "medium"
+    if config_id == reasoning_id:
+        current_reasoning = config_value
     event["model"] = model
     event["outcome"] = "ok"
     log(event)
@@ -7162,6 +7191,8 @@ if event["command"] == "set":
         "action": "config_set",
         "configId": config_id,
         "value": config_value,
+        "acpxRecordId": record_id,
+        "acpxSessionId": acp_id,
         "configOptions": [
             {"id": "model", "category": "model", "type": "select", "currentValue": model, "options": [{"value": model}]},
             {"id": reasoning_id, "type": "select", "currentValue": current_reasoning, "options": [{"value": value} for value in ["low", "medium", "high", "xhigh", "max", "maximum", "ultra"]]},
@@ -7176,19 +7207,28 @@ if event["command"] == "prompt":
         log(event)
         sys.stderr.write("agent work rejected\n")
         sys.exit(1)
+    _, acp_id = session_identity(event)
+    if event["agent"] == "codex":
+        for message in [
+            {"jsonrpc": "2.0", "id": 1, "method": "session/resume", "params": {"sessionId": acp_id}},
+            {"jsonrpc": "2.0", "id": 1, "result": {}},
+            {"jsonrpc": "2.0", "id": 2, "method": "session/prompt", "params": {"sessionId": acp_id, "prompt": [{"type": "text", "text": stdin_data}]}},
+        ]:
+            print(json.dumps(message, sort_keys=True))
     exit_code = configured_exit(event)
-    if exit_code is not None:
+    if exit_code is not None or event["agent"] == "codex":
         print(json.dumps({
             "jsonrpc": "2.0",
             "method": "session/update",
             "params": {
-                "sessionId": event.get("session", ""),
+                "sessionId": acp_id if event["agent"] == "codex" else event.get("session", ""),
                 "update": {
                     "sessionUpdate": "agent_message_chunk",
-                    "content": {"type": "text", "text": "Agent output before configured failure"},
+                    "content": {"type": "text", "text": "Agent output before configured failure" if exit_code is not None else "Scripted Agent work"},
                 },
             },
         }, sort_keys=True))
+    if exit_code is not None:
         event["outcome"] = "failed"
         log(event)
         sys.stderr.write("agent work failed after output\n")
@@ -7201,7 +7241,7 @@ if event["command"] == "prompt":
         write_qa_report(event["cwd"], stdin_data)
     event["outcome"] = "ok"
     log(event)
-    print('{"jsonrpc":"2.0","id":1,"result":{"stopReason":"end_turn"}}')
+    print(json.dumps({"jsonrpc": "2.0", "id": 2 if event["agent"] == "codex" else 1, "result": {"stopReason": "end_turn"}}, sort_keys=True))
     sys.exit(0)
 
 event["outcome"] = "ok"

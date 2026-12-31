@@ -9,8 +9,14 @@ read by `gate-time`. No individual report fails for elapsed time.
 | Task settlement lab | the mini | 45 s, 150 s with regeneration | 2026-11-25 lab: unchanged gate 17 s, changed gate 251 s, contracts 81 s; median of three runs after changes |
 | Complete suite run | the mini | 360 s | 2026-11-25 whole-suite lab baseline: 376 s |
 | Before pull request | the mini | 90 s | 2026-11-25 documentation gate lab baseline: 77 s |
-| Pull request | standard macOS runner | median 480 s, p95 600 s | 2026-11-25 cold-cache run 45529968311; parallel-part estimates 350–380 s |
+| Pull request | standard macOS runner | median 700 s, p95 700 s | 2026-11-25 cold-cache run 45529968311. Parallel-part estimates of 350–380 s |
 | Test binary | standard macOS runner | 300 s | 2026-11-25 CLI baseline: 564 s plus 69 s Baseline tests before sharing and sharding |
+
+On 2026-12-14, the maintainer set both pull request targets to 700 s
+(ai-memory decision `01a27747-0382-7e02-a0f9-0725c8fe9b0f`). The
+window had 20 passing pull request runs, with a median of 505 s and a p95
+of 639 s. The maintainer deferred CI performance work until after the
+Roundfix review.
 
 The approved targets are objectives; the baseline measurements above precede
 the changes. The allowance is 25%, rounded up to ten seconds and capped by the

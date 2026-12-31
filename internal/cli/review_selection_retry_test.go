@@ -6,12 +6,239 @@ package cli
 import (
 	"context"
 	"errors"
+	"fmt"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"roundfix/internal/agent"
 )
+
+// These are the runner's classified boundary values; the process/stream matrix
+// in agent tests proves which failures acquire the terminal metadata.
+func terminalReviewOptionFailure(method string, code int, work, sent bool) (agent.ExecuteResult, error) {
+	protocol := &agent.ProtocolFailure{Step: "session/" + method, Code: -32001, Message: fmt.Sprintf("acpx selection rejection at session/%s JSON-RPC code -32001", method), PromptSent: sent}
+	reason := "timeout"
+	if code == 5 {
+		reason = "all permissions denied"
+	}
+	var failure error = &agent.SelectionFailureError{Runtime: "codex", Reason: reason, Protocol: protocol}
+	message := ""
+	if work {
+		failure = &agent.BatchFailureError{ExitCode: code, Reason: reason, Protocol: protocol}
+		message = "retained work"
+	}
+	result := agent.ExecuteResult{Message: message, Output: "synthetic raw stream", Usage: agent.TurnUsage{Basis: agent.UsageBasisTurn, TotalTokens: 42}, ACPSessionID: "s-1"}
+	return result, fmt.Errorf("wrapped prompt: %w", &agent.TerminalPromptError{Err: failure})
+}
+
+func TestReviewTerminalOptionRejectionRetainsAttempt(t *testing.T) {
+	t.Parallel()
+	for _, method := range []string{"set_model", "set_config_option"} {
+		for _, code := range []int{3, 5} {
+			for _, work := range []bool{false, true} {
+				for _, sent := range []bool{false, true} {
+					for _, route := range []string{"fresh", "segment-first", "segment-later", "resumed", "resumed-fallback", "after-retry"} {
+						t.Run(fmt.Sprintf("%s/exit-%d/work-%v/sent-%v/%s", method, code, work, sent, route), func(t *testing.T) {
+							result, failure := terminalReviewOptionFailure(method, code, work, sent)
+							r := newSessionReviewRunner()
+							r.results = []reviewCommandRunResult{{result: result, err: failure}}
+							fixture := retryReviewFixture(t, r)
+							updateCommandDependenciesForTest(t, func(d *commandDependencies) { d.phaseNow = func() time.Time { return phasePromptNow } })
+							wantAttempts, wantRetries, wantTokens := 1, 0, int64(42)
+							switch route {
+							case "segment-first", "segment-later":
+								commitReviewSegments(t, fixture, 3)
+								if route == "segment-later" {
+									r.results = append([]reviewCommandRunResult{{result: agent.ExecuteResult{Message: "No findings.", ACPSessionID: "s-1"}}}, r.results...)
+									wantAttempts = 2
+								}
+							case "after-retry":
+								r.results = append([]reviewCommandRunResult{{err: retryProtocolFailure(false)}}, r.results...)
+								wantAttempts, wantRetries = 2, 1
+							case "resumed", "resumed-fallback":
+								r.results = []reviewCommandRunResult{{result: agent.ExecuteResult{Message: sessionReviewFinding, ACPSessionID: "s-1"}}, {result: result, err: failure}}
+								if route == "resumed-fallback" {
+									r.prepareErrors = []error{retryProtocolFailure(false), retryProtocolFailure(false), nil}
+								}
+								_, first, _ := runLineageReview(t, fixture)
+								if first.Outcome != reviewOutcomeFindings {
+									t.Fatalf("first review=%+v", first)
+								}
+								commitLineageFile(t, fixture, "delta.txt", "fix\n")
+							}
+							priorCalls, priorPrepares := r.preparedCalls, r.prepareCalls
+							priorRows := 0
+							if strings.HasPrefix(route, "resumed") {
+								priorRows = 1
+							}
+							var exit int
+							var record reviewRecord
+							var stderr string
+							if strings.HasPrefix(route, "resumed") {
+								exit, record, stderr = runLineageReview(t, fixture)
+							} else {
+								exit, record, stderr = fixture.run(t)
+							}
+							assertBlockedReviewCommand(t, exit, record, stderr, "review runtime failure:")
+							if r.preparedCalls-priorCalls != wantAttempts || r.prepareCalls-priorPrepares != 1 || len(record.SelectionRetries) != wantRetries || strings.Count(stderr, "retrying selection") != wantRetries || strings.Contains(stderr, "activating fallback") {
+								t.Errorf("attempts=%d preparations=%d retries=%+v stderr=%q", r.preparedCalls-priorCalls, r.prepareCalls-priorPrepares, record.SelectionRetries, stderr)
+							}
+							description, _ := agent.DescribeProtocolFailure(failure)
+							if record.FailedStep != description.Step || record.AdapterMessage != description.Message || record.Usage == nil || record.Usage.TotalTokens == nil || *record.Usage.TotalTokens != wantTokens || record.Usage.ReportedPrompts != 1 || record.PermissionRefused {
+								t.Fatalf("lost diagnostic or usage: %+v", record)
+							}
+							wantRecorded := 1
+							if route == "segment-later" {
+								wantRecorded = 2
+							}
+							if record.Usage.Prompts != wantRecorded {
+								t.Errorf("usage=%+v", record.Usage)
+							}
+							rows := promptRecordRows(t, fixture.homeDir)
+							if len(rows) != wantRecorded+priorRows || rows[len(rows)-1]["session"] != "s-1" {
+								t.Errorf("attempt rows=%+v", rows)
+							}
+							if work {
+								answer, err := os.ReadFile(record.AnswerPath)
+								if err != nil || !strings.Contains(string(answer), "retained work") {
+									t.Errorf("work=%q err=%v", answer, err)
+								}
+							}
+							if route == "after-retry" {
+								assertReviewRetry(t, record, stderr, "session/set_model", "adapter refused the request", 0)
+							}
+							if strings.HasPrefix(route, "resumed") && (!record.Lineage.Continued || record.Lineage.Round != 2) {
+								t.Errorf("lineage=%+v", record.Lineage)
+							}
+							if route == "resumed-fallback" && (record.Lineage.Selection == nil || *record.Lineage.Selection != 1 || r.request.Runtime.Model != "fallback-model") {
+								t.Errorf("lost resumed choice: %+v", record.Lineage)
+							}
+						})
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestReviewTerminalOptionRejectionPreservesDiagnosticsWithPromptTooLong(t *testing.T) {
+	t.Parallel()
+	for _, method := range []string{"set_model", "set_config_option"} {
+		for _, code := range []int{3, 5} {
+			for _, overflow := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/exit-%d/overflow-%v", method, code, overflow), func(t *testing.T) {
+					result, failure := terminalReviewOptionFailure(method, code, true, false)
+					wantReason := "review runtime failure: " + failure.Error()
+					if overflow {
+						result.Message += "\nPrompt is too long"
+						wantReason = "review prompt too long: Prompt is too long"
+					}
+					r := newSessionReviewRunner()
+					r.results = []reviewCommandRunResult{{result: result, err: failure}}
+					fixture := retryReviewFixture(t, r)
+					updateCommandDependenciesForTest(t, func(d *commandDependencies) { d.phaseNow = func() time.Time { return phasePromptNow } })
+					exit, record, stderr := fixture.run(t)
+					assertBlockedReviewCommand(t, exit, record, stderr, wantReason)
+					fixture.assertCandidate(t, record)
+					if record.Reason != wantReason || record.PermissionRefused {
+						t.Errorf("classification changed: %+v", record)
+					}
+					wantStep := "session/" + method
+					wantMessage := "acpx selection rejection at " + wantStep + " JSON-RPC code -32001"
+					if record.FailedStep != wantStep || record.AdapterMessage != wantMessage {
+						t.Errorf("diagnostic = (%q, %q), want (%q, %q)", record.FailedStep, record.AdapterMessage, wantStep, wantMessage)
+					}
+					if r.preparedCalls != 1 || r.prepareCalls != 1 || len(record.SelectionRetries) != 0 || strings.Contains(stderr, "retrying selection") || strings.Contains(stderr, "activating fallback") || r.request.Runtime.Model != "preferred-model" {
+						t.Errorf("attempts=%d preparations=%d retries=%+v model=%q stderr=%q", r.preparedCalls, r.prepareCalls, record.SelectionRetries, r.request.Runtime.Model, stderr)
+					}
+					if record.Usage == nil || record.Usage.TotalTokens == nil || *record.Usage.TotalTokens != 42 || record.Usage.Prompts != 1 || record.Usage.ReportedPrompts != 1 {
+						t.Errorf("usage=%+v, want one reported prompt with 42 tokens", record.Usage)
+					}
+					rows := promptRecordRows(t, fixture.homeDir)
+					if len(rows) != 1 || rows[0]["session"] != "s-1" {
+						t.Errorf("attempt rows=%+v", rows)
+					}
+					answer, err := os.ReadFile(record.AnswerPath)
+					if err != nil || string(answer) != result.Message {
+						t.Errorf("work=%q err=%v, want %q", answer, err, result.Message)
+					}
+				})
+			}
+		}
+	}
+}
+
+func TestReviewTerminalOptionRejectionDuringPreparation(t *testing.T) {
+	t.Parallel()
+	for _, resumed := range []bool{false, true} {
+		t.Run(fmt.Sprintf("resumed-%v", resumed), func(t *testing.T) {
+			_, failure := terminalReviewOptionFailure("set_model", 5, false, false)
+			r := newSessionReviewRunner(sessionReviewFinding)
+			fixture := retryReviewFixture(t, r)
+			if resumed {
+				runLineageReview(t, fixture)
+				commitLineageFile(t, fixture, "delta.txt", "fix\n")
+				r.prepareErrors = []error{nil, failure}
+			} else {
+				r.prepareErrors = []error{failure}
+			}
+			beforePrepares, beforePrompts := r.prepareCalls, r.preparedCalls
+			var code int
+			var record reviewRecord
+			var stderr string
+			if resumed {
+				code, record, stderr = runLineageReview(t, fixture)
+			} else {
+				code, record, stderr = fixture.run(t)
+			}
+			assertBlockedReviewCommand(t, code, record, stderr, "review runtime failure:")
+			if r.prepareCalls-beforePrepares != 1 || r.preparedCalls != beforePrompts || len(record.SelectionRetries) != 0 || strings.Contains(stderr, "retrying selection") || strings.Contains(stderr, "activating fallback") {
+				t.Fatalf("runner=%+v record=%+v stderr=%q", r, record, stderr)
+			}
+		})
+	}
+}
+
+func TestReviewTerminalMetadataIsIndependentOfDiagnostics(t *testing.T) {
+	t.Parallel()
+	for _, marked := range []bool{false, true} {
+		for _, diagnostic := range []string{"absent", "empty", "text"} {
+			t.Run(fmt.Sprintf("marked-%v/%s", marked, diagnostic), func(t *testing.T) {
+				protocol := &agent.ProtocolFailure{Step: "session/set_model"}
+				if diagnostic == "text" {
+					protocol.Message = "timeout all permissions denied terminal prompt"
+				} else if diagnostic == "absent" {
+					protocol = nil
+				}
+				var failure error = &agent.SelectionFailureError{Runtime: "codex", Reason: "timeout", Protocol: protocol}
+				if marked {
+					failure = errors.Join(errors.New("outer failure"), &agent.TerminalPromptError{Err: failure})
+				}
+				r := &reviewCommandRunner{results: []reviewCommandRunResult{
+					{result: agent.ExecuteResult{Output: "terminal session/prompt raw text", Usage: agent.TurnUsage{Basis: agent.UsageBasisTurn, TotalTokens: 42}}, err: failure},
+					{result: agent.ExecuteResult{Message: "No findings."}},
+				}}
+				fixture := retryReviewFixture(t, r)
+				code, record, stderr := fixture.run(t)
+				wantAttempts, wantRetries := 1, 0
+				if !marked && protocol != nil {
+					wantAttempts, wantRetries = 2, 1
+					if code != exitOK {
+						t.Fatalf("exit=%d record=%+v", code, record)
+					}
+				} else {
+					assertBlockedReviewCommand(t, code, record, stderr, "review runtime failure:")
+				}
+				if r.preparedCalls != wantAttempts || r.prepareCalls != 1 || len(record.SelectionRetries) != wantRetries || strings.Contains(stderr, "activating fallback") {
+					t.Fatalf("attempts=%d retries=%+v stderr=%q", r.preparedCalls, record.SelectionRetries, stderr)
+				}
+			})
+		}
+	}
+}
 
 func retryProtocolFailure(sent bool) error {
 	step := "session/set_model"
