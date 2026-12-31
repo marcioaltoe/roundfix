@@ -118,3 +118,13 @@ emendar PRD, TechSpec, Tasks e ADR da 0452, juntando o backlog 2026-12-19-the-ba
 ```
 
 The amended plan writes the committed queue policy into files this record already lists. It adds no path, operation or regeneration command. The Praetor closes the amended plan before the Run.
+
+## Decision 795 — the conflict between a Spec and an ADR stays out
+
+On 2026-12-31 at 07:53 BRT, Marcio answered the part of the request `01a2ca33-4cb6` about an approved Spec that conflicts with an ADR. The answer was "Decidir na revisão de fila (Recomendado)". The Praetor relayed it in ai-memory message `01a2cbbb-a7a9-7341-b82a-207df7b65a1e`. Its scope, as relayed:
+
+```text
+o Roundfix continua como está. O assunto fica fora da 0452 e entra na próxima revisão de fila do Roundfix. Nenhuma mudança na ADR-0436, no guia ou nas skills agora.
+```
+
+This confirms the default the PRD already applies to that question, so the plan does not change. The other defaults of the PRD still wait for Marcio's answer before the Run.

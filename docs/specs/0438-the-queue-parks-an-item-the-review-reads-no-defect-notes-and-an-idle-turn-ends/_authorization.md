@@ -74,3 +74,13 @@ Decision 161 permits one additional continuation after 0453 merges and after bot
 ## Decision 203 — execution host
 
 The droplet `dev-runs-test` was retired on 2026-12-14 by decision 203. The Run of this Spec therefore executes on the Mac mini. This supersedes the droplet as the execution host in the Limits above and in the decisions quoted in this record, whose text stays as history. The Praetor closed the narrowed plan with this adjustment on 2026-12-30 in ai-memory message `01a2c9f1-10dd-7124-b83f-9cedf18b5535`, which places this delivery first in the queue. The Run starts only after the Praetor gives the notice for the machine. Paths, operations, generators and the single continuation of decision 161 do not change.
+
+## Decision 794 — the test suite on the Mac mini for this Run
+
+On 2026-12-31 at 07:53 BRT, Marcio answered the request `01a2ca0d-59ca`, which asked where this Spec can run while decision 284 forbids the Roundfix test suite on the Mac mini. The answer was "No mini, só este Run (Recomendado)". The Praetor relayed it in ai-memory message `01a2cbbb-a7a9-7341-b82a-207df7b65a1e`. Its scope, as relayed:
+
+```text
+exceção à 284 só para a 0438, com verificações, QA, revisão e merge, sem outro Run ativo e fora das janelas de troca de versão. Não autoriza release nem uma segunda continuação da 0438. As Specs seguintes voltam a Marcio.
+```
+
+The Run still starts only after the Praetor gives the notice for the machine. This record adds no path, operation, generator or continuation.
