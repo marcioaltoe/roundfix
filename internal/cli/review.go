@@ -2627,8 +2627,8 @@ func printReviewCommandFailure(err error, stderr io.Writer) {
 }
 
 // reviewNoteLocation finds a source location anywhere in a line. It accepts any
-// extension, such as c++.
-var reviewNoteLocation = regexp.MustCompile(`[^\s]+\.[^\s.:/]+(?::[0-9]+(?:-[0-9]+)?|#L[0-9]+)`)
+// extension, such as c++, and either case of #L.
+var reviewNoteLocation = regexp.MustCompile(`[^\s]+\.[^\s.:/]+(?::[0-9]+(?:-[0-9]+)?|#[lL][0-9]+)`)
 
 // reviewNoteLeadingLocation matches a whole case-folded token that ends in a
 // line, so Dockerfile:12 is a location and a label such as Security is not.

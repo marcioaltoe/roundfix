@@ -56,6 +56,8 @@ func TestReviewBlocksALocatedLineAfterALeadingNoFindingsVerdict(t *testing.T) {
 	for _, line := range []string{
 		"internal/cli/review.go:42: classifier ignores trailing findings",
 		"parser.c++:42: buffer overflow on empty input",
+		"auth.go#L42: expired tokens are accepted",
+		"auth.go#l42: expired tokens are accepted",
 		"Security: no issue is logged when auth.go:42 accepts an expired token",
 	} {
 		record, code := classifyReviewCommandResult(reviewRecord{}, agent.ExecuteResult{Message: "No findings\n" + line, StopReason: "end_turn"}, nil)
