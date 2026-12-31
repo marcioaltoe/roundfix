@@ -72,7 +72,7 @@ A failing integrated tree. When the last implementation Task has integrated, the
 
 - The other two Specs of Idea 0440. Naming the owner of every failure and changing what a repeated repair does belong to the first Spec of the Idea, which is delivered later. The plan checks of `roundfix spec check` and the authoring requirements for what QA checks belong to its third Spec.
 - What the Specs of Idea 0439 own: the Run Time Ledger and the Delivery Report, the stop at a second identical failure, and the reuse of a repository Verification already proven on an identical tree. This Spec skips no Verification on the strength of an earlier Run.
-- What Specs 0436, 0437 and 0438 own: the QA verdict and its environment rows, the whole test units of a Task turn, and the Idle Turn and the Review Notes. The decision lines of the QA Report stay out of scope too: the maintainer's decision 160 of 2026-12-13 (ai-memory 01a2704b-20f9) deferred them from Spec 0438.
+- What Specs 0436, 0437 and 0438 own: the QA verdict and its environment rows, the whole test units of a Task turn, and the Review Notes. The Idle Turn and the decision lines of the QA Report stay out of scope too: the maintainer's decision 160 of 2026-12-13 (ai-memory 01a2704b-20f9) deferred both from Spec 0438.
 - A repair turn for a failing Integrated Repository Verification inside the same Run. ADR-0038 gives a Task one repair in the Agent Session that did the work. See Open Question 2.
 - More than one repair turn for a Task, and any change to what the repair turn of a failed command receives.
 - Reading the prose of a Result, a checkbox, or any text outside `## Result` for gaps, and any model that judges a Result.
