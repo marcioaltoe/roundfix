@@ -1,6 +1,0 @@
-command: ./bin/roundfix --version
-exit: 0
-stdout:
-roundfix 0.159.5 (c14519aa-dirty, built 2026-12-31 10:29:06 -0300)
-
-stderr:
