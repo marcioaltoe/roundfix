@@ -108,3 +108,13 @@ The third command turns the protocol on in this repository with the values of th
 ## Limits
 
 No Makefile, CI workflow, `go.mod`, lint configuration, `.roundfixrc.yml`, release, tag, `CHANGELOG.md` or version file changes. No Harness Permission File and no skill file changes, and no change of the user's global instructions. No Governed Path beyond the list above.
+
+## Decision 781 — the committed queue policy joins the plan
+
+On 2026-12-30 at 23:31 BRT, Marcio chose "Revisar e depois executar (Recomendado)" for this Spec. The Praetor relayed the decision in ai-memory message `01a2c9f1-10dd-7124-b83f-9cedf18b5535`, answering `01a2c9e8-f073-764a-b439-2e56fee0cee9`. Its scope, as relayed:
+
+```text
+emendar PRD, TechSpec, Tasks e ADR da 0452, juntando o backlog 2026-12-19-the-baseline-states-the-committed-queue-policy, e executar depois, por último na ordem. Caminho protegido novo volta como pedido próprio. Não autoriza agrupar Specs em uma release.
+```
+
+The amended plan writes the committed queue policy into files this record already lists. It adds no path, operation or regeneration command. The Praetor closes the amended plan before the Run.
